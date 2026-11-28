@@ -1,0 +1,9 @@
+{
+  "original_files_byte_identical": 444,
+  "original_daes": 136,
+  "approved_models_preserved": 136,
+  "source_preflight": "136/136 passed",
+  "java_helper_real_ctrmap_compilation": "not performed; CTRMap JARs unavailable",
+  "actual_exports": "not performed",
+  "pokemmo_test": "not performed"
+}
