@@ -1261,5 +1261,387 @@
       "model": "grounds-expanded/P00D.nsbmd",
       "kind": "object"
     }
+  },
+  {
+    "id": "disc-terrain-expanded-e",
+    "cat": "platforms",
+    "name": {
+      "en": "Pixel Terrain Expanded — Set E",
+      "zh": "扩展像素地形 — 套装 E",
+      "es": "Terreno pixelado ampliado — Set E"
+    },
+    "by": "Haqzo & MaToRiuKo",
+    "desc": {
+      "en": "34 matched platform models, option E for every member. PokeMMO environment mappings and in-game appearance remain unconfirmed.",
+      "zh": "34 个对应地台模型，每个编号使用选项 E。PokeMMO 环境对应关系和游戏内显示效果尚未确认。",
+      "es": "34 modelos de plataformas asociados, opción E para cada miembro. Correspondencias de entornos y aspecto en PokeMMO sin confirmar."
+    },
+    "writes": [
+      {
+        "path": "a/0/1/1",
+        "member": 0,
+        "file": "grounds-expanded/P00E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 1,
+        "file": "grounds-expanded/P01E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 2,
+        "file": "grounds-expanded/P02E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 3,
+        "file": "grounds-expanded/P03E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 4,
+        "file": "grounds-expanded/P04E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 5,
+        "file": "grounds-expanded/P05E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 6,
+        "file": "grounds-expanded/P06E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 7,
+        "file": "grounds-expanded/P07E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 8,
+        "file": "grounds-expanded/P08E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 9,
+        "file": "grounds-expanded/P09E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 10,
+        "file": "grounds-expanded/P10E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 11,
+        "file": "grounds-expanded/P11E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 12,
+        "file": "grounds-expanded/P12E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 13,
+        "file": "grounds-expanded/P13E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 14,
+        "file": "grounds-expanded/P14E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 15,
+        "file": "grounds-expanded/P15E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 16,
+        "file": "grounds-expanded/P16E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 17,
+        "file": "grounds-expanded/P17E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 18,
+        "file": "grounds-expanded/P18E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 19,
+        "file": "grounds-expanded/P19E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 20,
+        "file": "grounds-expanded/P20E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 21,
+        "file": "grounds-expanded/P21E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 22,
+        "file": "grounds-expanded/P22E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 23,
+        "file": "grounds-expanded/P23E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 24,
+        "file": "grounds-expanded/P24E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 25,
+        "file": "grounds-expanded/P25E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 26,
+        "file": "grounds-expanded/P26E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 27,
+        "file": "grounds-expanded/P27E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 28,
+        "file": "grounds-expanded/P28E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 29,
+        "file": "grounds-expanded/P29E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 30,
+        "file": "grounds-expanded/P30E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 31,
+        "file": "grounds-expanded/P31E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 32,
+        "file": "grounds-expanded/P32E.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 33,
+        "file": "grounds-expanded/P33E.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "grounds-expanded/P00E.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "disc-terrain-expanded-f",
+    "cat": "platforms",
+    "name": {
+      "en": "Pixel Terrain Expanded — Set F",
+      "zh": "扩展像素地形 — 套装 F",
+      "es": "Terreno pixelado ampliado — Set F"
+    },
+    "by": "Haqzo & MaToRiuKo",
+    "desc": {
+      "en": "34 matched platform models, option F for every member. PokeMMO environment mappings and in-game appearance remain unconfirmed.",
+      "zh": "34 个对应地台模型，每个编号使用选项 F。PokeMMO 环境对应关系和游戏内显示效果尚未确认。",
+      "es": "34 modelos de plataformas asociados, opción F para cada miembro. Correspondencias de entornos y aspecto en PokeMMO sin confirmar."
+    },
+    "writes": [
+      {
+        "path": "a/0/1/1",
+        "member": 0,
+        "file": "grounds-expanded/P00F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 1,
+        "file": "grounds-expanded/P01F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 2,
+        "file": "grounds-expanded/P02F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 3,
+        "file": "grounds-expanded/P03F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 4,
+        "file": "grounds-expanded/P04F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 5,
+        "file": "grounds-expanded/P05F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 6,
+        "file": "grounds-expanded/P06F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 7,
+        "file": "grounds-expanded/P07F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 8,
+        "file": "grounds-expanded/P08F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 9,
+        "file": "grounds-expanded/P09F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 10,
+        "file": "grounds-expanded/P10F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 11,
+        "file": "grounds-expanded/P11F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 12,
+        "file": "grounds-expanded/P12F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 13,
+        "file": "grounds-expanded/P13F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 14,
+        "file": "grounds-expanded/P14F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 15,
+        "file": "grounds-expanded/P15F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 16,
+        "file": "grounds-expanded/P16F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 17,
+        "file": "grounds-expanded/P17F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 18,
+        "file": "grounds-expanded/P18F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 19,
+        "file": "grounds-expanded/P19F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 20,
+        "file": "grounds-expanded/P20F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 21,
+        "file": "grounds-expanded/P21F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 22,
+        "file": "grounds-expanded/P22F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 23,
+        "file": "grounds-expanded/P23F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 24,
+        "file": "grounds-expanded/P24F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 25,
+        "file": "grounds-expanded/P25F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 26,
+        "file": "grounds-expanded/P26F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 27,
+        "file": "grounds-expanded/P27F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 28,
+        "file": "grounds-expanded/P28F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 29,
+        "file": "grounds-expanded/P29F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 30,
+        "file": "grounds-expanded/P30F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 31,
+        "file": "grounds-expanded/P31F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 32,
+        "file": "grounds-expanded/P32F.nsbmd"
+      },
+      {
+        "path": "a/0/1/1",
+        "member": 33,
+        "file": "grounds-expanded/P33F.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "grounds-expanded/P00F.nsbmd",
+      "kind": "object"
+    }
   }
 ]

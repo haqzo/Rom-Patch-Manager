@@ -307,9 +307,9 @@
     {
       "id": "platform-terrain-p00d",
       "name": {
-        "en": "Mossy path · #00D",
-        "zh": "苔藓小路 · #00D",
-        "es": "Sendero musgoso · #00D"
+        "en": "Mixed terrain • low grass and ground patches · #00D",
+        "zh": "混合地面 · 矮草与裸地斑块 · #00D",
+        "es": "Terreno mixto · hierba baja y zonas de tierra · #00D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P00D.nsbmd",
@@ -367,9 +367,9 @@
     {
       "id": "platform-terrain-p01d",
       "name": {
-        "en": "Mossy forest path · #01D",
-        "zh": "苔藓森林小路 · #01D",
-        "es": "Sendero forestal musgoso · #01D"
+        "en": "Mixed terrain • low grass and ground patches · #01D",
+        "zh": "混合地面 · 矮草与裸地斑块 · #01D",
+        "es": "Terreno mixto · hierba baja y zonas de tierra · #01D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P01D.nsbmd",
@@ -427,9 +427,9 @@
     {
       "id": "platform-terrain-p02d",
       "name": {
-        "en": "Mossy forest path · #02D",
-        "zh": "苔藓森林小路 · #02D",
-        "es": "Sendero forestal musgoso · #02D"
+        "en": "Mixed terrain • low grass and ground patches · #02D",
+        "zh": "混合地面 · 矮草与裸地斑块 · #02D",
+        "es": "Terreno mixto · hierba baja y zonas de tierra · #02D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P02D.nsbmd",
@@ -487,9 +487,9 @@
     {
       "id": "platform-terrain-p03d",
       "name": {
-        "en": "Fallen leaves path · #03D",
-        "zh": "落叶小路 · #03D",
-        "es": "Sendero de hojas caídas · #03D"
+        "en": "Mixed terrain • low seasonal cover · #03D",
+        "zh": "混合地面 · 低矮季节植被 · #03D",
+        "es": "Terreno mixto · cobertura estacional baja · #03D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P03D.nsbmd",
@@ -547,9 +547,9 @@
     {
       "id": "platform-terrain-p04d",
       "name": {
-        "en": "Packed winter path · #04D",
-        "zh": "压实冬季小路 · #04D",
-        "es": "Sendero invernal compacto · #04D"
+        "en": "Mixed terrain • low seasonal cover · #04D",
+        "zh": "混合地面 · 低矮季节植被 · #04D",
+        "es": "Terreno mixto · cobertura estacional baja · #04D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P04D.nsbmd",
@@ -667,9 +667,9 @@
     {
       "id": "platform-terrain-p06d",
       "name": {
-        "en": "Cut-stone floor · #06D",
-        "zh": "切石地板 · #06D",
-        "es": "Suelo de piedra tallada · #06D"
+        "en": "Warm honed stone · #06D",
+        "zh": "暖色磨光石 · #06D",
+        "es": "Piedra cálida pulida · #06D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P06D.nsbmd",
@@ -787,9 +787,9 @@
     {
       "id": "platform-terrain-p08d",
       "name": {
-        "en": "Meadow turf · #08D",
-        "zh": "草甸草地 · #08D",
-        "es": "Césped de pradera · #08D"
+        "en": "Mixed terrain • low grass and ground patches · #08D",
+        "zh": "混合地面 · 矮草与裸地斑块 · #08D",
+        "es": "Terreno mixto · hierba baja y zonas de tierra · #08D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P08D.nsbmd",
@@ -832,9 +832,9 @@
     {
       "id": "platform-terrain-p09c",
       "name": {
-        "en": "Forest grass · #09C",
-        "zh": "森林草地 · #09C",
-        "es": "Hierba de bosque · #09C"
+        "en": "Round woodland clearing • low vegetation · #09C",
+        "zh": "圆形林间空地 · 低矮植被 · #09C",
+        "es": "Claro circular de bosque · vegetación baja · #09C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P09C.nsbmd",
@@ -847,9 +847,9 @@
     {
       "id": "platform-terrain-p09d",
       "name": {
-        "en": "Deep forest turf · #09D",
-        "zh": "密林草地 · #09D",
-        "es": "Césped de bosque profundo · #09D"
+        "en": "Mixed terrain • low grass and ground patches · #09D",
+        "zh": "混合地面 · 矮草与裸地斑块 · #09D",
+        "es": "Terreno mixto · hierba baja y zonas de tierra · #09D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P09D.nsbmd",
@@ -892,9 +892,9 @@
     {
       "id": "platform-terrain-p10c",
       "name": {
-        "en": "Forest grass · #10C",
-        "zh": "森林草地 · #10C",
-        "es": "Hierba de bosque · #10C"
+        "en": "Round woodland clearing • low vegetation · #10C",
+        "zh": "圆形林间空地 · 低矮植被 · #10C",
+        "es": "Claro circular de bosque · vegetación baja · #10C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P10C.nsbmd",
@@ -907,9 +907,9 @@
     {
       "id": "platform-terrain-p10d",
       "name": {
-        "en": "Deep forest turf · #10D",
-        "zh": "密林草地 · #10D",
-        "es": "Césped de bosque profundo · #10D"
+        "en": "Mixed terrain • low grass and ground patches · #10D",
+        "zh": "混合地面 · 矮草与裸地斑块 · #10D",
+        "es": "Terreno mixto · hierba baja y zonas de tierra · #10D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P10D.nsbmd",
@@ -952,9 +952,9 @@
     {
       "id": "platform-terrain-p11c",
       "name": {
-        "en": "Autumn forest floor · #11C",
-        "zh": "秋季森林地面 · #11C",
-        "es": "Suelo de bosque otoñal · #11C"
+        "en": "Round woodland clearing • low vegetation · #11C",
+        "zh": "圆形林间空地 · 低矮植被 · #11C",
+        "es": "Claro circular de bosque · vegetación baja · #11C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P11C.nsbmd",
@@ -967,9 +967,9 @@
     {
       "id": "platform-terrain-p11d",
       "name": {
-        "en": "Leafy forest floor · #11D",
-        "zh": "落叶森林地面 · #11D",
-        "es": "Suelo forestal con hojas · #11D"
+        "en": "Mixed terrain • low seasonal cover · #11D",
+        "zh": "混合地面 · 低矮季节植被 · #11D",
+        "es": "Terreno mixto · cobertura estacional baja · #11D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P11D.nsbmd",
@@ -1012,9 +1012,9 @@
     {
       "id": "platform-terrain-p12c",
       "name": {
-        "en": "Snowy forest floor · #12C",
-        "zh": "积雪森林地面 · #12C",
-        "es": "Suelo forestal nevado · #12C"
+        "en": "Round woodland clearing • low vegetation · #12C",
+        "zh": "圆形林间空地 · 低矮植被 · #12C",
+        "es": "Claro circular de bosque · vegetación baja · #12C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P12C.nsbmd",
@@ -1027,9 +1027,9 @@
     {
       "id": "platform-terrain-p12d",
       "name": {
-        "en": "Packed winter grass · #12D",
-        "zh": "压实冬季草地 · #12D",
-        "es": "Hierba invernal compacta · #12D"
+        "en": "Mixed terrain • low seasonal cover · #12D",
+        "zh": "混合地面 · 低矮季节植被 · #12D",
+        "es": "Terreno mixto · cobertura estacional baja · #12D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P12D.nsbmd",
@@ -1252,9 +1252,9 @@
     {
       "id": "platform-terrain-p16c",
       "name": {
-        "en": "Dune edge · #16C",
-        "zh": "沙丘边缘 · #16C",
-        "es": "Borde de duna · #16C"
+        "en": "Wind-worn sand • mixed sediment · #16C",
+        "zh": "风蚀沙地 · 混合沉积物 · #16C",
+        "es": "Arena erosionada por el viento · sedimento mixto · #16C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P16C.nsbmd",
@@ -1312,9 +1312,9 @@
     {
       "id": "platform-terrain-p17c",
       "name": {
-        "en": "Pebbled dune · #17C",
-        "zh": "卵石沙丘 · #17C",
-        "es": "Duna con guijarros · #17C"
+        "en": "Wind-worn sand • mixed sediment · #17C",
+        "zh": "风蚀沙地 · 混合沉积物 · #17C",
+        "es": "Arena erosionada por el viento · sedimento mixto · #17C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P17C.nsbmd",
@@ -1432,9 +1432,9 @@
     {
       "id": "platform-terrain-p19c",
       "name": {
-        "en": "Packed snow · #19C",
-        "zh": "压实积雪 · #19C",
-        "es": "Nieve compacta · #19C"
+        "en": "Wind-swept snow • scattered frost patches · #19C",
+        "zh": "风吹雪地 · 散落霜斑 · #19C",
+        "es": "Nieve barrida por el viento · zonas de escarcha · #19C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P19C.nsbmd",
@@ -1507,9 +1507,9 @@
     {
       "id": "platform-terrain-p20d",
       "name": {
-        "en": "Cut-stone floor · #20D",
-        "zh": "切石地板 · #20D",
-        "es": "Suelo de piedra tallada · #20D"
+        "en": "Smoky honed stone · #20D",
+        "zh": "烟灰色磨光石 · #20D",
+        "es": "Piedra ahumada pulida · #20D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P20D.nsbmd",
@@ -1687,9 +1687,9 @@
     {
       "id": "platform-terrain-p23d",
       "name": {
-        "en": "Arena ring floor · #23D",
-        "zh": "竞技场环形地板 · #23D",
-        "es": "Suelo de arena circular · #23D"
+        "en": "Deep red satin arena · #23D",
+        "zh": "深红缎面竞技场 · #23D",
+        "es": "Arena roja oscura satinada · #23D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P23D.nsbmd",
@@ -1747,9 +1747,9 @@
     {
       "id": "platform-terrain-p24d",
       "name": {
-        "en": "Wide plank floor · #24D",
-        "zh": "宽木板地板 · #24D",
-        "es": "Suelo de tablones anchos · #24D"
+        "en": "Warm ivory satin floor · #24D",
+        "zh": "暖象牙色缎面地板 · #24D",
+        "es": "Suelo marfil cálido satinado · #24D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P24D.nsbmd",
@@ -1807,9 +1807,9 @@
     {
       "id": "platform-terrain-p25d",
       "name": {
-        "en": "Fine line arena · #25D",
-        "zh": "细线竞技场 · #25D",
-        "es": "Arena de líneas finas · #25D"
+        "en": "Steel-blue arena finish · #25D",
+        "zh": "钢蓝色竞技场饰面 · #25D",
+        "es": "Acabado de arena azul acero · #25D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P25D.nsbmd",
@@ -1867,9 +1867,9 @@
     {
       "id": "platform-terrain-p26d",
       "name": {
-        "en": "Fine line arena · #26D",
-        "zh": "细线竞技场 · #26D",
-        "es": "Arena de líneas finas · #26D"
+        "en": "Teal-blue arena finish · #26D",
+        "zh": "蓝绿色竞技场饰面 · #26D",
+        "es": "Acabado de arena azul verdoso · #26D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P26D.nsbmd",
@@ -1912,9 +1912,9 @@
     {
       "id": "platform-terrain-p27c",
       "name": {
-        "en": "Dry scrub path · #27C",
-        "zh": "干燥灌丛小路 · #27C",
-        "es": "Sendero seco con matorral · #27C"
+        "en": "Wind-worn sand • mixed sediment · #27C",
+        "zh": "风蚀沙地 · 混合沉积物 · #27C",
+        "es": "Arena erosionada por el viento · sedimento mixto · #27C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P27C.nsbmd",
@@ -1972,9 +1972,9 @@
     {
       "id": "platform-terrain-p28c",
       "name": {
-        "en": "Forest edge grass · #28C",
-        "zh": "林缘草地 · #28C",
-        "es": "Hierba de borde de bosque · #28C"
+        "en": "Round woodland clearing • low vegetation · #28C",
+        "zh": "圆形林间空地 · 低矮植被 · #28C",
+        "es": "Claro circular de bosque · vegetación baja · #28C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P28C.nsbmd",
@@ -1987,9 +1987,9 @@
     {
       "id": "platform-terrain-p28d",
       "name": {
-        "en": "Deep forest turf · #28D",
-        "zh": "密林草地 · #28D",
-        "es": "Césped de bosque profundo · #28D"
+        "en": "Mixed terrain • low grass and ground patches · #28D",
+        "zh": "混合地面 · 矮草与裸地斑块 · #28D",
+        "es": "Terreno mixto · hierba baja y zonas de tierra · #28D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P28D.nsbmd",
@@ -2032,9 +2032,9 @@
     {
       "id": "platform-terrain-p29c",
       "name": {
-        "en": "Forest edge grass · #29C",
-        "zh": "林缘草地 · #29C",
-        "es": "Hierba de borde de bosque · #29C"
+        "en": "Round woodland clearing • low vegetation · #29C",
+        "zh": "圆形林间空地 · 低矮植被 · #29C",
+        "es": "Claro circular de bosque · vegetación baja · #29C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P29C.nsbmd",
@@ -2047,9 +2047,9 @@
     {
       "id": "platform-terrain-p29d",
       "name": {
-        "en": "Deep forest turf · #29D",
-        "zh": "密林草地 · #29D",
-        "es": "Césped de bosque profundo · #29D"
+        "en": "Mixed terrain • low grass and ground patches · #29D",
+        "zh": "混合地面 · 矮草与裸地斑块 · #29D",
+        "es": "Terreno mixto · hierba baja y zonas de tierra · #29D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P29D.nsbmd",
@@ -2092,9 +2092,9 @@
     {
       "id": "platform-terrain-p30c",
       "name": {
-        "en": "Autumn forest floor · #30C",
-        "zh": "秋季森林地面 · #30C",
-        "es": "Suelo de bosque otoñal · #30C"
+        "en": "Round woodland clearing • low vegetation · #30C",
+        "zh": "圆形林间空地 · 低矮植被 · #30C",
+        "es": "Claro circular de bosque · vegetación baja · #30C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P30C.nsbmd",
@@ -2107,9 +2107,9 @@
     {
       "id": "platform-terrain-p30d",
       "name": {
-        "en": "Leafy autumn forest · #30D",
-        "zh": "秋季落叶森林 · #30D",
-        "es": "Bosque otoñal frondoso · #30D"
+        "en": "Mixed terrain • low seasonal cover · #30D",
+        "zh": "混合地面 · 低矮季节植被 · #30D",
+        "es": "Terreno mixto · cobertura estacional baja · #30D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P30D.nsbmd",
@@ -2152,9 +2152,9 @@
     {
       "id": "platform-terrain-p31c",
       "name": {
-        "en": "Snowy forest floor · #31C",
-        "zh": "积雪森林地面 · #31C",
-        "es": "Suelo forestal nevado · #31C"
+        "en": "Round woodland clearing • low vegetation · #31C",
+        "zh": "圆形林间空地 · 低矮植被 · #31C",
+        "es": "Claro circular de bosque · vegetación baja · #31C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P31C.nsbmd",
@@ -2167,9 +2167,9 @@
     {
       "id": "platform-terrain-p31d",
       "name": {
-        "en": "Frost-brush grass · #31D",
-        "zh": "霜覆草丛 · #31D",
-        "es": "Hierba escarchada · #31D"
+        "en": "Mixed terrain • low seasonal cover · #31D",
+        "zh": "混合地面 · 低矮季节植被 · #31D",
+        "es": "Terreno mixto · cobertura estacional baja · #31D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P31D.nsbmd",
@@ -2212,9 +2212,9 @@
     {
       "id": "platform-terrain-p32c",
       "name": {
-        "en": "Deep forest turf · #32C",
-        "zh": "密林草地 · #32C",
-        "es": "Césped de bosque profundo · #32C"
+        "en": "Round woodland clearing • low vegetation · #32C",
+        "zh": "圆形林间空地 · 低矮植被 · #32C",
+        "es": "Claro circular de bosque · vegetación baja · #32C"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P32C.nsbmd",
@@ -2227,9 +2227,9 @@
     {
       "id": "platform-terrain-p32d",
       "name": {
-        "en": "Mossy forest floor · #32D",
-        "zh": "苔藓森林地面 · #32D",
-        "es": "Suelo forestal musgoso · #32D"
+        "en": "Mixed terrain • low grass and ground patches · #32D",
+        "zh": "混合地面 · 矮草与裸地斑块 · #32D",
+        "es": "Terreno mixto · hierba baja y zonas de tierra · #32D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P32D.nsbmd",
@@ -2287,9 +2287,9 @@
     {
       "id": "platform-terrain-p33d",
       "name": {
-        "en": "Cut-stone arena · #33D",
-        "zh": "切石竞技场 · #33D",
-        "es": "Arena de piedra tallada · #33D"
+        "en": "Smoky silver arena finish · #33D",
+        "zh": "烟银色竞技场饰面 · #33D",
+        "es": "Acabado de arena plateado ahumado · #33D"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P33D.nsbmd",
@@ -2297,6 +2297,1161 @@
         "en": "Pixel Terrain Expanded • Suggested stock member #33, option D. PokeMMO mapping and in-game appearance unconfirmed.",
         "zh": "扩展像素地形 • 建议原版编号 #33，选项 D。尚未在 PokeMMO 中确认对应关系及显示效果。",
         "es": "Terreno pixelado ampliado • Miembro original sugerido #33, opción D. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p00e",
+      "name": {
+        "en": "Short grass • scattered pebbles · #00E",
+        "zh": "矮草 · 散落小石 · #00E",
+        "es": "Hierba corta · guijarros dispersos · #00E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P00E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #00, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #00，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #00, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p00f",
+      "name": {
+        "en": "Natural path • edge stones · #00F",
+        "zh": "自然小路 · 边缘石块 · #00F",
+        "es": "Sendero natural · piedras en el borde · #00F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P00F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #00, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #00，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #00, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p01e",
+      "name": {
+        "en": "Grass • scattered small pebbles · #01E",
+        "zh": "草地 · 散落小石 · #01E",
+        "es": "Hierba · guijarros pequeños dispersos · #01E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P01E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #01, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #01，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #01, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p01f",
+      "name": {
+        "en": "Woodland • varied mossy edge stones · #01F",
+        "zh": "林地 · 多样苔藓边缘石块 · #01F",
+        "es": "Bosque · piedras variadas con musgo en el borde · #01F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P01F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #01, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #01，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #01, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p02e",
+      "name": {
+        "en": "Grass • scattered small pebbles · #02E",
+        "zh": "草地 · 散落小石 · #02E",
+        "es": "Hierba · guijarros pequeños dispersos · #02E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P02E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #02, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #02，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #02, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p02f",
+      "name": {
+        "en": "Woodland • varied mossy edge stones · #02F",
+        "zh": "林地 · 多样苔藓边缘石块 · #02F",
+        "es": "Bosque · piedras variadas con musgo en el borde · #02F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P02F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #02, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #02，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #02, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p03e",
+      "name": {
+        "en": "Autumn • leaf-edge pebbles · #03E",
+        "zh": "秋季 · 落叶边缘小石 · #03E",
+        "es": "Otoño · guijarros entre hojas · #03E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P03E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #03, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #03，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #03, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p03f",
+      "name": {
+        "en": "Autumn clearing • leaf-edge stones · #03F",
+        "zh": "秋季空地 · 落叶边缘石块 · #03F",
+        "es": "Claro otoñal · piedras entre hojas · #03F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P03F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #03, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #03，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #03, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p04e",
+      "name": {
+        "en": "Snow • buried pebbles · #04E",
+        "zh": "雪地 · 半埋小石 · #04E",
+        "es": "Nieve · guijarros semienterrados · #04E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P04E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #04, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #04，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p04f",
+      "name": {
+        "en": "Natural snow • frost-covered stones · #04F",
+        "zh": "自然雪地 · 覆霜石块 · #04F",
+        "es": "Nieve natural · piedras escarchadas · #04F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P04F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #04, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #04，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p05e",
+      "name": {
+        "en": "Cave • scattered angular pebbles · #05E",
+        "zh": "洞穴 · 散落棱角小石 · #05E",
+        "es": "Cueva · guijarros angulares dispersos · #05E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P05E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #05, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #05，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #05, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p05f",
+      "name": {
+        "en": "Mossy cave • mixed stone clusters · #05F",
+        "zh": "苔藓洞穴 · 多样石簇 · #05F",
+        "es": "Cueva musgosa · grupos de piedras variadas · #05F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P05F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #05, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #05，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #05, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p06e",
+      "name": {
+        "en": "Limestone • honed satin grain · #06E",
+        "zh": "石灰岩 · 缎面细纹 · #06E",
+        "es": "Caliza · grano satinado · #06E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P06E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #06, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #06，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #06, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p06f",
+      "name": {
+        "en": "Limestone • subtle inset inlay · #06F",
+        "zh": "石灰岩 · 细致嵌饰 · #06F",
+        "es": "Caliza · incrustación discreta · #06F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P06F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #06, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #06，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #06, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p07e",
+      "name": {
+        "en": "Clear cave water • gentle ripples · #07E",
+        "zh": "清澈洞穴水 · 柔和波纹 · #07E",
+        "es": "Agua clara de cueva · ondas suaves · #07E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P07E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #07, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #07，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #07, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p07f",
+      "name": {
+        "en": "Clear cave water • natural reflections · #07F",
+        "zh": "清澈洞穴水 · 自然倒影 · #07F",
+        "es": "Agua clara de cueva · reflejos naturales · #07F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P07F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #07, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #07，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #07, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p08e",
+      "name": {
+        "en": "Mint turf • small scattered stones · #08E",
+        "zh": "薄荷色草地 · 散落小石 · #08E",
+        "es": "Césped verde menta · piedras pequeñas dispersas · #08E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P08E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #08, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #08，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #08, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p08f",
+      "name": {
+        "en": "Woodland • varied mossy edge stones · #08F",
+        "zh": "林地 · 多样苔藓边缘石块 · #08F",
+        "es": "Bosque · piedras variadas con musgo en el borde · #08F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P08F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #08, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #08，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #08, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p09e",
+      "name": {
+        "en": "Grass • scattered small pebbles · #09E",
+        "zh": "草地 · 散落小石 · #09E",
+        "es": "Hierba · guijarros pequeños dispersos · #09E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P09E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #09, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #09，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #09, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p09f",
+      "name": {
+        "en": "Dense woodland • natural clearing · #09F",
+        "zh": "茂密林地 · 自然空地 · #09F",
+        "es": "Bosque denso · claro natural · #09F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P09F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #09, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #09，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #09, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p09g",
+      "name": {
+        "en": "Dense woodland • continuous moss floor · #09G",
+        "zh": "茂密林地 · 连续苔藓地面 · #09G",
+        "es": "Bosque denso · suelo continuo de musgo · #09G"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P09G.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #09, option G. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #09，选项 G。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #09, opción G. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p10e",
+      "name": {
+        "en": "Grass • scattered small pebbles · #10E",
+        "zh": "草地 · 散落小石 · #10E",
+        "es": "Hierba · guijarros pequeños dispersos · #10E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P10E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #10, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #10，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #10, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p10f",
+      "name": {
+        "en": "Dense woodland • natural clearing · #10F",
+        "zh": "茂密林地 · 自然空地 · #10F",
+        "es": "Bosque denso · claro natural · #10F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P10F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #10, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #10，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #10, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p10g",
+      "name": {
+        "en": "Dense woodland • continuous moss floor · #10G",
+        "zh": "茂密林地 · 连续苔藓地面 · #10G",
+        "es": "Bosque denso · suelo continuo de musgo · #10G"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P10G.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #10, option G. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #10，选项 G。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #10, opción G. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p11e",
+      "name": {
+        "en": "Autumn • leaf-edge pebbles · #11E",
+        "zh": "秋季 · 落叶边缘小石 · #11E",
+        "es": "Otoño · guijarros entre hojas · #11E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P11E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #11, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #11，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #11, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p11f",
+      "name": {
+        "en": "Autumn woodland • natural clearing · #11F",
+        "zh": "秋季林地 · 自然空地 · #11F",
+        "es": "Bosque otoñal · claro natural · #11F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P11F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #11, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #11，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #11, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p11g",
+      "name": {
+        "en": "Autumn woodland • continuous leaf floor · #11G",
+        "zh": "秋季林地 · 连续落叶地面 · #11G",
+        "es": "Bosque otoñal · suelo de hojas continuo · #11G"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P11G.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #11, option G. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #11，选项 G。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #11, opción G. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p12e",
+      "name": {
+        "en": "Snow • buried pebbles · #12E",
+        "zh": "雪地 · 半埋小石 · #12E",
+        "es": "Nieve · guijarros semienterrados · #12E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P12E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #12, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #12，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #12, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p12f",
+      "name": {
+        "en": "Snowy woodland • natural clearing · #12F",
+        "zh": "雪林 · 自然空地 · #12F",
+        "es": "Bosque nevado · claro natural · #12F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P12F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #12, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #12，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #12, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p12g",
+      "name": {
+        "en": "Snowy woodland • continuous frost floor · #12G",
+        "zh": "雪林 · 连续霜冻地面 · #12G",
+        "es": "Bosque nevado · suelo escarchado continuo · #12G"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P12G.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #12, option G. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #12，选项 G。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #12, opción G. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p13e",
+      "name": {
+        "en": "Earth • scattered small pebbles · #13E",
+        "zh": "泥土 · 散落小石 · #13E",
+        "es": "Tierra · guijarros pequeños dispersos · #13E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P13E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #13, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #13，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #13, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p13f",
+      "name": {
+        "en": "Worn earth • varied edge stones · #13F",
+        "zh": "磨损泥土 · 多样边缘石块 · #13F",
+        "es": "Tierra desgastada · piedras variadas en el borde · #13F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P13F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #13, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #13，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #13, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p14e",
+      "name": {
+        "en": "Calm blue water • clean ripples · #14E",
+        "zh": "平静蓝水 · 清晰波纹 · #14E",
+        "es": "Agua azul tranquila · ondas suaves · #14E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P14E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #14, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #14，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #14, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p14f",
+      "name": {
+        "en": "Marsh • clearer blue water · #14F",
+        "zh": "沼泽 · 清澈蓝水 · #14F",
+        "es": "Marisma · agua azul más clara · #14F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P14F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #14, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #14，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #14, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p15e",
+      "name": {
+        "en": "Clear deep water • gentle ripples · #15E",
+        "zh": "清澈深水 · 柔和波纹 · #15E",
+        "es": "Agua profunda clara · ondas suaves · #15E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P15E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #15, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #15，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #15, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p15f",
+      "name": {
+        "en": "Deep pool • clearer surface · #15F",
+        "zh": "深水池 · 清澈水面 · #15F",
+        "es": "Poza profunda · superficie más clara · #15F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P15F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #15, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #15，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #15, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p16e",
+      "name": {
+        "en": "Sand • small wind-worn pebbles · #16E",
+        "zh": "沙地 · 风磨小石 · #16E",
+        "es": "Arena · guijarros erosionados por el viento · #16E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P16E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #16, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #16，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #16, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p16f",
+      "name": {
+        "en": "Natural sand • varied edge stones · #16F",
+        "zh": "自然沙地 · 多样边缘石块 · #16F",
+        "es": "Arena natural · piedras variadas en el borde · #16F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P16F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #16, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #16，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #16, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p17e",
+      "name": {
+        "en": "Sand • small wind-worn pebbles · #17E",
+        "zh": "沙地 · 风磨小石 · #17E",
+        "es": "Arena · guijarros erosionados por el viento · #17E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P17E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #17, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #17，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #17, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p17f",
+      "name": {
+        "en": "Natural sand • varied edge stones · #17F",
+        "zh": "自然沙地 · 多样边缘石块 · #17F",
+        "es": "Arena natural · piedras variadas en el borde · #17F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P17F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #17, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #17，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #17, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p18e",
+      "name": {
+        "en": "Clear shallow water • gentle ripples · #18E",
+        "zh": "清澈浅水 · 柔和波纹 · #18E",
+        "es": "Agua somera clara · ondas suaves · #18E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P18E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #18, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #18，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #18, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p18f",
+      "name": {
+        "en": "Reedy shallows • clearer turquoise · #18F",
+        "zh": "芦苇浅滩 · 清澈碧水 · #18F",
+        "es": "Bajíos con juncos · agua turquesa más clara · #18F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P18F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #18, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #18，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #18, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p19e",
+      "name": {
+        "en": "Snow • buried pebbles · #19E",
+        "zh": "雪地 · 半埋小石 · #19E",
+        "es": "Nieve · guijarros semienterrados · #19E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P19E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #19, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #19，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #19, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p19f",
+      "name": {
+        "en": "Natural snow • frost-covered stones · #19F",
+        "zh": "自然雪地 · 覆霜石块 · #19F",
+        "es": "Nieve natural · piedras escarchadas · #19F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P19F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #19, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #19，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #19, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p20e",
+      "name": {
+        "en": "Slate • honed satin grain · #20E",
+        "zh": "板岩 · 缎面细纹 · #20E",
+        "es": "Pizarra · grano satinado · #20E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P20E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #20, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #20，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #20, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p20f",
+      "name": {
+        "en": "Slate • subtle inset inlay · #20F",
+        "zh": "板岩 · 细致嵌饰 · #20F",
+        "es": "Pizarra · incrustación discreta · #20F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P20F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #20, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #20，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #20, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p21e",
+      "name": {
+        "en": "Cave • scattered angular pebbles · #21E",
+        "zh": "洞穴 · 散落棱角小石 · #21E",
+        "es": "Cueva · guijarros angulares dispersos · #21E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P21E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #21, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #21，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #21, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p21f",
+      "name": {
+        "en": "Mossy cave • mixed stone clusters · #21F",
+        "zh": "苔藓洞穴 · 多样石簇 · #21F",
+        "es": "Cueva musgosa · grupos de piedras variadas · #21F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P21F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #21, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #21，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #21, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p22e",
+      "name": {
+        "en": "Clear ice • crystalline sheen · #22E",
+        "zh": "透明冰面 · 晶莹光泽 · #22E",
+        "es": "Hielo claro · brillo cristalino · #22E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P22E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #22, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #22，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #22, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p22f",
+      "name": {
+        "en": "Fractured ice • frosted edges · #22F",
+        "zh": "碎裂冰面 · 霜冻边缘 · #22F",
+        "es": "Hielo agrietado · bordes escarchados · #22F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P22F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #22, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #22，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #22, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p23e",
+      "name": {
+        "en": "Red court • honed satin grain · #23E",
+        "zh": "红色场地 · 缎面细纹 · #23E",
+        "es": "Cancha roja · grano satinado · #23E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P23E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #23, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #23，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #23, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p23f",
+      "name": {
+        "en": "Red court • subtle inset inlay · #23F",
+        "zh": "红色场地 · 细致嵌饰 · #23F",
+        "es": "Cancha roja · incrustación discreta · #23F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P23F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #23, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #23，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #23, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p24e",
+      "name": {
+        "en": "Cream floor • honed satin grain · #24E",
+        "zh": "奶油色地面 · 缎面细纹 · #24E",
+        "es": "Suelo crema · grano satinado · #24E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P24E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #24, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #24，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #24, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p24f",
+      "name": {
+        "en": "Cream floor • subtle inset inlay · #24F",
+        "zh": "奶油色地面 · 细致嵌饰 · #24F",
+        "es": "Suelo crema · incrustación discreta · #24F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P24F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #24, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #24，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #24, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p25e",
+      "name": {
+        "en": "Navy arena • honed satin grain · #25E",
+        "zh": "深蓝竞技场 · 缎面细纹 · #25E",
+        "es": "Arena azul marino · grano satinado · #25E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P25E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #25, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #25，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #25, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p25f",
+      "name": {
+        "en": "Navy arena • subtle inset inlay · #25F",
+        "zh": "深蓝竞技场 · 细致嵌饰 · #25F",
+        "es": "Arena azul marino · incrustación discreta · #25F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P25F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #25, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #25，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #25, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p26e",
+      "name": {
+        "en": "Navy arena • honed satin grain · #26E",
+        "zh": "深蓝竞技场 · 缎面细纹 · #26E",
+        "es": "Arena azul marino · grano satinado · #26E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P26E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #26, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #26，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #26, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p26f",
+      "name": {
+        "en": "Navy arena • subtle inset inlay · #26F",
+        "zh": "深蓝竞技场 · 细致嵌饰 · #26F",
+        "es": "Arena azul marino · incrustación discreta · #26F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P26F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #26, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #26，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #26, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p27e",
+      "name": {
+        "en": "Earth • scattered small pebbles · #27E",
+        "zh": "泥土 · 散落小石 · #27E",
+        "es": "Tierra · guijarros pequeños dispersos · #27E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P27E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #27, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #27，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #27, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p27f",
+      "name": {
+        "en": "Worn earth • varied edge stones · #27F",
+        "zh": "磨损泥土 · 多样边缘石块 · #27F",
+        "es": "Tierra desgastada · piedras variadas en el borde · #27F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P27F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #27, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #27，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #27, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p28e",
+      "name": {
+        "en": "Grass • scattered small pebbles · #28E",
+        "zh": "草地 · 散落小石 · #28E",
+        "es": "Hierba · guijarros pequeños dispersos · #28E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P28E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #28, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #28，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #28, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p28f",
+      "name": {
+        "en": "Dense woodland • natural clearing · #28F",
+        "zh": "茂密林地 · 自然空地 · #28F",
+        "es": "Bosque denso · claro natural · #28F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P28F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #28, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #28，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #28, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p28g",
+      "name": {
+        "en": "Dense woodland • continuous moss floor · #28G",
+        "zh": "茂密林地 · 连续苔藓地面 · #28G",
+        "es": "Bosque denso · suelo continuo de musgo · #28G"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P28G.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #28, option G. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #28，选项 G。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #28, opción G. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p29e",
+      "name": {
+        "en": "Grass • scattered small pebbles · #29E",
+        "zh": "草地 · 散落小石 · #29E",
+        "es": "Hierba · guijarros pequeños dispersos · #29E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P29E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #29, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #29，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #29, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p29f",
+      "name": {
+        "en": "Dense woodland • natural clearing · #29F",
+        "zh": "茂密林地 · 自然空地 · #29F",
+        "es": "Bosque denso · claro natural · #29F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P29F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #29, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #29，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #29, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p29g",
+      "name": {
+        "en": "Dense woodland • continuous moss floor · #29G",
+        "zh": "茂密林地 · 连续苔藓地面 · #29G",
+        "es": "Bosque denso · suelo continuo de musgo · #29G"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P29G.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #29, option G. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #29，选项 G。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #29, opción G. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p30e",
+      "name": {
+        "en": "Autumn • leaf-edge pebbles · #30E",
+        "zh": "秋季 · 落叶边缘小石 · #30E",
+        "es": "Otoño · guijarros entre hojas · #30E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P30E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #30, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #30，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #30, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p30f",
+      "name": {
+        "en": "Autumn woodland • natural clearing · #30F",
+        "zh": "秋季林地 · 自然空地 · #30F",
+        "es": "Bosque otoñal · claro natural · #30F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P30F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #30, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #30，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #30, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p30g",
+      "name": {
+        "en": "Autumn woodland • continuous leaf floor · #30G",
+        "zh": "秋季林地 · 连续落叶地面 · #30G",
+        "es": "Bosque otoñal · suelo de hojas continuo · #30G"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P30G.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #30, option G. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #30，选项 G。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #30, opción G. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p31e",
+      "name": {
+        "en": "Snow • buried pebbles · #31E",
+        "zh": "雪地 · 半埋小石 · #31E",
+        "es": "Nieve · guijarros semienterrados · #31E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P31E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #31, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #31，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #31, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p31f",
+      "name": {
+        "en": "Snowy woodland • natural clearing · #31F",
+        "zh": "雪林 · 自然空地 · #31F",
+        "es": "Bosque nevado · claro natural · #31F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P31F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #31, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #31，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #31, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p31g",
+      "name": {
+        "en": "Snowy woodland • continuous frost floor · #31G",
+        "zh": "雪林 · 连续霜冻地面 · #31G",
+        "es": "Bosque nevado · suelo escarchado continuo · #31G"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P31G.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #31, option G. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #31，选项 G。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #31, opción G. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p32e",
+      "name": {
+        "en": "Grass • scattered small pebbles · #32E",
+        "zh": "草地 · 散落小石 · #32E",
+        "es": "Hierba · guijarros pequeños dispersos · #32E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P32E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #32, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #32，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #32, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p32f",
+      "name": {
+        "en": "Dense woodland • natural clearing · #32F",
+        "zh": "茂密林地 · 自然空地 · #32F",
+        "es": "Bosque denso · claro natural · #32F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P32F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #32, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #32，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #32, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p32g",
+      "name": {
+        "en": "Dense woodland • continuous moss floor · #32G",
+        "zh": "茂密林地 · 连续苔藓地面 · #32G",
+        "es": "Bosque denso · suelo continuo de musgo · #32G"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P32G.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #32, option G. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #32，选项 G。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #32, opción G. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p33e",
+      "name": {
+        "en": "Grey arena • honed satin grain · #33E",
+        "zh": "灰色竞技场 · 缎面细纹 · #33E",
+        "es": "Arena gris · grano satinado · #33E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P33E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #33, option E. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #33，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #33, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-terrain-p33f",
+      "name": {
+        "en": "Grey arena • subtle inset inlay · #33F",
+        "zh": "灰色竞技场 · 细致嵌饰 · #33F",
+        "es": "Arena gris · incrustación discreta · #33F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-expanded/P33F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Suggested stock member #33, option F. PokeMMO mapping and in-game appearance unconfirmed.",
+        "zh": "扩展像素地形 • 建议原版编号 #33，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
+        "es": "Terreno pixelado ampliado • Miembro original sugerido #33, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
       }
     }
   ]
