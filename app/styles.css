@@ -353,3 +353,7 @@ button.danger:hover { background: rgba(255, 90, 90, .12); }
 @media (hover: none) {
   [data-platform-slot] .peek, [data-platform-model] .peek { opacity: 1; }
 }
+
+/* Compact platform family picker; native menu follows dark theme. */
+#bpFamily { color-scheme: dark; background: var(--raised); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 10px; max-width: 100%; }
+#bpFamily option { background: var(--raised); color: var(--text); }
