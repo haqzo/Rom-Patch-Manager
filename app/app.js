@@ -272,6 +272,7 @@ function renderTabs() {
 
 function renderPanel() {
   platformPhotoObserver?.disconnect();
+  backgroundPhotoObserver?.disconnect();
   renderTabs();
   const head = $('catHead'), body = $('panel');
   body.scrollTop = 0;
@@ -413,6 +414,7 @@ function renderBattle(body) {
   }
   for (const el of body.querySelectorAll('[data-set]')) el.onclick = () => applySet(el.dataset.set);
   wireBgt();
+  loadVisibleBackgroundPictures(body);
   for (const c of body.querySelectorAll('.card')) {
     c.onclick = (e) => { if (e.target.closest('.peek')) return; assignScene(c.dataset.id); };
     c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
@@ -446,6 +448,7 @@ function sceneCard(s) {
   return battleLibraryCard({
     attrs: `data-id="${esc(s.id)}" data-f="${esc(filterKey(s))}" data-by="${esc(s.by)}" role="button" tabindex="0"`,
     selected: !!used, thumbnail: thumbHtml(s.id, 'mountain'),
+    thumbnailAttrs: !S.lib.thumbs?.includes(s.id) && !S.dev?.thumbUrl(s.id) && s.id !== 'bg-transparent' ? `data-background-photo="${esc(s.id)}"` : '',
     badge: `<span class="motion-tag ${animated ? 'anim' : 'static'}">${icon(animated ? 'spark' : 'box')}${esc(t(animated ? 'badgeAnim' : 'badgeStatic'))}</span>`,
     flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${s.archived ? '<span class="pill">Archived</span>' : ''}`,
     preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
@@ -676,14 +679,15 @@ function updatePlatformPanel(control) {
   return refreshChanges();
 }
 
-let platformPhotoObserver, platformPhotoViewer;
+let platformPhotoObserver, platformPhotoViewer, backgroundPhotoObserver;
 const platformPhotos = new WeakMap();
+const backgroundPhotos = new Map();
 
-function platformPhoto(bytes) {
-  if (platformPhotos.has(bytes)) return platformPhotos.get(bytes);
-  const loaded = loadModel(bytes);
+function platformPhoto(bytes, kind = 'object', anim = null) {
+  if (kind === 'object' && platformPhotos.has(bytes)) return platformPhotos.get(bytes);
+  const loaded = loadModel(bytes, anim);
   if (!loaded.model.polygons.some(p => p.triangles)) {
-    platformPhotos.set(bytes, null);
+    if (kind === 'object') platformPhotos.set(bytes, null);
     return null;
   }
   if (!platformPhotoViewer) {
@@ -694,9 +698,9 @@ function platformPhoto(bytes) {
     catch (e) { canvas.remove(); throw e; }
   }
   const { canvas, viewer } = platformPhotoViewer;
-  viewer.show(loaded, 'object');
+  viewer.show(loaded, kind);
   const url = canvas.toDataURL('image/jpeg', 0.8);
-  platformPhotos.set(bytes, url);
+  if (kind === 'object') platformPhotos.set(bytes, url);
   return url;
 }
 
@@ -727,6 +731,45 @@ function loadVisiblePlatformPictures(body) {
     }
   }, { root: body });
   for (const picture of body.querySelectorAll('[data-platform-photo]')) platformPhotoObserver.observe(picture);
+}
+
+// Missing background thumbnails are rendered from the actual library model on demand.
+// Existing artwork, controls, assignments and scene layout are unchanged.
+function loadVisibleBackgroundPictures(body) {
+  const populate = async picture => {
+    const scene = sceneById(picture.dataset.backgroundPhoto);
+    if (!scene || !picture.isConnected) return;
+    try {
+      const key = scene.model + ':' + (scene.anim || '');
+      let pending = backgroundPhotos.get(key);
+      if (!pending) {
+        pending = (async () => {
+          const model = await loadFile(scene.model);
+          const anim = scene.anim ? await loadFile(scene.anim) : null;
+          return platformPhoto(model, 'scene', anim);
+        })();
+        backgroundPhotos.set(key, pending);
+        pending.catch(() => backgroundPhotos.delete(key));
+      }
+      const url = await pending;
+      if (!url || !picture.isConnected) return;
+      const image = document.createElement('img');
+      image.alt = '';
+      image.src = url;
+      // Preserve the animated/static badge, selection flag and preview button.
+      const placeholder = picture.querySelector('.glyph');
+      if (placeholder) placeholder.replaceWith(image);
+      else if (!picture.querySelector('img')) picture.prepend(image);
+    } catch { /* Leave the explicit preview button available on render failure. */ }
+  };
+  backgroundPhotoObserver = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      void populate(entry.target);
+    }
+  }, { root: body });
+  for (const picture of body.querySelectorAll('[data-background-photo]')) backgroundPhotoObserver.observe(picture);
 }
 
 async function choosePlatformDonor() {
