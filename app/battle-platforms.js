@@ -3,6 +3,34 @@ import { t, L, authorName } from './i18n.js';
 import { bytesEqual } from './core/rom.js';
 import { GROUPS, MEMBERS, SLOT, modelFile, platformAssignments } from './core/platforms.js';
 
+// Display taxonomy only: the original GROUPS and slot IDs remain the patching authority.
+// These are stock-inspired design families, not verified PokeMMO location labels.
+export const PLATFORM_FAMILIES = [
+  { id: 'seasonal-path', members: [1,2,3,4], name: {en:'Seasonal paths · #01–04',zh:'季节小径 · #01–04',es:'Senderos estacionales · #01–04'} },
+  { id: 'seasonal-turf', members: [9,10,11,12], name: {en:'Seasonal terrain · #09–12',zh:'季节地形 · #09–12',es:'Terreno estacional · #09–12'} },
+  { id: 'seasonal-grass', members: [28,29,30,31], name: {en:'Seasonal grass · #28–31',zh:'季节草地 · #28–31',es:'Hierba estacional · #28–31'} },
+  { id: 'grass', members: [32], name: {en:'Standard grass · #32',zh:'普通草地 · #32',es:'Hierba estándar · #32'} },
+  { id: 'mixed', members: [0,8,13], name: {en:'Paths & mixed terrain',zh:'小径与混合地形',es:'Senderos y terreno mixto'} },
+  { id: 'rock', members: [5,7], name: {en:'Rock & cave styles',zh:'岩石与洞穴风格',es:'Estilos de roca y cueva'} },
+  { id: 'water', members: [14,15,18], name: {en:'Water & shoreline',zh:'水域与水岸',es:'Agua y orilla'} },
+  { id: 'sand', members: [16,17], name: {en:'Sand',zh:'沙地',es:'Arena'} },
+  { id: 'ice', members: [19], name: {en:'Ice & snow',zh:'冰雪',es:'Hielo y nieve'} },
+  { id: 'floor', members: [6,20,33], name: {en:'Floors & general arenas',zh:'地板与通用竞技场',es:'Suelos y arenas generales'} },
+  { id: 'elite', members: [21,22,23,24], name: {en:'Elite Four styles',zh:'四天王风格',es:'Estilos del Alto Mando'} },
+  { id: 'finale', members: [25,26,27], name: {en:'Finale & Champion styles',zh:'决战与冠军风格',es:'Estilos de final y campeón'} },
+];
+const legacyFamilies = {'autumn-grass':'seasonal-grass','cave-pool':'rock','dirt-path':'mixed','forest':'grass','green-grass':'grass','ice':'ice','light-path':'mixed','pale-grass':'grass','paved':'floor','river':'water','rocks-brown':'rock','rocks-grey':'rock','snow':'ice','snowy-grass':'seasonal-grass','wood':'floor'};
+export function platformModelFamily(m) {
+  const match = /^platform-terrain-p(\d{2})[a-z]+$/i.exec(m.id);
+  if (match) return PLATFORM_FAMILIES.find(f => f.members.includes(Number(match[1])))?.id || 'other';
+  if (m.empty) return 'hidden';
+  return legacyFamilies[m.id.replace(/^platform-pixel-/,'')] || 'other';
+}
+const extraFamilies = [
+  {id:'hidden', name:{en:'Transparent & hidden',zh:'透明与隐藏',es:'Transparente y oculto'}},
+  {id:'other', name:{en:'Other designs',zh:'其他设计',es:'Otros diseños'}},
+];
+
 const numbered = (n) => String(n).padStart(2, '0');
 const title = (key, n) => t(key).replace('{n}', numbered(n));
 export const platformName = (lib, member) => L(lib.platforms?.slots[member]?.name) || title('bpMember', member);
@@ -158,7 +186,7 @@ export function platformPicker(body, C) {
       <span class="muted" aria-live="polite">${esc(selectedLabel)}</span>
       ${button('all', t('selectAll'), !available.length)}${button('none', t('selectNone'), !selected.length)}
       ${button('catalog', t('bpBrowseModels'))}</div>
-    <div class="slots">${groups ? GROUPS.map((members, group) => destination(members, group)).join('') : MEMBERS.map(member => destination([member])).join('')}</div>
+    ${PLATFORM_FAMILIES.map(f => `<div class="group-title">${esc(L(f.name))}</div><div class="slots">${groups ? GROUPS.map((members, group) => ({members, group})).filter(g => f.members.includes(g.members[0])).map(g => destination(g.members, g.group)).join('') : f.members.map(member => destination([member])).join('')}</div>`).join('')}
     <div class="group-title platform-heading">${esc(t('sets'))}
       ${button('reset', t('bpReset'), !base && !Object.keys(S.picks.platforms).length)}</div>
     <div class="row">${sets.map(it => `<div class="row">
@@ -173,7 +201,7 @@ export function platformPicker(body, C) {
       ${button('clear', t('bpClearOverride'), !selected.some(isOverride))}${button('donor', t('bpLoadDonor'), !target?.groupSafe)}
       <span class="muted small">${esc(S.stockPlatforms ? t('bpStockReady') : t('bpNeedDonor'))}</span>
     </div>
-    ${filterBar(models)}${battleLibraryGroups(models, m => authorName(m.by), modelCard, esc)}
+    ${filterBar(models)}${[...PLATFORM_FAMILIES, ...extraFamilies].map(f => battleLibraryGroups(models.filter(m => platformModelFamily(m) === f.id), () => L(f.name), modelCard, esc)).join('')}
     <p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
 
   const update = control => updated(control);
