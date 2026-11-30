@@ -20,9 +20,13 @@ export const PLATFORM_FAMILIES = [
   { id: 'finale', members: [25,26,27], name: {en:'Finale & Champion styles',zh:'决战与冠军风格',es:'Estilos de final y campeón'} },
 ];
 const legacyFamilies = {'autumn-grass':'seasonal-grass','cave-pool':'rock','dirt-path':'mixed','forest':'grass','green-grass':'grass','ice':'ice','light-path':'mixed','pale-grass':'grass','paved':'floor','river':'water','rocks-brown':'rock','rocks-grey':'rock','snow':'ice','snowy-grass':'seasonal-grass','wood':'floor'};
-export function platformModelFamily(m) {
+export function platformModelMember(m) {
   const match = /^platform-terrain-p(\d{2})[a-z]+$/i.exec(m.id);
-  if (match) return PLATFORM_FAMILIES.find(f => f.members.includes(Number(match[1])))?.id || 'other';
+  return match ? Number(match[1]) : null;
+}
+export function platformModelFamily(m) {
+  const member = platformModelMember(m);
+  if (member !== null) return PLATFORM_FAMILIES.find(f => f.members.includes(member))?.id || 'other';
   if (m.empty) return 'hidden';
   return legacyFamilies[m.id.replace(/^platform-pixel-/,'')] || 'other';
 }
@@ -161,6 +165,15 @@ export function platformPicker(body, C) {
   const allFamilies = [...PLATFORM_FAMILIES, ...extraFamilies];
   const activeFamily = allFamilies.some(f => f.id === S.platformFamily) ? S.platformFamily : '';
   const shownModels = activeFamily ? models.filter(m => platformModelFamily(m) === activeFamily) : models;
+  // Preserve all A–F/G designs, but browse in stable numeric member/variant order within each family.
+  const sortedModels = [...shownModels].sort((a,b) => (platformModelMember(a) ?? 99) - (platformModelMember(b) ?? 99) || a.id.localeCompare(b.id));
+  const familyTitle = f => L(f.name);
+  const modelGroupTitle = (f,m) => {
+    const member = platformModelMember(m);
+    if (member === null) return familyTitle(f) + ' · ' + L({en:'General designs',zh:'通用设计',es:'Diseños generales'});
+    return familyTitle(f) + ' · #' + numbered(member);
+  };
+
   const familyLabel = L({en:'Design family',zh:'设计分类',es:'Familia de diseño'});
   const allLabel = L({en:'All design families',zh:'全部设计分类',es:'Todas las familias'});
   const familyHint = L({en:'Grouped by original model inspiration, not confirmed in-game destinations.',zh:'按原始模型设计分组，实际游戏场景尚未确认。',es:'Agrupado por el modelo original de inspiración; destinos en juego sin confirmar.'});
@@ -168,7 +181,7 @@ export function platformPicker(body, C) {
     const canApply = selected.length > 0 && selected.every(member => !!modelFile(m, member, lib));
     const pending = [...assignments.values()].filter(a => a.model?.id === m.id).length;
     return battleLibraryCard({
-      attrs: `data-platform-model="${esc(m.id)}" data-f="${esc(filterKey(m))}" data-by="${esc(m.by)}"${canApply ? ' tabindex="0" role="button"' : ''}`,
+      attrs: `data-platform-model="${esc(m.id)}" data-f="${esc(filterKey(m) + ' ' + allFamilies.filter(f => f.id === platformModelFamily(m)).flatMap(f => Object.values(f.name)).join(' ').toLowerCase())}" data-by="${esc(m.by)}"${canApply ? ' tabindex="0" role="button"' : ''}`,
       selected: pending > 0,
       thumbnail: m.empty ? esc(t('bpIntentionalEmpty')) : thumb(m.id, 'disc'),
       thumbnailAttrs: !m.empty && m.file && !hasThumb(m.id) ? `data-platform-photo="file:${esc(m.file)}"` : '',
@@ -212,7 +225,7 @@ export function platformPicker(body, C) {
         <option value="">${esc(allLabel)} (${models.length})</option>
         ${allFamilies.map(f => ({f, count: models.filter(m => platformModelFamily(m) === f.id).length})).filter(x => x.count).map(({f,count}) => `<option value="${esc(f.id)}"${activeFamily === f.id ? ' selected' : ''}>${esc(L(f.name))} (${count})</option>`).join('')}
       </select><span class="muted small">${esc(familyHint)}</span></div>
-    ${filterBar(shownModels)}${allFamilies.map(f => battleLibraryGroups(shownModels.filter(m => platformModelFamily(m) === f.id), () => L(f.name), modelCard, esc)).join('')}
+    ${filterBar(sortedModels)}${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), m => modelGroupTitle(f,m), modelCard, esc)).join('')}
     <p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
 
   const update = control => updated(control);
