@@ -158,6 +158,12 @@ export function platformPicker(body, C) {
   const sets = lib.items.filter(it => it.cat === 'platforms' && !it.archived);
   const models = lib.platforms.models.filter(m => !m.archived)
     .sort((a, b) => authorName(a.by).localeCompare(authorName(b.by)));
+  const allFamilies = [...PLATFORM_FAMILIES, ...extraFamilies];
+  const activeFamily = allFamilies.some(f => f.id === S.platformFamily) ? S.platformFamily : '';
+  const shownModels = activeFamily ? models.filter(m => platformModelFamily(m) === activeFamily) : models;
+  const familyLabel = L({en:'Design family',zh:'设计分类',es:'Familia de diseño'});
+  const allLabel = L({en:'All design families',zh:'全部设计分类',es:'Todas las familias'});
+  const familyHint = L({en:'Grouped by original model inspiration, not confirmed in-game destinations.',zh:'按原始模型设计分组，实际游戏场景尚未确认。',es:'Agrupado por el modelo original de inspiración; destinos en juego sin confirmar.'});
   const modelCard = m => {
     const canApply = selected.length > 0 && selected.every(member => !!modelFile(m, member, lib));
     const pending = [...assignments.values()].filter(a => a.model?.id === m.id).length;
@@ -201,7 +207,12 @@ export function platformPicker(body, C) {
       ${button('clear', t('bpClearOverride'), !selected.some(isOverride))}${button('donor', t('bpLoadDonor'), !target?.groupSafe)}
       <span class="muted small">${esc(S.stockPlatforms ? t('bpStockReady') : t('bpNeedDonor'))}</span>
     </div>
-    ${filterBar(models)}${[...PLATFORM_FAMILIES, ...extraFamilies].map(f => battleLibraryGroups(models.filter(m => platformModelFamily(m) === f.id), () => L(f.name), modelCard, esc)).join('')}
+    <div class="battle-bar"><label for="bpFamily">${esc(familyLabel)}</label>
+      <select id="bpFamily" data-bp="family-filter" aria-label="${esc(familyLabel)}">
+        <option value="">${esc(allLabel)} (${models.length})</option>
+        ${allFamilies.map(f => ({f, count: models.filter(m => platformModelFamily(m) === f.id).length})).filter(x => x.count).map(({f,count}) => `<option value="${esc(f.id)}"${activeFamily === f.id ? ' selected' : ''}>${esc(L(f.name))} (${count})</option>`).join('')}
+      </select><span class="muted small">${esc(familyHint)}</span></div>
+    ${filterBar(shownModels)}${allFamilies.map(f => battleLibraryGroups(shownModels.filter(m => platformModelFamily(m) === f.id), () => L(f.name), modelCard, esc)).join('')}
     <p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
 
   const update = control => updated(control);
@@ -226,7 +237,9 @@ export function platformPicker(body, C) {
   for (const card of body.querySelectorAll('[data-platform-model][tabindex]')) {
     activateCard(card, () => card.querySelector('.secondary').click());
   }
-  for (const b of body.querySelectorAll('[data-bp]')) b.onclick = async () => {
+  const familyFilter = body.querySelector('#bpFamily');
+  familyFilter.onchange = () => { S.platformFamily = familyFilter.value; update(familyFilter); };
+  for (const b of body.querySelectorAll('button[data-bp]')) b.onclick = async () => {
     const action = b.dataset.bp;
     if (action.startsWith('preview-') || action.startsWith('current-') || action.startsWith('effective-')) return preview(action);
     if (action === 'catalog' || action === 'destinations') {
