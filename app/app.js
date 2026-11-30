@@ -376,143 +376,6 @@ const PROTECTED_SLOTS = [58, 60];
 const isAnimated = (s) => !!(s?.anim && !s.modelOnly);
 const slotList = (arr) => arr.map((m) => `${m} ${L(S.lib.battle.slots.find((s) => s.model === m)?.name) || ''}`).join(' · ');
 
-// Display-only background families. Existing slot IDs and animation assignments remain authoritative.
-// A category is a browsing aid, not proof of PokeMMO's runtime mapping.
-const BACKGROUND_FAMILIES = [
-  {
-    "name": {
-      "en": "Outdoor · standard",
-      "zh": "户外 · 普通",
-      "es": "Exterior · estándar"
-    },
-    "members": [
-      34
-    ]
-  },
-  {
-    "name": {
-      "en": "Seasonal outdoor · family A",
-      "zh": "季节户外 · A 组",
-      "es": "Exterior estacional · familia A"
-    },
-    "members": [
-      36,
-      37,
-      38,
-      39
-    ]
-  },
-  {
-    "name": {
-      "en": "Seasonal outdoor · family B",
-      "zh": "季节户外 · B 组",
-      "es": "Exterior estacional · familia B"
-    },
-    "members": [
-      46,
-      47,
-      48,
-      49
-    ]
-  },
-  {
-    "name": {
-      "en": "Water",
-      "zh": "水域",
-      "es": "Agua"
-    },
-    "members": [
-      44,
-      62
-    ]
-  },
-  {
-    "name": {
-      "en": "Caves",
-      "zh": "洞穴",
-      "es": "Cuevas"
-    },
-    "members": [
-      54,
-      56,
-      60
-    ]
-  },
-  {
-    "name": {
-      "en": "Forest",
-      "zh": "森林",
-      "es": "Bosque"
-    },
-    "members": [
-      58
-    ]
-  },
-  {
-    "name": {
-      "en": "Buildings & arenas",
-      "zh": "建筑与竞技场",
-      "es": "Edificios y arenas"
-    },
-    "members": [
-      64
-    ]
-  },
-  {
-    "name": {
-      "en": "Desert",
-      "zh": "沙漠",
-      "es": "Desierto"
-    },
-    "members": [
-      66
-    ]
-  },
-  {
-    "name": {
-      "en": "Unconfirmed",
-      "zh": "未确认",
-      "es": "Sin confirmar"
-    },
-    "members": [
-      68
-    ]
-  },
-  {
-    "name": {
-      "en": "Elite Four",
-      "zh": "四天王",
-      "es": "Alto Mando"
-    },
-    "members": [
-      70,
-      72,
-      74,
-      76
-    ]
-  },
-  {
-    "name": {
-      "en": "Finale & Champion",
-      "zh": "决战与冠军",
-      "es": "Final y campeón"
-    },
-    "members": [
-      78,
-      80,
-      82
-    ]
-  }
-];
-function backgroundDestinations(slots) {
-  const known = new Set(BACKGROUND_FAMILIES.flatMap(f => f.members));
-  const other = slots.filter(s => !known.has(s.model));
-  const groups = BACKGROUND_FAMILIES.map(f => ({ name: f.name, slots: f.members.map(m => slots.find(s => s.model === m)).filter(Boolean) }));
-  if (other.length) groups.push({name:{en:'Other destinations',zh:'其他目标',es:'Otros destinos'},slots:other});
-  return groups.filter(g => g.slots.length).map(g =>
-    `<div class="group-title">${esc(L(g.name))}</div><div class="slots">${g.slots.map(slotTile).join('')}</div>`).join('');
-}
-
 function renderBattle(body) {
   const B = S.lib.battle;
   const list = B.scenes.filter(shown).filter((s) => !S.staticOnly || !isAnimated(s));
@@ -527,7 +390,7 @@ function renderBattle(body) {
       <button class="ghost small" id="slotAll">${esc(t('selectAll'))}</button><button class="ghost small" id="slotNone">${esc(t('selectNone'))}</button></div>
     ${selWarn ? `<div class="callout">${icon('warn')}<span>${esc(t('noAnimSlot'))}</span></div>` : ''}
     ${S.staticOnly ? `<div class="callout ok">${icon('box')}<span>${esc(t('staticOnly'))}</span><button class="link" id="staticAll">${esc(t('staticAll'))}</button></div>` : ''}
-    ${backgroundDestinations(B.slots)}
+    <div class="slots">${B.slots.map(slotTile).join('')}</div>
     ${bgtHtml()}
     <div class="group-title">${esc(t('sets'))}</div>
     <div class="row">${B.sets.map((s) => `<button class="secondary small" data-set="${esc(s.id)}">${esc(L(s.name))}</button>`).join('')}</div>
@@ -572,7 +435,7 @@ function slotTile(s) {
     clear: a ? `<button class="clear" title="${esc(t('remove'))}">✕</button>` : '',
     warning: s.warn ? `<span class="warn-dot" title="${esc(t('noAnimSlot'))}">${icon('warn')}</span>` : '',
     preview: a || S.rom ? `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>` : '',
-    name: esc(`#${String(s.model).padStart(2, '0')} · ${L(s.name)}`), detail: `<span>${esc(sub)}</span>`,
+    name: esc(L(s.name)), detail: `<span>${esc(sub)}</span>`,
   });
 }
 
