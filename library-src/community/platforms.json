@@ -500,63 +500,123 @@
       }
     },
     {
+      "id": "platform-indoor-p04a",
+      "name": {
+        "en": "Square ceramic tiles · #04A",
+        "zh": "方形陶瓷地砖 · #04A",
+        "es": "Baldosas cerámicas cuadradas · #04A"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-indoor/P04A.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Indoor-style option A for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+        "zh": "扩展像素地形 • 编号 #04 的室内风格选项 A。丰缘地区有室内使用报告，其他用途未确认。",
+        "es": "Terreno pixelado ampliado • Opción interior A para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
+      }
+    },
+    {
       "id": "platform-terrain-p04a",
       "name": {
-        "en": "Snow-lined path · #04A",
-        "zh": "积雪边缘小路 · #04A",
-        "es": "Sendero bordeado de nieve · #04A"
+        "en": "Snow-lined path",
+        "zh": "积雪边缘小路",
+        "es": "Sendero bordeado de nieve"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P04A.nsbmd",
       "desc": {
-        "en": "Pixel Terrain Expanded • Suggested stock member #04, option A. PokeMMO mapping and in-game appearance unconfirmed.",
-        "zh": "扩展像素地形 • 建议原版编号 #04，选项 A。尚未在 PokeMMO 中确认对应关系及显示效果。",
-        "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción A. Correspondencia y aspecto en PokeMMO sin confirmar."
+        "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+        "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+        "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-indoor-p04b",
+      "name": {
+        "en": "Staggered stone slabs · #04B",
+        "zh": "错缝石板 · #04B",
+        "es": "Losas de piedra escalonadas · #04B"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-indoor/P04B.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Indoor-style option B for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+        "zh": "扩展像素地形 • 编号 #04 的室内风格选项 B。丰缘地区有室内使用报告，其他用途未确认。",
+        "es": "Terreno pixelado ampliado • Opción interior B para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
       }
     },
     {
       "id": "platform-terrain-p04b",
       "name": {
-        "en": "Frosted grass path · #04B",
-        "zh": "霜覆草地小路 · #04B",
-        "es": "Sendero de hierba escarchada · #04B"
+        "en": "Frosted grass path",
+        "zh": "霜覆草地小路",
+        "es": "Sendero de hierba escarchada"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P04B.nsbmd",
       "desc": {
-        "en": "Pixel Terrain Expanded • Suggested stock member #04, option B. PokeMMO mapping and in-game appearance unconfirmed.",
-        "zh": "扩展像素地形 • 建议原版编号 #04，选项 B。尚未在 PokeMMO 中确认对应关系及显示效果。",
-        "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción B. Correspondencia y aspecto en PokeMMO sin confirmar."
+        "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+        "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+        "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-indoor-p04c",
+      "name": {
+        "en": "Weathered taupe boards · #04C",
+        "zh": "灰褐色木地板 · #04C",
+        "es": "Tablas de madera gris topo · #04C"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-indoor/P04C.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Indoor-style option C for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+        "zh": "扩展像素地形 • 编号 #04 的室内风格选项 C。丰缘地区有室内使用报告，其他用途未确认。",
+        "es": "Terreno pixelado ampliado • Opción interior C para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
       }
     },
     {
       "id": "platform-terrain-p04c",
       "name": {
-        "en": "Snowy forest path · #04C",
-        "zh": "积雪森林小路 · #04C",
-        "es": "Sendero forestal nevado · #04C"
+        "en": "Snowy forest path",
+        "zh": "积雪森林小路",
+        "es": "Sendero forestal nevado"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P04C.nsbmd",
       "desc": {
-        "en": "Pixel Terrain Expanded • Suggested stock member #04, option C. PokeMMO mapping and in-game appearance unconfirmed.",
-        "zh": "扩展像素地形 • 建议原版编号 #04，选项 C。尚未在 PokeMMO 中确认对应关系及显示效果。",
-        "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción C. Correspondencia y aspecto en PokeMMO sin confirmar."
+        "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+        "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+        "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-indoor-p04d",
+      "name": {
+        "en": "Diagonal ceramic tiles · #04D",
+        "zh": "斜铺陶瓷地砖 · #04D",
+        "es": "Baldosas cerámicas diagonales · #04D"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-indoor/P04D.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Indoor-style option D for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+        "zh": "扩展像素地形 • 编号 #04 的室内风格选项 D。丰缘地区有室内使用报告，其他用途未确认。",
+        "es": "Terreno pixelado ampliado • Opción interior D para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
       }
     },
     {
       "id": "platform-terrain-p04d",
       "name": {
-        "en": "Mixed terrain • low seasonal cover · #04D",
-        "zh": "混合地面 · 低矮季节植被 · #04D",
-        "es": "Terreno mixto · cobertura estacional baja · #04D"
+        "en": "Mixed terrain • low seasonal cover",
+        "zh": "混合地面 · 低矮季节植被",
+        "es": "Terreno mixto · cobertura estacional baja"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P04D.nsbmd",
       "desc": {
-        "en": "Pixel Terrain Expanded • Suggested stock member #04, option D. PokeMMO mapping and in-game appearance unconfirmed.",
-        "zh": "扩展像素地形 • 建议原版编号 #04，选项 D。尚未在 PokeMMO 中确认对应关系及显示效果。",
-        "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción D. Correspondencia y aspecto en PokeMMO sin confirmar."
+        "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+        "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+        "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
       }
     },
     {
@@ -2420,33 +2480,63 @@
       }
     },
     {
+      "id": "platform-indoor-p04e",
+      "name": {
+        "en": "Smooth grey panels · #04E",
+        "zh": "平滑灰色地板 · #04E",
+        "es": "Paneles grises lisos · #04E"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-indoor/P04E.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Indoor-style option E for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+        "zh": "扩展像素地形 • 编号 #04 的室内风格选项 E。丰缘地区有室内使用报告，其他用途未确认。",
+        "es": "Terreno pixelado ampliado • Opción interior E para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
+      }
+    },
+    {
       "id": "platform-terrain-p04e",
       "name": {
-        "en": "Snow • buried pebbles · #04E",
-        "zh": "雪地 · 半埋小石 · #04E",
-        "es": "Nieve · guijarros semienterrados · #04E"
+        "en": "Snow • buried pebbles",
+        "zh": "雪地 · 半埋小石",
+        "es": "Nieve · guijarros semienterrados"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P04E.nsbmd",
       "desc": {
-        "en": "Pixel Terrain Expanded • Suggested stock member #04, option E. PokeMMO mapping and in-game appearance unconfirmed.",
-        "zh": "扩展像素地形 • 建议原版编号 #04，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
-        "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+        "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+        "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+        "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
+      }
+    },
+    {
+      "id": "platform-indoor-p04f",
+      "name": {
+        "en": "Museum stone inlay · #04F",
+        "zh": "博物馆石材镶嵌 · #04F",
+        "es": "Incrustación de piedra de museo · #04F"
+      },
+      "by": "Haqzo & MaToRiuKo",
+      "file": "grounds-indoor/P04F.nsbmd",
+      "desc": {
+        "en": "Pixel Terrain Expanded • Indoor-style option F for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+        "zh": "扩展像素地形 • 编号 #04 的室内风格选项 F。丰缘地区有室内使用报告，其他用途未确认。",
+        "es": "Terreno pixelado ampliado • Opción interior F para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
       }
     },
     {
       "id": "platform-terrain-p04f",
       "name": {
-        "en": "Natural snow • frost-covered stones · #04F",
-        "zh": "自然雪地 · 覆霜石块 · #04F",
-        "es": "Nieve natural · piedras escarchadas · #04F"
+        "en": "Natural snow • frost-covered stones",
+        "zh": "自然雪地 · 覆霜石块",
+        "es": "Nieve natural · piedras escarchadas"
       },
       "by": "Haqzo & MaToRiuKo",
       "file": "grounds-expanded/P04F.nsbmd",
       "desc": {
-        "en": "Pixel Terrain Expanded • Suggested stock member #04, option F. PokeMMO mapping and in-game appearance unconfirmed.",
-        "zh": "扩展像素地形 • 建议原版编号 #04，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
-        "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+        "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+        "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+        "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
       }
     },
     {

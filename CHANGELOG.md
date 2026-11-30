@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Correct battle platform member #04 recommendations: six default-style indoor flooring options (A–F), all six Expanded presets and the original Pixel Battle Grounds preset. Existing snow models remain available as optional legacy choices. CTRMap exports reopened successfully; indoor usage reported in Hoenn, new models not yet game-tested.
 - Battle Platforms now shares the Battle Backgrounds destination cards, full-width grids, selection controls and searchable creator library. Choose any of the 34 physical members or 25 validated stage groups; apply complete sets or individual models, with separate Preview, Apply and Clear controls.
 - The public catalog offers Transparent Discs and Pixel Battle Grounds sets, MaToRiuKo's individual Transparent Disc and 15 individual Pixel models. No Battle Ground is archived for legacy presets and installed-model detection. Keep Current and verified stock restoration remain available. ROM-derived previews are rendered locally. Dev Mode supports localized labels, evidence and custom models.
 - Verification: twelve regional Black/White profiles passed structural/export checks; the final QA rechecked English Black and White, exact member selection, NDS/BPS exports, browser/offline compatibility and legacy presets. Korean profiles and PokeMMO environment mappings remain unverified.

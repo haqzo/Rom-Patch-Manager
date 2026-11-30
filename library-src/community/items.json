@@ -141,7 +141,7 @@
       {
         "path": "a/0/1/1",
         "member": 4,
-        "file": "grounds/Ground_Snowy_Grass.nsbmd"
+        "file": "grounds-indoor/P04A.nsbmd"
       },
       {
         "path": "a/0/1/1",
@@ -536,7 +536,7 @@
       {
         "path": "a/0/1/1",
         "member": 4,
-        "file": "grounds-expanded/P04A.nsbmd"
+        "file": "grounds-indoor/P04A.nsbmd"
       },
       {
         "path": "a/0/1/1",
@@ -727,7 +727,7 @@
       {
         "path": "a/0/1/1",
         "member": 4,
-        "file": "grounds-expanded/P04B.nsbmd"
+        "file": "grounds-indoor/P04B.nsbmd"
       },
       {
         "path": "a/0/1/1",
@@ -918,7 +918,7 @@
       {
         "path": "a/0/1/1",
         "member": 4,
-        "file": "grounds-expanded/P04C.nsbmd"
+        "file": "grounds-indoor/P04C.nsbmd"
       },
       {
         "path": "a/0/1/1",
@@ -1109,7 +1109,7 @@
       {
         "path": "a/0/1/1",
         "member": 4,
-        "file": "grounds-expanded/P04D.nsbmd"
+        "file": "grounds-indoor/P04D.nsbmd"
       },
       {
         "path": "a/0/1/1",
@@ -1300,7 +1300,7 @@
       {
         "path": "a/0/1/1",
         "member": 4,
-        "file": "grounds-expanded/P04E.nsbmd"
+        "file": "grounds-indoor/P04E.nsbmd"
       },
       {
         "path": "a/0/1/1",
@@ -1491,7 +1491,7 @@
       {
         "path": "a/0/1/1",
         "member": 4,
-        "file": "grounds-expanded/P04F.nsbmd"
+        "file": "grounds-indoor/P04F.nsbmd"
       },
       {
         "path": "a/0/1/1",
