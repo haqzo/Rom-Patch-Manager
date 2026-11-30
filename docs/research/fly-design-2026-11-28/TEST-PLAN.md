@@ -39,3 +39,7 @@ Do not create shiny colour variants until base shape/motion pass. Eye and transl
 ## Release gate
 
 Stage A: reference quality reproduced; Stage B: Lugia and Latios visual approval; Stage C: expanded species rig and effect experiments; Stage D: batch conversion only after pipeline proven; Stage E: complete Fly bundle integration and regression tests; Stage F: approval before public release. No experimental candidate should be labelled game-tested without a successful visual test in both phases.
+
+## Parallel test track — standalone No Fly Effects
+
+Owner clarification (2026-11-30): [No Fly Effects — Default Bird](../no-fly-effects-2026-11-30.md) is a new independent Fly library choice, not a Lugia experiment or a global modifier for other Fly designs. Test the five stock model members with only decorative draws suppressed, retain matching stock flight animations and the trainer. Existing custom Fly bundles and Lugia source pack remain unchanged. This track can be tested independently of CTRMap conversion and species animation work.
