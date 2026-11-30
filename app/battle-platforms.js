@@ -27,7 +27,7 @@ export function platformModelMember(m) {
 export function platformModelFamily(m) {
   const member = platformModelMember(m);
   if (member !== null) return PLATFORM_FAMILIES.find(f => f.members.includes(member))?.id || 'other';
-  if (m.empty) return 'hidden';
+  if (m.empty || m.id === 'platform-transparent') return 'hidden';
   return legacyFamilies[m.id.replace(/^platform-pixel-/,'')] || 'other';
 }
 const extraFamilies = [
@@ -167,12 +167,6 @@ export function platformPicker(body, C) {
   const shownModels = activeFamily ? models.filter(m => platformModelFamily(m) === activeFamily) : models;
   // Preserve all A–F/G designs, but browse in stable numeric member/variant order within each family.
   const sortedModels = [...shownModels].sort((a,b) => (platformModelMember(a) ?? 99) - (platformModelMember(b) ?? 99) || a.id.localeCompare(b.id));
-  const familyTitle = f => L(f.name);
-  const modelGroupTitle = (f,m) => {
-    const member = platformModelMember(m);
-    if (member === null) return familyTitle(f) + ' · ' + L({en:'General designs',zh:'通用设计',es:'Diseños generales'});
-    return familyTitle(f) + ' · #' + numbered(member);
-  };
 
   const familyLabel = L({en:'Design family',zh:'设计分类',es:'Familia de diseño'});
   const allLabel = L({en:'All design families',zh:'全部设计分类',es:'Todas las familias'});
@@ -205,7 +199,7 @@ export function platformPicker(body, C) {
       <span class="muted" aria-live="polite">${esc(selectedLabel)}</span>
       ${button('all', t('selectAll'), !available.length)}${button('none', t('selectNone'), !selected.length)}
       ${button('catalog', t('bpBrowseModels'))}</div>
-    ${PLATFORM_FAMILIES.map(f => `<div class="group-title">${esc(L(f.name))}</div><div class="slots">${groups ? GROUPS.map((members, group) => ({members, group})).filter(g => f.members.includes(g.members[0])).map(g => destination(g.members, g.group)).join('') : f.members.map(member => destination([member])).join('')}</div>`).join('')}
+    <div class="slots">${groups ? GROUPS.map((members, group) => destination(members, group)).join('') : MEMBERS.map(member => destination([member])).join('')}</div>
     <div class="group-title platform-heading">${esc(t('sets'))}
       ${button('reset', t('bpReset'), !base && !Object.keys(S.picks.platforms).length)}</div>
     <div class="row">${sets.map(it => `<div class="row">
@@ -225,7 +219,7 @@ export function platformPicker(body, C) {
         <option value="">${esc(allLabel)} (${models.length})</option>
         ${allFamilies.map(f => ({f, count: models.filter(m => platformModelFamily(m) === f.id).length})).filter(x => x.count).map(({f,count}) => `<option value="${esc(f.id)}"${activeFamily === f.id ? ' selected' : ''}>${esc(L(f.name))} (${count})</option>`).join('')}
       </select><span class="muted small">${esc(familyHint)}</span></div>
-    ${filterBar(sortedModels)}${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), m => modelGroupTitle(f,m), modelCard, esc)).join('')}
+    ${filterBar(sortedModels)}${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => L(f.name), modelCard, esc)).join('')}
     <p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
 
   const update = control => updated(control);
