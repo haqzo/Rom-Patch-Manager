@@ -88,7 +88,7 @@ test('pixel battle-ground set: each of the 34 slots gets its own ground, nothing
     if (m < 34) assert.ok(rom.bytesEqual(N1.members[m], getFile(it.writes[m].file)), `slot ${m}`);
     else assert.ok(rom.bytesEqual(N1.members[m], N0.members[m]), `member ${m} untouched`);
   }
-  assert.equal(new Set(it.writes.map((w) => w.file)).size, 15, '15 different grounds');
+  assert.equal(new Set(it.writes.map((w) => w.file)).size, 16, '16 different grounds');
   for (const f of new Set(it.writes.map((w) => w.file))) assert.deepEqual(checkModel(getFile(f)).errors, []);
 });
 
