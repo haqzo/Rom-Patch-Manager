@@ -18,6 +18,7 @@ export const PLATFORM_FAMILIES = [
   { id: 'floor', members: [6,20,33], name: {en:'Floors & general arenas',zh:'地板与通用竞技场',es:'Suelos y arenas generales'} },
   { id: 'elite', members: [21,22,23,24], name: {en:'Elite Four styles',zh:'四天王风格',es:'Estilos del Alto Mando'} },
   { id: 'finale', members: [25,26,27], name: {en:'Finale & Champion styles',zh:'决战与冠军风格',es:'Estilos de final y campeón'} },
+  { id: 'bw2', members: [], name: {en:'BW2 battle platforms',zh:'黑白2 战斗平台',es:'Plataformas de combate N2'} },
 ];
 const legacyFamilies = {'autumn-grass':'seasonal-grass','cave-pool':'rock','dirt-path':'mixed','forest':'grass','green-grass':'grass','ice':'ice','light-path':'mixed','pale-grass':'grass','paved':'floor','river':'water','rocks-brown':'rock','rocks-grey':'rock','snow':'ice','snowy-grass':'seasonal-grass','wood':'floor'};
 export function platformModelMember(m) {
@@ -26,6 +27,7 @@ export function platformModelMember(m) {
 }
 export function platformModelFamily(m) {
   const member = platformModelMember(m);
+  if (/^platform-bw2-/.test(m.id)) return 'bw2';
   if (member !== null) return PLATFORM_FAMILIES.find(f => f.members.includes(member))?.id || 'other';
   if (m.empty || m.id === 'platform-transparent') return 'hidden';
   return legacyFamilies[m.id.replace(/^platform-pixel-/,'')] || 'other';
