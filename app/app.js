@@ -377,9 +377,133 @@ const PROTECTED_SLOTS = [58, 60];
 const isAnimated = (s) => !!(s?.anim && !s.modelOnly);
 const slotList = (arr) => arr.map((m) => `${m} ${L(S.lib.battle.slots.find((s) => s.model === m)?.name) || ''}`).join(' · ');
 
+// Advisory environment matches, not verified PokeMMO runtime mapping. Native creator mappings take precedence.
+const SCENE_SUGGESTIONS = {
+  "gn6-05-grassland": [
+    34
+  ],
+  "gn6-06-night-grassland": [
+    34
+  ],
+  "gn6-07-grass-field-spring": [
+    46
+  ],
+  "gn6-08-grass-field-summer": [
+    47
+  ],
+  "gn6-09-grass-field-autumn": [
+    48
+  ],
+  "gn6-10-grass-field-winter": [
+    49
+  ],
+  "bg-simple-spring": [
+    46
+  ],
+  "bg-simple-summer": [
+    47
+  ],
+  "bg-simple-autumn": [
+    48
+  ],
+  "bg-simple-winter": [
+    49
+  ],
+  "gn6-04-forest": [
+    58
+  ],
+  "gn6-01-ice-cave": [
+    54,
+    60
+  ],
+  "gn6-02-humid-cave": [
+    54,
+    60
+  ],
+  "gn6-03-earth-cave": [
+    54,
+    60
+  ],
+  "gn6-11-desert": [
+    66
+  ],
+  "gn6-12-desert-oras": [
+    66
+  ],
+  "gn6-13-beach": [
+    44
+  ],
+  "gn6-14-night-beach": [
+    44
+  ],
+  "gn6-15-sea-surface-oras": [
+    44,
+    62
+  ],
+  "gn6-16-deep-sea": [
+    62
+  ],
+  "gn6-17-city": [
+    64
+  ],
+  "gn6-18-night-city": [
+    64
+  ],
+  "gn6-19-aquacorde-town": [
+    64
+  ],
+  "gn6-20-battle-maison": [
+    64
+  ],
+  "gn6-22-korrina-gym": [
+    64
+  ],
+  "gn6-23-wallace-gym": [
+    64
+  ],
+  "bg-paldea-field": [
+    34
+  ],
+  "bg-blue-pvp": [
+    64
+  ],
+  "bg-bw2-normal-gym": [
+    64
+  ],
+  "bg-red-battle-room": [
+    64
+  ],
+  "bg-blue-battle-room": [
+    64
+  ],
+  "bg-champion-training": [
+    64
+  ],
+  "bg-champion": [
+    64
+  ],
+  "bg-pwt": [
+    64
+  ],
+  "bg-dragonspiral-rayquaza": [
+    38
+  ],
+  "bg-skyarrow-kyogre": [
+    62
+  ]
+};
+function sceneDestinations(scene) {
+  const members = scene.native?.length ? scene.native : SCENE_SUGGESTIONS[scene.id] || [];
+  return [...new Set(members)].filter(m => S.lib.battle.slots.some(s => s.model === m));
+}
+function battleGuidanceLabel(scene) {
+  return scene.native?.length ? L({en:'Creator destinations',zh:'作者指定场景',es:'Destinos del autor'}) : L({en:'Suggested visual match',zh:'建议的视觉搭配',es:'Coincidencia visual sugerida'});
+}
 function renderBattle(body) {
   const B = S.lib.battle;
-  const list = B.scenes.filter(shown).filter((s) => !S.staticOnly || !isAnimated(s));
+  const allScenes = B.scenes.filter(shown).filter((s) => !S.staticOnly || !isAnimated(s));
+  const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
+  const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
   const groupTitle = sc => sc.set ? L(B.sets.find(x => x.id === sc.set)?.name) || sc.set : authorName(sc.by) || '—';
   const selWarn = [...S.selSlots].some((m) => B.slots.find((s) => s.model === m)?.warn);
   body.innerHTML = `
@@ -395,9 +519,11 @@ function renderBattle(body) {
     ${bgtHtml()}
     <div class="group-title">${esc(t('sets'))}</div>
     <div class="row">${B.sets.map((s) => `<button class="secondary small" data-set="${esc(s.id)}">${esc(L(s.name))}</button>`).join('')}</div>
-    <div class="group-title">${esc(t('library'))}</div>${filterBar(list)}
+    <div class="group-title" id="battleLibrary">${esc(t('library'))}</div>
+    <div class="battle-bar"><button type="button" class="secondary small" id="battleRecommended" aria-pressed="${!!S.battleRecommended}" ${S.selSlots.size ? '' : 'disabled'}>${esc(L({en:S.battleRecommended ? 'Show all backgrounds' : 'Show matching backgrounds',zh:S.battleRecommended ? '显示全部背景' : '显示匹配背景',es:S.battleRecommended ? 'Mostrar todos' : 'Mostrar fondos compatibles visualmente'}))}</button><span class="muted small">${esc(L({en:'Suggestions are aesthetic, not verified location or camera compatibility.',zh:'仅为视觉搭配建议，不代表已验证的地点或镜头兼容性。',es:'Sugerencias estéticas; ubicación y cámara sin verificar.'}))}</span></div>${filterBar(list)}
     ${battleLibraryGroups(list, groupTitle, sceneCard, esc)}<p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
   wireFilter(body);
+  $('battleRecommended').onclick = () => { S.battleRecommended = !S.battleRecommended; renderPanel(); $('battleLibrary')?.scrollIntoView({block:'start'}); };
   const allBtn = $('staticAll');
   if (allBtn) allBtn.onclick = () => { S.staticOnly = false; renderPanel(); };
   for (const b of body.querySelectorAll('#modeSeg button')) b.onclick = () => { S.battleMode = b.dataset.m; renderPanel(); };
@@ -416,7 +542,9 @@ function renderBattle(body) {
   wireBgt();
   loadVisibleBackgroundPictures(body);
   for (const c of body.querySelectorAll('.card')) {
-    c.onclick = (e) => { if (e.target.closest('.peek')) return; assignScene(c.dataset.id); };
+    c.onclick = (e) => { if (e.target.closest('button')) return; assignScene(c.dataset.id); };
+    const suggest = c.querySelector('[data-suggest-slots]');
+    if (suggest) suggest.onclick = e => { e.stopPropagation(); const scroll = body.scrollTop; S.selSlots = new Set(sceneDestinations(sceneById(c.dataset.id))); S.battleRecommended = false; renderPanel(); body.scrollTop = scroll; };
     c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
   }
 }
@@ -424,36 +552,37 @@ function renderBattle(body) {
 function slotTile(s) {
   const a = S.picks.battle[s.model];
   const on = S.selSlots.has(s.model);
-  let mini, sub;
-  if (a) { mini = thumbHtml(a.scene, 'mountain'); sub = L(sceneById(a.scene)?.name) + (a.mode === 'model' ? ` (${t('sceneModelOnly')})` : ''); }
+  let mini, sub, sceneId;
+  if (a) { sceneId = a.scene; mini = thumbHtml(a.scene, 'mountain'); sub = L(sceneById(a.scene)?.name) + (a.mode === 'model' ? ` (${t('sceneModelOnly')})` : ''); }
   else if (S.scan) {
     const v = S.scan.battle[s.model];
     const shot = S.romThumbs?.get(s.model);
-    if (v !== 'original' && v !== 'custom') { mini = thumbHtml(v, 'mountain'); sub = `${t('installed')}: ${L(sceneById(v)?.name)}`; }
+    if (v !== 'original' && v !== 'custom') { sceneId = v; mini = thumbHtml(v, 'mountain'); sub = `${t('installed')}: ${L(sceneById(v)?.name)}`; }
     else { mini = shot ? `<img src="${shot}" alt="">` : esc(v === 'original' ? t('original') : t('custom')); sub = `${v === 'original' ? t('original') : t('custom')} · ${t('unchanged')}`; }
   } else { mini = icon('mountain', 'glyph'); sub = t('unchanged'); }
   return battleSlotCard({
-    attrs: `data-m="${s.model}"`, selected: on, mini, tick: on ? icon('check') : '',
+    attrs: `data-m="${s.model}"`, selected: on, mini, miniAttrs: sceneId && !S.lib.thumbs?.includes(sceneId) && !S.dev?.thumbUrl(sceneId) && sceneId !== 'bg-transparent' ? `data-background-photo="${esc(sceneId)}"` : '', tick: on ? icon('check') : '',
     clear: a ? `<button class="clear" title="${esc(t('remove'))}">✕</button>` : '',
     warning: s.warn ? `<span class="warn-dot" title="${esc(t('noAnimSlot'))}">${icon('warn')}</span>` : '',
     preview: a || S.rom ? `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>` : '',
-    name: esc(L(s.name)), detail: `<span>${esc(sub)}</span>`,
+    name: esc(`#${s.model} · ${L(s.name)}`), detail: `<span>${esc(sub)}</span>`,
   });
 }
 
 function sceneCard(s) {
   const used = Object.values(S.picks.battle).filter((a) => a.scene === s.id).length;
-  const native = (s.native || []).map(slotName).filter(Boolean);
+  const destinations = sceneDestinations(s);
+  const native = destinations.map(m => `#${m} ${slotName(m)}`).filter(Boolean);
   const animated = isAnimated(s);
   return battleLibraryCard({
-    attrs: `data-id="${esc(s.id)}" data-f="${esc(filterKey(s))}" data-by="${esc(s.by)}" role="button" tabindex="0"`,
+    attrs: `data-id="${esc(s.id)}" data-f="${esc(filterKey(s) + ' ' + native.join(' ').toLowerCase())}" data-by="${esc(s.by)}" role="button" tabindex="0"`,
     selected: !!used, thumbnail: thumbHtml(s.id, 'mountain'),
     thumbnailAttrs: !S.lib.thumbs?.includes(s.id) && !S.dev?.thumbUrl(s.id) && s.id !== 'bg-transparent' ? `data-background-photo="${esc(s.id)}"` : '',
     badge: `<span class="motion-tag ${animated ? 'anim' : 'static'}">${icon(animated ? 'spark' : 'box')}${esc(t(animated ? 'badgeAnim' : 'badgeStatic'))}</span>`,
     flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${s.archived ? '<span class="pill">Archived</span>' : ''}`,
     preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
     meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(s.by))}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
-      ${native.length ? `<div class="note">${esc(t('nativeSlot'))}: ${esc(native.slice(0, 3).join(', '))}${native.length > 3 ? ` +${native.length - 3}` : ''}</div>` : ''}
+      ${native.length ? `<div class="note">${esc(battleGuidanceLabel(s))}: ${esc(native.join(', '))}</div><button type="button" class="ghost small" data-suggest-slots>${esc(L({en:'Select these destinations',zh:'选择这些场景',es:'Seleccionar estos destinos'}))}</button>` : ''}
       ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}`,
   });
 }
