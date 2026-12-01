@@ -8,6 +8,37 @@
 import * as rom from './rom.js';
 import { inspectPlatforms, MEMBERS, modelFile, PLATFORM_PATH, platformWrites, verifiedSource } from './platforms.js';
 
+// Exact original member fingerprints from verified English Black (4F6E5580)
+// and White (B552501C), identical for these 25 members. Byte matching only;
+// unknown members remain custom rather than assuming all languages match.
+const STOCK_BATTLE = {
+  "34": "51576:1A815020",
+  "36": "51208:1B615A05",
+  "37": "51608:13F2778D",
+  "38": "51480:AE3E6349",
+  "39": "51512:52478B61",
+  "44": "44112:78361516",
+  "46": "44080:9D0B231B",
+  "47": "44144:99CF4405",
+  "48": "43744:312D92D3",
+  "49": "43488:7A791191",
+  "54": "42180:9D233925",
+  "56": "42116:3E60AC82",
+  "58": "43340:AC9DFD35",
+  "60": "43396:D6E04CBC",
+  "62": "42968:436856D5",
+  "64": "42940:83CF1CBA",
+  "66": "43016:EA83CA6B",
+  "68": "50644:CA20B0A9",
+  "70": "59756:5D130CD2",
+  "72": "50664:2CD87000",
+  "74": "51452:CA6A64AB",
+  "76": "51748:17A13D1A",
+  "78": "60004:043DAE76",
+  "80": "60728:51D36239",
+  "82": "60488:66D496AE"
+};
+
 /**
  * picks = {
  *   items: { [category]: itemId },                     // one per category
@@ -119,7 +150,7 @@ export function scanInstalled(romBytes, R, lib, fps, target, stock) {
   for (const s of lib.battle.slots) {
     const f = memberFp(lib.battle.path, s.model);
     const sc = lib.battle.scenes.find((x) => fps.get(x.model) === f);
-    const o = lib.originals?.battle?.[s.model];
+    const o = lib.originals?.battle?.[s.model] || STOCK_BATTLE[s.model];
     result.battle[s.model] = sc ? sc.id : o && o === f ? 'original' : 'custom';
   }
   target ||= inspectPlatforms(romBytes, R);
