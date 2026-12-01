@@ -1,3 +1,5 @@
+import { initRegional } from './regional/ui.js';
+let regional = null;
 /*
  * Rom Patch Manager — UI.
  * Open ROM → pick complete visual features (or import raw files) → preview → export .nds / .bps.
@@ -100,9 +102,15 @@ async function refreshChanges() {
   try {
     await Promise.all(filesOfPicks().map(loadFile));
     if (revision !== planRevision) return;
-    S.changes = changesFor(S.picks, S.lib, getFile, platformContext());
+    const changes = changesFor(S.picks, S.lib, getFile, platformContext());
+    const fly = await regional?.flyChange();
+    if (revision !== planRevision) return;
+    if (fly) changes.push(fly);
+    regional?.assertFly(changes);
+    S.changes = changes;
   } catch (e) {
     if (revision !== planRevision) return;
+    S.changes = [];
     S.planError = e.message || String(e);
   }
   renderChanges();
@@ -148,25 +156,34 @@ function applyStatic() {
 }
 
 // ---------------------------------------------------------------- ROM
+// Fully stage a BW ROM before changing the current source, selections or scan.
+function prepareRegionalBW(bytes, name) {
+  const R = rom.parseRom(bytes), info = rom.describeRom(bytes, R);
+  if (!R.headerOk || !info.supported || !['IRB','IRA'].includes(info.code.slice(0,3)) || info.code.endsWith('K')) throw new Error(t('unknownGame'));
+  const platformProfile = inspectPlatforms(bytes, R), stock = verifiedSource(info, platformProfile);
+  const scan = scanInstalled(bytes, R, S.lib, S.fps, platformProfile, stock);
+  return { rom: { bytes, R, info, name, platformProfile }, stock, scan };
+}
 async function openRomFile(file) {
   if (!file) return;
+  const routed = regional ? await regional.handleOpen(file) : null;
+  if (routed === true) return;
   if (/\.(zip|7z|rar)$/i.test(file.name)) { toast('Unzip the archive first and open the .nds inside.', 'bad'); return; }
   busy(t('openRom') + '…');
   await tick();
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const R = rom.parseRom(bytes);
-    const info = rom.describeRom(bytes, R);
-    const platformProfile = inspectPlatforms(bytes, R);
-    S.rom = { bytes, R, info, name: file.name, platformProfile };
-    S.stockPlatforms = verifiedSource(info, platformProfile);
-    updateScan();
+    const staged = routed?.prepared || prepareRegionalBW(new Uint8Array(await file.arrayBuffer()), file.name);
+    routed?.commit();
+    S.rom = staged.rom;
+    S.stockPlatforms = staged.stock;
+    S.scan = staged.scan;
     S.romThumbs = new Map();
     setTimeout(renderRomThumbs, 50);
   } catch (e) {
     toast(e.message || String(e), 'bad');
   } finally { busy(''); }
   renderRom(); renderPanel(); await refreshChanges();
+  regional?.finishBW();
 }
 
 /** Small renders of what each battle type shows in the opened ROM (rendered locally, nothing shipped). */
@@ -194,6 +211,7 @@ async function renderRomThumbs() {
 }
 
 function scanLabel(cat) {
+  if (cat === 'fly' && regional?.flyInstalled()) return { text: L(regional.flyItem().name), mod: true };
   const v = S.scan?.items[cat];
   if (!v || v === 'unknown') return { text: cat === 'platforms' && S.rom?.platformProfile.valid.length ? t('bpUnknown') : '—', mod: false };
   if (v === 'original') return { text: t('original'), mod: false };
@@ -208,7 +226,7 @@ function renderRom() {
     el.innerHTML = `<div class="drop" id="romDrop" tabindex="0" role="button">${icon('cart', 'cart')}<b>${esc(t('dropRom'))}</b><p>${esc(t('dropRomSub'))}</p><span class="primary">${esc(t('openRom'))}</span></div>`;
     const d = $('romDrop');
     d.onclick = pickRom; d.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') pickRom(); };
-    dropTarget(d, (files) => openRomFile(files.find((f) => /\.nds$/i.test(f.name)) || files[0]));
+    dropTarget(d, (files) => openRomFile(files.find((f) => /\.(nds|gba)$/i.test(f.name)) || files[0]));
     return;
   }
   const { info, name } = S.rom;
@@ -229,7 +247,7 @@ function renderRom() {
     <div class="row" style="margin-top:12px"><button class="ghost small" id="changeRom">${esc(t('changeRom'))}</button></div>`;
   $('changeRom').onclick = pickRom;
 }
-async function pickRom() { const [f] = await platform.pickFiles({ accept: '.nds' }); if (f) openRomFile(f); }
+async function pickRom() { const [f] = await platform.pickFiles({ accept: '.nds,.gba' }); if (f) openRomFile(f); }
 
 function dropTarget(el, onFiles) {
   el.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); el.classList.add('over'); });
@@ -299,6 +317,7 @@ function renderPanel() {
   }
   if (cat.id === 'battle') { renderBattle(body); S.dev?.decorate('battle', head, body); return; }
   const items = S.lib.items.filter((x) => x.cat === cat.id && shown(x));
+  if (cat.id === 'fly' && regional) items.push(regional.flyItem());
   const isHm = cat.id === 'hmbg';
   body.innerHTML = `${filterBar(items)}<div class="grid">${items.map((it) => itemCard(it, cat)).join('')}</div><p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>${isHm ? a115Html() : ''}`;
   wireFilter(body);
@@ -308,6 +327,8 @@ function renderPanel() {
     c.querySelector('.peek')?.addEventListener('click', (e) => { e.stopPropagation(); previewItem(c.dataset.id); });
   }
   S.dev?.decorate(cat.id, head, body);
+  body.querySelector('[data-id="fly-no-effects"] .dev-pen')?.remove();
+  if (cat.id === 'fly') regional?.renderFlyThumb(body);
 }
 
 function thumbHtml(id, glyph) {
@@ -352,7 +373,7 @@ function wireFilter(body) {
 
 function itemCard(it, cat) {
   const sel = S.picks.items[cat.id] === it.id;
-  const inRom = S.scan?.items[cat.id] === it.id;
+  const inRom = it.id === 'fly-no-effects' ? regional?.flyInstalled() : S.scan?.items[cat.id] === it.id;
   return `<div class="card ${sel ? 'sel' : ''}" data-id="${esc(it.id)}" data-f="${esc(filterKey(it))}" data-by="${esc(it.by)}" role="button" tabindex="0" aria-pressed="${sel}">
     <div class="thumb">${thumbHtml(it.id, cat.icon)}
       <div class="flag">${sel ? `<span class="pill sel">${icon('check')}${esc(t('selected'))}</span>` : ''}${inRom ? `<span class="pill in">${esc(t('installed'))}</span>` : ''}${it.archived ? '<span class="pill">Archived</span>' : ''}</div>
@@ -653,12 +674,12 @@ async function applyPreset(id) {
 async function setLibrary(lib, fromDev = false) {
   if (!fromDev) S.dev?.onLibrary?.(lib);
   S.lib = lib; S.fps = new Map(Object.entries(lib.files));
-  for (const [cat, id] of Object.entries(S.picks.items)) if (!lib.items.some((x) => x.id === id && x.cat === cat)) delete S.picks.items[cat];
+  for (const [cat, id] of Object.entries(S.picks.items)) if (!(cat === 'fly' && id === 'fly-no-effects') && !lib.items.some((x) => x.id === id && x.cat === cat)) delete S.picks.items[cat];
   for (const [m, a] of Object.entries(S.picks.battle)) if (!lib.battle.scenes.some((x) => x.id === a.scene)) delete S.picks.battle[m];
   S.picks.extras = S.picks.extras.filter((id) => lib.battle.sets.some((x) => x.id === id));
   S.picks.platforms = cleanPlatformPicks(S.picks.platforms, lib);
   if (S.rom) updateScan();
-  renderRom(); renderPanel(); await refreshChanges();
+  renderRom(); renderPanel(); await refreshChanges(); regional?.render();
 }
 let libStamp = '';
 async function checkLibrary() {
@@ -971,6 +992,7 @@ function romMember(path, m) {
   try { return rom.readMember(S.rom.bytes, S.rom.R, path, m); } catch { return null; }
 }
 async function previewItem(id) {
+  if (id === 'fly-no-effects' && regional) return regional.previewFly();
   const it = S.lib.items.find((x) => x.id === id);
   const v = it.view || (() => { const w = it.writes.find((x) => x.file.endsWith('.nsbmd')); return w ? { model: w.file, kind: 'object' } : null; })();
   if (!v) { toast(t('noPreview')); return; }
@@ -1155,7 +1177,7 @@ function renderChanges() {
     const { code } = platformIssues[0];
     list.insertAdjacentHTML('beforeend', `<li class="empty warn">${esc(t(code))} · ${platformIssues.map(x => '#' + x.member).join(', ')}</li>`);
   }
-  $('saveNds').disabled = $('saveBps').disabled = !(S.rom && S.changes.some(c => c.writes.length) && !platformIssues.length);
+  $('saveNds').disabled = $('saveBps').disabled = !(S.rom && S.rom.info.supported && !S.planError && S.changes.some(c => c.writes.length) && !platformIssues.length);
   renderTabs();
 }
 
@@ -1180,20 +1202,30 @@ async function saveBytes(name, bytes, kind) {
   return r;
 }
 async function exportRom(asPatch) {
+  if (regional && !regional.canBWExport()) { toast(t('needRom'), 'warn'); return; }
+  if (S.planError || (S.rom && !S.rom.info.supported)) { toast(S.planError || t('unknownGame'), 'bad'); return; }
   if (!S.rom) { toast(t('needRom'), 'warn'); return; }
   if (!S.changes.length) { toast(t('needChanges'), 'warn'); return; }
+  const jobRom = S.rom, jobChanges = S.changes, jobRevision = planRevision;
+  const checkJob = () => { if (S.rom !== jobRom || S.changes !== jobChanges || planRevision !== jobRevision) throw new Error(t('cancelled')); };
   busy(t('building')); await tick();
   try {
+    checkJob();
     const problems = platformProblems(S.picks, S.lib, S.rom.platformProfile, S.stockPlatforms);
     if (problems.length) throw new Error(t(problems[0].code));
+    regional?.assertFly(S.changes);
     const writes = S.changes.flatMap((c) => c.writes);
-    const { rom: out } = rom.buildRom(S.rom.bytes, writes);
+    const { rom: out } = rom.buildRom(jobRom.bytes, writes);
+    await regional?.verifyFlyExport(jobRom.bytes, out, jobChanges);
+    checkJob();
     busy(t('verifying')); await tick();
-    const base = S.rom.name.replace(/\.nds$/i, '');
+    checkJob();
+    const base = jobRom.name.replace(/\.nds$/i, '');
     if (!asPatch) { busy(''); await saveBytes(`${base} (modded).nds`, out, 'nds'); return; }
     busy(t('makingPatch')); await tick();
-    const bps = rom.makeBps(S.rom.bytes, out, `Rom Patch Manager — ${S.changes.map((c) => changeView(c).title).join(', ')}`);
-    if (!rom.bytesEqual(rom.applyBps(bps, S.rom.bytes), out)) throw new Error('Patch check failed.');
+    checkJob();
+    const bps = rom.makeBps(jobRom.bytes, out, `Rom Patch Manager — ${jobChanges.map((c) => changeView(c).title).join(', ')}`);
+    if (!rom.bytesEqual(rom.applyBps(bps, jobRom.bytes), out)) throw new Error('Patch check failed.');
     busy('');
     await saveBytes(`${base} (modded).bps`, bps, 'bps');
   } catch (e) {
@@ -1568,7 +1600,16 @@ async function boot() {
     return;
   }
   S.fps = new Map(Object.entries(S.lib.files));
-  $('lang').onchange = (e) => { setLang(e.target.value); applyStatic(); renderRom(); renderPanel(); renderChanges(); };
+  regional = initRegional({ S, getLang, L, loadFile, saveBytes, openViewer, toast, checkModel, icon, prepareBW: prepareRegionalBW, modelPhoto: (m,a)=>platformPhoto(m,'object',a),
+    openFile: openRomFile, pickFiles: opts=>platform.pickFiles(opts), flyFingerprints: [[58,"27600:F4509272"],[66,"28132:E5D5ABFB"],[103,"27600:E3688F8E"],[107,"27600:31657620"],[111,"28132:1E089EAC"],[60,"4848:6E2F4B52"],[61,"428:FEAA94FE"],[62,"708:A4A0789A"],[67,"4692:2DAE35AF"],[68,"392:1ACF815A"],[69,"684:7063E058"],[104,"4848:A116CB5C"],[105,"428:23C16D0F"],[106,"708:D59B334B"],[108,"4848:C68A0B5B"],[109,"428:5AF8A3E0"],[110,"708:5E1E83E3"],[112,"4692:D4432F3E"],[113,"392:2E92EEBB"],[114,"684:A851148A"]],
+    clearBW: () => { ++planRevision; S.rom=null; S.scan=null; S.stockPlatforms=null; S.romThumbs=new Map();
+      S.picks={items:{},battle:{},platforms:{},extras:[],custom:[]}; S.changes=[]; S.planError=null;
+      S.selPlatforms.clear(); S.selSlots.clear(); S.tab='surf'; S.filter={q:'',by:''};
+      S.imp={target:'surf',files:[],slot:'sel',path:'a/0/7/5',member:49,archive:null,mapItem:62}; },
+    renderBW: () => { renderRom(); renderPanel(); renderChanges(); }
+  });
+  regional.render();
+  $('lang').onchange = (e) => { setLang(e.target.value); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
   $('saveNds').onclick = () => exportRom(false);
   $('saveBps').onclick = () => exportRom(true);
   $('clearAll').onclick = async () => { S.picks = { items: {}, battle: {}, platforms: {}, extras: [], custom: [] }; S.selPlatforms.clear(); renderPanel(); await refreshChanges(); };
@@ -1581,7 +1622,7 @@ async function boot() {
   document.addEventListener('dragover', (e) => e.preventDefault());
   document.addEventListener('drop', async (e) => {
     e.preventDefault();
-    const f = [...e.dataTransfer.files].find((x) => /\.nds$/i.test(x.name));
+    const f = [...e.dataTransfer.files].find((x) => /\.(nds|gba)$/i.test(x.name));
     if (f) openRomFile(f);
   });
   // dev mode: ?dev turns it on (remembered in this browser), ?dev=off turns it off
@@ -1601,7 +1642,8 @@ async function boot() {
   // keep the local launcher (serve.py) alive while this page is open
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { const ping = () => fetch('/__ping', { cache: 'no-store' }).catch(() => {}); ping(); setInterval(ping, 10000); }
   // installable app (Chrome / Edge "Install"), works offline after the first visit
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Experimental build: no service worker registration; use a fresh local port/profile.
+
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
   window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; installEvt = null; });
