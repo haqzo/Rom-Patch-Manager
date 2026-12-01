@@ -379,12 +379,8 @@ const slotList = (arr) => arr.map((m) => `${m} ${L(S.lib.battle.slots.find((s) =
 
 // Advisory environment matches, not verified PokeMMO runtime mapping. Native creator mappings take precedence.
 const SCENE_SUGGESTIONS = {
-  "gn6-05-grassland": [
-    34
-  ],
-  "gn6-06-night-grassland": [
-    34
-  ],
+  "gn6-05-grassland": [34, 46, 47, 48, 49],
+  "gn6-06-night-grassland": [34, 46, 47, 48, 49],
   "gn6-07-grass-field-spring": [
     46
   ],
