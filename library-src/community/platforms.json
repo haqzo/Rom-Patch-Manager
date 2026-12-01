@@ -3558,6 +3558,756 @@
         "zh": "来自黑白二提取。",
         "es": "Extraído de Pokémon Negro 2."
       }
+    },
+    {
+      "id": "platform-bw2-stage02a",
+      "name": {
+        "en": "BW2 disc · 02A",
+        "zh": "黑白2 圆盘 · 02A",
+        "es": "Disco N2 · 02A"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/002_batt_stage02a.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage02b",
+      "name": {
+        "en": "BW2 disc · 02B",
+        "zh": "黑白2 圆盘 · 02B",
+        "es": "Disco N2 · 02B"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/003_batt_stage02b.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage02c",
+      "name": {
+        "en": "BW2 disc · 02C",
+        "zh": "黑白2 圆盘 · 02C",
+        "es": "Disco N2 · 02C"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/004_batt_stage02c.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage02d",
+      "name": {
+        "en": "BW2 disc · 02D",
+        "zh": "黑白2 圆盘 · 02D",
+        "es": "Disco N2 · 02D"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/005_batt_stage02d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage03",
+      "name": {
+        "en": "BW2 disc · 03",
+        "zh": "黑白2 圆盘 · 03",
+        "es": "Disco N2 · 03"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/010_batt_stage03.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage04",
+      "name": {
+        "en": "BW2 disc · 04",
+        "zh": "黑白2 圆盘 · 04",
+        "es": "Disco N2 · 04"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/011_batt_stage04.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage05f",
+      "name": {
+        "en": "BW2 disc · 05_f",
+        "zh": "黑白2 圆盘 · 05_f",
+        "es": "Disco N2 · 05_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/012_batt_stage05_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage05d",
+      "name": {
+        "en": "BW2 disc · 05_d",
+        "zh": "黑白2 圆盘 · 05_d",
+        "es": "Disco N2 · 05_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/013_batt_stage05_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage06f",
+      "name": {
+        "en": "BW2 disc · 06_f",
+        "zh": "黑白2 圆盘 · 06_f",
+        "es": "Disco N2 · 06_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/014_batt_stage06_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage06d",
+      "name": {
+        "en": "BW2 disc · 06_d",
+        "zh": "黑白2 圆盘 · 06_d",
+        "es": "Disco N2 · 06_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/015_batt_stage06_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage07f",
+      "name": {
+        "en": "BW2 disc · 07_f",
+        "zh": "黑白2 圆盘 · 07_f",
+        "es": "Disco N2 · 07_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/018_batt_stage07_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage07d",
+      "name": {
+        "en": "BW2 disc · 07_d",
+        "zh": "黑白2 圆盘 · 07_d",
+        "es": "Disco N2 · 07_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/019_batt_stage07_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage08",
+      "name": {
+        "en": "BW2 disc · 08",
+        "zh": "黑白2 圆盘 · 08",
+        "es": "Disco N2 · 08"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/022_batt_stage08.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage09",
+      "name": {
+        "en": "BW2 disc · 09",
+        "zh": "黑白2 圆盘 · 09",
+        "es": "Disco N2 · 09"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/024_batt_stage09.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage10",
+      "name": {
+        "en": "BW2 disc · 10",
+        "zh": "黑白2 圆盘 · 10",
+        "es": "Disco N2 · 10"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/026_batt_stage10.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage11",
+      "name": {
+        "en": "BW2 disc · 11",
+        "zh": "黑白2 圆盘 · 11",
+        "es": "Disco N2 · 11"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/027_batt_stage11.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage12",
+      "name": {
+        "en": "BW2 disc · 12",
+        "zh": "黑白2 圆盘 · 12",
+        "es": "Disco N2 · 12"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/028_batt_stage12.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage13",
+      "name": {
+        "en": "BW2 disc · 13",
+        "zh": "黑白2 圆盘 · 13",
+        "es": "Disco N2 · 13"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/030_batt_stage13.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage14",
+      "name": {
+        "en": "BW2 disc · 14",
+        "zh": "黑白2 圆盘 · 14",
+        "es": "Disco N2 · 14"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/031_batt_stage14.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage15",
+      "name": {
+        "en": "BW2 disc · 15",
+        "zh": "黑白2 圆盘 · 15",
+        "es": "Disco N2 · 15"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/032_batt_stage15.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage16",
+      "name": {
+        "en": "BW2 disc · 16",
+        "zh": "黑白2 圆盘 · 16",
+        "es": "Disco N2 · 16"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/033_batt_stage16.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage17",
+      "name": {
+        "en": "BW2 disc · 17",
+        "zh": "黑白2 圆盘 · 17",
+        "es": "Disco N2 · 17"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/034_batt_stage17.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage18",
+      "name": {
+        "en": "BW2 disc · 18",
+        "zh": "黑白2 圆盘 · 18",
+        "es": "Disco N2 · 18"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/035_batt_stage18.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage19",
+      "name": {
+        "en": "BW2 disc · 19",
+        "zh": "黑白2 圆盘 · 19",
+        "es": "Disco N2 · 19"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/036_batt_stage19.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage20",
+      "name": {
+        "en": "BW2 disc · 20",
+        "zh": "黑白2 圆盘 · 20",
+        "es": "Disco N2 · 20"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/037_batt_stage20.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage21",
+      "name": {
+        "en": "BW2 disc · 21",
+        "zh": "黑白2 圆盘 · 21",
+        "es": "Disco N2 · 21"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/038_batt_stage21.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage23af",
+      "name": {
+        "en": "BW2 disc · 23a_f",
+        "zh": "黑白2 圆盘 · 23a_f",
+        "es": "Disco N2 · 23a_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/039_batt_stage23a_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage23ad",
+      "name": {
+        "en": "BW2 disc · 23a_d",
+        "zh": "黑白2 圆盘 · 23a_d",
+        "es": "Disco N2 · 23a_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/040_batt_stage23a_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage23bf",
+      "name": {
+        "en": "BW2 disc · 23b_f",
+        "zh": "黑白2 圆盘 · 23b_f",
+        "es": "Disco N2 · 23b_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/041_batt_stage23b_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage23bd",
+      "name": {
+        "en": "BW2 disc · 23b_d",
+        "zh": "黑白2 圆盘 · 23b_d",
+        "es": "Disco N2 · 23b_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/042_batt_stage23b_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage23cf",
+      "name": {
+        "en": "BW2 disc · 23c_f",
+        "zh": "黑白2 圆盘 · 23c_f",
+        "es": "Disco N2 · 23c_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/043_batt_stage23c_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage23cd",
+      "name": {
+        "en": "BW2 disc · 23c_d",
+        "zh": "黑白2 圆盘 · 23c_d",
+        "es": "Disco N2 · 23c_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/044_batt_stage23c_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage23df",
+      "name": {
+        "en": "BW2 disc · 23d_f",
+        "zh": "黑白2 圆盘 · 23d_f",
+        "es": "Disco N2 · 23d_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/045_batt_stage23d_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage23dd",
+      "name": {
+        "en": "BW2 disc · 23d_d",
+        "zh": "黑白2 圆盘 · 23d_d",
+        "es": "Disco N2 · 23d_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/046_batt_stage23d_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage24f",
+      "name": {
+        "en": "BW2 disc · 24_f",
+        "zh": "黑白2 圆盘 · 24_f",
+        "es": "Disco N2 · 24_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/055_batt_stage24_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage24d",
+      "name": {
+        "en": "BW2 disc · 24_d",
+        "zh": "黑白2 圆盘 · 24_d",
+        "es": "Disco N2 · 24_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/056_batt_stage24_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage25f",
+      "name": {
+        "en": "BW2 disc · 25_f",
+        "zh": "黑白2 圆盘 · 25_f",
+        "es": "Disco N2 · 25_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/059_batt_stage25_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage25d",
+      "name": {
+        "en": "BW2 disc · 25_d",
+        "zh": "黑白2 圆盘 · 25_d",
+        "es": "Disco N2 · 25_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/060_batt_stage25_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage26",
+      "name": {
+        "en": "BW2 disc · 26",
+        "zh": "黑白2 圆盘 · 26",
+        "es": "Disco N2 · 26"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/061_batt_stage26.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage27f",
+      "name": {
+        "en": "BW2 disc · 27F",
+        "zh": "黑白2 圆盘 · 27F",
+        "es": "Disco N2 · 27F"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/065_batt_stage27f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage27d",
+      "name": {
+        "en": "BW2 disc · 27D",
+        "zh": "黑白2 圆盘 · 27D",
+        "es": "Disco N2 · 27D"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/066_batt_stage27d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage28",
+      "name": {
+        "en": "BW2 disc · 28",
+        "zh": "黑白2 圆盘 · 28",
+        "es": "Disco N2 · 28"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/067_batt_stage28.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage32",
+      "name": {
+        "en": "BW2 disc · 32",
+        "zh": "黑白2 圆盘 · 32",
+        "es": "Disco N2 · 32"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/068_batt_stage32.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage33",
+      "name": {
+        "en": "BW2 disc · 33",
+        "zh": "黑白2 圆盘 · 33",
+        "es": "Disco N2 · 33"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/069_batt_stage33.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage34",
+      "name": {
+        "en": "BW2 disc · 34",
+        "zh": "黑白2 圆盘 · 34",
+        "es": "Disco N2 · 34"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/070_batt_stage34.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage35",
+      "name": {
+        "en": "BW2 disc · 35",
+        "zh": "黑白2 圆盘 · 35",
+        "es": "Disco N2 · 35"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/071_batt_stage35.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage36f",
+      "name": {
+        "en": "BW2 disc · 36_f",
+        "zh": "黑白2 圆盘 · 36_f",
+        "es": "Disco N2 · 36_f"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/072_batt_stage36_f.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-stage36d",
+      "name": {
+        "en": "BW2 disc · 36_d",
+        "zh": "黑白2 圆盘 · 36_d",
+        "es": "Disco N2 · 36_d"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/073_batt_stage36_d.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-pkwd00",
+      "name": {
+        "en": "BW2 dream world · PKWD 00",
+        "zh": "黑白2 梦世界 · PKWD 00",
+        "es": "Mundo onírico N2 · PKWD 00"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/063_pkwd_stage00.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
+    },
+    {
+      "id": "platform-bw2-pkwd01",
+      "name": {
+        "en": "BW2 dream world · PKWD 01",
+        "zh": "黑白2 梦世界 · PKWD 01",
+        "es": "Mundo onírico N2 · PKWD 01"
+      },
+      "by": "MaToRiuKo",
+      "file": "bw2-discs/064_pkwd_stage01.nsbmd",
+      "desc": {
+        "en": "Extracted from Pokémon Black 2.",
+        "zh": "来自黑白二提取。",
+        "es": "Extraído de Pokémon Negro 2."
+      }
     }
   ]
 }
