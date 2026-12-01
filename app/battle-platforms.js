@@ -3,6 +3,38 @@ import { t, L, authorName } from './i18n.js';
 import { bytesEqual } from './core/rom.js';
 import { GROUPS, MEMBERS, SLOT, modelFile, platformAssignments } from './core/platforms.js';
 
+// Display taxonomy only: the original GROUPS and slot IDs remain the patching authority.
+// These are stock-inspired design families, not verified PokeMMO location labels.
+export const PLATFORM_FAMILIES = [
+  { id: 'seasonal-path', members: [1,2,3,4], name: {en:'Seasonal paths · #01–04',zh:'季节小径 · #01–04',es:'Senderos estacionales · #01–04'} },
+  { id: 'seasonal-turf', members: [9,10,11,12], name: {en:'Seasonal terrain · #09–12',zh:'季节地形 · #09–12',es:'Terreno estacional · #09–12'} },
+  { id: 'seasonal-grass', members: [28,29,30,31], name: {en:'Seasonal grass · #28–31',zh:'季节草地 · #28–31',es:'Hierba estacional · #28–31'} },
+  { id: 'grass', members: [32], name: {en:'Standard grass · #32',zh:'普通草地 · #32',es:'Hierba estándar · #32'} },
+  { id: 'mixed', members: [0,8,13], name: {en:'Paths & mixed terrain',zh:'小径与混合地形',es:'Senderos y terreno mixto'} },
+  { id: 'rock', members: [5,7], name: {en:'Rock & cave styles',zh:'岩石与洞穴风格',es:'Estilos de roca y cueva'} },
+  { id: 'water', members: [14,15,18], name: {en:'Water & shoreline',zh:'水域与水岸',es:'Agua y orilla'} },
+  { id: 'sand', members: [16,17], name: {en:'Sand',zh:'沙地',es:'Arena'} },
+  { id: 'ice', members: [19], name: {en:'Ice & snow',zh:'冰雪',es:'Hielo y nieve'} },
+  { id: 'floor', members: [6,20,33], name: {en:'Floors & general arenas',zh:'地板与通用竞技场',es:'Suelos y arenas generales'} },
+  { id: 'elite', members: [21,22,23,24], name: {en:'Elite Four styles',zh:'四天王风格',es:'Estilos del Alto Mando'} },
+  { id: 'finale', members: [25,26,27], name: {en:'Finale & Champion styles',zh:'决战与冠军风格',es:'Estilos de final y campeón'} },
+];
+const legacyFamilies = {'autumn-grass':'seasonal-grass','cave-pool':'rock','dirt-path':'mixed','forest':'grass','green-grass':'grass','ice':'ice','light-path':'mixed','pale-grass':'grass','paved':'floor','river':'water','rocks-brown':'rock','rocks-grey':'rock','snow':'ice','snowy-grass':'seasonal-grass','wood':'floor'};
+export function platformModelMember(m) {
+  const match = /^platform-terrain-p(\d{2})[a-z]+$/i.exec(m.id);
+  return match ? Number(match[1]) : null;
+}
+export function platformModelFamily(m) {
+  const member = platformModelMember(m);
+  if (member !== null) return PLATFORM_FAMILIES.find(f => f.members.includes(member))?.id || 'other';
+  if (m.empty || m.id === 'platform-transparent') return 'hidden';
+  return legacyFamilies[m.id.replace(/^platform-pixel-/,'')] || 'other';
+}
+const extraFamilies = [
+  {id:'hidden', name:{en:'Transparent & hidden',zh:'透明与隐藏',es:'Transparente y oculto'}},
+  {id:'other', name:{en:'Other designs',zh:'其他设计',es:'Otros diseños'}},
+];
+
 const numbered = (n) => String(n).padStart(2, '0');
 const title = (key, n) => t(key).replace('{n}', numbered(n));
 export const platformName = (lib, member) => L(lib.platforms?.slots[member]?.name) || title('bpMember', member);
@@ -130,11 +162,20 @@ export function platformPicker(body, C) {
   const sets = lib.items.filter(it => it.cat === 'platforms' && !it.archived);
   const models = lib.platforms.models.filter(m => !m.archived)
     .sort((a, b) => authorName(a.by).localeCompare(authorName(b.by)));
+  const allFamilies = [...PLATFORM_FAMILIES, ...extraFamilies];
+  const activeFamily = allFamilies.some(f => f.id === S.platformFamily) ? S.platformFamily : '';
+  const shownModels = activeFamily ? models.filter(m => platformModelFamily(m) === activeFamily) : models;
+  // Preserve all A–F/G designs, but browse in stable numeric member/variant order within each family.
+  const sortedModels = [...shownModels].sort((a,b) => (platformModelMember(a) ?? 99) - (platformModelMember(b) ?? 99) || a.id.localeCompare(b.id));
+
+  const familyLabel = L({en:'Design family',zh:'设计分类',es:'Familia de diseño'});
+  const allLabel = L({en:'All design families',zh:'全部设计分类',es:'Todas las familias'});
+  const familyHint = L({en:'Grouped by original model inspiration, not confirmed in-game destinations.',zh:'按原始模型设计分组，实际游戏场景尚未确认。',es:'Agrupado por el modelo original de inspiración; destinos en juego sin confirmar.'});
   const modelCard = m => {
     const canApply = selected.length > 0 && selected.every(member => !!modelFile(m, member, lib));
     const pending = [...assignments.values()].filter(a => a.model?.id === m.id).length;
     return battleLibraryCard({
-      attrs: `data-platform-model="${esc(m.id)}" data-f="${esc(filterKey(m))}" data-by="${esc(m.by)}"${canApply ? ' tabindex="0" role="button"' : ''}`,
+      attrs: `data-platform-model="${esc(m.id)}" data-f="${esc(filterKey(m) + ' ' + allFamilies.filter(f => f.id === platformModelFamily(m)).flatMap(f => Object.values(f.name)).join(' ').toLowerCase())}" data-by="${esc(m.by)}"${canApply ? ' tabindex="0" role="button"' : ''}`,
       selected: pending > 0,
       thumbnail: m.empty ? esc(t('bpIntentionalEmpty')) : thumb(m.id, 'disc'),
       thumbnailAttrs: !m.empty && m.file && !hasThumb(m.id) ? `data-platform-photo="file:${esc(m.file)}"` : '',
@@ -173,7 +214,12 @@ export function platformPicker(body, C) {
       ${button('clear', t('bpClearOverride'), !selected.some(isOverride))}${button('donor', t('bpLoadDonor'), !target?.groupSafe)}
       <span class="muted small">${esc(S.stockPlatforms ? t('bpStockReady') : t('bpNeedDonor'))}</span>
     </div>
-    ${filterBar(models)}${battleLibraryGroups(models, m => authorName(m.by), modelCard, esc)}
+    <div class="battle-bar"><label for="bpFamily">${esc(familyLabel)}</label>
+      <select id="bpFamily" data-bp="family-filter" aria-label="${esc(familyLabel)}">
+        <option value="">${esc(allLabel)} (${models.length})</option>
+        ${allFamilies.map(f => ({f, count: models.filter(m => platformModelFamily(m) === f.id).length})).filter(x => x.count).map(({f,count}) => `<option value="${esc(f.id)}"${activeFamily === f.id ? ' selected' : ''}>${esc(L(f.name))} (${count})</option>`).join('')}
+      </select><span class="muted small">${esc(familyHint)}</span></div>
+    ${filterBar(sortedModels)}${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => L(f.name), modelCard, esc)).join('')}
     <p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
 
   const update = control => updated(control);
@@ -198,7 +244,9 @@ export function platformPicker(body, C) {
   for (const card of body.querySelectorAll('[data-platform-model][tabindex]')) {
     activateCard(card, () => card.querySelector('.secondary').click());
   }
-  for (const b of body.querySelectorAll('[data-bp]')) b.onclick = async () => {
+  const familyFilter = body.querySelector('#bpFamily');
+  familyFilter.onchange = () => { S.platformFamily = familyFilter.value; update(familyFilter); };
+  for (const b of body.querySelectorAll('button[data-bp]')) b.onclick = async () => {
     const action = b.dataset.bp;
     if (action.startsWith('preview-') || action.startsWith('current-') || action.startsWith('effective-')) return preview(action);
     if (action === 'catalog' || action === 'destinations') {
