@@ -229,7 +229,7 @@ for (const sc of scenes) sc.sources = [origin.get(sc.model), sc.anim && origin.g
 const lib = { version: 1, originals, generated: new Date().toISOString().slice(0, 10), categories: CATS, items, battle: { path: BG, slots: SLOTS, scenes, sets: SETS }, files: Object.fromEntries([...files].sort()) };
 const { addCommunity } = await import('./add-community.mjs');
 for (const f of Object.keys(lib.files)) files.set(f, lib.files[f]);
-addCommunity(lib, OUT); for (const [f, fp] of Object.entries(lib.files)) files.set(f, fp);
+await addCommunity(lib, OUT); for (const [f, fp] of Object.entries(lib.files)) files.set(f, fp);
 fs.writeFileSync(path.join(OUT, 'library.json'), JSON.stringify(lib, null, 1));
 const total = [...files.values()].reduce((a, b) => a + +b.split(':')[0], 0);
 console.log(`items ${items.length}, scenes ${scenes.length}, sets ${SETS.length}, files ${files.size}, ${(total / 1048576).toFixed(1)} MB`);

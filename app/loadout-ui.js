@@ -1,3 +1,4 @@
+import { experienceText } from './experience-text.js';
 import { emptyPicks, loadoutStore, makeLoadout, LOADOUT_STORAGE_KEY, MAX_LOADOUT_BYTES, parseLoadout, selectionSignature } from './core/loadouts.js';
 import { featureText } from './feature-strings.js';
 
@@ -207,7 +208,8 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
     function renderPersonal(container, family) {
       container.className = 'loadouts';
       const status = store.status;
-      container.innerHTML = `<p class="muted loadout-storage">${t('loadLocal')}</p><div class="feature-actions">
+      container.innerHTML = `<p class="muted loadout-storage">${experienceText(getLang(), 'localOrigin')}</p>
+        ${canCapture ? `<p class="muted loadout-storage">${experienceText(getLang(), 'queueRecovery')}</p>` : ''}<div class="feature-actions">
           <button type="button" class="primary" data-save ${canCapture ? '' : 'disabled'}>${t('loadSave')}</button>
           <label class="secondary loadout-import">${t('loadImport')}<input type="file" accept=".json,application/json" class="sr"></label>
         </div>
@@ -301,6 +303,10 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
   }
   return {
     render, recordSession,
+    reviewPublic(record, done) { review(record, false, done); },
+    savePublic(record) {
+      return put(makeLoadout(record, { name: record.name, description: record.description }));
+    },
     exportSuggestion(family) {
       const named = suggestions.get(family);
       const current = snapshot();

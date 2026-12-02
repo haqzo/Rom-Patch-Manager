@@ -59,5 +59,23 @@
     "surf-starmie": "previews/surf-starmie.jpg",
     "hm-pink-leaves": "previews/hm-pink-leaves.jpg"
   },
-  "presets": []
+  "presets": [],
+  "experience": {
+    "version": 1,
+    "metadata": {
+      "surf-wailmer": { "source": "team" },
+      "surf-gyarados": { "source": "team" },
+      "surf-transparent": { "source": "team" },
+      "surf-starmie": { "source": "team" },
+      "surf-mantine": { "source": "community" },
+      "surf-mantine-shiny": { "source": "community" },
+      "disc-pixel-set": { "source": "team", "updated": "2026-11-30" },
+      "disc-terrain-expanded-a": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
+      "disc-terrain-expanded-b": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
+      "disc-terrain-expanded-c": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
+      "disc-terrain-expanded-d": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
+      "disc-terrain-expanded-e": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
+      "disc-terrain-expanded-f": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" }
+    }
+  }
 }

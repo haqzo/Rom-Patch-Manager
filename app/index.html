@@ -33,7 +33,7 @@
     <section class="panel rom" id="romCard"></section>
     <section class="panel changes">
       <div class="panel-head"><h2 data-t="yourChanges"></h2><button class="link" id="clearAll" data-t="clearAll"></button></div>
-      <ul class="change-list" id="changeList"></ul>
+      <ul class="change-list" id="changeList" tabindex="-1"></ul>
       <div class="meter" id="meter" hidden>
         <div class="meter-row"><span data-t="added"></span><b id="meterVal"></b></div>
         <div class="meter-bar"><i id="meterFill"></i></div>
@@ -48,10 +48,12 @@
   </aside>
 
   <main class="content">
-    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <nav class="tabs" id="tabs"></nav>
+    <aside id="catalogAnnouncements" class="catalog-announcements" hidden aria-label="Announcements"></aside>
     <div class="cat-head" id="catHead"></div>
     <div class="panel-body" id="panel"></div>
   </main>
+  <button type="button" class="primary" id="reviewExport" hidden></button>
 </div>
 
 <div class="modal" id="viewerModal" hidden>
@@ -86,6 +88,21 @@
     <h3>Rom Patch Manager</h3>
     <p class="ver" id="aboutVer"></p>
     <p data-t="credits"></p>
+    <div class="row"><button class="ghost small" id="devEntry" type="button"></button>
+      <a class="ghost small" id="devExplorer" href="research/explorer.html" hidden>Asset Explorer</a></div>
+    <p class="fine" id="devEntryHint"></p>
+    <form id="localService" hidden>
+      <label class="field"><span>Local QA invite</span><input type="password" name="invite" autocomplete="off"></label>
+      <button class="secondary small" type="submit">Unlock local QA</button>
+      <button class="ghost small" id="localLock" type="button" hidden>Lock local QA</button>
+      <p class="fine">Synthetic counters only. ROM exports do not send data to this service.</p>
+      <div class="row" id="syntheticButtons" hidden>
+        <button class="ghost small" type="button" data-simulate="bps">Simulate BPS</button>
+        <button class="ghost small" type="button" data-simulate="nds">Simulate NDS</button>
+        <button class="ghost small" type="button" data-simulate="gba">Simulate GBA</button>
+      </div>
+      <p role="status" id="localState"></p>
+    </form>
     <button class="primary" id="aboutClose">OK</button>
   </div>
 </div>

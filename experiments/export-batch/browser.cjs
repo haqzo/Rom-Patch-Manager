@@ -27,13 +27,21 @@ async function fileOpen(page, path) {
   await picker.setFiles(path);
   await page.locator('#regionalClose:not(:disabled)').waitFor();
 }
+async function clickTab(page, id) {
+  const tab = page.locator(`#tabs [data-tab="${id}"]`);
+  const summary = tab.locator('xpath=ancestor::details[1]/summary');
+  if (!await tab.isVisible() && await summary.count()) await summary.click();
+  await tab.click();
+}
+
 async function feature(page, tab, id) {
-  await page.locator(`#tabs [data-tab="${tab}"]`).click();
+  await clickTab(page, tab);
   await page.locator(`#panel [data-id="${id}"] .meta`).first().click();
   await page.locator(`#changeList [data-key="item:${id}"]`).waitFor();
 }
 async function personal(page, family = 'bw') {
-  await page.locator(family === 'bw' ? '#tabs [data-tab=presets]' : '[data-r-tab=loadouts]').click();
+  if (family === 'bw') await clickTab(page, 'presets');
+  else await page.locator('[data-r-tab=loadouts]').click();
   await page.locator('[data-load-tab=personal]:visible').click();
 }
 const card = (page, name) => page.locator('[data-loadout]').filter({ has: page.getByRole('heading', { name, exact: true }) });
@@ -154,6 +162,7 @@ async function beginBrowser() {
     const page = await pageFor(mobile);
     try {
       await page.goto(url + '/?dev');
+      await page.locator('#devEntry').click();
       await fileOpen(page, ROM_BW);
       await feature(page, 'hmbg', 'hm-clean');
       if (!mobile) {
@@ -178,7 +187,7 @@ async function beginBrowser() {
         }
       }
       await feature(page, 'surf', 'surf-transparent');
-      await page.locator('#tabs [data-tab=platforms]').click();
+      await clickTab(page, 'platforms');
       await page.locator('[data-bp=set-disc-transparent]').click();
       await page.locator('#changeList [data-key="item:disc-transparent"]').waitFor();
       await feature(page, 'fly', 'fly-no-effects');
@@ -331,8 +340,9 @@ async function beginBrowser() {
         { id: 'test-official', name: { en: 'QA official' }, items: { hmbg: 'hm-clean' } },
       ] } }));
       await page.goto(url + '/?dev');
+      await page.locator('#devEntry').click();
       await feature(page, 'surf', 'surf-transparent');
-      await page.locator('#tabs [data-tab=presets]').click();
+      await clickTab(page, 'presets');
       await page.locator('[data-apply=test-official]').click();
       await page.locator('#changeList [data-key="item:hm-clean"]').waitFor();
       assert.equal(await page.locator('#changeList .chg').count(), 2);
@@ -463,7 +473,7 @@ async function beginBrowser() {
         await fileOpen(page, fixture);
         await feature(page, 'hmbg', 'hm-clean');
         await feature(page, 'surf', 'surf-transparent');
-        await page.locator('#tabs [data-tab=platforms]').click();
+        await clickTab(page, 'platforms');
         await page.locator('[data-bp=set-disc-transparent]').click();
         await page.locator('#changeList [data-key="item:disc-transparent"]').waitFor();
         await feature(page, 'fly', 'fly-no-effects');
@@ -488,10 +498,10 @@ async function beginBrowser() {
     try {
       await page.route('https://api.github.com/**', route => route.abort());
       await page.goto(url + '/?dev');
+      await page.locator('#devEntry').click();
       await fileOpen(page, ROM_BW);
       for (const group of catalog.categories) {
-        const tab = page.locator(`#tabs [data-tab="${group.id}"]`);
-        await tab.click();
+        await clickTab(page, group.id);
         if (group.id === 'platforms') {
           const cards = page.locator('#panel [data-platform-model]');
           assert.equal(await cards.count(), catalog.platforms.models.filter(model => !model.archived).length);
@@ -519,11 +529,11 @@ async function beginBrowser() {
           }
         }
       }
-      await page.locator('#tabs [data-tab=surf]').click();
+      await clickTab(page, 'surf');
       await page.locator('#panel [data-id=surf-transparent] .peek').click();
       await page.locator('#viewerStage canvas').waitFor();
       await page.locator('#vClose').click();
-      await page.locator('#tabs [data-tab=dev]').click();
+      await clickTab(page, 'dev');
       for (const id of ['#dlNew', '#bpDevNew', '#dpNew', '#dvPlatDrop', '#dvImport', '#dvExport', '#dvTok']) {
         assert.equal(await page.locator(id).count(), 1, id);
       }
@@ -534,11 +544,12 @@ async function beginBrowser() {
       await page.locator('#deSave').click();
       await page.locator('#dvPrev').waitFor();
       assert.equal(await page.locator('#dvPR').isDisabled(), true);
-      await page.locator('#tabs [data-tab=presets]').click();
+      await clickTab(page, 'presets');
       await page.locator('[data-preset=preset-qa-local-preset]').waitFor();
-      await page.locator('#tabs [data-tab=import]').click();
+      await clickTab(page, 'import');
       assert.ok(await page.locator('#panel select').count() > 0);
-      await page.locator('a[href^="research/explorer.html"]').click();
+      await page.locator('#aboutBtn').click();
+      await page.locator('#devExplorer').click();
       await page.locator('#groupMode[aria-pressed=true]').waitFor();
       await page.locator('#source').setInputFiles(ROM_BW);
       try {
@@ -554,6 +565,163 @@ async function beginBrowser() {
       await page.locator('#groupCards article').first().waitFor();
       await shot(page, 'grouped-surf-explorer');
       report('catalog-variants-previews-and-grouped-dev-preservation');
+    } finally { await page.context().close(); }
+  });
+
+  await run('responsive-catalog-and-sets', async () => {
+    const page = await pageFor();
+    try {
+      await page.goto(url);
+      await fileOpen(page, ROM_BW);
+      await feature(page, 'surf', 'surf-transparent');
+      for (const [width, height] of [[1440,1000],[760,900],[360,800],[412,915],[800,360],[915,412],[1024,768]]) {
+        await page.setViewportSize({ width, height });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow at ${width}×${height}`);
+        assert.equal(await page.locator('#regionalClose').isEnabled(), true);
+        assert.equal(await page.locator('#saveNds').isEnabled(), true);
+        assert.equal(await page.locator('#changeList .chg').count(), 1);
+        await clickTab(page, 'platforms');
+        const cards = page.locator('[data-platform-model]');
+        const all = await cards.count();
+        assert.ok(all >= 286);
+        const filter = page.locator('[data-filter=number]');
+        await filter.selectOption('1');
+        assert.ok(await page.locator('[data-platform-model]:visible').count() < all);
+        const subset = page.locator('[data-platform-model]:visible');
+        const beforeVariant = await subset.count();
+        assert.ok(beforeVariant > 1);
+        await page.locator('[data-filter=variant]').selectOption('A');
+        assert.ok(await subset.count() > 0 && await subset.count() < beforeVariant);
+        await page.locator('#freset').click();
+        assert.equal(await subset.count(), all);
+        await shot(page, 'experience-' + width + 'x' + height);
+      }
+      const set = page.locator('[data-platform-set=disc-terrain-expanded-a]');
+      assert.match(await set.textContent(), /34\/34/);
+      await set.locator('summary').click();
+      const assignments = set.locator('[data-set-member] option');
+      assert.equal(await assignments.count(), 34);
+      await set.locator('[data-set-member]').selectOption('33');
+      await set.locator('[data-bp=preview-set-member-disc-terrain-expanded-a]').click();
+      await page.locator('#viewerStage canvas').waitFor();
+      await page.locator('#vClose').click();
+      await shot(page, 'experience-sets');
+      report('responsive-viewport-rotation-coverage', { models: await page.locator('[data-platform-model]').count(), viewports: 7 });
+    } finally { await page.context().close(); }
+  });
+
+  await run('reviewed-community-and-mock-publish', async () => {
+    const page = await pageFor();
+    try {
+      const { makeLoadout, emptyPicks } = await import('../../app/core/loadouts.js');
+      const { presetRevision } = await import('../../app/core/experience.js');
+      const record = makeLoadout({ family: 'bw', picks: { ...emptyPicks(), items: { surf: 'surf-transparent' } } },
+        { name: 'Synthetic featured preset', description: 'QA evidence only' });
+      const entry = { id: 'synthetic-featured', creator: 'QA Contributor', featured: true, tags: ['Surf'], record, revision: await presetRevision(record) };
+      await page.route('**/library/library.json', route => route.fulfill({ json: {
+        ...catalog, experience: { ...catalog.experience, presets: [entry] },
+      } }));
+      await page.addInitScript(() => sessionStorage.setItem('rpm-gh-token', 'synthetic-test-token'));
+      let checkoutSha = 'head-1';
+      let edits = { version: 1 };
+      let patches = 0, pulls = 0;
+      const writes = [], requests = [];
+      await page.route('https://api.github.com/**', async route => {
+        const request = route.request(), target = new URL(request.url());
+        const payload = request.postData() ? request.postDataJSON() : undefined;
+        assert.equal(request.headers().authorization, 'Bearer synthetic-test-token');
+        const relative = target.pathname.replace('/repos/haqzo/Rom-Patch-Manager', '');
+        requests.push([request.method(), relative, target.search]);
+        let result;
+        if (relative === '/user') result = { login: 'synthetic-maintainer' };
+        else if (relative === '') result = { permissions: { push: true } };
+        else if (relative.startsWith('/contents/')) result = { content: Buffer.from(JSON.stringify(edits)).toString('base64') };
+        else if (relative === '/git/ref/heads/main') result = { object: { sha: checkoutSha } };
+        else if (relative.startsWith('/git/commits/')) result = { tree: { sha: 'tree-base' } };
+        else if (relative === '/git/blobs') { writes.push(payload); result = { sha: 'blob-' + writes.length }; }
+        else if (relative === '/git/trees') result = { sha: 'tree-1' };
+        else if (relative === '/git/commits') { assert.deepEqual(payload.parents, [checkoutSha]); result = { sha: 'commit-1' }; }
+        else if (relative === '/git/refs') result = { object: { sha: 'commit-1' } };
+        else if (relative === '/pulls') { pulls++; result = { html_url: 'https://github.com/haqzo/Rom-Patch-Manager/pull/999' }; }
+        else if (relative === '/git/refs/heads/main') {
+          assert.deepEqual(payload, { sha: 'commit-1', force: false });
+          patches++;
+          result = { object: { sha: 'commit-1' } };
+        }
+        if (!result) throw new Error('Unexpected mocked endpoint: ' + request.url());
+        await route.fulfill({ json: result });
+      });
+      // Read requests have no request body.
+      await page.goto(url + '/?preset=synthetic-featured');
+      const publicCard = page.locator('[data-community-preset=synthetic-featured]');
+      await publicCard.waitFor();
+      assert.equal(await publicCard.evaluate(node => node === document.activeElement), true);
+      await publicCard.locator('[data-copy]').click();
+      await personal(page);
+      await card(page, record.name).waitFor();
+      await clickTab(page, 'presets');
+      await page.locator('[data-load-tab=official]').click();
+      await shot(page, 'experience-community');
+      await fileOpen(page, ROM_BW);
+      await feature(page, 'surf', 'surf-transparent');
+      await clickTab(page, 'presets');
+      const form = page.locator('.contribution-form');
+      await form.locator('xpath=..').locator('summary').click();
+      await form.locator('[name=creator]').fill('QA Creator');
+      await form.locator('[name=title]').fill('QA submission');
+      await form.locator('[name=permission]').check();
+      const output = await downloaded(page, () => form.getByRole('button', { name: 'Export submission' }).click());
+      const artifact = JSON.parse(output.bytes);
+      assert.equal(artifact.record.profile, undefined);
+      assert.equal(artifact.record.picks.items.surf, 'surf-transparent');
+      assert.equal(writes.length, 0);
+      await page.locator('#aboutBtn').click();
+      await page.locator('#devEntry').click();
+      const config = page.locator('details').filter({ has: page.locator('#dxSubmission') });
+      await config.locator('summary').click();
+      await page.locator('#dxSubmission').setInputFiles({ name: 'local-submission.json', mimeType: 'application/json', buffer: output.bytes });
+      await page.locator('[data-approve]').click();
+      await page.getByText('Complete the review first.').waitFor();
+      await page.locator('[data-verified]').check();
+      await shot(page, 'experience-moderation');
+      await page.locator('[data-approve]').click();
+      await page.locator('#dvPR:not(:disabled)').waitFor();
+      await shot(page, 'experience-publish-review');
+      await page.locator('#dvPR').click();
+      await page.getByText(/Last submitted for review/).waitFor();
+      assert.equal(pulls, 1);
+      assert.equal(patches, 0);
+      assert.equal(await page.locator('#dvPub').count(), 1);
+      assert.ok(requests.some(([method, path, search]) => method === 'GET' && path.endsWith('edits.json') && search === '?ref=head-1'));
+      await page.locator('#dvPub').click();
+      await page.getByText(/No unpublished changes/).waitFor({ state: 'attached' });
+      assert.equal(patches, 1);
+      await clickTab(page, 'import');
+      const creator = page.locator('#creatorSubmission');
+      await creator.locator('xpath=..').locator('summary').click();
+      await creator.locator('[name=creator]').fill('QA Creator');
+      await creator.locator('[name=title]').fill('Synthetic Surf model');
+      await creator.locator('[name=testing]').selectOption('author-reported');
+      await creator.locator('[name=permission]').check();
+      const surf = catalog.items.find(item => item.id === 'surf-lapras');
+      await creator.locator('[name=model]').setInputFiles({ name: 'qa.nsbmd', mimeType: 'application/octet-stream',
+        buffer: fs.readFileSync(path.join('app/library/files', surf.view.model)) });
+      const asset = await downloaded(page, () => creator.getByRole('button', { name: 'Export submission' }).click());
+      assert.equal(JSON.parse(asset.bytes).schema, 'rpm-creator-submission');
+      await clickTab(page, 'dev');
+      await config.locator('summary').click();
+      await page.locator('#dxSubmission').setInputFiles({ name: 'qa-asset.json', mimeType: 'application/json', buffer: asset.bytes });
+      await page.locator('[data-inspect]').click();
+      await page.locator('#viewerStage canvas').waitFor();
+      await page.locator('#vClose').click();
+      await page.locator('[data-verified]').check();
+      await page.locator('[data-approve]').click();
+      await clickTab(page, 'surf');
+      const staged = page.locator('[data-id^="surf-submission-"]');
+      await staged.waitFor();
+      assert.match(await staged.textContent(), /Author reports in-game testing/);
+      assert.equal(patches, 1);
+      report('mocked-review-and-direct-publish', { pr: pulls, direct: patches, creatorFlow: 'PASS' });
     } finally { await page.context().close(); }
   });
 

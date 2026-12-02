@@ -1,4 +1,8 @@
-import { emptyPicks, mergePicks } from './core/loadouts.js';
+import { makeCreatorSubmission } from './core/creator-submission.js';
+import { connectLocalService } from './local-service.js';
+import { parsePresetSubmission, assertPresetRevisions } from './core/experience.js';
+import { experienceText } from './experience-text.js';
+import { emptyPicks, mergePicks, makeLoadout } from './core/loadouts.js';
 import { initLoadouts } from './loadout-ui.js';
 import { featureText } from './feature-strings.js';
 import { chooseExportName } from './export-name.js';
@@ -12,7 +16,7 @@ import { t, L, setLang, getLang, LANGS, authorName } from './i18n.js';
 import * as rom from './core/rom.js';
 import { changesFor, overlaps, sizeGrowth, scanInstalled } from './core/plan.js';
 import { battleSlotCard, battleLibraryCard, battleLibraryGroups } from './battle-cards.js';
-import { platformPicker, platformName, memberRanges, assignmentState } from './battle-platforms.js';
+import { platformModelMember, platformModelVariant, platformPicker, platformName, memberRanges, assignmentState } from './battle-platforms.js';
 import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatible, modelFile,
   platformAssignments, cleanPlatformPicks, platformProblems } from './core/platforms.js';
 import { ModelViewer, loadModel } from './viewer.js';
@@ -24,6 +28,7 @@ import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115p
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ft = key => featureText(getLang(), key);
+const xt = key => experienceText(getLang(), key);
 const tick = () => new Promise((r) => setTimeout(r, 30));
 const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
 const SOFT_LIMIT = 25 * 1048576; // MaToRiuKo tested 24.8 MB of extra data loading fine in game (Nov 2026)
@@ -72,7 +77,7 @@ const S = {
   imp: { target: 'surf', files: [], slot: 'sel', path: 'a/0/7/5', member: 49, archive: null, mapItem: 62 },
   mapNames: null,
   changes: [],
-  filter: { q: '', by: '' },
+  filter: { q: '', by: '' }, filters: Object.create(null),
   staticOnly: false,
   bgt: { tpl: null, imgs: {}, colors: {}, open: false },
 };
@@ -238,6 +243,7 @@ function renderRom() {
     dropTarget(d, (files) => openRomFile(files.find((f) => /\.(nds|gba)$/i.test(f.name)) || files[0]));
     return;
   }
+  const openDetails = el.querySelector('.rom-summary')?.open ?? !matchMedia('(max-width: 650px)').matches;
   const { info, name } = S.rom;
   const game = info.game ? info.game.name : info.title;
   const langName = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', ja: '日本語', ko: '한국어' }[info.lang] || info.code;
@@ -246,14 +252,14 @@ function renderRom() {
   el.innerHTML = `
     <div class="rom-title"><div class="rom-badge ${isWhite ? 'white' : 'black'}">${isWhite ? 'W' : 'B'}</div>
       <div style="min-width:0"><div class="rom-name">${esc(game)}</div><div class="rom-file" title="${esc(name)}">${esc(name)}</div></div></div>
-    <dl class="facts"><dt>Code</dt><dd>${esc(info.code)} · ${esc(langName)}</dd><dt>CRC32</dt><dd>${esc(info.crc)}</dd><dt>Size</dt><dd>${mb(info.size)} · ${info.files} ${esc(t('files'))}</dd></dl>
+    <details class="rom-summary" ${openDetails ? 'open' : ''}><summary>${esc(xt('romDetails'))}</summary><dl class="facts"><dt>Code</dt><dd>${esc(info.code)} · ${esc(langName)}</dd><dt>CRC32</dt><dd>${esc(info.crc)}</dd><dt>Size</dt><dd>${mb(info.size)} · ${info.files} ${esc(t('files'))}</dd></dl>
     ${info.clean ? `<span class="pill ok">${icon('check')}${esc(t('clean'))}</span>` : `<span class="pill info">${esc(t('modified'))}</span>`}
     ${!info.supported ? `<div class="callout">${icon('warn')}<span>${esc(t('unknownGame'))}</span></div>` : ''}
     <div class="now"><h4>${esc(t('nowInRom'))}</h4><ul>
       ${S.lib.categories.filter((c) => c.pick === 'one').map((c) => { const s = scanLabel(c.id); return `<li><span>${esc(L(c.name))}</span><span class="${s.mod ? 'is-mod' : ''}">${esc(s.text)}</span></li>`; }).join('')}
       <li><span>${esc(L(S.lib.categories.find((c) => c.id === 'battle').name))}</span><span class="${battleMods ? 'is-mod' : ''}">${battleMods ? `${battleMods} / 25 ${esc(t('slotsCount'))}` : esc(t('original'))}</span></li>
     </ul></div>
-    <div class="row" style="margin-top:12px"><button class="ghost small" id="changeRom">${esc(t('changeRom'))}</button></div>`;
+    </details><div class="row" style="margin-top:12px"><button class="ghost small" id="changeRom">${esc(t('changeRom'))}</button></div>`;
   $('changeRom').onclick = pickRom;
 }
 async function pickRom() { const [f] = await platform.pickFiles({ accept: '.nds,.gba' }); if (f) openRomFile(f); }
@@ -287,17 +293,72 @@ async function filesFromDrop(dt) {
 const shown = (x) => !x.archived || !!S.dev;
 const visibleCats = () => S.lib.categories.filter((c) => !c.hidden || S.dev);
 const visiblePresets = () => (S.lib.presets || []).filter((p) => !p.hidden || S.dev);
+const defaultSections = [
+  { key: 'surfFly', ids: ['surf', 'fly'] },
+  { key: 'battle', ids: ['platforms', 'battle'] },
+  { key: 'visual', ids: ['hmbg', 'title'] },
+];
 function renderTabs() {
-  const used = new Set([...Object.keys(S.picks.items), ...(Object.keys(S.picks.battle).length ? ['battle'] : []), ...(Object.keys(S.picks.platforms).length ? ['platforms'] : []), ...(S.picks.custom.length ? ['import'] : [])]);
-  const tabs = visibleCats().map((c) => ({ id: c.id, label: L(c.name), icon: c.icon }));
+  const used = new Set([...Object.keys(S.picks.items), ...(Object.keys(S.picks.battle).length ? ['battle'] : []),
+    ...(Object.keys(S.picks.platforms).length ? ['platforms'] : []), ...(S.picks.custom.length ? ['import'] : [])]);
+  const tabs = visibleCats().map(c => ({ id: c.id, label: L(c.name), icon: c.icon }));
   tabs.unshift({ id: 'presets', label: ft('presetsLoadouts'), icon: 'star' });
-  tabs.push({ id: 'import', label: t('yourFiles'), icon: 'upload', sep: true });
+  tabs.push({ id: 'import', label: t('yourFiles'), icon: 'upload' });
   if (S.dev) tabs.push({ id: 'dev', label: 'Dev', icon: 'box' });
-  $('tabs').innerHTML = tabs.map((x) => `<button class="tab ${x.sep ? 'sep' : ''}" role="tab" aria-selected="${S.tab === x.id}" data-tab="${x.id}">${icon(x.icon)}${esc(x.label)}${used.has(x.id) ? '<span class="dot"></span>' : ''}</button>`).join('');
-  for (const b of $('tabs').querySelectorAll('.tab')) b.onclick = () => { if (S.tab !== b.dataset.tab) S.filter = { q: '', by: '' }; S.tab = b.dataset.tab; renderTabs(); renderPanel(); };
+  const button = x => `<button type="button" class="tab" aria-current="${S.tab === x.id ? 'page' : 'false'}" data-tab="${esc(x.id)}">${icon(x.icon)}${esc(x.label)}${used.has(x.id) ? '<span class="dot"></span>' : ''}</button>`;
+  const sections = S.lib.experience?.groups?.length ? S.lib.experience.groups : defaultSections;
+  const byCategory = new Map();
+  for (const section of sections) for (const id of section.ids) byCategory.set(id, section);
+  const rendered = new Set();
+  const nav = $('tabs');
+  const focused = nav.contains(document.activeElement) && document.activeElement?.dataset.tab;
+  const open = nav.querySelector('details[open]')?.dataset.section;
+  nav.setAttribute('aria-label', xt('nav'));
+  nav.innerHTML = tabs.map(tab => {
+    const group = byCategory.get(tab.id);
+    if (!group) return button(tab);
+    if (rendered.has(group)) return '';
+    rendered.add(group);
+    const members = group.ids.map(id => tabs.find(entry => entry.id === id)).filter(Boolean);
+    const active = members.find(entry => entry.id === S.tab);
+    const label = group.name ? L(group.name) : xt(group.key);
+    return `<details class="nav-group" data-section="${esc(group.key)}" ${open === group.key ? 'open' : ''}>
+      <summary class="tab" aria-current="${active ? 'page' : 'false'}">${esc(active?.label || label)} <span aria-hidden="true">⌄</span></summary>
+      <div class="nav-choices">${members.map(button).join('')}</div>
+    </details>`;
+  }).join('');
+  nav.querySelectorAll('details').forEach(group => {
+    group.addEventListener('toggle', () => {
+      if (group.isConnected && group.open) nav.querySelectorAll('details[open]').forEach(other => { if (other !== group) other.open = false; });
+    });
+    group.onkeydown = event => {
+      if (event.key === 'Escape' && group.open) { group.open = false; group.querySelector('summary').focus(); }
+    };
+  });
+  for (const b of nav.querySelectorAll('button[data-tab]')) b.onclick = () => {
+    const prior = b.closest('details');
+    if (prior) prior.open = false;
+    S.tab = b.dataset.tab;
+    S.filter = S.filters[S.tab] ??= { q: '', by: '' };
+    renderPanel();
+    const next = nav.querySelector(`[data-tab="${CSS.escape(S.tab)}"]`);
+    (next?.closest('details')?.querySelector('summary') || next)?.focus({ preventScroll: true });
+  };
+  if (focused) nav.querySelector(`[data-tab="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+}
+
+function renderAnnouncements() {
+  const host = $('catalogAnnouncements');
+  host.replaceChildren(...(S.lib.experience?.announcements || []).map(message => {
+    const line = document.createElement('p');
+    line.textContent = L(message);
+    return line;
+  }));
+  host.hidden = !host.childElementCount;
 }
 
 function renderPanel() {
+  renderAnnouncements();
   platformPhotoObserver?.disconnect();
   backgroundPhotoObserver?.disconnect();
   renderTabs();
@@ -310,6 +371,7 @@ function renderPanel() {
     loadouts.render(body, 'bw', official => {
       head.querySelector('.dev-ctx')?.remove();
       renderPresets(official);
+      renderCommunity(official, 'bw');
       S.dev?.decorate('presets', head, official);
     });
     return;
@@ -326,7 +388,7 @@ function renderPanel() {
   if (cat.id === 'platforms') {
     platformPicker(body, { S, esc, icon, updated: updatePlatformPanel, ask, chooseDonor: choosePlatformDonor,
       preview: previewPlatform, thumb: thumbHtml,
-      hasThumb: id => S.lib.thumbs?.includes(id) || !!S.dev?.thumbUrl(id), filterBar, filterKey });
+      hasThumb: id => S.lib.thumbs?.includes(id) || !!S.dev?.thumbUrl(id), filterBar, filterKey, xt, attribution });
     wireFilter(body);
     loadVisiblePlatformPictures(body);
     S.dev?.decorate(cat.id, head, body);
@@ -340,6 +402,9 @@ function renderPanel() {
   wireFilter(body);
   if (isHm) wireA115(body);
   for (const c of body.querySelectorAll('.card')) {
+    c.onkeydown = event => {
+      if (event.target === c && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); c.click(); }
+    };
     c.onclick = (e) => { if (e.target.closest('.peek')) return; toggleItem(cat.id, c.dataset.id); };
     c.querySelector('.peek')?.addEventListener('click', (e) => { e.stopPropagation(); previewItem(c.dataset.id); });
   }
@@ -363,28 +428,93 @@ document.addEventListener('error', (e) => {
 // ---- library filter (search + creator); hides cards in place so typing keeps focus
 const filterKey = (x) => [x.name?.en, x.name?.zh, x.name?.es, x.by, x.desc?.en].filter(Boolean).join(' ').toLowerCase();
 function filterBar(list) {
-  const people = [...new Set(list.map((x) => x.by).filter(Boolean))].sort();
+  const people = [...new Set(list.map(x => x.by).filter(Boolean))].sort();
   if (S.filter.by && !people.includes(S.filter.by)) S.filter.by = '';
+  const select = (key, label, options) => `<label class="catalog-filter">${esc(label)}
+    <select data-filter="${key}">${options.map(([value, name]) =>
+      `<option value="${esc(value)}" ${(S.filter[key] || '') === value ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
+  const all = ['', xt('all')];
+  const check = (key, disabled = false) => `<label class="catalog-filter"><input type="checkbox" data-filter="${key}"
+    ${S.filter[key] ? 'checked' : ''} ${disabled ? 'disabled' : ''}> ${esc(xt(key))}</label>`;
+  const modelNumbers = [...new Set(list.map(platformModelMember).filter(n => n !== null))].sort((a,b) => a - b);
+  const variants = [...new Set(list.map(platformModelVariant).filter(Boolean))].sort();
+  if (!S.selPlatforms.size) S.filter.compatibleOnly = false;
   return `<div class="filter-bar"><input type="search" id="fq" placeholder="${esc(t('search'))}" value="${esc(S.filter.q)}" aria-label="${esc(t('search'))}">
-    <div class="seg" id="fby"><button data-by="" class="${S.filter.by ? '' : 'on'}">${esc(t('everyone'))}</button>${people.map((p) => `<button data-by="${esc(p)}" class="${S.filter.by === p ? 'on' : ''}">${esc(authorName(p))}</button>`).join('')}</div>
-    <span class="muted" id="fcount"></span></div>`;
+    ${select('by', t('by'), [['', t('everyone')], ...people.map(p => [p, authorName(p)])])}
+    ${select('source', xt('source'), [all, ...['team','community','unknown'].map(key => [key, xt(key)])])}
+    ${select('order', xt('order'), [['',xt('defaultOrder')],['name',xt('nameOrder')],['added',xt('recentAdded')],['updated',xt('recentUpdated')]])}
+    ${check('selectedOnly')}
+    ${S.tab === 'platforms' ? select('kind',xt('kind'),[all,...['individual','complete','partial'].map(key => [key,xt(key)])]) + select('number',xt('modelNumber'),[all,...modelNumbers.map(n => [String(n),String(n).padStart(2,'0')])]) +
+      select('variant',xt('variant'),[all,...variants.map(v => [v,v])]) + check('compatibleOnly', !S.selPlatforms.size) : ''}
+    ${S.tab === 'battle' ? select('motion',xt('motion'),[all,['static',xt('static')],['animated',xt('animated')]]) : ''}
+    <button class="ghost small" id="freset" type="button">${esc(xt('reset'))}</button>
+    <span class="muted" id="fcount" role="status"></span></div>`;
+}
+function catalogMetadata(id) { return S.lib.experience?.metadata?.[id]; }
+function attribution(id) {
+  const { source = 'unknown', added, updated, revision, testing } = catalogMetadata(id) || {};
+  if (source === 'unknown') return '';
+  const tooltip = source === 'community' ? ` title="${esc(xt('communityWarning'))}"` : '';
+  const exact = revision && S.lib.items.find(item => item.id === id)?.writes.some(w =>
+    w.file === `${revision.slice(0, 16)}.nsbmd` || w.file === `draft:dev/${revision.slice(0, 16)}.nsbmd`);
+  return ` · <span${tooltip}>${esc(xt(source))}</span>` +
+    (testing === 'author-reported' && exact ? ` · ${esc(xt('authorReported'))}` : '') +
+    (added ? ` · ${esc(xt('added'))} ${esc(added)}` : '') + (updated ? ` · ${esc(xt('updated'))} ${esc(updated)}` : '');
 }
 function applyFilter(body) {
-  const q = S.filter.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const f = S.filter, q = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let shown = 0, total = 0;
+  const grids = new Set();
   for (const c of body.querySelectorAll('.card[data-f]')) {
+    if (!c.dataset.catalogOrder) c.dataset.catalogOrder = String(total);
+    grids.add(c.parentElement);
     total++;
-    const ok = (!S.filter.by || c.dataset.by === S.filter.by) && q.every((w) => c.dataset.f.includes(w));
-    c.hidden = !ok; if (ok) shown++;
+    c.hidden = !((!f.by || c.dataset.by === f.by) &&
+      (!f.source || (catalogMetadata(c.dataset.id || c.dataset.platformModel || c.dataset.platformSet)?.source || 'unknown') === f.source) &&
+      (!f.selectedOnly || c.classList.contains('sel')) && (!f.compatibleOnly || c.dataset.compatible === 'true') &&
+      (!f.kind || c.dataset.kind === f.kind) && (!f.number || c.dataset.number === f.number) && (!f.variant || c.dataset.variant === f.variant) &&
+      (!f.motion || c.dataset.motion === f.motion) && q.every(w => c.dataset.f.includes(w)));
+    if (!c.hidden) shown++;
+  }
+  for (const grid of grids) {
+    const cards = [...grid.children].filter(card => card.dataset.catalogOrder !== undefined);
+    const dateFor = card => catalogMetadata(card.dataset.id || card.dataset.platformModel || card.dataset.platformSet)?.[f.order] || '';
+    const sorted = cards.slice().sort((a, b) => {
+      if (f.order === 'name') return a.querySelector('.name').textContent.trim()
+        .localeCompare(b.querySelector('.name').textContent.trim(), document.documentElement.lang);
+      const dates = ['added', 'updated'].includes(f.order) ? dateFor(b).localeCompare(dateFor(a)) : 0;
+      return dates || Number(a.dataset.catalogOrder) - Number(b.dataset.catalogOrder);
+    });
+    if (cards.some((card, index) => card !== sorted[index])) grid.append(...sorted);
   }
   for (const g of body.querySelectorAll('.fgroup')) g.hidden = !g.querySelector('.card[data-f]:not([hidden])');
-  const n = $('fcount'); if (n) n.textContent = shown === total ? '' : `${shown} / ${total}`;
+  const n = $('fcount'); if (n) n.textContent = `${shown} / ${total}`;
   const e = $('fempty'); if (e) e.hidden = shown > 0;
 }
 function wireFilter(body) {
   const q = $('fq'); if (!q) return;
   q.oninput = () => { S.filter.q = q.value; applyFilter(body); };
-  for (const b of body.querySelectorAll('#fby button')) b.onclick = () => { S.filter.by = b.dataset.by; for (const x of body.querySelectorAll('#fby button')) x.classList.toggle('on', x === b); applyFilter(body); };
+  for (const input of body.querySelectorAll('[data-filter]')) input.onchange = () => {
+    S.filter[input.dataset.filter] = input.type === 'checkbox' ? input.checked : input.value;
+    applyFilter(body);
+  };
+  $('freset').onclick = () => {
+    if (S.tab === 'platforms' && S.platformFamily) {
+      S.platformFamily = '';
+      S.filters[S.tab] = { q: '', by: '' };
+      renderPanel();
+      $('fq')?.focus({ preventScroll: true });
+      return;
+    }
+    for (const key of Object.keys(S.filter)) delete S.filter[key];
+    S.filter.q = q.value = '';
+    for (const input of body.querySelectorAll('[data-filter]')) {
+      if (input.type === 'checkbox') input.checked = false;
+      else input.selectedIndex = 0;
+    }
+    applyFilter(body);
+    q.focus();
+  };
   applyFilter(body);
 }
 
@@ -395,7 +525,7 @@ function itemCard(it, cat) {
     <div class="thumb">${thumbHtml(it.id, cat.icon)}
       <div class="flag">${sel ? `<span class="pill sel">${icon('check')}${esc(t('selected'))}</span>` : ''}${inRom ? `<span class="pill in">${esc(t('installed'))}</span>` : ''}${it.archived ? '<span class="pill">Archived</span>' : ''}</div>
       ${it.view ? `<button class="peek" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}">${icon('eye')}</button>` : ''}</div>
-    <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(it.by))}</div>
+    <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(it.by))}${attribution(it.id)}</div>
       ${it.desc ? `<div class="note">${esc(L(it.desc))}</div>` : ''}
       ${it.linked ? `<div class="note">${icon('box')} ${esc(L(it.linked))}</div>` : ''}</div></div>`;
 }
@@ -609,13 +739,13 @@ function sceneCard(s) {
   const native = destinations.map(m => `#${m} ${slotName(m)}`).filter(Boolean);
   const animated = isAnimated(s);
   return battleLibraryCard({
-    attrs: `data-id="${esc(s.id)}" data-f="${esc(filterKey(s) + ' ' + native.join(' ').toLowerCase())}" data-by="${esc(s.by)}" role="button" tabindex="0"`,
+    attrs: `data-id="${esc(s.id)}" data-f="${esc(filterKey(s) + ' ' + native.join(' ').toLowerCase())}" data-by="${esc(s.by)}" data-motion="${animated ? 'animated' : 'static'}" role="button" tabindex="0"`,
     selected: !!used, thumbnail: thumbHtml(s.id, 'mountain'),
     thumbnailAttrs: !S.lib.thumbs?.includes(s.id) && !S.dev?.thumbUrl(s.id) && s.id !== 'bg-transparent' ? `data-background-photo="${esc(s.id)}"` : '',
     badge: `<span class="motion-tag ${animated ? 'anim' : 'static'}">${icon(animated ? 'spark' : 'box')}${esc(t(animated ? 'badgeAnim' : 'badgeStatic'))}</span>`,
     flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${s.archived ? '<span class="pill">Archived</span>' : ''}`,
     preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
-    meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(s.by))}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
+    meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
       ${native.length ? `<div class="note">${esc(battleGuidanceLabel(s))}: ${esc(native.join(', '))}</div><button type="button" class="ghost small" data-suggest-slots>${esc(L({en:'Select these destinations',zh:'选择这些场景',es:'Seleccionar estos destinos'}))}</button>` : ''}
       ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}`,
   });
@@ -663,6 +793,80 @@ function renderPresets(body) {
     : `<p class="muted">${esc(t('presetsNone'))}</p>`;
   if (P.length) body.insertAdjacentHTML('afterbegin', `<p class="muted">${esc(t('presetsHint'))}</p>`);
   for (const b of body.querySelectorAll('[data-apply]')) b.onclick = () => applyPreset(b.dataset.apply);
+}
+function renderCommunity(host, family) {
+  const entries = (S.lib.experience?.presets || []).filter(entry => entry.record.family === family);
+  const section = document.createElement('section');
+  section.className = 'community-presets';
+  const actions = (entry) => `<button class="primary small" data-review>${esc(t('preview'))}</button>
+    <button class="secondary small" data-copy>${esc(xt('privateCopy'))}</button>
+    <button class="ghost small" data-json>JSON</button>
+    <button class="ghost small" data-share>${esc(xt('share'))}</button>`;
+  const card = (entry) => `<article class="card" data-community-preset="${esc(entry.id)}" tabindex="-1">
+    <div class="meta"><div class="name">${esc(entry.record.name)}</div>
+      <div class="by">${esc(entry.creator)} · ${esc(family === 'bw' ? 'Black / White' : 'FireRed')}</div>
+      <div class="note">${esc(entry.record.description)}</div>
+      <div class="note">${esc(entry.tags.join(' · '))} · ${esc(entry.revision.slice(0, 12))}</div>
+      <div class="row">${actions(entry)}</div></div></article>`;
+  section.innerHTML = `<h3>${esc(xt('reviewed'))}</h3>
+    <p class="muted small">${esc(xt('communityWarning'))}</p>
+    ${entries.length ? `<input type="search" aria-label="${esc(xt('searchCommunity'))}" placeholder="${esc(xt('searchCommunity'))}">
+      ${entries.some(e => e.featured) ? `<h4>${esc(xt('featured'))}</h4><div class="grid">${entries.filter(e => e.featured).map(card).join('')}</div>` : ''}
+      <div class="grid">${entries.filter(e => !e.featured).map(card).join('')}</div>` : `<p class="muted">${esc(xt('noCommunity'))}</p>`}
+    <details><summary>${esc(xt('contribution'))}</summary><p class="muted small">${esc(xt('contributionHint'))}</p>
+      <form class="contribution-form">
+        <label>${esc(xt('creator'))} <input name="creator" required maxlength="100"></label>
+        <label>${esc(xt('submissionTitle'))} <input name="title" required maxlength="100"></label>
+        <label>${esc(xt('submissionDescription'))} <input name="description" maxlength="400"></label>
+        <label><input type="checkbox" name="permission" required> ${esc(xt('submissionPermission'))}</label>
+        <div class="row"><button class="secondary small">${esc(xt('submissionExport'))}</button>
+          <a href="https://github.com/haqzo/Rom-Patch-Manager/issues/new" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+        <p role="status" data-submit-status></p>
+      </form></details>`;
+  host.append(section);
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const search = section.querySelector('input[type=search]');
+  const cards = [...section.querySelectorAll('[data-community-preset]')];
+  if (search) search.oninput = () => {
+    const q = search.value.trim().toLocaleLowerCase();
+    for (const node of cards) {
+      const entry = byId.get(node.dataset.communityPreset);
+      node.hidden = ![entry.record.name, entry.creator, entry.record.description, ...entry.tags].join(' ').toLocaleLowerCase().includes(q);
+    }
+  };
+  const download = (name, value) => saveBytes(name, new TextEncoder().encode(JSON.stringify(value, null, 2)), 'json');
+  for (const node of cards) {
+    const entry = byId.get(node.dataset.communityPreset);
+    node.querySelector('[data-review]').onclick = () => loadouts.reviewPublic(entry.record, () => {
+      if (family === 'bw') renderPanel(); else regional.render();
+    });
+    node.querySelector('[data-copy]').onclick = () => {
+      if (loadouts.savePublic(entry.record)) toast(xt('privateCopySaved'), 'ok');
+    };
+    node.querySelector('[data-json]').onclick = () => download(`rpm-preset-${entry.id}.json`, entry.record).catch(error => toast(error.message, 'bad'));
+    node.querySelector('[data-share]').onclick = async () => {
+      const url = new URL(location.pathname, location.origin);
+      url.searchParams.set('preset', entry.id);
+      try { await navigator.clipboard.writeText(url.href); toast(xt('linkCopied'), 'ok'); }
+      catch { window.prompt(xt('share'), url.href); }
+    };
+  }
+  const form = section.querySelector('form');
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const status = form.querySelector('[data-submit-status]');
+    const data = new FormData(form);
+    try {
+      const selection = loadoutSnapshot();
+      if (selection?.family !== family) throw new Error(xt('submissionNeedsSelection'));
+      const { profile, ...portable } = selection;
+      const record = makeLoadout(portable, { name: data.get('title'), description: data.get('description') });
+      const submission = { schema: 'rpm-preset-submission', version: 1, permission: data.get('permission') === 'on',
+        creator: data.get('creator').trim(), tags: [], record };
+      parsePresetSubmission(JSON.stringify(submission), S.lib);
+      await download('rpm-preset-submission.json', submission);
+    } catch (error) { status.textContent = error.message; }
+  };
 }
 async function applyPreset(id) {
   const p = S.lib.presets.find((x) => x.id === id); if (!p) return;
@@ -830,6 +1034,7 @@ async function checkLibrary() {
     const text = await r.text();
     if (text === libStamp) return;
     const next = JSON.parse(text);
+    await assertPresetRevisions(next.experience);
     if (S.lib.platforms?.version === 1 && next.platforms?.version !== 1) return;
     const first = !libStamp; libStamp = text;
     if (first) return;
@@ -1081,7 +1286,7 @@ async function choosePlatformDonor() {
   finally { busy(''); }
 }
 
-async function previewPlatform(action) {
+async function previewPlatform(action, setMember) {
   try {
     const { lib } = S;
     const selected = [...S.selPlatforms];
@@ -1097,7 +1302,8 @@ async function previewPlatform(action) {
       empty = model.empty;
     } else if (action.startsWith('preview-set-')) {
       const set = lib.items.find(it => it.id === action.slice(12));
-      const w = set.writes.find(w => w.file === set.view?.model) || set.writes[0];
+      const w = setMember === undefined ? set.writes.find(w => w.file === set.view?.model) || set.writes[0]
+        : set.writes.find(w => w.member === setMember);
       member = w?.member;
       file = w?.file;
       label = L(set.name);
@@ -1300,6 +1506,8 @@ function renderChanges() {
       <div style="min-width:0"><b>${esc(v.title)}</b><small>${esc(v.sub)}</small>${v.warn ? `<small class="warn">${esc(t('noAnimSlot'))}</small>` : ''}${over ? `<small class="warn">${esc(t('overrides'))} ${esc(over)}</small>` : ''}</div>
       <button class="icon-btn" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}">✕</button></li>`;
   }).join('');
+  if (S.changes.some(c => catalogMetadata(c.item?.id || c.scene?.id || c.model?.id)?.source === 'community'))
+    list.insertAdjacentHTML('beforeend', `<li class="empty warn">${esc(xt('communityWarning'))}</li>`);
   for (const li of list.querySelectorAll('.chg')) li.querySelector('button').onclick = () => removeChange(li.dataset.key);
   $('clearAll').hidden = !S.changes.length && !S.planError;
   // size meter
@@ -1317,6 +1525,7 @@ function renderChanges() {
     const { code } = platformIssues[0];
     list.insertAdjacentHTML('beforeend', `<li class="empty warn">${esc(t(code))} · ${platformIssues.map(x => '#' + x.member).join(', ')}</li>`);
   }
+  $('reviewExport').hidden = !S.rom || !(S.changes.length || S.planError);
   $('saveNds').disabled = $('saveBps').disabled = !(S.rom && S.rom.info.supported && !S.planError && S.changes.some(c => c.writes.length) && !platformIssues.length);
   renderTabs();
 }
@@ -1483,7 +1692,34 @@ function renderImport(head, body) {
       <h2>${esc(t('archiveImport'))}</h2><p class="muted" style="margin:0">${esc(t('archiveHint'))}</p>
       <div class="row"><button class="secondary" id="arcPick">${esc(t('chooseArchive'))}</button></div>
       ${archiveHtml()}
-    </section></div>`;
+    </section>
+    <details class="panel"><summary>${esc(xt('assetContribution'))}</summary>
+      <p class="muted small">${esc(xt('assetContributionHint'))}</p>
+      <form class="contribution-form" id="creatorSubmission">
+        <label>${esc(xt('creator'))} <input name="creator" required maxlength="100"></label>
+        <label>${esc(xt('submissionTitle'))} <input name="title" required maxlength="100"></label>
+        <label>${esc(xt('submissionDescription'))} <input name="description" maxlength="400"></label>
+        <label>${esc(xt('surfModel'))} <input name="model" type="file" accept=".nsbmd" required></label>
+        <label>${esc(xt('testing'))} <select name="testing"><option value="unreported">${esc(xt('unreported'))}</option>
+          <option value="author-reported">${esc(xt('authorReported'))}</option></select></label>
+        <label><input type="checkbox" name="permission" required> ${esc(xt('assetPermission'))}</label>
+        <div class="row"><button class="secondary small">${esc(xt('submissionExport'))}</button>
+          <a href="https://github.com/haqzo/Rom-Patch-Manager/issues/new" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+        <p role="status"></p>
+      </form></details></div>`;
+  $('creatorSubmission').onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget, data = new FormData(form);
+    const status = form.querySelector('[role=status]');
+    try {
+      const packet = await makeCreatorSubmission({ creator: data.get('creator').trim(), title: data.get('title').trim(),
+        description: data.get('description').trim(), testing: data.get('testing'), permission: data.get('permission') === 'on' }, data.get('model'));
+      const original = S.rom && romMember('a/0/7/5', 49);
+      if (original && rom.bytesEqual(original, new Uint8Array(await data.get('model').arrayBuffer())))
+        throw new Error(xt('matchesLoadedRom'));
+      await saveBytes('rpm-surf-submission.json', new TextEncoder().encode(JSON.stringify(packet)), 'json');
+    } catch (error) { status.textContent = error.message; }
+  };
   $('impTarget').onchange = async (e) => { I.target = e.target.value; if (I.target === 'map') await loadMapNames(); autoRoles(I.files, I.target); renderPanel(); };
   if ($('impSlot')) $('impSlot').onchange = (e) => { I.slot = e.target.value; renderPanel(); };
   if ($('impMap')) $('impMap').onchange = (e) => { I.mapItem = +e.target.value; renderPanel(); };
@@ -1753,6 +1989,7 @@ async function boot() {
   try {
     libStamp = await (await fetch('library/library.json', { cache: 'no-cache' })).text();
     S.lib = JSON.parse(libStamp);
+    await assertPresetRevisions(S.lib.experience);
   } catch (e) {
     document.body.innerHTML = `<p style="padding:30px">Could not load the library: ${esc(e.message)}</p>`;
     return;
@@ -1763,20 +2000,29 @@ async function boot() {
     loadoutLabel: () => ft('presetsLoadouts'),
     renderLoadouts: (host, family) => loadouts.render(host, family, official => {
       const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = t('presetsNone'); official.append(empty);
+      renderCommunity(official, family);
     }),
     recordSession: () => loadouts.recordSession(),
     prepareBW: prepareRegionalBW, modelPhoto: (m,a)=>platformPhoto(m,'object',a),
     openFile: openRomFile, pickFiles: opts=>platform.pickFiles(opts), flyFingerprints: [[58,"27600:F4509272"],[66,"28132:E5D5ABFB"],[103,"27600:E3688F8E"],[107,"27600:31657620"],[111,"28132:1E089EAC"],[60,"4848:6E2F4B52"],[61,"428:FEAA94FE"],[62,"708:A4A0789A"],[67,"4692:2DAE35AF"],[68,"392:1ACF815A"],[69,"684:7063E058"],[104,"4848:A116CB5C"],[105,"428:23C16D0F"],[106,"708:D59B334B"],[108,"4848:C68A0B5B"],[109,"428:5AF8A3E0"],[110,"708:5E1E83E3"],[112,"4692:D4432F3E"],[113,"392:2E92EEBB"],[114,"684:A851148A"]],
     clearBW: () => { ++planRevision; S.rom=null; S.scan=null; S.stockPlatforms=null; S.romThumbs=new Map();
       S.picks={items:{},battle:{},platforms:{},extras:[],custom:[]}; S.changes=[]; S.planError=null;
-      S.selPlatforms.clear(); S.selSlots.clear(); S.tab='surf'; S.filter={q:'',by:''};
+      S.selPlatforms.clear(); S.selSlots.clear(); S.tab='surf'; S.filters=Object.create(null); S.filter=S.filters.surf={q:'',by:''};
       S.imp={target:'surf',files:[],slot:'sel',path:'a/0/7/5',member:49,archive:null,mapItem:62}; },
     renderBW: () => { renderRom(); renderPanel(); renderChanges(); }
   });
   loadouts = initLoadouts({ getLang, esc, toast, snapshot: loadoutSnapshot, prepare: prepareLoadout, describe: describeLoadout,
     download: (name, json) => saveBytes(name, new TextEncoder().encode(json), 'json') });
   regional.render();
-  $('lang').onchange = (e) => { setLang(e.target.value); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
+  $('lang').onchange = (e) => { setLang(e.target.value); $('reviewExport').textContent = xt('review'); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
+  $('reviewExport').textContent = xt('review');
+  $('reviewExport').onclick = () => {
+    $('changeList').parentElement.scrollIntoView({ block: 'start' });
+    ($('saveNds').disabled ? $('changeList') : $('saveNds')).focus({ preventScroll: true });
+  };
+  document.addEventListener('pointerdown', event => {
+    if (!$('tabs').contains(event.target)) $('tabs').querySelectorAll('details[open]').forEach(group => { group.open = false; });
+  });
   $('saveNds').onclick = () => exportRom(false);
   $('saveBps').onclick = () => exportRom(true);
   $('clearAll').onclick = async () => { S.picks = { items: {}, battle: {}, platforms: {}, extras: [], custom: [] }; S.selPlatforms.clear(); renderPanel(); await refreshChanges(); };
@@ -1792,17 +2038,108 @@ async function boot() {
     const f = [...e.dataTransfer.files].find((x) => /\.(nds|gba)$/i.test(x.name));
     if (f) openRomFile(f);
   });
-  // dev mode: ?dev turns it on (remembered in this browser), ?dev=off turns it off
+  const query = new URLSearchParams(location.search);
+  const local = await connectLocalService();
+  let localUnlocked = local?.initial.unlocked;
+  const devEntry = $('devEntry');
+  const explorer = $('devExplorer');
+  const updateDevEntry = () => {
+    devEntry.textContent = xt(S.dev ? 'leaveDev' : 'enterDev');
+    devEntry.disabled = !!local && !localUnlocked;
+    $('devEntryHint').textContent = local ? 'A local QA invite protects developer tools on this server.' : xt('devHint');
+    explorer.hidden = !S.dev;
+    explorer.textContent = xt('explorer');
+    explorer.href = 'research/explorer.html?lang=' + encodeURIComponent(getLang());
+  };
+  const enableDev = async () => {
+    const { initDev } = await import('./dev.js');
+    S.dev = initDev({ S, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped, saveBytes, nFiles, changeTitle: (c) => changeView(c).title, L, setLibrary, thumbFor: thumbHtml, loadFile, openViewer, busy, tick, legalSizes });
+    document.body.classList.add('is-dev');
+  };
+  let rememberedDev = false;
   try {
-    const q = new URLSearchParams(location.search);
-    if (q.has('dev')) { if (q.get('dev') === 'off') localStorage.removeItem('rpm-dev'); else localStorage.setItem('rpm-dev', '1'); }
-    if (localStorage.getItem('rpm-dev') === '1') {
-      const { initDev } = await import('./dev.js');
-      S.dev = initDev({ S, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped, saveBytes, nFiles, changeTitle: (c) => changeView(c).title, L, setLibrary, thumbFor: thumbHtml, loadFile, openViewer, busy, tick, legalSizes });
-      document.body.classList.add('is-dev');
+    if (query.get('dev') === 'off') localStorage.removeItem('rpm-dev');
+    rememberedDev = localStorage.getItem('rpm-dev') === '1';
+  } catch { /* local storage can be disabled */ }
+  if (rememberedDev && (!local || localUnlocked)) await enableDev().catch(error => toast(error.message, 'warn'));
+  if (!S.dev && query.has('dev') && query.get('dev') !== 'off') $('aboutModal').hidden = false;
+  if (local) {
+    const form = $('localService'), state = $('localState');
+    const showLocal = result => {
+      localUnlocked = result.unlocked;
+      form.hidden = false;
+      form.elements.invite.disabled = localUnlocked;
+      form.querySelector('[type=submit]').disabled = localUnlocked;
+      $('localLock').hidden = !localUnlocked;
+      $('syntheticButtons').hidden = !localUnlocked;
+      state.textContent = Object.entries(result.totals).map(([format, count]) => format.toUpperCase() + ' ' + count).join(' · ');
+      updateDevEntry();
+    };
+    const errorText = error => { state.textContent = error.message || 'Local test service unavailable.'; };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const code = form.elements.invite.value.trim();
+      form.elements.invite.value = '';
+      try { await local.login(code); showLocal(await local.status()); } catch (error) { errorText(error); }
+    };
+    $('localLock').onclick = async () => {
+      try {
+        await local.logout();
+        if (S.dev) {
+          const url = new URL(location.href);
+          url.searchParams.set('dev', 'off');
+          location.replace(url.href);
+        } else showLocal(await local.status());
+      } catch (error) { errorText(error); }
+    };
+    for (const button of form.querySelectorAll('[data-simulate]')) button.onclick = async () => {
+      try { await local.simulateHandoff(button.dataset.simulate); showLocal(await local.status()); }
+      catch (error) { errorText(error); }
+    };
+    showLocal(local.initial);
+    $('aboutModal').hidden = false;
+  }
+  devEntry.onclick = async () => {
+    if (S.dev) {
+      try { localStorage.removeItem('rpm-dev'); } catch { /* already off next visit */ }
+      const url = new URL(location.href);
+      url.searchParams.set('dev', 'off');
+      location.replace(url.href);
+      return;
     }
-  } catch (e) { console.warn('dev mode', e); }
+    try {
+      await enableDev();
+      try { localStorage.setItem('rpm-dev', '1'); } catch { /* current visit only */ }
+      updateDevEntry();
+      $('aboutModal').hidden = true;
+      showAdmin();
+    } catch (error) { toast(error.message, 'warn'); }
+  };
+  function showAdmin() {
+    S.tab = 'dev';
+    renderPanel();
+    renderChanges();
+  }
+  updateDevEntry();
+  $('lang').addEventListener('change', updateDevEntry);
   renderRom(); renderPanel(); renderChanges();
+  const linkedPreset = new URLSearchParams(location.search).get('preset');
+  if (linkedPreset) {
+    const entry = S.lib.experience?.presets?.find(candidate => candidate.id === linkedPreset);
+    if (entry?.record.family === 'bw') {
+      S.tab = 'presets'; renderPanel();
+      document.querySelector('[data-load-tab=official]')?.click();
+      const card = document.querySelector(`[data-community-preset="${CSS.escape(entry.id)}"]`);
+      card?.focus();
+      card?.scrollIntoView({ block: 'center' });
+    } else if (entry?.record.family === 'firered') {
+      regional.showFireRedLoadouts();
+      document.querySelector('#regionalBody [data-load-tab=official]')?.click();
+      const card = document.querySelector(`[data-community-preset="${CSS.escape(entry.id)}"]`);
+      card?.focus();
+      card?.scrollIntoView({ block: 'center' });
+    } else toast(xt('noCommunity'), 'warn');
+  }
   // new library items show up without a reload: check every 10 minutes and when the tab comes back
   setInterval(checkLibrary, 10 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkLibrary(); });

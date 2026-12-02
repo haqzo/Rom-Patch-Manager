@@ -33,7 +33,6 @@ export function initRegional(ctx){
   const lapras=()=>rgbaPromise??=readPng(LAPRAS_URL).catch(error=>{rgbaPromise=null;throw error;});
   const top=document.createElement('div');top.className='regional-top';
   const bar=document.querySelector('.top-right');bar.prepend(top);
-  if(new URLSearchParams(location.search).has('dev')){const link=document.createElement('a');link.className='ghost small';link.href='research/explorer.html';link.textContent=({en:'Asset Explorer',es:'Explorador ROM',zh:'资源浏览器'})[getLang()]||'Asset Explorer';link.addEventListener('click',()=>{link.href='research/explorer.html?lang='+encodeURIComponent(getLang());});bar.append(link);}
   const pane=document.createElement('section');pane.id='regionalPane';pane.className='regional-pane';pane.hidden=true;document.querySelector('.app').append(pane);
   const dirtyBW=()=>Object.keys(S.picks.items).length||Object.keys(S.picks.battle).length||Object.keys(S.picks.platforms).length||S.picks.extras.length||S.picks.custom.length;
   const confirmDiscard=()=>!(selection||dirtyBW())||window.confirm(t('discard'));
@@ -97,9 +96,10 @@ export function initRegional(ctx){
       catch(e){locked=false;render();toast(e.message,'bad');return true;}
     }
     const keep=(!loaded()&&family===id.family&&id.family==='firered')?selection:null;
+    const keepTab = family === id.family && tab === 'loadouts';
     const job=++operation;
     try{let bytes=header,next={id},error='';if(id.family==='firered'){bytes=new Uint8Array(await file.arrayBuffer());C.requireThat(job===operation,'Cancelled');const m=await meta();try{next=await C.inspectGba(bytes,m);}catch(e){error=e.message;}}
-      if(job!==operation)return true;release();src=bytes;info=next;sourceName=file.name;failure=error;family=id.family;selection=keep;query='';creator='';tab='surf';renderBW();
+      if(job!==operation)return true;release();src=bytes;info=next;sourceName=file.name;failure=error;family=id.family;selection=keep;query='';creator='';tab=keepTab?'loadouts':'surf';renderBW();
     }catch(e){toast(e.message,'bad');}finally{locked=false;render();}return true;
   }
   async function withLock(fn){if(locked)return;locked=true;render();try{await fn();}catch(e){toast(e.message,'bad');}finally{locked=false;render();}}
@@ -155,5 +155,6 @@ export function initRegional(ctx){
     };
   }
   async function previewFly(){if(!S.rom){toast(t('open'),'warn');return;}try{const writes=await C.flyWithoutEffects(S.rom.bytes,await meta()),m=writes.find(w=>w.member===58).data,a=rom.readMember(S.rom.bytes,S.rom.R,'a/1/1/5',60);openViewer({title:t('fly'),model:m,anim:a,kind:'object',original:{model:rom.readMember(S.rom.bytes,S.rom.R,'a/1/1/5',58),anim:a},fileBase:'fly-no-effects'});}catch(e){toast(e.message,'bad');}}
-  return {render,handleOpen,renderFlyThumb,loadoutState,isLocked:()=>locked,finishBW:()=>{locked=false;render();},canBWExport:()=>!locked&&family==='bw'&&!!S.rom,flyChange,previewFly,flyItem,FLY_ID,assertFly:C.assertNoFlyConflict,verifyFlyExport:async(src,out,changes)=>{if(changes.some(c=>c.item?.id===FLY_ID||c.key==='item:'+FLY_ID))await C.verifyFlyExport(src,out,changes,await meta());},flyInstalled:()=>{if(!S.rom)return false;try{return ctx.flyFingerprints.every(([member,fp])=>rom.fingerprint(rom.readMember(S.rom.bytes,S.rom.R,'a/1/1/5',member))===fp);}catch{return false;}},family:()=>family};
+  const showFireRedLoadouts = () => { switchFamily('firered'); if (family === 'firered') { tab = 'loadouts'; render(); } };
+  return {render,handleOpen,showFireRedLoadouts,renderFlyThumb,loadoutState,isLocked:()=>locked,finishBW:()=>{locked=false;render();},canBWExport:()=>!locked&&family==='bw'&&!!S.rom,flyChange,previewFly,flyItem,FLY_ID,assertFly:C.assertNoFlyConflict,verifyFlyExport:async(src,out,changes)=>{if(changes.some(c=>c.item?.id===FLY_ID||c.key==='item:'+FLY_ID))await C.verifyFlyExport(src,out,changes,await meta());},flyInstalled:()=>{if(!S.rom)return false;try{return ctx.flyFingerprints.every(([member,fp])=>rom.fingerprint(rom.readMember(S.rom.bytes,S.rom.R,'a/1/1/5',member))===fp);}catch{return false;}},family:()=>family};
 }

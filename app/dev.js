@@ -8,9 +8,10 @@
  * Not secret: anyone can add ?dev. It only adds tools; nothing private is on the site.
  */
 import { t } from './i18n.js';
+import { checkModel } from './core/check.js';
 import { MEMBERS, PLATFORM_PATH, validMember } from './core/platforms.js';
 import { platformName } from './battle-platforms.js';
-import { initLibraryDev, gh, token, REPO } from './dev-library.js';
+import { initLibraryDev, gh, token, REPO, assertPublishPermission, assertPublishHead } from './dev-library.js';
 
 const DB = 'rpm-dev', STORE = 'items';
 function db() {
@@ -43,13 +44,43 @@ const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').t
 const MAGIC_EXT = { BMD0: 'nsbmd', BCA0: 'nsbca', BTX0: 'nsbtx' };
 const magicOf = (u8) => String.fromCharCode(u8[0], u8[1], u8[2], u8[3]);
 
+export function validateItemPublication(it, form, lib, source, rom) {
+  if (!form.name || !form.by || !form.permission || form.name.length > 100 || form.by.length > 100 ||
+      form.desc.length > 400 || /[<>\p{Cc}\p{Cf}]/u.test(form.name + form.by + form.desc))
+    throw new Error('Review the creator, redistribution permission and plain-text metadata.');
+  if (!it?.writes?.length || it.writes.length > 64) throw new Error('This item needs 1–64 Nitro files.');
+  const known = lib.items.filter(item => item.cat === form.cat).flatMap(item => item.writes);
+  const sceneDestinations = new Map(lib.battle.slots.flatMap(slot => [[slot.model, 'BMD0'], ...(slot.anim == null ? [] : [[slot.anim, 'BCA0']])]));
+  const seen = new Set();
+  for (const w of it.writes) {
+    const data = new Uint8Array(w.data), magic = magicOf(data);
+    const key = `${w.path}#${w.member}`;
+    const allowed = form.cat === 'scene' ? w.path === 'a/0/1/1' && sceneDestinations.get(w.member) === magic
+      : known.some(target => target.path === w.path && target.member === w.member &&
+        target.file.endsWith('.' + MAGIC_EXT[magic]));
+    if (!allowed || seen.has(key) || !MAGIC_EXT[magic] || data.length < 20 || data.length > 16 * 1024 * 1024 ||
+        new DataView(data.buffer).getUint32(8, true) !== data.length)
+      throw new Error(`Invalid file or unsupported catalog destination: ${key}`);
+    seen.add(key);
+    if (magic === 'BMD0' && checkModel(data).errors.length) throw new Error('The model failed structural validation.');
+    if (source) {
+      let current;
+      try { current = rom.readMember(source.bytes, source.R, w.path, w.member); } catch { /* unavailable */ }
+      if (current && rom.bytesEqual(current, data)) throw new Error('This file matches data in the currently loaded ROM.');
+    }
+  }
+  if (form.cat === 'scene' && (it.writes.length > 2 || it.writes.filter(w => magicOf(new Uint8Array(w.data)) === 'BMD0').length !== 1))
+    throw new Error('Select one scene model and at most one animation.');
+}
+
 /** One commit with the files + the updated items.json. */
-async function publishItem(it, form, onStep) {
+export async function publishItem(it, form, onStep, lib, source, rom) {
+  validateItemPublication(it, form, lib, source, rom);
   const id = `${form.cat === 'scene' ? 'bg' : form.cat}-${slug(form.name)}-${Date.now().toString(36).slice(-4)}`;
   const dir = `dev/${id}`;
   // unique files
   const files = [];
-  const fileOf = (data) => { const u = new Uint8Array(data); let f = files.find((x) => x.data.length === u.length && x.data.every((v, i) => v === u[i])); if (!f) { f = { data: u, name: `${dir}/${files.length}.${MAGIC_EXT[magicOf(u)] || 'bin'}` }; files.push(f); } return f.name; };
+  const fileOf = (data) => { const u = new Uint8Array(data); let f = files.find((x) => x.data.length === u.length && x.data.every((v, i) => v === u[i])); if (!f) { f = { data: u, name: `${dir}/${files.length}.${MAGIC_EXT[magicOf(u)]}` }; files.push(f); } return f.name; };
   const name = { en: form.name }, desc = form.desc ? { en: form.desc } : undefined;
   let def;
   if (form.cat === 'scene') {
@@ -61,12 +92,15 @@ async function publishItem(it, form, onStep) {
     const vm = writes.find((w) => w.file.endsWith('.nsbmd')), va = writes.find((w) => w.file.endsWith('.nsbca'));
     def = { id, cat: form.cat, name, by: form.by, ...(desc ? { desc } : {}), writes, ...(vm ? { view: { model: vm.file, kind: 'object', ...(form.cat === 'fly' && va ? { anim: va.file } : {}) } } : {}) };
   }
+  await assertPublishPermission();
   onStep('Reading the library…');
   const ref = await gh(`git/ref/heads/${BRANCH}`);
   const head = await gh(`git/commits/${ref.object.sha}`);
   const cur = await gh(`contents/${COMMUNITY}/items.json?ref=${ref.object.sha}`);
   const defs = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\n/g, '')), (c) => c.charCodeAt(0))));
+  if (defs.some(existing => existing.id === id)) throw new Error('An existing catalog item uses that ID. Retry with a new name.');
   defs.push(def);
+  await assertPublishHead(BRANCH, ref.object.sha);
   onStep(`Uploading ${files.length} file(s)…`);
   const tree = [];
   for (const f of files) { const bl = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64(f.data), encoding: 'base64' }) }); tree.push({ path: `${COMMUNITY}/${f.name}`, mode: '100644', type: 'blob', sha: bl.sha }); }
@@ -76,12 +110,13 @@ async function publishItem(it, form, onStep) {
   onStep('Committing…');
   const t = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
   const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message: `Library: ${form.name} by ${form.by} (published from dev mode)`, tree: t.sha, parents: [ref.object.sha] }) });
-  await gh(`git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
+  await assertPublishHead(BRANCH, ref.object.sha);
+  await gh(`git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha, force: false }) });
   return { id, commit: c.sha };
 }
 
 export function initDev(C) {
-  const { S, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped } = C;
+  const { S, esc, icon, toast, renderPanel, refreshChanges, platform, rom, mb, dropTarget, readDropped } = C;
   const D = { items: [], sel: new Set(), plat: { files: [], map: {} }, pub: null, pubMsg: '' };
   const LD = initLibraryDev(C);
   const load = async () => { D.items = (await allItems()).sort((a, b) => b.created - a.created); };
@@ -129,7 +164,7 @@ export function initDev(C) {
   }
 
   function render(head, body) {
-    head.innerHTML = `<div><h2>Dev tools <span class="pill info">DEV</span></h2><p>Manage the library, categories and presets, then publish. Drafts stay in this browser until you publish. Turn off with <code>?dev=off</code>.</p></div>`;
+    head.innerHTML = `<div><h2>Dev tools <span class="pill info">DEV</span></h2><p>Manage the library, categories and presets, then publish. Drafts stay in this browser until you publish. Close the tools from About.</p></div>`;
     const sizeOf = (it) => it.writes.reduce((a, w) => a + w.data.byteLength, 0);
     const pf = D.plat.files, used = platWrites();
     body.innerHTML = `<div class="dev">${LD.sections()}
@@ -145,11 +180,11 @@ export function initDev(C) {
         ${D.pub ? (() => { const it = D.items.find((x) => x.id === D.pub); const cats = [['surf', 'Surf'], ['fly', 'Fly (complete set)'], ['scene', 'Battle background (model + animation)'], ['platforms', 'Battle platforms'], ['hmbg', 'TM / HM / Fly backgrounds'], ['title', 'Title screen'], ['world', 'Overworld']];
           const guess = it.writes.some((w) => w.path === 'a/0/7/5') ? 'surf' : it.writes.some((w) => w.path === 'a/1/1/5') ? 'fly' : it.writes.some((w) => w.path === 'a/0/1/1' && w.member >= 34) ? 'scene' : it.writes.some((w) => w.path === 'a/0/1/1') ? 'platforms' : it.writes.some((w) => w.path === 'a/1/6/0') ? 'title' : 'surf';
           return `<div class="pubform"><b>Publish “${esc(it.name)}”</b>
-          <div class="row"><label class="field" style="flex:1"><span>Name</span><input id="pbName" value="${esc(it.name)}"></label><label class="field"><span>By</span><input id="pbBy" value="${esc(it.by || 'Haqzo')}"></label></div>
+          <div class="row"><label class="field" style="flex:1"><span>Name</span><input id="pbName" value="${esc(it.name)}"></label><label class="field"><span>By</span><input id="pbBy" value="${esc(it.by || '')}"></label></div>
           <label class="field"><span>Category</span><select id="pbCat">${cats.map(([v, l]) => `<option value="${v}" ${v === guess ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-          <label class="field"><span>Description (optional)</span><input id="pbDesc" placeholder="e.g. Pokémon X/Y Wailmer. Tested in PokeMMO."></label>
+          <label class="field"><span>Description (optional)</span><input id="pbDesc" maxlength="400"></label>
           <p class="muted small" style="margin:0">Files: ${esc([...new Set(it.writes.map((w) => `${w.path} #${w.member ?? 'all'}`))].slice(0, 6).join(', '))}${it.writes.length > 6 ? ' …' : ''}. For a battle background the model goes on the battle types people pick; the slots in the item don't matter.</p>
-          <div class="row"><button class="primary" id="pbGo" ${ghToken() ? '' : 'disabled'}>Publish for everyone</button><button class="ghost" id="pbCancel">Cancel</button><span class="muted small" id="pbMsg">${esc(D.pubMsg)}</span></div></div>`; })() : (D.pubMsg ? `<p class="small">${D.pubMsg}</p>` : '')}
+          <label><input id="pbPermission" type="checkbox"> I reviewed the creator attribution and have permission to publish these files.</label><div class="row"><button class="primary" id="pbGo" ${ghToken() ? '' : 'disabled'}>Publish for everyone</button><button class="ghost" id="pbCancel">Cancel</button><span class="muted small" id="pbMsg">${esc(D.pubMsg)}</span></div></div>`; })() : (D.pubMsg ? `<p class="small">${D.pubMsg}</p>` : '')}
       </details>
       <details class="panel"><summary><h2>${esc(t('bpDevBuilder'))}</h2></summary>
         <p class="muted small" style="margin:0">${esc(t('bpDevBuilderHint'))}</p>
@@ -169,18 +204,18 @@ export function initDev(C) {
     for (const b of body.querySelectorAll('[data-pub]')) b.onclick = () => { D.pub = b.dataset.pub; D.pubMsg = ''; renderPanel(); const f = $('pbName'); f?.closest('details')?.setAttribute('open', ''); f?.scrollIntoView({ block: 'center' }); };
     if ($('pbCancel')) $('pbCancel').onclick = () => { D.pub = null; D.pubMsg = ''; renderPanel(); };
     if ($('pbGo')) $('pbGo').onclick = async () => {
-      const form = { name: $('pbName').value.trim(), by: $('pbBy').value.trim() || 'Haqzo', cat: $('pbCat').value, desc: $('pbDesc').value.trim() };
+      const form = { name: $('pbName').value.trim(), by: $('pbBy').value.trim(), permission: $('pbPermission').checked, cat: $('pbCat').value, desc: $('pbDesc').value.trim() };
       if (!form.name) { toast('Give it a name.', 'warn'); return; }
       const it = D.items.find((x) => x.id === D.pub);
-      const bad = it.writes.filter((w) => magicOf(new Uint8Array(w.data)) === 'BMD0').map((w) => checkModel(new Uint8Array(w.data))).find((c) => c.errors.length);
-      if (bad) { toast(`Model check failed: ${bad.errors.map((e) => e.code).join(', ')}`, 'bad'); return; }
+      try { validateItemPublication(it, form, S.lib, S.rom, rom); }
+      catch (error) { toast(error.message, 'bad'); return; }
       if (!confirm(`Publish “${form.name}” by ${form.by} to the public library? Everyone will see it in about 2–3 minutes.`)) return;
       $('pbGo').disabled = true;
       try {
-        const r = await publishItem(it, form, (m) => { const el = $('pbMsg'); if (el) el.textContent = m; });
+        const r = await publishItem(it, form, (m) => { const el = $('pbMsg'); if (el) el.textContent = m; }, S.lib, S.rom, rom);
         D.pub = null; D.pubMsg = `✅ Published “${esc(form.name)}”. It shows up for everyone in about 2–3 minutes (then reload). <a href="https://github.com/${REPO}/actions" target="_blank" rel="noopener">Watch the build</a>`;
         toast('Published!', 'ok'); renderPanel();
-      } catch (e) { const el = $('pbMsg'); if (el) el.textContent = e.message || String(e); toast(`Publish failed: ${e.message || e}`, 'bad'); $('pbGo').disabled = false; }
+      } catch (e) { const el = $('pbMsg'); if (el) el.textContent = e.message || String(e); toast(`Publish failed: ${e.message || e}`, 'bad'); if ($('pbGo')) $('pbGo').disabled = false; }
     };
     const pd = $('dvPlatDrop');
     const take = async (files) => { const got = (await readDropped(files)).filter((f) => f.magic === 'BMD0'); if (!got.length) { toast('No .nsbmd models in that drop.', 'warn'); return; } D.plat.files = got; guessPlat(); renderPanel(); };

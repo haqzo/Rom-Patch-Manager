@@ -8,6 +8,8 @@
 import { EMPTY_EDITS, normalizeEdits, applyEdits, validateEdits, describeEdits } from './core/edits.js';
 
 import { t } from './i18n.js';
+import { MAX_CREATOR_SUBMISSION, parseCreatorSubmission } from './core/creator-submission.js';
+import { assertPresetRevisions, parsePresetSubmission, presetRevision } from './core/experience.js';
 import { GROUPS, MEMBERS, SLOT, modelFile, modelHeader } from './core/platforms.js';
 import { platformName } from './battle-platforms.js';
 import { fingerprint } from './core/rom.js';
@@ -33,9 +35,14 @@ export const token = {
   clear() { try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch { /* */ } },
 };
 export async function gh(path, opt = {}) {
+  const root = new URL(`https://api.github.com/repos/${REPO}/`);
+  const url = path.startsWith('https://') ? new URL(path) : new URL(path || '.', root);
+  if (url.origin !== root.origin || url.username || url.password ||
+      (url.pathname !== '/user' && url.pathname !== root.pathname &&
+       !url.pathname.startsWith(root.pathname))) throw new Error('Unsupported GitHub API endpoint.');
+  if (!path) url.pathname = root.pathname.slice(0, -1);
   const tk = token.get();
-  const url = path.startsWith('https://') ? path : `https://api.github.com/repos/${REPO}${path ? '/' + path : ''}`;
-  const r = await fetch(url, { ...opt, headers: { ...(tk ? { Authorization: `Bearer ${tk}` } : {}), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+  const r = await fetch(url.href, { ...opt, redirect: 'error', headers: { ...(tk ? { Authorization: `Bearer ${tk}` } : {}), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
   if (r.status === 404 && opt.allow404) return null;
   if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch { /* */ } throw new Error(`GitHub ${r.status}: ${m || r.statusText}${r.status === 401 ? ' (sign in again: the token is wrong or expired)' : ''}${r.status === 403 || r.status === 404 ? ` (your token needs write access to ${REPO})` : ''}`); }
   return r.status === 204 ? null : r.json();
@@ -52,23 +59,40 @@ function kv() {
 async function kvGet(k) { const d = await kv(); return new Promise((res) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); }
 async function kvSet(k, v) { const d = await kv(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 
-/** 3-way merge: my draft (made on top of `base`) onto what is published now (`remote`). */
+/** Merge independent field edits. Conflicts require review before any GitHub write. */
 export function mergeEdits(base, mine, remote) {
-  const B = normalizeEdits(base), M = normalizeEdits(mine), R = clone(normalizeEdits(remote));
-  for (const k of ['items', 'scenes', 'categories', 'previews', 'order', 'platformModels', 'platformGroups', 'platformSlots']) {
-    for (const id of new Set([...Object.keys(B[k]), ...Object.keys(M[k])])) {
-      if (same(B[k][id], M[k][id])) continue;
-      if (M[k][id] === undefined) delete R[k][id]; else R[k][id] = clone(M[k][id]);
+  const B = normalizeEdits(base), M = normalizeEdits(mine), R = normalizeEdits(remote);
+  const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  function merge(b, m, r, path) {
+    if (same(m, b)) return r;
+    if (same(r, b) || same(m, r)) return m;
+    if ((b === undefined || plain(b)) && plain(m) && plain(r)) {
+      return Object.fromEntries([...new Set([...Object.keys(b || {}), ...Object.keys(m), ...Object.keys(r)])]
+        .map(k => [k, merge(b?.[k], m[k], r[k], `${path}/${k}`)]).filter(([, value]) => value !== undefined));
     }
+    throw new Error(`Concurrent edits conflict at ${path}. Review the published and local changes before retrying.`);
   }
-  const added = M.remove.filter((x) => !B.remove.includes(x)), undone = B.remove.filter((x) => !M.remove.includes(x));
-  R.remove = [...new Set([...R.remove.filter((x) => !undone.includes(x)), ...added])];
-  if (!same(B.categoryOrder, M.categoryOrder)) R.categoryOrder = clone(M.categoryOrder);
-  const pb = new Map(B.presets.map((p) => [p.id, p])), pm = new Map(M.presets.map((p) => [p.id, p]));
-  let P = R.presets.filter((p) => !(pb.has(p.id) && !pm.has(p.id)));
-  for (const [id, p] of pm) if (!same(pb.get(id), p)) { const i = P.findIndex((x) => x.id === id); if (i >= 0) P[i] = clone(p); else P.push(clone(p)); }
-  R.presets = P;
-  return R;
+  const presets = e => Object.fromEntries(e.presets.map(p => [p.id, p]));
+  const members = e => Object.fromEntries(e.remove.map(id => [id, true]));
+  const indexed = e => ({ ...e, presets: presets(e), remove: members(e) });
+  const result = merge(indexed(B), indexed(M), indexed(R), 'edits');
+  const baseIds = B.presets.map(p => p.id);
+  const known = new Set(baseIds);
+  const remaining = new Set(Object.keys(result.presets));
+  const orderOf = e => e.presets.map(p => p.id).filter(id => known.has(id) && remaining.has(id));
+  const order = merge(baseIds.filter(id => remaining.has(id)), orderOf(M), orderOf(R), 'edits/preset order');
+  const complete = [...new Set([...order, ...R.presets.map(p => p.id), ...M.presets.map(p => p.id)])];
+  return clone({ ...result, presets: complete.filter(id => remaining.has(id)).map(id => result.presets[id]), remove: Object.keys(result.remove) });
+}
+
+export async function assertPublishPermission(request = gh) {
+  const repo = await request('');
+  if (!repo.permissions?.push) throw new Error('Sign in with a GitHub token that has write access first.');
+}
+
+export async function assertPublishHead(branch, expected, request = gh) {
+  const latest = await request(`git/ref/heads/${branch}`);
+  if (latest?.object?.sha !== expected) throw new Error('The published branch advanced. Review the current draft and retry.');
 }
 
 export function initLibraryDev(C) {
@@ -77,35 +101,44 @@ export function initLibraryDev(C) {
   const X = {
     pristine: clone(S.lib), // the published library as this browser got it
     draft: { edits: EMPTY_EDITS(), base: EMPTY_EDITS(), files: {} },
-    remoteLoaded: false, preview: true, account: null, libCat: null, urls: new Map(), busy: '',
+    remoteLoaded: false, preview: true, experienceUndo: [], experienceRedo: [], moderation: [], account: null, libCat: null, urls: new Map(), busy: '',
   };
   const E = () => X.draft.edits;
   const hasChanges = () => !same(normalizeEdits(X.draft.edits), normalizeEdits(X.draft.base));
   const fileMap = () => X.draft.files;
 
   // ---- loading: the published edits.json from GitHub (public, so it works signed out too) + the saved draft
-  async function loadRemote() {
-    const f = await gh(`contents/${EDITS}?ref=${BRANCH}`, { allow404: true });
+  async function loadRemote(revision) {
+    const f = await gh(`contents/${EDITS}?ref=${revision}`, { allow404: true });
     return f ? normalizeEdits(JSON.parse(fromB64(f.content))) : EMPTY_EDITS();
   }
   async function init() {
     const saved = await kvGet('draft').catch(() => null);
-    if (saved) X.draft = { edits: normalizeEdits(saved.edits), base: normalizeEdits(saved.base), files: saved.files || {} };
+    X.moderation = await kvGet('moderation').catch(() => []) || [];
+    if (saved) X.draft = { edits: normalizeEdits(saved.edits), base: normalizeEdits(saved.base), files: saved.files || {}, pending: saved.pending, baseSha: saved.baseSha };
     try {
-      const remote = await loadRemote(); X.remoteLoaded = true;
-      if (!saved) X.draft = { edits: clone(remote), base: clone(remote), files: {} };
-      else if (!same(remote, X.draft.base)) { X.draft.edits = mergeEdits(X.draft.base, X.draft.edits, remote); X.draft.base = remote; await save(); }
+      const ref = await gh(`git/ref/heads/${BRANCH}`);
+      const remote = await loadRemote(ref.object.sha);
+      X.remoteLoaded = true;
+      if (!saved) X.draft = { edits: clone(remote), base: clone(remote), files: {}, baseSha: ref.object.sha };
+      else {
+        X.draft.edits = mergeEdits(X.draft.base, X.draft.edits, remote);
+        X.draft.base = remote;
+        X.draft.baseSha = ref.object.sha;
+        await save();
+      }
     } catch (e) { console.warn('dev: could not load edits.json', e); }
-    if (hasChanges() && X.preview) await applyPreview();
+    if (hasChanges() && X.preview) await applyPreview().catch(error => toast(error.message, 'bad'));
     if (token.get()) verify().catch((e) => { X.account = { login: '?', push: false, error: e.message || String(e) }; }).finally(() => { if (S.tab === 'dev') renderPanel(); });
     if (S.tab === 'dev') renderPanel();
   }
-  async function save() { await kvSet('draft', { edits: X.draft.edits, base: X.draft.base, files: X.draft.files }); }
+  async function save() { await kvSet('draft', { edits: X.draft.edits, base: X.draft.base, files: X.draft.files, pending: X.draft.pending, baseSha: X.draft.baseSha }); }
 
   // ---- live preview of the draft in this browser
   const resolveRef = (ref) => (ref.startsWith('lib:') ? ref.slice(4) : 'draft:' + ref);
   const toRef = (libName) => (libName?.startsWith('draft:') ? libName.slice(6) : libName ? 'lib:' + libName : null);
   async function applyPreview() {
+    await assertPresetRevisions(E().experience);
     const lib = applyEdits(clone(X.pristine), E(), resolveRef);
     lib.files = { ...lib.files };
     const changedModels = new Set((lib.platforms?.models || [])
@@ -133,6 +166,7 @@ export function initLibraryDev(C) {
 
   // ---- adding files to the draft
   async function addFile(file) {
+    if (file.size < 16 || file.size > 16 * 1024 * 1024) throw new Error('Nitro files must be between 16 bytes and 16 MiB.');
     const b = new Uint8Array(await file.arrayBuffer());
     const m = magicOf(b);
     if (m === 'BMD0') { const c = checkModel(b); if (c.errors.length) throw new Error(`${file.name}: model check failed (${c.errors.map((e) => e.code).join(', ')})`); }
@@ -142,11 +176,14 @@ export function initLibraryDev(C) {
     return { ref, magic: m, size: b.length, name: file.name };
   }
   async function addPreview(id, file, attach = true) {
+    if (file.size > 8 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Choose a JPG, PNG or WebP under 8 MiB.');
     const bmp = await createImageBitmap(file);
     const c = document.createElement('canvas'); c.width = 480; c.height = 288;
     const g = c.getContext('2d'), s = Math.max(480 / bmp.width, 288 / bmp.height);
     g.imageSmoothingQuality = 'high'; g.drawImage(bmp, (480 - bmp.width * s) / 2, (288 - bmp.height * s) / 2, bmp.width * s, bmp.height * s);
+    bmp.close();
     const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
+    if (!blob) throw new Error('Could not encode the preview.');
     const b = new Uint8Array(await blob.arrayBuffer());
     const ref = `dev/previews/${slug(id)}-${await sha(b, 8)}.jpg`;
     X.draft.files[ref] = b;
@@ -534,17 +571,22 @@ export function initLibraryDev(C) {
   const existsRef = (ref, extra) => (ref.startsWith('lib:') ? !!(X.pristine.files[ref.slice(4)] || S.lib.files[ref.slice(4)]) : !!X.draft.files[ref] || (extra && extra.includes(JSON.stringify(ref))));
   function problems(edits, remoteText) { return validateEdits(X.pristine, edits, (ref) => existsRef(ref, remoteText || JSON.stringify(X.draft.base))); }
   async function publish(mode, onStep) {
-    if (!X.account?.push) throw new Error('Sign in with a GitHub token that has write access first.');
+    if (!token.get()) throw new Error('Sign in with a GitHub token that has write access first.');
+    await assertPublishPermission();
+    const account = await gh('https://api.github.com/user');
+    X.account = { login: account.login, push: true };
     onStep('Reading what is published…');
     const ref = await gh(`git/ref/heads/${BRANCH}`);
     const head = await gh(`git/commits/${ref.object.sha}`);
-    const remote = await loadRemote();
+    const remote = await loadRemote(ref.object.sha);
     const merged = same(remote, X.draft.base) ? clone(E()) : mergeEdits(X.draft.base, E(), remote);
     for (const d of Object.values(merged.items)) delete d.new; for (const d of Object.values(merged.scenes)) delete d.new;
     const errs = problems(merged, JSON.stringify(remote)).filter((p) => p.level === 'error');
     if (errs.length) throw new Error('Fix these first:\n• ' + errs.map((e) => e.msg).join('\n• '));
+    await assertPresetRevisions(merged.experience);
     const text = JSON.stringify(merged);
     const files = Object.entries(X.draft.files).filter(([p]) => text.includes(JSON.stringify(p)));
+    await assertPublishHead(BRANCH, ref.object.sha);
     onStep(`Uploading ${files.length} file(s)…`);
     const tree = [];
     for (const [p, b] of files) { const bl = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64(new Uint8Array(b)), encoding: 'base64' }) }); tree.push({ path: `${COMMUNITY}/${p}`, mode: '100644', type: 'blob', sha: bl.sha }); }
@@ -555,20 +597,43 @@ export function initLibraryDev(C) {
     onStep('Committing…');
     const t = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
     const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message, tree: t.sha, parents: [ref.object.sha] }) });
+    await assertPublishHead(BRANCH, ref.object.sha);
     let url;
     if (mode === 'pr') {
       const branch = `dev/${slug(X.account.login)}-${Date.now().toString(36)}`;
       await gh('git/refs', { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: c.sha }) });
       const pr = await gh('pulls', { method: 'POST', body: JSON.stringify({ title: `Library edits from dev mode (${X.account.login})`, head: branch, base: BRANCH, body: `${summary.map((x) => '- ' + x).join('\n')}\n\nMade in Rom Patch Manager dev mode. Merging publishes it on the website.` }) });
       url = pr.html_url;
-      X.draft.base = clone(merged); X.draft.edits = clone(merged); // the PR is the source of truth now; keep the files for the preview
+      X.draft.pending = { url, sha: c.sha, base: ref.object.sha };
     } else {
-      await gh(`git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
+      await gh(`git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha, force: false }) });
       url = `https://github.com/${REPO}/actions`;
-      X.draft.base = clone(merged); X.draft.edits = clone(merged);
+      X.draft.base = clone(merged); X.draft.edits = clone(merged); X.draft.baseSha = c.sha; delete X.draft.pending;
     }
     await save();
     return { url, summary };
+  }
+
+  async function moderationDecision(decision, id, revision, reason = '') {
+    X.moderation = [...X.moderation.slice(-99), { decision, id, revision, reason, date: new Date().toISOString() }];
+    await kvSet('moderation', X.moderation).catch(error => toast('Moderation log could not be saved: ' + error.message, 'warn'));
+  }
+
+  async function setExperience(config, recordHistory = true) {
+    await assertPresetRevisions(config);
+    const candidate = { ...E(), experience: config };
+    const errors = problems(candidate).filter(problem => problem.level === 'error');
+    if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
+    const previous = E().experience;
+    E().experience = config;
+    try { await changed(); }
+    catch (error) { E().experience = previous; throw error; }
+    if (recordHistory) {
+      X.experienceUndo.push(previous);
+      if (X.experienceUndo.length > 20) X.experienceUndo.shift();
+      X.experienceRedo = [];
+    }
+    renderPanel();
   }
 
   // ---------------------------------------------------------------- Dev tab sections
@@ -585,9 +650,32 @@ export function initLibraryDev(C) {
     const tag = (x) => `${ed[x.id]?.new ? '<span class="pill info">new</span>' : ed[x.id] ? '<span class="pill">edited</span>' : ''}${x.archived ? '<span class="pill">archived</span>' : ''}`;
     return `
     ${hasChanges() ? `<div class="callout dev-draft">${icon('warn')}<span><b>You have unpublished changes (${summary.length}).</b> ${X.preview ? 'This browser shows the draft.' : 'This browser shows the published library.'} Review and publish them under <b>Publish</b>.</span></div>` : ''}
-    <details class="panel" open><summary><h2>Library</h2></summary>
+    <details class="panel"><summary><h2>Website and community</h2></summary>
+      <p class="muted small">Edit versioned catalog configuration. Changes preview here and stay in the local draft until you publish or submit them for review.</p>
+      <label class="field"><span>Navigation groups, provenance, announcements and reviewed presets</span>
+        <textarea id="dxConfig" rows="12" spellcheck="false">${esc(JSON.stringify(E().experience ?? { version: 1 }, null, 2))}</textarea></label>
+      <div class="row"><button id="dxSave" class="secondary small">Validate and preview</button>
+        <button id="dxUndo" class="ghost small" ${X.experienceUndo.length ? '' : 'disabled'}>Undo configuration</button>
+        <button id="dxRedo" class="ghost small" ${X.experienceRedo.length ? '' : 'disabled'}>Redo configuration</button>
+        <button id="dxBackup" class="ghost small">Export configuration JSON</button></div>
+      <p class="muted small">Keep a metadata-only draft backup for this origin or another device. Binary files are excluded and must already exist in the destination draft or published catalog.</p>
+      <div class="row"><button id="dxDraftExport" class="ghost small">Export draft metadata</button>
+        <label class="field"><span>Restore draft metadata</span><input type="file" id="dxDraftImport" accept=".json,application/json"></label></div>
+      <label class="field"><span>Open a preset or Surf submission JSON for moderation</span>
+        <input type="file" id="dxSubmission" accept=".json,application/json"></label>
+      <div id="dxModeration"></div>
+      <h3>Reviewed presets in this draft</h3>
+      <ul class="devlist">${(E().experience?.presets || []).map(entry => `<li><span><b>${esc(entry.record.name)}</b> · ${esc(entry.creator)} · ${esc(entry.revision.slice(0,12))}</span>
+        <span class="row"><button class="ghost small" data-feature="${esc(entry.id)}">${entry.featured ? 'Remove feature' : 'Feature'}</button>
+        <button class="ghost small" data-withdraw="${esc(entry.id)}">Withdraw</button></span></li>`).join('') || '<li>None in this draft.</li>'}</ul>
+      <details><summary>Local moderation log</summary><ul>${X.moderation.slice(-20).reverse().map(entry =>
+        `<li>${esc(entry.date)} · ${esc(entry.decision)} · ${esc(entry.id)}${entry.reason ? ' · ' + esc(entry.reason) : ''}</li>`).join('')}</ul></details>
+      <pre id="dxStatus" role="status"></pre>
+    </details>
+        <details class="panel" open><summary><h2>Library</h2></summary>
       <div class="row"><label class="field"><span>Category</span><select id="dlCat">${cats.map((c) => `<option value="${esc(c.id)}" ${c.id === cat ? 'selected' : ''}>${esc(L(c.name))}${c.hidden ? ' (hidden)' : ''}</option>`).join('')}</select></label>
         <button class="primary small" id="dlNew">+ New ${isBattle ? 'battle background' : 'item'}</button><span class="muted small">Edit here or with the ✎ buttons in the normal tabs.</span></div>
+      <label class="field"><span>Search this category</span><input type="search" id="dlSearch"></label>
       <ul class="devlist dev-lib">${list.map((x, i) => `<li class="${x.archived ? 'is-archived' : ''}"><span class="row"><b>${esc(L(x.name))}</b> <span class="muted small">${esc(x.id)} · ${esc(x.by || '')}${isBattle ? '' : ` · ${x.writes.length} file${x.writes.length === 1 ? '' : 's'}`}</span> ${tag(x)}</span>
         <span class="row"><button class="ghost small" data-up="${esc(x.id)}" ${i ? '' : 'disabled'} title="Move up">▲</button><button class="ghost small" data-down="${esc(x.id)}" ${i < list.length - 1 ? '' : 'disabled'} title="Move down">▼</button>
         <button class="secondary small" data-edit="${esc(x.id)}">Edit</button></span></li>`).join('') || '<li class="muted">Nothing in this category yet.</li>'}</ul>
@@ -613,6 +701,8 @@ export function initLibraryDev(C) {
           <label class="small"><input type="checkbox" id="dvRemember" ${token.remembered() ? 'checked' : ''}> Remember on this device</label>
           <button class="secondary small" id="dvSignIn">${token.get() ? 'Replace token' : 'Sign in'}</button>${token.get() ? '<button class="ghost small" id="dvSignOut">Sign out</button>' : ''}</div>
         <p class="muted small" style="margin:0">Without “remember” the token is forgotten when the browser closes. GitHub decides who may publish; this page never sends the token anywhere else.</p></div>
+      ${X.draft.baseSha ? `<p class="muted small">Draft base · ${esc(X.draft.baseSha.slice(0, 12))}</p>` : ''}
+      ${X.draft.pending ? `<p class="muted">Last submitted for review · ${esc(X.draft.pending.sha.slice(0, 12))} · ${esc(X.draft.pending.url)}</p>` : ''}
       ${hasChanges() ? `<h3>Changes in your draft</h3><ul class="dev-sum">${summary.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="muted small">${newFiles.length} new file(s), ${mb(newFiles.reduce((a, [, b]) => a + b.byteLength, 0))}.</p>
         ${probs.length ? `<ul class="dev-probs">${probs.map((p) => `<li class="${p.level}">${p.level === 'error' ? '⛔' : '⚠️'} ${esc(p.msg)}</li>`).join('')}</ul>` : '<p class="small">✅ No missing files or broken references.</p>'}
@@ -626,6 +716,133 @@ export function initLibraryDev(C) {
   }
   function wire(body) {
     const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+    const report = error => {
+      const status = $('dxStatus');
+      if (status) status.textContent = error.message || String(error);
+    };
+    on('dxSave', async () => {
+      try { await setExperience(JSON.parse($('dxConfig').value)); toast('Configuration validated and saved locally.', 'ok'); }
+      catch (error) { report(error); }
+    });
+    const restore = async (from, to) => {
+      if (!from.length) return;
+      const previous = E().experience;
+      try {
+        await setExperience(from.at(-1), false);
+        from.pop();
+        to.push(previous);
+        renderPanel();
+      } catch (error) { report(error); }
+    };
+    on('dxUndo', () => restore(X.experienceUndo, X.experienceRedo));
+    on('dxRedo', () => restore(X.experienceRedo, X.experienceUndo));
+    on('dxBackup', () => C.saveBytes('rpm-experience-config.json',
+      new TextEncoder().encode(JSON.stringify(E().experience ?? { version: 1 }, null, 2)), 'json').catch(report));
+    on('dxDraftExport', () => C.saveBytes('rpm-draft-metadata.json', new TextEncoder().encode(JSON.stringify({
+      format: 'rpm-draft-metadata', version: 1, base: X.draft.base, edits: E(), baseSha: X.draft.baseSha,
+    }, null, 2)), 'json').catch(report));
+    $('dxDraftImport').onchange = async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 2 * 1024 * 1024) throw new Error('Draft metadata is too large.');
+        const incoming = JSON.parse(await file.text());
+        if (incoming.format !== 'rpm-draft-metadata' || incoming.version !== 1 || !incoming.base || !incoming.edits)
+          throw new Error('Choose a version 1 draft metadata backup.');
+        const merged = mergeEdits(incoming.base, incoming.edits, E());
+        const allowed = new Set([...Object.keys(EMPTY_EDITS()), 'experience']);
+        if (Object.keys(merged).some(key => !allowed.has(key))) throw new Error('Unknown draft configuration fields.');
+        await assertPresetRevisions(merged.experience);
+        const errors = problems(merged).filter(problem => problem.level === 'error');
+        if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
+        if (!confirm('Restore the compatible metadata changes into this local draft?')) return;
+        const previous = E();
+        X.draft.edits = merged;
+        try { await changed(); }
+        catch (error) { X.draft.edits = previous; throw error; }
+        toast('Draft metadata restored locally.', 'ok');
+      } catch (error) { report(error); }
+    };
+    for (const button of body.querySelectorAll('[data-feature], [data-withdraw]')) button.onclick = async () => {
+      const config = E().experience;
+      const withdraw = button.dataset.withdraw;
+      const entry = config.presets.find(item => item.id === (withdraw || button.dataset.feature));
+      try {
+        if (withdraw) {
+          const reason = prompt('Reason for withdrawal. This stays in the local moderation log.')?.trim();
+          if (!reason) return;
+          await setExperience({ ...config, presets: config.presets.filter(item => item.id !== withdraw) });
+          await moderationDecision('withdrawn', entry.id, entry.revision, reason.slice(0, 400));
+        } else {
+          await setExperience({ ...config, presets: config.presets.map(item =>
+            item.id === entry.id ? { ...item, featured: !item.featured } : item) });
+          await moderationDecision(entry.featured ? 'unfeatured' : 'featured', entry.id, entry.revision);
+        }
+      } catch (error) { report(error); }
+    };
+    $('dxSubmission').onchange = async event => {
+      const field = event.target, file = field.files[0], host = $('dxModeration');
+      host.replaceChildren();
+      if (!file) return;
+      try {
+        if (file.size > MAX_CREATOR_SUBMISSION) throw new Error('Submission file is too large.');
+        const raw = await file.text();
+        const isAsset = JSON.parse(raw)?.schema === 'rpm-creator-submission';
+        const asset = isAsset ? await parseCreatorSubmission(raw) : null;
+        const incoming = asset ? asset.metadata : parsePresetSubmission(raw, S.lib);
+        const title = asset ? incoming.title : incoming.record.name;
+        const description = asset ? incoming.description : incoming.record.description;
+        const family = asset ? 'bw · Surf #49' : incoming.record.family;
+        const id = asset ? 'surf-submission-' + asset.revision.slice(0, 20) : slug(title);
+        const revision = asset ? asset.revision : await presetRevision(incoming.record);
+        if (!field.isConnected || field.files[0] !== file) return;
+        host.innerHTML = `<p><b>${esc(title)}</b> · Claimed creator ${esc(incoming.creator)}</p>
+          <p>${esc(description)} · ${esc(family)} · ${esc(revision.slice(0, 12))}</p>
+          <p class="muted small">The submission passed structural checks. Verify the contributor’s identity and permission in GitHub review.</p>
+          <label><input type="checkbox" data-verified> I reviewed attribution, rights and selections for this revision.</label>
+          ${asset ? `<button class="ghost small" data-inspect>Preview model</button><p class="muted small">Declared testing · ${esc(incoming.testing)}</p>` : ''}
+          <div class="row"><button class="secondary small" data-approve>Stage reviewed ${asset ? 'Surf model' : 'preset'}</button>
+          <button class="ghost small" data-reject>Reject locally</button></div>`;
+        host.querySelector('[data-reject]').onclick = async () => {
+          const reason = prompt('Reason for rejection. This stays in the local moderation log.')?.trim();
+          if (!reason) return;
+          await moderationDecision('rejected', id, revision, reason.slice(0, 400));
+          field.value = '';
+          host.textContent = 'Submission dismissed from this browser.';
+        };
+        const inspect = host.querySelector('[data-inspect]');
+        if (inspect) inspect.onclick = () => C.openViewer({ title, model: asset.bytes, kind: 'object', privateModel: true });
+        host.querySelector('[data-approve]').onclick = async () => {
+          try {
+            if (!host.querySelector('[data-verified]').checked) throw new Error('Complete the review first.');
+            const config = E().experience ?? { version: 1 };
+            if (asset) {
+              if (S.lib.items.some(item => item.id === id) || Object.hasOwn(E().items, id)) throw new Error('This asset is already in the catalog or draft.');
+              const path = `dev/${revision.slice(0, 16)}.nsbmd`;
+              E().items[id] = { new: true, cat: 'surf', by: incoming.creator, name: { en: title },
+                ...(description ? { desc: { en: description } } : {}), writes: [{ path: 'a/0/7/5', member: 49, file: path }] };
+              X.draft.files[path] = asset.bytes;
+              try {
+                await setExperience({ ...config, metadata: { ...config.metadata,
+                  [id]: { source: 'community', revision, testing: incoming.testing } } }, false);
+              } catch (error) { delete E().items[id]; delete X.draft.files[path]; throw error; }
+              await moderationDecision('approved', id, revision);
+              toast('Reviewed Surf model staged locally.', 'ok');
+            } else {
+              if (config.presets?.some(entry => entry.id === id)) throw new Error('That preset ID is already in use.');
+              await setExperience({ ...config, presets: [...(config.presets || []), { id, revision, creator: incoming.creator,
+                tags: incoming.tags, record: incoming.record }] });
+              await moderationDecision('approved', id, revision);
+              toast('Reviewed preset staged locally.', 'ok');
+            }
+          } catch (error) { report(error); }
+        };
+      } catch (error) { if (field.isConnected) report(error); }
+    };
+    $('dlSearch').oninput = event => {
+      const phrase = event.target.value.trim().toLocaleLowerCase();
+      for (const row of body.querySelectorAll('.dev-lib li')) row.hidden = !row.textContent.toLocaleLowerCase().includes(phrase);
+    };
     $('dlCat').onchange = (e) => { X.libCat = e.target.value; renderPanel(); };
     const cat = X.libCat || S.lib.categories.find((c) => c.id !== 'battle')?.id, isBattle = cat === 'battle';
     on('dlNew', () => (isBattle ? editScene(null) : editItem(null, cat)));
