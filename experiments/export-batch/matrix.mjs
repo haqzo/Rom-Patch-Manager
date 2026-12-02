@@ -86,7 +86,15 @@ for (const filename of files) {
         assert.ok(a <= b && b <= out.length && (!i || destinations[i - 1][1] <= a));
       });
       let previousEnd = 0;
+      const diffRanges = [];
       for (const [a, b] of allowed.sort(([a], [b]) => a - b)) {
+        let first = -1, last = -1, bytes = 0;
+        for (let i = a; i < b; i++) if (src[i] !== out[i]) {
+          if (first < 0) first = i;
+          last = i;
+          bytes++;
+        }
+        if (bytes) diffRanges.push({ allowed: [a, b].map(hex), diff: [first, last + 1].map(hex), bytes });
         if (a > previousEnd) assert.ok(rom.bytesEqual(src.subarray(previousEnd, a), out.subarray(previousEnd, a)));
         previousEnd = Math.max(previousEnd, b);
       }
@@ -94,7 +102,7 @@ for (const filename of files) {
       assert.equal(sha(src), sourceHash);
       const digest = sha(out);
       if (mask === 15 && mode === 'verify') assert.equal(sha(rom.buildRom(src, writes).rom), digest);
-      console.log(JSON.stringify({ code: identity.code, crc32, mask, format: 'nds', status: 'PASS', locations, growth, digest,
+      console.log(JSON.stringify({ code: identity.code, crc32, mask, format: 'nds', status: 'PASS', locations, diffRanges, growth, digest,
         used: hex(O.h.used), twlEnd: hex(rom.u32(out, 0x210)), elapsedMs: Math.round(performance.now() - start) }));
       stage = 'bps';
       const bps = rom.makeBps(src, out, 'ROM Patch Manager regression');

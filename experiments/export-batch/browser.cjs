@@ -228,6 +228,12 @@ async function beginBrowser() {
         await modal(page).waitFor({ state: 'hidden' });
         const fresh = await pageFor();
         try {
+          const extras = 'qa-extras';
+          const sample = catalog.items.find(item => item.id === 'hm-clean').writes[0];
+          await fresh.route('**/library/library.json', route => route.fulfill({ json: {
+            ...catalog, battle: { ...catalog.battle, sets: [...catalog.battle.sets,
+              { id: extras, name: { en: 'QA Extra' }, assign: {}, extras: [sample] }] },
+          } }));
           await fresh.goto(url);
           await personal(fresh);
           await fresh.locator('.loadouts:visible input[type=file]').setInputFiles({ name: exported.name, mimeType: 'application/json', buffer: exported.bytes });
@@ -243,7 +249,6 @@ async function beginBrowser() {
           assert.equal(await submit(fresh).isDisabled(), true);
           await modal(fresh).locator('[data-dismiss]').click();
           assert.equal(await fresh.locator('#changeList .chg').count(), 4);
-          const extras = catalog.battle.sets.find(set => set.extras.length).id;
           const advanced = { ...record, id: 'advanced-bw', name: 'Advanced picks', picks: {
             items: {},
             battle: { 58: { scene: 'bg-lugia-temple', mode: 'both' }, 60: { scene: 'bg-lugia-temple', mode: 'model' } },
