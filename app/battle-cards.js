@@ -12,25 +12,42 @@ export function battleLibraryCard({ attrs, selected, thumbnail, thumbnailAttrs =
     <div class="meta">${meta}</div></div>`;
 }
 
-const key = 'rpm-collapsed-catalog-v1';
-let collapsed;
+const key = 'rpm-catalog-groups-v2';
+let preferences;
 function groupState() {
-  if (collapsed) return collapsed;
+  if (preferences) return preferences;
+  preferences = new Map();
   try {
-    const saved = JSON.parse(localStorage.getItem(key) || '[]');
-    collapsed = new Set(Array.isArray(saved) ? saved.filter(id => typeof id === 'string').slice(0, 1000) : []);
-  } catch { collapsed = new Set(); }
-  return collapsed;
+    const saved = JSON.parse(localStorage.getItem(key) || 'null');
+    const legacy = JSON.parse(localStorage.getItem('rpm-collapsed-catalog-v1') || '[]');
+    for (const [id, open] of Array.isArray(saved) ? saved : Array.isArray(legacy) ? legacy.map(id => [id, false]) : []) {
+      if (typeof id === 'string' && typeof open === 'boolean' && preferences.size < 1000) preferences.set(id, open);
+    }
+  } catch { /* use the recommended defaults */ }
+  return preferences;
 }
 
-export function battleGroup(id, title, cards, count, esc) {
-  return `<details class="fgroup catalog-group" data-catalog-group="${esc(id)}" ${groupState().has(id) ? '' : 'open'}>
+export function representativeThumbs(items, resolve, hasThumb, thumb, glyph) {
+  const seen = new Set(), pictures = [];
+  for (const item of items) {
+    const reference = resolve(item);
+    if (!reference || seen.has(reference.file) || !hasThumb(reference.id)) continue;
+    seen.add(reference.file);
+    pictures.push(thumb(reference.id, glyph));
+    if (pictures.length === 5) break;
+  }
+  return pictures.join('');
+}
+
+export function battleGroup(id, title, cards, count, esc, previews = '') {
+  return `<details class="fgroup catalog-group" data-catalog-group="${esc(id)}" ${groupState().get(id) ? 'open' : ''}>
     <summary class="group-title"><span class="group-chevron" aria-hidden="true">⌄</span>
-      <span>${esc(title)}</span><span class="group-count" data-group-count>${count}</span></summary>
+      <span>${esc(title)}</span><span class="group-count" data-group-count>${count}</span>
+      ${previews ? `<span class="group-previews" aria-hidden="true">${previews}</span>` : ''}</summary>
     <div class="grid">${cards}</div></details>`;
 }
 
-export function battleLibraryGroups(items, groupFor, render, esc) {
+export function battleLibraryGroups(items, groupFor, render, esc, preview = () => '') {
   const groups = new Map();
   for (const item of items) {
     const { id, title } = groupFor(item);
@@ -38,15 +55,14 @@ export function battleLibraryGroups(items, groupFor, render, esc) {
     groups.get(id).cards.push(item);
   }
   return [...groups].map(([id, { title, cards }]) =>
-    battleGroup(id, title, cards.map(render).join(''), cards.length, esc)).join('');
+    battleGroup(id, title, cards.map(render).join(''), cards.length, esc, preview(cards))).join('');
 }
 
 export function wireBattleGroups(body) {
   const groups = [...body.querySelectorAll('[data-catalog-group]')];
   const setOpen = (group, open) => {
     group.open = open;
-    if (open) groupState().delete(group.dataset.catalogGroup);
-    else groupState().add(group.dataset.catalogGroup);
+    groupState().set(group.dataset.catalogGroup, open);
   };
   const save = () => {
     try { localStorage.setItem(key, JSON.stringify([...groupState()])); } catch { /* current visit only */ }
@@ -56,8 +72,12 @@ export function wireBattleGroups(body) {
     setOpen(group, !group.open);
     save();
   };
+  delete body.dataset.groupFilter;
   for (const button of body.querySelectorAll('[data-group-bulk]')) button.onclick = () => {
-    for (const group of groups) if (!group.hidden) setOpen(group, button.dataset.groupBulk === 'expand');
+    for (const group of groups) {
+      if (button.dataset.groupBulk === 'reset') { groupState().delete(group.dataset.catalogGroup); group.open = false; }
+      else if (!group.hidden) setOpen(group, button.dataset.groupBulk === 'expand');
+    }
     save();
   };
 }
@@ -70,8 +90,10 @@ export function updateBattleGroups(body, filterSignature) {
     const total = group.querySelectorAll('.card[data-f]').length;
     const matches = group.querySelectorAll('.card[data-f]:not([hidden])').length;
     group.hidden = matches === 0;
-    group.querySelector('[data-group-count]').textContent = signature ? `${matches} / ${total}` : total;
+    const selected = group.querySelectorAll('.card.sel[data-f]').length;
+    group.querySelector('[data-group-count]').textContent =
+      (signature ? `${matches} / ${total}` : total) + (selected ? ` · ✓ ${selected}` : '');
     // Refine search without changing the saved browsing preference.
-    if (changed) group.open = signature ? matches > 0 : !groupState().has(group.dataset.catalogGroup);
+    if (changed) group.open = signature ? matches > 0 : !!groupState().get(group.dataset.catalogGroup);
   }
 }

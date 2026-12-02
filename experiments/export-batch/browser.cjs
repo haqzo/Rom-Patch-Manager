@@ -27,11 +27,25 @@ async function fileOpen(page, path) {
   await picker.setFiles(path);
   await page.locator('#regionalClose:not(:disabled)').waitFor();
 }
-async function clickTab(page, id) {
-  const tab = page.locator(`#tabs [data-tab="${id}"]`);
-  const summary = tab.locator('xpath=ancestor::details[1]/summary');
-  if (!await tab.isVisible() && await summary.count()) await summary.click();
-  await tab.click();
+async function clickTab(page, id) { await page.locator(`#tabs [data-tab="${id}"]`).click(); }
+async function openCatalogGroup(locator) {
+  const group = locator.locator('xpath=ancestor::details[@data-catalog-group][1]');
+  if (await group.count() && await group.getAttribute('open') === null) await group.locator(':scope > summary').click();
+}
+async function mockDeveloper(page, revoke = false) {
+  let checks = 0;
+  await page.route('https://api.github.com/**', route => {
+    const target = new URL(route.request().url()).pathname;
+    if (target === '/user') return route.fulfill({ json:{ login:'haqzo' } });
+    if (target === '/repos/haqzo/Rom-Patch-Manager') return route.fulfill({ json:{ permissions:{ push: ++checks === 1 || !revoke } } });
+    return route.abort();
+  });
+  await page.addInitScript(() => sessionStorage.setItem('rpm-gh-token','synthetic-test-token'));
+}
+async function enterDeveloper(page) {
+  await page.goto(url + '/?maintainers=1');
+  await page.locator('#devEntry').click();
+  await page.locator('#tabs [data-tab=dev]').waitFor();
 }
 
 async function feature(page, tab, id) {
@@ -161,8 +175,8 @@ async function beginBrowser() {
   for (const mobile of [false, true]) await run('bw-' + (mobile ? 'mobile' : 'desktop'), async () => {
     const page = await pageFor(mobile);
     try {
-      await page.goto(url + '/?dev');
-      await page.locator('#devEntry').click();
+      await mockDeveloper(page);
+      await enterDeveloper(page);
       await fileOpen(page, ROM_BW);
       await feature(page, 'hmbg', 'hm-clean');
       if (!mobile) {
@@ -188,6 +202,7 @@ async function beginBrowser() {
       }
       await feature(page, 'surf', 'surf-transparent');
       await clickTab(page, 'platforms');
+      await openCatalogGroup(page.locator('[data-bp=set-disc-transparent]'));
       await page.locator('[data-bp=set-disc-transparent]').click();
       await page.locator('#changeList [data-key="item:disc-transparent"]').waitFor();
       await feature(page, 'fly', 'fly-no-effects');
@@ -339,8 +354,8 @@ async function beginBrowser() {
       await page.route('**/library/library.json', route => route.fulfill({ json: { ...catalog, presets: [
         { id: 'test-official', name: { en: 'QA official' }, items: { hmbg: 'hm-clean' } },
       ] } }));
-      await page.goto(url + '/?dev');
-      await page.locator('#devEntry').click();
+      await mockDeveloper(page);
+      await enterDeveloper(page);
       await feature(page, 'surf', 'surf-transparent');
       await clickTab(page, 'presets');
       await page.locator('[data-apply=test-official]').click();
@@ -474,7 +489,8 @@ async function beginBrowser() {
         await feature(page, 'hmbg', 'hm-clean');
         await feature(page, 'surf', 'surf-transparent');
         await clickTab(page, 'platforms');
-        await page.locator('[data-bp=set-disc-transparent]').click();
+        await openCatalogGroup(page.locator('[data-bp=set-disc-transparent]'));
+      await page.locator('[data-bp=set-disc-transparent]').click();
         await page.locator('#changeList [data-key="item:disc-transparent"]').waitFor();
         await feature(page, 'fly', 'fly-no-effects');
         const bps = await exportNamed(page, '#saveBps', { name: code, expected: code + '.bps' });
@@ -496,9 +512,8 @@ async function beginBrowser() {
   await run('original-feature-parity', async () => {
     const page = await pageFor();
     try {
-      await page.route('https://api.github.com/**', route => route.abort());
-      await page.goto(url + '/?dev');
-      await page.locator('#devEntry').click();
+      await mockDeveloper(page, true);
+      await enterDeveloper(page);
       await fileOpen(page, ROM_BW);
       for (const group of catalog.categories) {
         await clickTab(page, group.id);
@@ -548,7 +563,6 @@ async function beginBrowser() {
       await page.locator('[data-preset=preset-qa-local-preset]').waitFor();
       await clickTab(page, 'import');
       assert.ok(await page.locator('#panel select').count() > 0);
-      await page.locator('#aboutBtn').click();
       await page.locator('#devExplorer').click();
       await page.locator('#groupMode[aria-pressed=true]').waitFor();
       await page.locator('#source').setInputFiles(ROM_BW);
@@ -593,6 +607,7 @@ async function beginBrowser() {
         await page.locator('[data-filter=variant]').selectOption('A');
         assert.ok(await subset.count() > 0 && await subset.count() < beforeVariant);
         await page.locator('#freset').click();
+        await page.locator('[data-group-bulk=expand]').click();
         assert.equal(await subset.count(), all);
         await shot(page, 'experience-' + width + 'x' + height);
       }
@@ -626,14 +641,19 @@ async function beginBrowser() {
       let edits = { version: 1 };
       let patches = 0, pulls = 0;
       const writes = [], requests = [];
+      let issueFixture;
       await page.route('https://api.github.com/**', async route => {
         const request = route.request(), target = new URL(request.url());
         const payload = request.postData() ? request.postDataJSON() : undefined;
-        assert.equal(request.headers().authorization, 'Bearer synthetic-test-token');
         const relative = target.pathname.replace('/repos/haqzo/Rom-Patch-Manager', '');
+        if (relative === '/issues') {
+          assert.equal(request.headers().authorization, undefined);
+          return route.fulfill({ json:[issueFixture] });
+        }
+        assert.equal(request.headers().authorization, 'Bearer synthetic-test-token');
         requests.push([request.method(), relative, target.search]);
         let result;
-        if (relative === '/user') result = { login: 'synthetic-maintainer' };
+        if (relative === '/user') result = { login: 'haqzo' };
         else if (relative === '') result = { permissions: { push: true } };
         else if (relative.startsWith('/contents/')) result = { content: Buffer.from(JSON.stringify(edits)).toString('base64') };
         else if (relative === '/git/ref/heads/main') result = { object: { sha: checkoutSha } };
@@ -659,6 +679,14 @@ async function beginBrowser() {
       await publicCard.locator('[data-copy]').click();
       await personal(page);
       await card(page, record.name).waitFor();
+      await card(page, record.name).locator('[data-action=submit]').click();
+      const savedSubmission = page.locator('dialog.feature-dialog[open]');
+      await savedSubmission.locator('[name=creator]').fill('QA Creator');
+      await savedSubmission.locator('[name=permission]').check();
+      await savedSubmission.getByRole('button', { name:'Submit to community' }).click();
+      const savedIssue = new URL(await savedSubmission.locator('[data-submission-link]').getAttribute('href'));
+      assert.ok(savedIssue.searchParams.get('body').includes(record.name));
+      await savedSubmission.locator('[data-close]').click();
       await clickTab(page, 'presets');
       await page.locator('[data-load-tab=official]').click();
       await shot(page, 'experience-community');
@@ -675,11 +703,15 @@ async function beginBrowser() {
       assert.equal(artifact.record.profile, undefined);
       assert.equal(artifact.record.picks.items.surf, 'surf-transparent');
       assert.equal(writes.length, 0);
-      await page.locator('#aboutBtn').click();
-      await page.locator('#devEntry').click();
+      await form.getByRole('button', { name:'Submit to community' }).click();
+      const handoff = new URL(await form.locator('[data-submission-link]').getAttribute('href'));
+      assert.equal(handoff.origin,'https://github.com');
+      issueFixture = { number:48, title:handoff.searchParams.get('title'), body:handoff.searchParams.get('body') };
+      await enterDeveloper(page);
       const config = page.locator('details').filter({ has: page.locator('#dxSubmission') });
       await config.locator(':scope > summary').click();
-      await page.locator('#dxSubmission').setInputFiles({ name: 'local-submission.json', mimeType: 'application/json', buffer: output.bytes });
+      await page.locator('#dxInbox').click();
+      await page.locator('[data-review-issue="48"]').click();
       await page.locator('[data-approve]').click();
       await page.getByText('Complete the review first.').waitFor();
       await page.locator('[data-verified]').check();
@@ -732,6 +764,7 @@ async function beginBrowser() {
         await clickTab(page, tab);
         const selector = kind === 'platform' ? '[data-platform-model^="' + idPrefix + '"]' : '[data-id^="' + idPrefix + '"]';
         const stagedModel = page.locator(selector);
+        await openCatalogGroup(stagedModel);
         await stagedModel.waitFor();
         assert.match(await stagedModel.textContent(), /Author reports in-game testing/);
         if (kind === 'battle') assert.equal(await stagedModel.getAttribute('data-motion'), 'static');
@@ -834,7 +867,7 @@ async function beginBrowser() {
   await run('structured-admin', async () => {
     const page = await pageFor();
     try {
-      let login = 'fixture-reviewer';
+      let login = 'haqzo';
       await page.addInitScript(() => sessionStorage.setItem('rpm-gh-token', 'synthetic-test-token'));
       await page.route('https://api.github.com/**', route => {
         const path = new URL(route.request().url()).pathname;
@@ -842,14 +875,14 @@ async function beginBrowser() {
         if (path === '/repos/haqzo/Rom-Patch-Manager') return route.fulfill({ json: { permissions: { push: true } } });
         return route.abort();
       });
-      await page.goto(url + '/?dev');
-      await page.locator('#devEntry').click();
+      await enterDeveloper(page);
       await page.locator('details > summary').filter({ hasText: /^Categories$/ }).click();
       await page.locator('#dnEdit').click();
       await page.locator('[name=navname-en]').fill('QA navigation');
       await page.locator('#devModal [name=category][value=world]').check();
       await page.locator('#dnSave').click();
-      await page.locator('#tabs summary').getByText('QA navigation').waitFor();
+      await page.locator('#tabs [data-tab=world]').waitFor();
+      assert.equal(await page.locator('#tabs summary').count(), 0);
       await page.locator('#daEdit').click();
       await page.locator('[name=announcement0-en]').fill('QA draft announcement');
       await page.locator('#daSave').click();
@@ -867,6 +900,7 @@ async function beginBrowser() {
       assert.equal(packet.version, 2);
       assert.equal(packet.edits.experience.metadata['surf-lapras'].source, 'community');
       assert.equal(packet.edits.experience.announcements[0].en, 'QA draft announcement');
+      assert.equal(packet.edits.experience.groups.at(-1).name.en, 'QA navigation');
       await shot(page, 'structured-admin');
       const meta = page.locator('.dev-lib [data-metadata=surf-lapras]');
       const certify = async () => {
@@ -875,6 +909,7 @@ async function beginBrowser() {
         await page.locator('#devModal [name=certify]').check();
         await page.locator('#dmSave').click();
       };
+      login = 'fixture-reviewer';
       await certify();
       await page.getByText('Certification is limited to Haqzo and MaToRiuKo.').waitFor();
       await page.locator('#devModal [data-x]').click();
@@ -885,6 +920,59 @@ async function beginBrowser() {
       await page.locator('[data-id=surf-lapras] .certified').waitFor();
 
       report('structured-navigation-announcements-bulk-history-backup');
+    } finally { await page.context().close(); }
+  });
+
+  await run('final-polish-navigation-and-access', async () => {
+    const page = await pageFor();
+    try {
+      await page.addInitScript(() => {
+        localStorage.setItem('rpm-dev','1');
+        localStorage.setItem('rpm-collapsed-catalog-v1', JSON.stringify(['platform:sets']));
+      });
+      await page.goto(url + '/?dev');
+      await page.locator('#tabs [data-tab=surf]').waitFor();
+      assert.equal(await page.locator('#tabs [data-tab=dev]').count(),0);
+      assert.equal(await page.locator('#devEntry').isVisible(),false);
+      const order = ['presets','surf','fly','battle','platforms','hmbg','title','world','import'];
+      for (const [width,height] of [[1920,1080],[1440,900],[1280,720],[1024,768],[800,900],[412,915],[915,412],[360,800]]) {
+        await page.setViewportSize({width,height});
+        assert.deepEqual(await page.locator('#tabs button').evaluateAll(nodes=>nodes.map(node=>node.dataset.tab)),order);
+        assert.equal(await page.locator('#tabs summary').count(),0);
+        const overflow = await page.locator('#tabs').evaluate(nav =>
+          [...nav.querySelectorAll('button')].some(item => item.getBoundingClientRect().right > nav.getBoundingClientRect().right + 1));
+        assert.equal(overflow,false,`${width}×${height}`);
+      }
+      await page.setViewportSize({width:1280,height:900});
+      for (const zoom of ['1.25','1.5']) {
+        await page.evaluate(value => document.documentElement.style.zoom=value, zoom);
+        assert.equal(await page.locator('#tabs').evaluate(nav => nav.scrollWidth <= nav.clientWidth + 1),true);
+      }
+      await page.evaluate(()=>document.documentElement.style.zoom='');
+      await clickTab(page,'platforms');
+      assert.equal(await page.locator('[data-catalog-group][open]').count(),0);
+      assert.ok(await page.locator('[data-catalog-group] .group-previews img:visible').count()>5);
+      await page.locator('#bpLibrary').evaluate(node => node.scrollIntoView({block:'start'}));
+      await shot(page,'polish-platform-previews');
+      await clickTab(page,'battle');
+      assert.equal(await page.locator('[data-catalog-group][open]').count(),0);
+      assert.ok(await page.locator('[data-catalog-group] .group-previews img:visible').count()>0);
+      await page.locator('#battleLibrary').evaluate(node => node.scrollIntoView({block:'start'}));
+      await shot(page,'polish-background-previews');
+      await page.locator('#regionalLibrary').selectOption('firered');
+      assert.deepEqual(await page.locator('[data-r-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.rTab)),['loadouts','surf','import']);
+      await page.locator('[data-r-tab=loadouts]').click();
+      assert.equal(await page.locator('.regional-content .cat-head p').count(),0);
+      await page.locator('#regionalLibrary').selectOption('platinum');
+      assert.deepEqual(await page.locator('[data-r-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.rTab)),['loadouts','surf']);
+      assert.equal(await page.locator('#rSave').count(),0);
+      await page.route('https://api.github.com/user', route => route.fulfill({json:{login:'other-fixture'}}));
+      await page.goto(url + '/?maintainers=1');
+      await page.locator('[name=credential]').fill('fixture-token');
+      await page.locator('#devEntry').click();
+      await page.getByText('Developer access is limited to Haqzo and MaToRiuKo.').waitFor();
+      assert.equal(await page.locator('#tabs [data-tab=dev]').count(),0);
+      report('flat-navigation-zoom-collapsed-thumbnails-and-denied-account');
     } finally { await page.context().close(); }
   });
 

@@ -25,6 +25,7 @@
     <div class="top-right">
       <label class="lang"><span class="sr" data-t="langName"></span><select id="lang"></select></label>
       <button class="primary small" id="installBtn" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-t="installApp"></span></button>
+      <a class="ghost small" id="devExplorer" href="research/explorer.html" hidden>Asset Explorer</a>
       <button class="ghost" id="aboutBtn" data-t="about"></button>
     </div>
   </header>
@@ -83,15 +84,23 @@
   <div class="modal-card busy-card"><div class="spinner"></div><p id="busyText"></p></div>
 </div>
 
+<dialog id="maintainerModal" class="feature-dialog" aria-labelledby="maintainerTitle">
+  <form id="maintainerForm">
+    <h2 id="maintainerTitle">RPM developer access</h2>
+    <p>Use your existing GitHub token. The app checks your GitHub identity and repository permissions.</p>
+    <label class="field"><span>Existing GitHub token</span><input type="password" name="credential" autocomplete="off"></label>
+    <label><input type="checkbox" name="remember"> Remember this token on this device</label>
+    <p id="devEntryHint" role="status"></p>
+    <div class="row"><button class="primary" id="devEntry" type="submit">Verify and open</button>
+      <button class="ghost" id="maintainerClose" type="button">Close</button></div>
+  </form>
+</dialog>
 <div class="modal" id="aboutModal" hidden>
   <div class="modal-card about-card">
     <img class="about-logo" src="icon.png" alt="">
     <h3>Rom Patch Manager</h3>
     <p class="ver" id="aboutVer"></p>
     <p data-t="credits"></p>
-    <div class="row"><button class="ghost small" id="devEntry" type="button"></button>
-      <a class="ghost small" id="devExplorer" href="research/explorer.html" hidden>Asset Explorer</a></div>
-    <p class="fine" id="devEntryHint"></p>
     <form id="localService" hidden>
       <label class="field"><span>Local QA invite</span><input type="password" name="invite" autocomplete="off"></label>
       <button class="secondary small" type="submit">Unlock local QA</button>

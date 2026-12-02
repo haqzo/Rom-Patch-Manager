@@ -1,8 +1,10 @@
+import { submissionHandoff } from './community-handoff.js';
+import { categoryButtons } from './category-nav.js';
 import { effectiveAssetIds } from './core/handoffs.js';
 import { createRomWorkspace } from './core/workspace.js';
 import { creatorKinds, makeCreatorSubmission } from './core/creator-submission.js';
 import { connectLocalService } from './local-service.js';
-import { parsePresetSubmission, assertPresetRevisions, currentCertifications, catalogFilterKeys } from './core/experience.js';
+import { parsePresetSubmission, checkPortablePreset, assertPresetRevisions, currentCertifications, catalogFilterKeys } from './core/experience.js';
 import { experienceText } from './experience-text.js';
 import { emptyPicks, mergePicks, makeLoadout } from './core/loadouts.js';
 import { initLoadouts } from './loadout-ui.js';
@@ -17,7 +19,7 @@ let regional = null;
 import { t, L, setLang, getLang, LANGS, authorName } from './i18n.js';
 import * as rom from './core/rom.js';
 import { changesFor, overlaps, sizeGrowth, scanInstalled } from './core/plan.js';
-import { battleSlotCard, battleLibraryCard, battleLibraryGroups, updateBattleGroups, wireBattleGroups } from './battle-cards.js';
+import { battleSlotCard, battleLibraryCard, battleLibraryGroups, representativeThumbs, updateBattleGroups, wireBattleGroups } from './battle-cards.js';
 import { platformModelMember, platformModelVariant, platformPicker, platformName, memberRanges, assignmentState } from './battle-platforms.js';
 import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatible, modelFile,
   platformAssignments, cleanPlatformPicks, platformProblems } from './core/platforms.js';
@@ -200,7 +202,7 @@ function renderWorkspace(container) {
   container.hidden = !entries.length;
   container.innerHTML = entries.length ? `<h2>${esc(xt('workspace'))}</h2><ul class="workspace-list">${entries.map(entry =>
     `<li><button type="button" class="ghost small" data-rom-use="${entry.id}" aria-current="${entry === active ? 'true' : 'false'}"
-      ${switchingRom || entry === active ? 'disabled' : ''}><bdi>${esc(entry.file.name)}</bdi>${entry === active ? ' · ' + esc(xt('activeRom')) : ''}</button>
+      ${switchingRom || entry === active ? 'disabled' : ''}><bdi>${esc(entry.file.name)}</bdi>${entry === active ? `<span class="workspace-active">${esc(xt('activeRom'))}</span>` : ''}</button>
       ${entry !== active ? `<button type="button" class="icon-btn" data-rom-remove="${entry.id}" ${switchingRom ? 'disabled' : ''}
         aria-label="${esc(t('remove') + ' ' + entry.file.name)}">✕</button>` : ''}</li>`).join('')}</ul>
     <p class="fine">${esc(xt('workspaceLocal'))}</p>` : '';
@@ -387,58 +389,26 @@ async function filesFromDrop(dt) {
 const shown = (x) => !x.archived || !!S.dev;
 const visibleCats = () => S.lib.categories.filter((c) => !c.hidden || S.dev);
 const visiblePresets = () => (S.lib.presets || []).filter((p) => !p.hidden || S.dev);
-const defaultSections = [
-  { key: 'surfFly', ids: ['surf', 'fly'] },
-  { key: 'battle', ids: ['platforms', 'battle'] },
-  { key: 'visual', ids: ['hmbg', 'title'] },
-];
 function renderTabs() {
   const used = new Set([...Object.keys(S.picks.items), ...(Object.keys(S.picks.battle).length ? ['battle'] : []),
     ...(Object.keys(S.picks.platforms).length ? ['platforms'] : []), ...(S.picks.custom.length ? ['import'] : [])]);
-  const tabs = visibleCats().map(c => ({ id: c.id, label: L(c.name), icon: c.icon }));
-  tabs.unshift({ id: 'presets', label: ft('presetsLoadouts'), icon: 'star' });
-  tabs.push({ id: 'import', label: t('yourFiles'), icon: 'upload' });
-  if (S.dev) tabs.push({ id: 'dev', label: 'Dev', icon: 'box' });
-  const button = x => `<button type="button" class="tab" aria-current="${S.tab === x.id ? 'page' : 'false'}" data-tab="${esc(x.id)}">${icon(x.icon)}${esc(x.label)}${used.has(x.id) ? '<span class="dot"></span>' : ''}</button>`;
-  const sections = S.lib.experience?.groups ?? defaultSections;
-  const byCategory = new Map();
-  for (const section of sections) for (const id of section.ids) byCategory.set(id, section);
-  const rendered = new Set();
+  const tabs = [{ id:'presets', label:ft('presetsLoadouts'), icon:'star' },
+    ...visibleCats().map(c => ({ id:c.id, label:L(c.name), icon:c.icon, used:used.has(c.id) }))];
+  if (S.dev) tabs.push({ id:'dev', label:'Dev', icon:'box' });
+  tabs.push({ id:'import', label:t('yourFiles'), icon:'upload', used:used.has('import') });
   const nav = $('tabs');
   const focused = nav.contains(document.activeElement) && document.activeElement?.dataset.tab;
-  const open = nav.querySelector('details[open]')?.dataset.section;
+  nav.classList.add('category-nav');
   nav.setAttribute('aria-label', xt('nav'));
-  nav.innerHTML = tabs.map(tab => {
-    const group = byCategory.get(tab.id);
-    if (!group) return button(tab);
-    if (rendered.has(group)) return '';
-    rendered.add(group);
-    const members = group.ids.map(id => tabs.find(entry => entry.id === id)).filter(Boolean);
-    const active = members.find(entry => entry.id === S.tab);
-    const label = group.name ? L(group.name) : xt(group.key);
-    return `<details class="nav-group" data-section="${esc(group.key)}" ${open === group.key ? 'open' : ''}>
-      <summary class="tab" aria-current="${active ? 'page' : 'false'}">${esc(active?.label || label)} <span aria-hidden="true">⌄</span></summary>
-      <div class="nav-choices">${members.map(button).join('')}</div>
-    </details>`;
-  }).join('');
-  nav.querySelectorAll('details').forEach(group => {
-    group.addEventListener('toggle', () => {
-      if (group.isConnected && group.open) nav.querySelectorAll('details[open]').forEach(other => { if (other !== group) other.open = false; });
-    });
-    group.onkeydown = event => {
-      if (event.key === 'Escape' && group.open) { group.open = false; group.querySelector('summary').focus(); }
-    };
-  });
-  for (const b of nav.querySelectorAll('button[data-tab]')) b.onclick = () => {
-    const prior = b.closest('details');
-    if (prior) prior.open = false;
-    S.tab = b.dataset.tab;
-    S.filter = S.filters[S.tab] ??= { q: '', by: '' };
+  nav.innerHTML = categoryButtons(tabs, S.tab, { esc, icon });
+  const focusTab = id => nav.querySelector(`[data-tab="${CSS.escape(id)}"]`)?.focus({ preventScroll:true });
+  for (const button of nav.querySelectorAll('button[data-tab]')) button.onclick = () => {
+    S.tab = button.dataset.tab;
+    S.filter = S.filters[S.tab] ??= { q:'', by:'' };
     renderPanel();
-    const next = nav.querySelector(`[data-tab="${CSS.escape(S.tab)}"]`);
-    (next?.closest('details')?.querySelector('summary') || next)?.focus({ preventScroll: true });
+    focusTab(S.tab);
   };
-  if (focused) nav.querySelector(`[data-tab="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  if (focused) focusTab(focused);
 }
 
 function renderAnnouncements() {
@@ -546,7 +516,7 @@ function filterBar(list) {
     <button class="ghost small" id="freset" type="button">${esc(xt('reset'))}</button>
     <span class="muted" id="fcount" role="status"></span>
     ${['battle','platforms'].includes(S.tab) ? `<button class="ghost small" data-group-bulk="expand">${esc(xt('expandAll'))}</button>
-      <button class="ghost small" data-group-bulk="collapse">${esc(xt('collapseAll'))}</button>` : ''}</div>`;
+      <button class="ghost small" data-group-bulk="collapse">${esc(xt('collapseAll'))}</button><button class="ghost small" data-group-bulk="reset">${esc(xt('resetGroups'))}</button>` : ''}</div>`;
 }
 function catalogMetadata(id) { return S.lib.experience?.metadata?.[id]; }
 function attribution(id) {
@@ -796,7 +766,8 @@ function renderBattle(body) {
     <div class="row">${B.sets.map((s) => `<button class="secondary small" data-set="${esc(s.id)}">${esc(L(s.name))}</button>`).join('')}</div>
     <div class="group-title" id="battleLibrary">${esc(t('library'))}</div>
     <div class="battle-bar"><button type="button" class="secondary small" id="battleRecommended" aria-pressed="${!!S.battleRecommended}" ${S.selSlots.size ? '' : 'disabled'}>${esc(L({en:S.battleRecommended ? 'Show all backgrounds' : 'Show matching backgrounds',zh:S.battleRecommended ? '显示全部背景' : '显示匹配背景',es:S.battleRecommended ? 'Mostrar todos' : 'Mostrar fondos compatibles visualmente'}))}</button><span class="muted small">${esc(L({en:'Suggestions are aesthetic, not verified location or camera compatibility.',zh:'仅为视觉搭配建议，不代表已验证的地点或镜头兼容性。',es:'Sugerencias estéticas; ubicación y cámara sin verificar.'}))}</span></div>${filterBar(list)}
-    ${battleLibraryGroups(list, groupFor, sceneCard, esc)}<p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
+    ${battleLibraryGroups(list, groupFor, sceneCard, esc, cards =>
+      representativeThumbs(cards, scene => ({ id:scene.id, file:scene.model }), id => S.lib.thumbs?.includes(id), thumbHtml, 'mountain'))}<p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
   wireFilter(body);
   $('battleRecommended').onclick = () => { S.battleRecommended = !S.battleRecommended; renderPanel(); $('battleLibrary')?.scrollIntoView({block:'start'}); };
   const allBtn = $('staticAll');
@@ -913,6 +884,53 @@ function renderPresets(body) {
   if (P.length) body.insertAdjacentHTML('afterbegin', `<p class="muted">${esc(t('presetsHint'))}</p>`);
   for (const b of body.querySelectorAll('[data-apply]')) b.onclick = () => applyPreset(b.dataset.apply);
 }
+const communityButtons = () => `<button type="submit" class="primary small" value="github">${esc(xt('submitCommunity'))}</button>
+  <button type="submit" class="ghost small" value="download">${esc(xt('submissionExport'))}</button>
+  <a class="secondary small" data-submission-link target="_blank" rel="noopener noreferrer" hidden>${esc(xt('openIssue'))}</a>`;
+async function prepareCommunityHandoff(form, packet, filename, mode) {
+  const result = submissionHandoff(packet, filename);
+  const link = form.querySelector('[data-submission-link]');
+  const status = form.querySelector('[role=status]');
+  link.hidden = true;
+  form.oninput = () => { link.hidden = true; status.textContent = ''; };
+  if (mode === 'download' || result.attachment) {
+    const saved = await saveBytes(filename, new TextEncoder().encode(result.raw), 'json');
+    if (!saved) return;
+  }
+  if (mode === 'download') return;
+  link.href = result.url;
+  link.hidden = false;
+  status.textContent = xt(result.attachment ? 'attachIssue' : 'inlineIssue');
+  link.focus();
+}
+function submitSavedLoadout(saved) {
+  const { profile, ...record } = saved;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'feature-dialog';
+  dialog.innerHTML = `<form class="contribution-form"><h2>${esc(xt('submitCommunity'))}</h2>
+    <p>${esc(xt('publicIssue'))}</p>
+    <label>${esc(xt('creator'))}<input name="creator" required maxlength="100"></label>
+    <label>${esc(xt('submissionTitle'))}<input name="title" required maxlength="100" value="${esc(record.name)}"></label>
+    <label>${esc(xt('submissionDescription'))}<input name="description" maxlength="400" value="${esc(record.description)}"></label>
+    <label><input type="checkbox" name="permission" required> ${esc(xt('submissionPermission'))}</label>
+    <div class="row">${communityButtons()}<button type="button" class="ghost" data-close>${esc(t('close'))}</button></div>
+    <p role="status"></p></form>`;
+  const form = dialog.querySelector('form');
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const packet = { schema:'rpm-preset-submission', version:1, permission:data.get('permission') === 'on',
+      creator:data.get('creator').trim(), tags:[], record:{ ...record, name:data.get('title').trim(), description:data.get('description').trim() } };
+    try {
+      parsePresetSubmission(JSON.stringify(packet), S.lib);
+      await prepareCommunityHandoff(form, packet, 'rpm-preset-submission.json', event.submitter?.value);
+    } catch (error) { form.querySelector('[role=status]').textContent = error.message; }
+  };
+  form.querySelector('[data-close]').onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
 function renderCommunity(host, family) {
   const entries = (S.lib.experience?.presets || []).filter(entry => entry.record.family === family);
   const section = document.createElement('section');
@@ -938,8 +956,7 @@ function renderCommunity(host, family) {
         <label>${esc(xt('submissionTitle'))} <input name="title" required maxlength="100"></label>
         <label>${esc(xt('submissionDescription'))} <input name="description" maxlength="400"></label>
         <label><input type="checkbox" name="permission" required> ${esc(xt('submissionPermission'))}</label>
-        <div class="row"><button class="secondary small">${esc(xt('submissionExport'))}</button>
-          <a href="https://github.com/haqzo/Rom-Patch-Manager/issues/new" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+        <div class="row">${communityButtons()}</div><p class="fine">${esc(xt('publicIssue'))}</p>
         <p role="status" data-submit-status></p>
       </form></details>`;
   host.append(section);
@@ -983,7 +1000,7 @@ function renderCommunity(host, family) {
       const submission = { schema: 'rpm-preset-submission', version: 1, permission: data.get('permission') === 'on',
         creator: data.get('creator').trim(), tags: [], record };
       parsePresetSubmission(JSON.stringify(submission), S.lib);
-      await download('rpm-preset-submission.json', submission);
+      await prepareCommunityHandoff(form, submission, 'rpm-preset-submission.json', event.submitter?.value);
     } catch (error) { status.textContent = error.message; }
   };
 }
@@ -1746,7 +1763,7 @@ async function readDropped(files) {
     const bytes = new Uint8Array(await f.arrayBuffer());
     const m = rom.magic(bytes);
     if (!['BMD0', 'BCA0', 'BTX0', 'BTA0', 'BTP0', 'BMA0', 'BVA0', 'NARC'].includes(m)) continue;
-    const item = { name: f.name, rel: f.relPath || f.webkitRelativePath || f.name, bytes, magic: m, role: '' };
+    const item = { name: f.name, originalFile:f, rel: f.relPath || f.webkitRelativePath || f.name, bytes, magic: m, role: '' };
     if (m === 'BMD0') {
       const c = checkModel(bytes);
       item.errors = c.errors;
@@ -1803,6 +1820,8 @@ function renderImport(head, body) {
     adv: [['data', t('member')]],
     map: [['data', t('mapFile')]],
   }[I.target];
+  const intakeKind = { surf:'surf', platforms:'platform', battle:'battle' }[I.target];
+  const imported = intakeKind && I.files.length === 1 && I.files[0].magic === 'BMD0' && !I.files[0].errors?.length ? I.files[0] : null;
   const writes = importWrites();
   const slotSel = I.target === 'battle' ? `<label class="field"><span>${esc(L(S.lib.categories.find((c) => c.id === 'battle').name))}</span><select id="impSlot">
       <option value="sel" ${I.slot === 'sel' ? 'selected' : ''}>${esc(t('selected'))} (${S.selSlots.size})</option>
@@ -1821,6 +1840,7 @@ function renderImport(head, body) {
       <div class="row">
         <button class="ghost" id="impPreview" ${I.files.some((f) => f.magic === 'BMD0' && f.role) ? '' : 'disabled'}>${icon('eye')}${esc(t('preview'))}</button>
         <button class="primary" id="impAdd" ${writes.length && !I.files.some((f) => f.role && f.errors?.length) ? '' : 'disabled'}>${esc(t('addToChanges'))}</button>
+        ${imported ? `<button class="ghost" id="impSubmit">${esc(xt('submitCommunity'))}</button>` : ''}
         ${writes.length ? `<span class="muted">${esc(nFiles(writes.length))}</span>` : ''}
       </div>
       ${I.target === 'battle' && I.slot === 'sel' && !S.selSlots.size ? `<p class="err">${esc(t('pickSlotsFirst'))}</p>` : ''}
@@ -1842,10 +1862,19 @@ function renderImport(head, body) {
         <label>${esc(xt('testing'))} <select name="testing"><option value="unreported">${esc(xt('unreported'))}</option>
           <option value="author-reported">${esc(xt('authorReported'))}</option></select></label>
         <label><input type="checkbox" name="permission" required> ${esc(xt('assetPermission'))}</label>
-        <div class="row"><button class="secondary small">${esc(xt('submissionExport'))}</button>
-          <a href="https://github.com/haqzo/Rom-Patch-Manager/issues/new" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+        <div class="row">${communityButtons()}</div><p class="fine">${esc(xt('publicIssue'))}</p>
         <p role="status"></p>
       </form></details></div>`;
+  if (imported) $('impSubmit').onclick = () => {
+    const form = $('creatorSubmission');
+    form.closest('details').open = true;
+    form.elements.title.value = imported.name.replace(/\.[^.]+$/, '').slice(0,100);
+    form.elements.kind.value = intakeKind;
+    const files = new DataTransfer();
+    files.items.add(new File([imported.originalFile || imported.bytes], 'creator-model.nsbmd'));
+    form.elements.model.files = files.files;
+    form.elements.creator.focus();
+  };
   $('creatorSubmission').onsubmit = async event => {
     event.preventDefault();
     const form = event.currentTarget, data = new FormData(form);
@@ -1858,7 +1887,7 @@ function renderImport(head, body) {
       const original = model && rom.parseNarc(rom.readFile(S.rom.bytes, S.rom.R, archive));
       if (original?.members.some(bytes => rom.bytesEqual(bytes, model)))
         throw new Error(xt('matchesLoadedRom'));
-      await saveBytes(`rpm-${packet.kind}-submission.json`, new TextEncoder().encode(JSON.stringify(packet)), 'json');
+      await prepareCommunityHandoff(form, packet, `rpm-${packet.kind}-submission.json`, event.submitter?.value);
     } catch (error) { status.textContent = error.message; }
   };
   $('impTarget').onchange = async (e) => { I.target = e.target.value; if (I.target === 'map') await loadMapNames(); autoRoles(I.files, I.target); renderPanel(); };
@@ -2156,6 +2185,10 @@ async function boot() {
     renderBW: () => { renderRom(); renderPanel(); renderChanges(); renderWorkspacePanels(); }
   });
   loadouts = initLoadouts({ getLang, esc, toast, snapshot: loadoutSnapshot, prepare: prepareLoadout, describe: describeLoadout,
+    submitCommunity: submitSavedLoadout,
+    canSubmitCommunity({ profile, ...record }) {
+      try { checkPortablePreset(record, S.lib); return true; } catch { return false; }
+    },
     download: (name, json) => saveBytes(name, new TextEncoder().encode(json), 'json') });
   regional.render();
   $('lang').onchange = (e) => { setLang(e.target.value); $('reviewExport').textContent = xt('review'); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
@@ -2187,26 +2220,15 @@ async function boot() {
   let localUnlocked = local?.initial.unlocked;
   const devEntry = $('devEntry');
   const explorer = $('devExplorer');
+  const maintainer = $('maintainerModal');
+  const designatedEntry = query.get('maintainers') === '1';
   const updateDevEntry = () => {
-    devEntry.textContent = xt(S.dev ? 'leaveDev' : 'enterDev');
     devEntry.disabled = !!local && !localUnlocked;
-    $('devEntryHint').textContent = local ? 'A local QA invite protects developer tools on this server.' : xt('devHint');
+    $('devEntryHint').textContent = devEntry.disabled ? 'Unlock the local QA invite in About first.' : '';
     explorer.hidden = !S.dev;
     explorer.textContent = xt('explorer');
     explorer.href = 'research/explorer.html?lang=' + encodeURIComponent(getLang());
   };
-  const enableDev = async () => {
-    const { initDev } = await import('./dev.js');
-    S.dev = initDev({ S, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped, saveBytes, nFiles, changeTitle: (c) => changeView(c).title, L, setLibrary, thumbFor: thumbHtml, loadFile, openViewer, busy, tick, legalSizes });
-    document.body.classList.add('is-dev');
-  };
-  let rememberedDev = false;
-  try {
-    if (query.get('dev') === 'off') localStorage.removeItem('rpm-dev');
-    rememberedDev = localStorage.getItem('rpm-dev') === '1';
-  } catch { /* local storage can be disabled */ }
-  if (rememberedDev && (!local || localUnlocked)) await enableDev().catch(error => toast(error.message, 'warn'));
-  if (!S.dev && query.has('dev') && query.get('dev') !== 'off') $('aboutModal').hidden = false;
   if (local) {
     const form = $('localService'), state = $('localState');
     const showLocal = result => {
@@ -2250,7 +2272,7 @@ async function boot() {
         await local.logout();
         if (S.dev) {
           const url = new URL(location.href);
-          url.searchParams.set('dev', 'off');
+          url.searchParams.delete('maintainers');
           location.replace(url.href);
         } else showLocal(await local.status());
       } catch (error) { errorText(error); }
@@ -2262,26 +2284,45 @@ async function boot() {
     showLocal(local.initial);
     $('aboutModal').hidden = false;
   }
-  devEntry.onclick = async () => {
-    if (S.dev) {
-      try { localStorage.removeItem('rpm-dev'); } catch { /* already off next visit */ }
-      const url = new URL(location.href);
-      url.searchParams.set('dev', 'off');
-      location.replace(url.href);
-      return;
-    }
+  $('maintainerClose').onclick = () => maintainer.close();
+  $('maintainerForm').onsubmit = async event => {
+    event.preventDefault();
+    if (!designatedEntry || (local && !localUnlocked) || S.dev || devEntry.disabled) return;
+    const field = event.currentTarget.elements.credential;
+    const remember = event.currentTarget.elements.remember.checked;
+    const credential = field.value.trim();
+    field.value = '';
+    devEntry.disabled = true;
     try {
-      await enableDev();
-      try { localStorage.setItem('rpm-dev', '1'); } catch { /* current visit only */ }
+      const { token, requireMaintainer } = await import('./dev-library.js');
+      await requireMaintainer(credential || token.get());
+      if (credential) token.set(credential, remember);
+      const { initDev } = await import('./dev.js');
+      const publicCatalog = S.lib;
+      const closeDeveloper = async () => {
+        S.dev = null;
+        S.tab = 'presets';
+        document.body.classList.remove('is-dev');
+        updateDevEntry();
+        await setLibrary(publicCatalog);
+      };
+      S.dev = initDev({ S, closeDeveloper, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped, saveBytes, nFiles, changeTitle: (c) => changeView(c).title, L, setLibrary, thumbFor: thumbHtml, loadFile, openViewer, busy, tick, legalSizes });
+      document.body.classList.add('is-dev');
+      maintainer.close();
+      const sessionUrl = new URL(location.href);
+      sessionUrl.searchParams.delete('maintainers');
+      history.replaceState(null, '', sessionUrl);
       updateDevEntry();
-      $('aboutModal').hidden = true;
-      showAdmin();
-    } catch (error) { toast(error.message, 'warn'); }
+      S.tab = 'dev';
+      renderPanel();
+      renderChanges();
+    } catch (error) {
+      $('devEntryHint').textContent = error.message;
+    } finally { devEntry.disabled = !!local && !localUnlocked; }
   };
-  function showAdmin() {
-    S.tab = 'dev';
-    renderPanel();
-    renderChanges();
+  if (designatedEntry && !local) maintainer.showModal();
+  if (designatedEntry && local) {
+    $('aboutClose').addEventListener('click', () => { if (!S.dev) maintainer.showModal(); });
   }
   updateDevEntry();
   $('lang').addEventListener('change', updateDevEntry);

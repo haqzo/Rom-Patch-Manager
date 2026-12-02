@@ -2,7 +2,7 @@ import { experienceText } from './experience-text.js';
 import { emptyPicks, loadoutStore, makeLoadout, LOADOUT_STORAGE_KEY, MAX_LOADOUT_BYTES, parseLoadout, selectionSignature } from './core/loadouts.js';
 import { featureText } from './feature-strings.js';
 
-export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe, download }) {
+export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe, download, submitCommunity, canSubmitCommunity }) {
   const t = key => featureText(getLang(), key);
   // Access to localStorage itself can throw in private or restricted contexts.
   const store = loadoutStore({ getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) });
@@ -236,6 +236,7 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
             ${record.customCount ? `· ${esc(t('loadCustomQueue'))} (${record.customCount})` : ''}</p>
           <div class="feature-actions">
             <button type="button" class="primary small" data-action="preview">${t('loadPreview')}</button>
+            ${submitCommunity && canSubmitCommunity?.(record) ? `<button type="button" class="ghost small" data-action="submit">${esc(experienceText(getLang(),'submitCommunity'))}</button>` : ''}
             ${[['rename', 'loadRename'], ['update', 'loadUpdate'], ['duplicate', 'loadDuplicate'], ['export', 'loadExport'], ['delete', 'loadDelete']]
               .map(([action, key]) => `<button type="button" class="ghost small" data-action="${action}" ${action === 'update' && family !== record.family ? 'disabled' : ''}>${t(key)}</button>`).join('')}
           </div>
@@ -273,6 +274,7 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
         const record = store.state.records.find(saved => saved.id === button.closest('[data-loadout]').dataset.loadout);
         if (!record) return;
         switch (button.dataset.action) {
+          case 'submit': submitCommunity(record); break;
           case 'preview': review(record, false, rerender); break;
           case 'rename': edit(record, family, rerender); break;
           case 'update': confirm(record.name, t('loadConfirmUpdate'), t('loadUpdate'), () => {

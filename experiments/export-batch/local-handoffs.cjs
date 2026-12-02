@@ -8,7 +8,13 @@ async function main() {
   try {
     const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
     page.setDefaultTimeout(30000);
-    await page.route('https://api.github.com/**', route => route.abort());
+    await page.route('https://api.github.com/**', route => {
+      const target = new URL(route.request().url()).pathname;
+      if (target === '/user') return route.fulfill({ json:{ login:'haqzo' } });
+      if (target === '/repos/haqzo/Rom-Patch-Manager') return route.fulfill({ json:{ permissions:{ push:true } } });
+      return route.abort();
+    });
+    await page.addInitScript(() => sessionStorage.setItem('rpm-gh-token','synthetic-test-token'));
     const status = async () => (await page.request.get(url + '/__rpm/status')).json();
     const open = async file => {
       const [picker] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#regionalOpen:visible, #romDrop:visible, #changeRom:visible, #rPick:visible').first().click()]);
@@ -31,7 +37,7 @@ async function main() {
       }, [format, expected]);
     };
     await page.goto(url + '/?local-service-test');
-    assert.equal(await page.locator('#devEntry').isDisabled(), true);
+    assert.equal(await page.locator('#devEntry').isVisible(), false);
     assert.equal((await page.request.get(url + '/research/explorer.html')).status(), 403);
     const form = page.locator('#localService');
     await form.locator('[name=invite]').fill('invalid');
@@ -67,11 +73,14 @@ async function main() {
     await page.locator('#aboutBtn').click();
     await page.locator('#localUsage summary').click();
     if (process.env.RPM_EVIDENCE) await page.screenshot({ path: process.env.RPM_EVIDENCE + '/actual-export-handoffs.png' });
+    await page.goto(url + '/?local-service-test&maintainers=1');
+    await page.locator('#aboutClose').click();
     await page.locator('#devEntry').click();
     assert.equal((await page.request.get(url + '/research/explorer.html')).status(), 200);
     await page.locator('#aboutBtn').click();
     await page.locator('#localLock').click();
-    await page.locator('#devEntry:disabled').waitFor();
+    await page.locator('#localService').waitFor();
+    assert.equal(await page.locator('#devEntry').isVisible(), false);
     assert.equal((await page.request.get(url + '/research/explorer.html')).status(), 403);
     console.log(JSON.stringify({ status: 'PASS', verified: actual.verified, synthetic: actual.totals, optOutAndCancel: 'PASS' }));
   } finally { await browser.close(); }

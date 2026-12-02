@@ -11,7 +11,7 @@ import { t } from './i18n.js';
 import { checkModel } from './core/check.js';
 import { MEMBERS, PLATFORM_PATH, validMember } from './core/platforms.js';
 import { platformName } from './battle-platforms.js';
-import { initLibraryDev, gh, token, REPO, assertPublishPermission, assertPublishHead } from './dev-library.js';
+import { initLibraryDev, gh, token, REPO, requireMaintainer, assertPublishHead } from './dev-library.js';
 
 const DB = 'rpm-dev', STORE = 'items';
 function db() {
@@ -92,7 +92,7 @@ export async function publishItem(it, form, onStep, lib, source, rom) {
     const vm = writes.find((w) => w.file.endsWith('.nsbmd')), va = writes.find((w) => w.file.endsWith('.nsbca'));
     def = { id, cat: form.cat, name, by: form.by, ...(desc ? { desc } : {}), writes, ...(vm ? { view: { model: vm.file, kind: 'object', ...(form.cat === 'fly' && va ? { anim: va.file } : {}) } } : {}) };
   }
-  await assertPublishPermission();
+  await requireMaintainer();
   onStep('Reading the library…');
   const ref = await gh(`git/ref/heads/${BRANCH}`);
   const head = await gh(`git/commits/${ref.object.sha}`);

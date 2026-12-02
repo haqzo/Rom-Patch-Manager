@@ -1,4 +1,4 @@
-import { battleSlotCard, battleLibraryCard, battleLibraryGroups, battleGroup } from './battle-cards.js';
+import { battleSlotCard, battleLibraryCard, battleLibraryGroups, battleGroup, representativeThumbs } from './battle-cards.js';
 import { t, L, authorName } from './i18n.js';
 import { bytesEqual } from './core/rom.js';
 import { GROUPS, MEMBERS, SLOT, modelFile, platformAssignments } from './core/platforms.js';
@@ -247,8 +247,14 @@ export function platformPicker(body, C) {
           <div class="row"><button type="button" class="secondary small" data-bp="set-${esc(it.id)}" aria-pressed="${it.id === base?.id}"
             ${target && !it.writes.every(w => available.includes(w.member)) ? 'disabled' : ''}>${esc(t('bpApply'))}<span class="sr-only"> ${esc(L(it.name))}</span></button>
             ${previewButton('preview-set-' + it.id, t('preview') + ' · ' + L(it.name), 'icon-btn')}</div></div></article>`;
-    }).join(''), sets.length, esc)}
-    ${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => ({ id: 'platform:' + f.id, title: L(f.name) }), modelCard, esc)).join('')}
+    }).join(''), sets.length, esc,
+      representativeThumbs(sets, item => {
+        const file = item.view?.model || item.writes[0]?.file;
+        const id = hasThumb(item.id) ? item.id : models.find(model => model.file === file && hasThumb(model.id))?.id;
+        return id && { id, file };
+      }, hasThumb, thumb, 'disc'))}
+    ${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => ({ id: 'platform:' + f.id, title: L(f.name) }), modelCard, esc, cards =>
+      representativeThumbs(cards, model => !model.empty && ({ id:model.id, file:model.file }), hasThumb, thumb, 'disc'))).join('')}
     <p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
 
   const update = control => updated(control);

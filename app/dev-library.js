@@ -1,3 +1,4 @@
+import { fetchSubmissionIssues } from './community-handoff.js';
 import { MAX_BACKUP_BYTES, makeDraftBackup, parseDraftBackup } from './core/draft-backup.js';
 /*
  * Dev mode: library management (Haqzo & MaToRiuKo). Loaded only with ?dev.
@@ -35,14 +36,14 @@ export const token = {
   set(t, remember) { try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, t); } catch { /* */ } },
   clear() { try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch { /* */ } },
 };
-export async function gh(path, opt = {}) {
+export async function gh(path, { credential, ...opt } = {}) {
   const root = new URL(`https://api.github.com/repos/${REPO}/`);
   const url = path.startsWith('https://') ? new URL(path) : new URL(path || '.', root);
   if (url.origin !== root.origin || url.username || url.password ||
       (url.pathname !== '/user' && url.pathname !== root.pathname &&
        !url.pathname.startsWith(root.pathname))) throw new Error('Unsupported GitHub API endpoint.');
   if (!path) url.pathname = root.pathname.slice(0, -1);
-  const tk = token.get();
+  const tk = credential ?? token.get();
   const r = await fetch(url.href, { ...opt, redirect: 'error', headers: { ...(tk ? { Authorization: `Bearer ${tk}` } : {}), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
   if (r.status === 404 && opt.allow404) return null;
   if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch { /* */ } throw new Error(`GitHub ${r.status}: ${m || r.statusText}${r.status === 401 ? ' (sign in again: the token is wrong or expired)' : ''}${r.status === 403 || r.status === 404 ? ` (your token needs write access to ${REPO})` : ''}`); }
@@ -112,6 +113,15 @@ export function mergeEdits(base, mine, remote) {
   const order = merge(baseIds.filter(id => remaining.has(id)), orderOf(M), orderOf(R), 'edits/preset order');
   const complete = [...new Set([...order, ...R.presets.map(p => p.id), ...M.presets.map(p => p.id)])];
   return clone({ ...result, presets: complete.filter(id => remaining.has(id)).map(id => result.presets[id]), remove: Object.keys(result.remove) });
+}
+
+export async function requireMaintainer(credential = token.get()) {
+  if (!credential) throw new Error('Enter your existing GitHub token.');
+  const user = await gh('https://api.github.com/user', { credential });
+  if (!certifiers.includes(user.login?.toLowerCase())) throw new Error('Developer access is limited to Haqzo and MaToRiuKo.');
+  const repo = await gh('', { credential });
+  if (!repo.permissions?.push) throw new Error('This token needs its existing repository write access.');
+  return { login:user.login, push:true };
 }
 
 export async function assertPublishPermission(request = gh) {
@@ -676,9 +686,7 @@ export function initLibraryDev(C) {
   async function publish(mode, onStep) {
     if (!token.get()) throw new Error('Sign in with a GitHub token that has write access first.');
     await save();
-    await assertPublishPermission();
-    const account = await gh('https://api.github.com/user');
-    X.account = { login: account.login, push: true };
+    X.account = await requireMaintainer();
     onStep('Reading what is published…');
     const ref = await gh(`git/ref/heads/${BRANCH}`);
     const head = await gh(`git/commits/${ref.object.sha}`);
@@ -765,7 +773,7 @@ export function initLibraryDev(C) {
           `<option value="${esc(group.key)}" ${group === current ? 'selected' : ''}>${esc(L(group.name))}</option>`).join('')}</select></label>
       ${triFields('navname','Group label',current?.name)}
       <fieldset><legend>Categories in this group</legend>${options}</fieldset>
-      <p class="muted small">Categories selected here move out of their former group. Reorder categories under Categories.</p>
+      <p class="muted small">Saved group definitions are retained for existing drafts. The category bar uses individual tabs. Reorder them under Categories.</p>
       <div class="row"><button id="dnSave" class="primary">Save group</button>
         ${current ? '<button id="dnRemove" class="ghost">Remove grouping</button>' : ''}</div>`, root => {
       root.querySelector('#dnGroup').onchange = e => editNavigationGroup(e.target.value);
@@ -908,6 +916,9 @@ export function initLibraryDev(C) {
         <input type="file" id="dxSubmission" accept=".json,application/json"></label>
       <details><summary>Draft change history</summary><ol>${X.history.slice().reverse().map(step =>
         `<li>${esc(step.date)} · ${esc(step.changes.join(' · ') || 'Draft revised')}</li>`).join('')}</ol></details>
+      <div class="row"><button id="dxInbox" class="secondary small">Load public GitHub submissions</button></div>
+      <p class="fine">Review inline loadouts here. For attachments, open the GitHub issue, download the JSON, and import it above.</p>
+      <div id="dxIssues" aria-live="polite"></div>
       <div id="dxModeration"></div>
       <h3>Reviewed presets in this draft</h3>
       <ul class="devlist">${(E().experience?.presets || []).map(entry => `<li><span><b>${esc(entry.record.name)}</b> · ${esc(entry.creator)} · ${esc(entry.revision.slice(0,12))}</span>
@@ -1046,13 +1057,12 @@ export function initLibraryDev(C) {
         }
       } catch (error) { report(error); }
     };
-    $('dxSubmission').onchange = async event => {
-      const field = event.target, file = field.files[0], host = $('dxModeration');
+    const field = $('dxSubmission'), host = $('dxModeration');
+    let reviewRevision = 0;
+    async function reviewSubmission(raw, current) {
       host.replaceChildren();
-      if (!file) return;
       try {
-        if (file.size > MAX_CREATOR_SUBMISSION) throw new Error('Submission file is too large.');
-        const raw = await file.text();
+        if (raw.length > MAX_CREATOR_SUBMISSION) throw new Error('Submission file is too large.');
         const isAsset = JSON.parse(raw)?.schema === 'rpm-creator-submission';
         const asset = isAsset ? await parseCreatorSubmission(raw) : null;
         const incoming = asset ? asset.metadata : parsePresetSubmission(raw, S.lib);
@@ -1062,7 +1072,7 @@ export function initLibraryDev(C) {
         const prefix = { surf: 'surf', battle: 'bg', platform: 'platform' };
         const id = asset ? `${prefix[asset.kind]}-submission-${asset.revision.slice(0, 20)}` : slug(title);
         const revision = asset ? asset.revision : await presetRevision(incoming.record);
-        if (!field.isConnected || field.files[0] !== file) return;
+        if (!host.isConnected || current !== reviewRevision) return;
         host.innerHTML = `<p><b>${esc(title)}</b> · Claimed creator ${esc(incoming.creator)}</p>
           <p>${esc(description)} · ${esc(family)} · ${esc(revision.slice(0, 12))}</p>
           <p class="muted small">The submission passed structural checks. Verify the contributor’s identity and permission in GitHub review.</p>
@@ -1119,8 +1129,35 @@ export function initLibraryDev(C) {
             }
           } catch (error) { report(error); }
         };
-      } catch (error) { if (field.isConnected) report(error); }
+      } catch (error) { if (host.isConnected && current === reviewRevision) report(error); }
+    }
+    field.onchange = async () => {
+      const current = ++reviewRevision;
+      const file = field.files[0];
+      host.replaceChildren();
+      if (!file) return;
+      if (file.size > MAX_CREATOR_SUBMISSION) { report(new Error('Submission file is too large.')); return; }
+      try {
+        const raw = await file.text();
+        if (host.isConnected && current === reviewRevision) await reviewSubmission(raw, current);
+      } catch (error) { if (host.isConnected && current === reviewRevision) report(error); }
     };
+    on('dxInbox', async () => {
+      const results = $('dxIssues');
+      results.textContent = 'Loading open issues…';
+      try {
+        const issues = await fetchSubmissionIssues();
+        if (!results.isConnected) return;
+        results.innerHTML = issues.length ? `<ul class="devlist">${issues.map(issue =>
+          `<li><a href="${esc(issue.url)}" target="_blank" rel="noopener noreferrer">#${issue.number} ${esc(issue.title)}</a>
+            ${issue.inline ? `<button class="ghost small" data-review-issue="${issue.number}">Review inline loadout</button>` : ''}</li>`
+        ).join('')}</ul>` : '<p>No matching submissions among the latest 60 open issues.</p>';
+        for (const button of results.querySelectorAll('[data-review-issue]')) button.onclick = () => {
+          const issue = issues.find(entry => String(entry.number) === button.dataset.reviewIssue);
+          if (issue?.inline) void reviewSubmission(issue.inline, ++reviewRevision);
+        };
+      } catch (error) { results.textContent = error.message; }
+    });
     $('dlSearch').oninput = event => {
       const phrase = event.target.value.trim().toLocaleLowerCase();
       for (const row of body.querySelectorAll('.dev-lib li')) row.hidden = !row.textContent.toLocaleLowerCase().includes(phrase);
@@ -1194,11 +1231,15 @@ export function initLibraryDev(C) {
     on('dpNew', () => editPreset(null));
     on('dvSignIn', async () => {
       const tk = $('dvTok').value.trim(); if (!tk) { toast('Paste a token first.', 'warn'); return; }
-      token.set(tk, $('dvRemember').checked); X.account = null;
-      try { const a = await verify(); toast(a.push ? `Signed in as ${a.login}.` : `${a.login} has no write access to ${REPO}.`, a.push ? 'ok' : 'warn'); } catch (e) { toast(e.message, 'bad'); }
+      const remember = $('dvRemember').checked;
+      try {
+        X.account = await requireMaintainer(tk);
+        token.set(tk, remember);
+        toast(`Signed in as ${X.account.login}.`, 'ok');
+      } catch (error) { toast(error.message, 'bad'); }
       renderPanel();
     });
-    on('dvSignOut', () => { token.clear(); X.account = null; toast('Signed out. The token is removed from this browser.', 'ok'); renderPanel(); });
+    on('dvSignOut', () => { token.clear(); X.account = null; toast('Signed out. The token is removed from this browser.', 'ok'); void C.closeDeveloper(); });
     const prev = $('dvPrev'); if (prev) prev.onchange = async () => { X.preview = prev.checked; if (X.preview) await applyPreview(); else await C.setLibrary(clone(X.pristine), true); };
     on('dvDiscard', async () => { if (!confirm('Throw away every unpublished change in your draft? This can\'t be undone.')) return; X.draft = { edits: clone(X.draft.base), base: X.draft.base, files: {} }; await save(); await C.setLibrary(clone(X.pristine), true); });
     const go = (mode) => async () => {
