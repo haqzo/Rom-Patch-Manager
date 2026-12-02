@@ -14,7 +14,7 @@ class LocalServiceTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.now = 1800000000
-        self.store = Store(Path(self.temp.name) / "test.sqlite", lambda: self.now)
+        self.store = Store(Path(self.temp.name) / "test.sqlite", lambda: self.now, assets=("surf-wailmer", "lapras-2d"))
         handler = functools.partial(LocalHandler, store=self.store, directory=APP)
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -86,6 +86,27 @@ class LocalServiceTest(unittest.TestCase):
         self.assertEqual(self.store.totals(), {"bps": 1, "nds": 1, "gba": 1})
         self.now += RETENTION
         self.assertEqual(self.store.totals(), {"bps": 0, "nds": 0, "gba": 0})
+
+    def test_verified_usage_is_opt_in_authorized_and_separate_from_simulation(self):
+        path = "/__rpm/handoff"
+        event = {"id": "41aec3a1-cf79-4a05-85f0-98a802284a37", "format": "nds",
+                 "channel": "download", "assets": ["surf-wailmer"]}
+        self.assertEqual(self.request("POST", path, event)[0], 403)
+        self.assertNotIn("verified", json.loads(self.request("GET", "/__rpm/status")[2]))
+        cookie = self.login(self.store.invite())
+        for payload in ({**event, "assets": ["local private asset"]},
+                        {**event, "assets": ["surf-wailmer", "surf-wailmer"]},
+                        {**event, "file": "my.nds"}):
+            self.assertEqual(self.request("POST", path, payload, cookie)[0], 400)
+        self.assertTrue(json.loads(self.request("POST", path, event, cookie)[2])["counted"])
+        self.assertFalse(json.loads(self.request("POST", path, event, cookie)[2])["counted"])
+        self.assertEqual(self.request("POST", path, {**event, "channel": "file"}, cookie)[0], 400)
+        status = json.loads(self.request("GET", "/__rpm/status", cookie=cookie)[2])
+        self.assertEqual(status["totals"]["nds"], 0)
+        self.assertEqual(status["verified"]["formats"]["nds"], {"download": 1, "file": 0})
+        self.assertEqual(status["verified"]["assets"], {"surf-wailmer": 1})
+        self.now += RETENTION
+        self.assertEqual(self.store.usage()["assets"], {})
 
 
 if __name__ == "__main__":

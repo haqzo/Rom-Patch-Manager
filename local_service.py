@@ -1,4 +1,4 @@
-"""Opt-in loopback QA service. Store synthetic handoff events only."""
+"""Opt-in loopback QA service. Keep simulated events separate from opt-in local export handoffs."""
 import argparse
 import functools
 import hashlib
@@ -27,14 +27,17 @@ def digest(value):
 
 
 class Store:
-    def __init__(self, path, clock=time.time):
+    def __init__(self, path, clock=time.time, assets=()):
         self.path = path
         self.clock = clock
+        self.assets = frozenset(assets)
         with self.db() as db:
             db.executescript("""
               CREATE TABLE IF NOT EXISTS invite (code TEXT PRIMARY KEY, expires INTEGER NOT NULL);
               CREATE TABLE IF NOT EXISTS session (token TEXT PRIMARY KEY, code TEXT NOT NULL, expires INTEGER NOT NULL);
               CREATE TABLE IF NOT EXISTS event (id TEXT PRIMARY KEY, format TEXT NOT NULL, stamp INTEGER NOT NULL);
+              CREATE TABLE IF NOT EXISTS verified (id TEXT PRIMARY KEY, format TEXT NOT NULL, channel TEXT NOT NULL,
+                  assets TEXT NOT NULL, stamp INTEGER NOT NULL);
               CREATE TABLE IF NOT EXISTS rate (bucket TEXT, window INTEGER, count INTEGER, PRIMARY KEY(bucket,window));
             """)
 
@@ -108,6 +111,35 @@ class Store:
             rows = db.execute("SELECT format,COUNT(*) FROM event GROUP BY format").fetchall()
         return {**dict.fromkeys(("bps", "nds", "gba"), 0), **dict(rows)}
 
+    def verified(self, job):
+        if (not isinstance(job, dict) or set(job) != {"id", "format", "channel", "assets"} or
+                not isinstance(job["id"], str) or not UUID.fullmatch(job["id"]) or
+                job["format"] not in ("bps", "nds", "gba") or job["channel"] not in ("download", "file") or
+                not isinstance(job["assets"], list) or len(job["assets"]) > 256 or
+                any(not isinstance(asset, str) or asset not in self.assets for asset in job["assets"]) or
+                len(set(job["assets"])) != len(job["assets"])):
+            raise ValueError("Invalid local export handoff.")
+        signature = (job["format"], job["channel"], json.dumps(sorted(job["assets"])))
+        now = int(self.clock())
+        with self.db() as db:
+            db.execute("DELETE FROM verified WHERE stamp<=?", (now - RETENTION,))
+            prior = db.execute("SELECT format,channel,assets FROM verified WHERE id=?", (job["id"],)).fetchone()
+            if prior and prior != signature:
+                raise ValueError("A job ID cannot change its handoff details.")
+            return bool(db.execute("INSERT OR IGNORE INTO verified VALUES (?, ?, ?, ?, ?)",
+                                   (job["id"], *signature, now)).rowcount)
+
+    def usage(self):
+        formats = {kind: {"download": 0, "file": 0} for kind in ("bps", "nds", "gba")}
+        assets = {}
+        with self.db() as db:
+            db.execute("DELETE FROM verified WHERE stamp<=?", (int(self.clock()) - RETENTION,))
+            for kind, channel, ids in db.execute("SELECT format,channel,assets FROM verified"):
+                formats[kind][channel] += 1
+                for asset in json.loads(ids):
+                    assets[asset] = assets.get(asset, 0) + 1
+        return {"formats": formats, "assets": assets}
+
 
 class LocalHandler(Handler):
     def __init__(self, *args, store, **kwargs):
@@ -159,20 +191,22 @@ class LocalHandler(Handler):
 
     def do_GET(self):
         if self.path == "/__rpm/status":
-            return self.reply({"mode": "local-test", "unlocked": self.store.active(self.session()), "totals": self.store.totals()})
+            unlocked = self.store.active(self.session())
+            return self.reply({"mode": "local-test", "unlocked": unlocked,
+                               **({"totals": self.store.totals(), "verified": self.store.usage()} if unlocked else {})})
         super().do_GET()
 
     def do_POST(self):
         origin = f"http://127.0.0.1:{self.server.server_port}"
         if self.headers.get("Origin") != origin or self.headers.get("Host") != origin.split("//", 1)[1]:
             return self.reply({"error": "Same-origin requests required."}, 403)
-        if self.path not in ("/__rpm/login", "/__rpm/logout", "/__rpm/synthetic"):
+        if self.path not in ("/__rpm/login", "/__rpm/logout", "/__rpm/synthetic", "/__rpm/handoff"):
             return self.reply({"error": "Unknown test endpoint."}, 404)
         if not self.store.allowed(self.path, 10 if self.path == "/__rpm/login" else 60):
             return self.reply({"error": "Try again in a minute."}, 429)
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 1024 or self.headers.get_content_type() != "application/json":
+            if not 0 < length <= 24576 or self.headers.get_content_type() != "application/json":
                 raise ValueError()
             data = json.loads(self.rfile.read(length))
             if self.path == "/__rpm/login":
@@ -183,7 +217,7 @@ class LocalHandler(Handler):
                 return self.reply({"unlocked": False}, cookie="")
             if not self.store.active(self.session()):
                 return self.reply({"error": "Unlock local QA first."}, 403)
-            return self.reply({"counted": self.store.count(data)})
+            return self.reply({"counted": self.store.verified(data) if self.path == "/__rpm/handoff" else self.store.count(data)})
         except (ValueError, KeyError, TypeError):
             return self.reply({"error": "Invalid request."}, 400)
 
@@ -197,7 +231,11 @@ def main():
     target = args.db.expanduser().resolve()
     if Path(APP) == target or Path(APP) in target.parents:
         parser.error("Use a database path outside the served directory.")
-    store = Store(target)
+    with (Path(APP) / "library" / "library.json").open(encoding="utf-8") as file:
+        catalog = json.load(file)
+    lists = [catalog["items"], catalog["platforms"]["models"], catalog["battle"]["scenes"], catalog["battle"]["sets"]]
+    assets = {"lapras-2d", "fly-no-effects", *(item["id"] for entries in lists for item in entries)}
+    store = Store(target, assets=assets)
     if args.revoke:
         store.revoke(input("Invite to revoke: ").strip())
         return

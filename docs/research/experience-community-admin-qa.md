@@ -1,5 +1,7 @@
 # Experience, community and administration owner-test QA
 
+The later candidate is documented in [Experience follow-up QA and handoff](experience-community-admin-follow-up.md). This file records the first candidate.
+
 ## G0 · Baseline
 
 **PASS.** This implementation is stacked on draft PR #12 at `2c8b2f40a34ee49aec51a2cabfeb4026da272f25`. Remote main was `f14aef764ec1e8ab499c4e198d702f8ee6f462e7` and was already an ancestor. Draft PR #13 at `84110fabafdac9cf095bda771ece2404f5987d78` supplied the research proposal retained in [catalog-ux-community-presets.md](catalog-ux-community-presets.md). The implementation branch is `chatgpt/experience-community-admin`. The two existing drafts and the canonical checkout were preserved.

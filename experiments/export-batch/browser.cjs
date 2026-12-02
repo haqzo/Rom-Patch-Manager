@@ -721,7 +721,170 @@ async function beginBrowser() {
       await staged.waitFor();
       assert.match(await staged.textContent(), /Author reports in-game testing/);
       assert.equal(patches, 1);
+      const assetPacket = JSON.parse(asset.bytes);
+      for (const [kind, tab, idPrefix] of [['platform', 'platforms', 'platform-submission-'], ['battle', 'battle', 'bg-submission-']]) {
+        await clickTab(page, 'dev');
+        await config.locator(':scope > summary').click();
+        await page.locator('#dxSubmission').setInputFiles({ name: 'qa-' + kind + '.json', mimeType: 'application/json',
+          buffer: Buffer.from(JSON.stringify({ ...assetPacket, kind, version: 2 })) });
+        await page.locator('[data-verified]').check();
+        await page.locator('[data-approve]').click();
+        await clickTab(page, tab);
+        const selector = kind === 'platform' ? '[data-platform-model^="' + idPrefix + '"]' : '[data-id^="' + idPrefix + '"]';
+        const stagedModel = page.locator(selector);
+        await stagedModel.waitFor();
+        assert.match(await stagedModel.textContent(), /Author reports in-game testing/);
+        if (kind === 'battle') assert.equal(await stagedModel.getAttribute('data-motion'), 'static');
+      }
       report('mocked-review-and-direct-publish', { pr: pulls, direct: patches, creatorFlow: 'PASS' });
+    } finally { await page.context().close(); }
+  });
+
+  await run('collapsed-catalog-and-rom-workspace', async () => {
+    const page = await pageFor();
+    try {
+      await page.goto(url);
+      await clickTab(page, 'presets');
+      await page.locator('[data-preset=official-haqzo-wailmer]').waitFor();
+      await page.locator('[data-preset=official-matoriuko-transparent-surf]').waitFor();
+      await fileOpen(page, ROM_BW);
+      await feature(page, 'surf', 'surf-transparent');
+      await clickTab(page, 'platforms');
+      await page.locator('[data-group-bulk=collapse]').click();
+      const sets = page.locator('[data-catalog-group="platform:sets"]');
+      const path = page.locator('[data-catalog-group="platform:seasonal-path"]');
+      assert.equal(await sets.getAttribute('open'), null);
+      assert.equal(await path.getAttribute('open'), null);
+      await page.locator('#fq').fill('#01a');
+      assert.notEqual(await path.getAttribute('open'), null);
+      await page.locator('#freset').click();
+      assert.equal(await path.getAttribute('open'), null);
+      assert.equal(await page.locator('#changeList .chg').count(), 1);
+      await page.locator('[data-group-bulk=expand]').click();
+      const set = page.locator('[data-platform-set=disc-terrain-expanded-a]');
+      await set.locator('summary').click();
+      await set.locator('[data-set-member]').selectOption('33');
+      await set.locator('[data-compare-set]').selectOption('disc-terrain-expanded-b');
+      await set.locator('[data-bp=preview-set-member-disc-terrain-expanded-a]').click();
+      await page.locator('#viewerStage canvas').first().waitFor();
+      assert.equal(await page.locator('#viewerStage canvas').count(), 2);
+      await shot(page, 'platform-set-comparison');
+      await page.locator('#vClose').click();
+      await set.locator('[data-bp=set-disc-terrain-expanded-a]').click();
+      await page.locator('#changeList [data-key="item:disc-terrain-expanded-a"]').waitFor();
+      await page.locator('[data-group-bulk=collapse]').click();
+      await page.locator('#changeList [data-key="item:disc-terrain-expanded-a"]').waitFor();
+      await clickTab(page, 'battle');
+      await page.locator('[data-filter=motion]').selectOption('static');
+      assert.ok(await page.locator('[data-motion=static]:visible').count() > 0);
+      assert.equal(await page.locator('[data-motion=animated]:visible').count(), 0);
+      await page.locator('#freset').click();
+      await page.locator('[data-group-bulk=collapse]').click();
+      const firstGroup = page.locator('#panel [data-catalog-group]').first();
+      await firstGroup.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      assert.notEqual(await firstGroup.getAttribute('open'), null);
+      await page.keyboard.press('Enter');
+      assert.equal(await firstGroup.getAttribute('open'), null);
+      assert.equal(await page.locator('#changeList .chg').count(), 2);
+      const chooser = page.locator('#regionalOpen:visible, #changeRom:visible').first();
+      const [badPicker] = await Promise.all([page.waitForEvent('filechooser'), chooser.click()]);
+      await badPicker.setFiles({ name: 'invalid.nds', mimeType:'application/octet-stream', buffer:Buffer.alloc(512) });
+      await page.locator('#toasts .bad').waitFor();
+      await page.locator('#changeList [data-key="item:disc-terrain-expanded-a"]').waitFor();
+      await fileOpen(page, ROM_FR);
+      await page.locator('[data-id=lapras-2d] .meta').click();
+      await page.locator('#rSave:not(:disabled)').waitFor();
+      await shot(page, 'workspace-firered');
+      const active = page.locator('#regionalWorkspace [data-rom-use][aria-current=true]');
+      assert.match(await active.textContent(), /FireRed/);
+      await page.locator('#regionalWorkspace [data-rom-use][aria-current=false]').click();
+      await page.locator('#changeList [data-key="item:surf-transparent"]').waitFor();
+      assert.equal(await page.locator('#romWorkspace [data-rom-use]').count(), 2);
+      assert.equal(await firstGroup.getAttribute('open'), null);
+      await page.locator('#toasts .bad').waitFor({ state:'hidden', timeout:12000 });
+      for (const [width,height] of [[360,800],[800,360]]) {
+        await page.setViewportSize({ width, height });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await shot(page, 'workspace-' + width + 'x' + height);
+      }
+      await page.locator('#romWorkspace [data-rom-use][aria-current=false]').click();
+      await page.locator('#rSave:not(:disabled)').waitFor();
+      assert.match(await page.locator('#regionalWorkspace [data-rom-use][aria-current=true]').textContent(), /FireRed/);
+      if (process.env.ROM_GERMAN) {
+        await fileOpen(page, process.env.ROM_GERMAN);
+        await feature(page, 'surf', 'surf-wailmer');
+        assert.equal(await page.locator('#changeList [data-key="item:surf-transparent"]').count(), 0);
+        const firstRom = page.locator('#romWorkspace [data-rom-use="1"]');
+        await firstRom.click();
+        await page.locator('#changeList [data-key="item:surf-transparent"]').waitFor();
+        assert.equal(await page.locator('#changeList [data-key="item:surf-wailmer"]').count(), 0);
+        await page.locator('#romWorkspace [data-rom-use="3"]').click();
+        await page.locator('#changeList [data-key="item:surf-wailmer"]').waitFor();
+      }
+      await page.reload();
+      assert.equal(await page.locator('[data-rom-use]').count(), 0);
+      await clickTab(page, 'battle');
+      assert.equal(await firstGroup.getAttribute('open'), null);
+      await shot(page, 'collapsed-battle-library');
+      report('collapsed-groups-and-independent-rom-queues');
+    } finally { await page.context().close(); }
+  });
+
+  await run('structured-admin', async () => {
+    const page = await pageFor();
+    try {
+      let login = 'fixture-reviewer';
+      await page.addInitScript(() => sessionStorage.setItem('rpm-gh-token', 'synthetic-test-token'));
+      await page.route('https://api.github.com/**', route => {
+        const path = new URL(route.request().url()).pathname;
+        if (path === '/user') return route.fulfill({ json: { login } });
+        if (path === '/repos/haqzo/Rom-Patch-Manager') return route.fulfill({ json: { permissions: { push: true } } });
+        return route.abort();
+      });
+      await page.goto(url + '/?dev');
+      await page.locator('#devEntry').click();
+      await page.locator('details > summary').filter({ hasText: /^Categories$/ }).click();
+      await page.locator('#dnEdit').click();
+      await page.locator('[name=navname-en]').fill('QA navigation');
+      await page.locator('#devModal [name=category][value=world]').check();
+      await page.locator('#dnSave').click();
+      await page.locator('#tabs summary').getByText('QA navigation').waitFor();
+      await page.locator('#daEdit').click();
+      await page.locator('[name=announcement0-en]').fill('QA draft announcement');
+      await page.locator('#daSave').click();
+      await page.locator('#catalogAnnouncements').getByText('QA draft announcement').waitFor();
+      await page.locator('#dlCat').selectOption('surf');
+      await page.locator('[data-bulk-id=surf-lapras]').check();
+      await page.locator('#dlBulk').selectOption('community');
+      await page.locator('#dlApply').click();
+      await page.getByText('Updated 1 drafts.').waitFor();
+      await page.locator('details > summary').filter({ hasText: /^Website and community$/ }).click();
+      await page.locator('#dxUndo').click();
+      await page.locator('#dxRedo').click();
+      const backup = await downloaded(page, () => page.locator('#dxDraftExport').click());
+      const packet = JSON.parse(backup.bytes);
+      assert.equal(packet.version, 2);
+      assert.equal(packet.edits.experience.metadata['surf-lapras'].source, 'community');
+      assert.equal(packet.edits.experience.announcements[0].en, 'QA draft announcement');
+      await shot(page, 'structured-admin');
+      const meta = page.locator('.dev-lib [data-metadata=surf-lapras]');
+      const certify = async () => {
+        await meta.click();
+        await page.locator('#devModal [name=scope]').fill('Synthetic certification test only');
+        await page.locator('#devModal [name=certify]').check();
+        await page.locator('#dmSave').click();
+      };
+      await certify();
+      await page.getByText('Certification is limited to Haqzo and MaToRiuKo.').waitFor();
+      await page.locator('#devModal [data-x]').click();
+      login = 'matoriuko-cmd';
+      await certify();
+      await page.locator('#devModal').waitFor({ state: 'hidden' });
+      await clickTab(page, 'surf');
+      await page.locator('[data-id=surf-lapras] .certified').waitFor();
+
+      report('structured-navigation-announcements-bulk-history-backup');
     } finally { await page.context().close(); }
   });
 

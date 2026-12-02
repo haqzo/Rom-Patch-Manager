@@ -1,4 +1,4 @@
-import { battleSlotCard, battleLibraryCard, battleLibraryGroups } from './battle-cards.js';
+import { battleSlotCard, battleLibraryCard, battleLibraryGroups, battleGroup } from './battle-cards.js';
 import { t, L, authorName } from './i18n.js';
 import { bytesEqual } from './core/rom.js';
 import { GROUPS, MEMBERS, SLOT, modelFile, platformAssignments } from './core/platforms.js';
@@ -203,32 +203,6 @@ export function platformPicker(body, C) {
       ${button('all', t('selectAll'), !available.length)}${button('none', t('selectNone'), !selected.length)}
       ${button('catalog', t('bpBrowseModels'))}</div>
     <div class="slots">${groups ? GROUPS.map((members, group) => destination(members, group)).join('') : MEMBERS.map(member => destination([member])).join('')}</div>
-    <div class="group-title platform-heading">${esc(t('sets'))}
-      ${button('reset', t('bpReset'), !base && !Object.keys(S.picks.platforms).length)}</div>
-    <div class="grid platform-sets">${sets.map(it => {
-      const covered = [...new Set(it.writes.map(w => w.member))];
-      const uniqueFiles = [...new Set(it.writes.map(w => w.file))];
-      const images = uniqueFiles.map(file => {
-        const model = models.find(m => m.file === file);
-        return model && hasThumb(model.id) ? thumb(model.id, 'disc') : '';
-      }).filter(Boolean).slice(0, 3);
-      return `<article class="card ${base?.id === it.id ? 'sel' : ''}" data-platform-set="${esc(it.id)}"
-        data-f="${esc(filterKey(it))}" data-by="${esc(it.by)}"
-        data-kind="${covered.length === MEMBERS.length ? 'complete' : 'partial'}"
-        data-compatible="${selected.length > 0 && selected.every(member => covered.includes(member))}">
-        <div class="thumb set-thumbs">${images.length ? images.join('') : thumb(it.id, 'disc')}</div>
-        <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(authorName(it.by))}${attribution(it.id)}</div>
-          <div class="note">${esc(xt(covered.length === MEMBERS.length ? 'complete' : 'partial'))} · ${esc(xt('coverage'))} ${covered.length}/${MEMBERS.length} · ${esc(xt('designs'))} ${uniqueFiles.length}</div>
-          <details><summary>${esc(xt('coverage'))}</summary>
-            <label class="catalog-filter">${esc(xt('coverage'))}
-              <select data-set-member="${esc(it.id)}">${covered.map(member =>
-                `<option value="${member}">#${numbered(member)} · ${esc(platformName(lib, member))}</option>`).join('')}</select>
-            </label>${previewButton('preview-set-member-' + it.id, t('preview') + ' · ' + L(it.name), 'icon-btn')}
-          </details>
-          <div class="row"><button type="button" class="secondary small" data-bp="set-${esc(it.id)}" aria-pressed="${it.id === base?.id}"
-            ${target && !it.writes.every(w => available.includes(w.member)) ? 'disabled' : ''}>${esc(t('bpApply'))}<span class="sr-only"> ${esc(L(it.name))}</span></button>
-            ${previewButton('preview-set-' + it.id, t('preview') + ' · ' + L(it.name), 'icon-btn')}</div></div></article>`;
-    }).join('')}</div>
     <div class="group-title platform-heading" id="bpLibrary" tabindex="-1">${esc(t('library'))}
       <span class="muted" aria-live="polite">${esc(selected.length ? selectedLabel + ' · ' + memberRanges(selected) : t('bpChooseTargets'))}</span>
       ${button('destinations', t('bpChooseDestinations'))}</div>
@@ -242,7 +216,39 @@ export function platformPicker(body, C) {
         <option value="">${esc(allLabel)} (${models.length})</option>
         ${allFamilies.map(f => ({f, count: models.filter(m => platformModelFamily(m) === f.id).length})).filter(x => x.count).map(({f,count}) => `<option value="${esc(f.id)}"${activeFamily === f.id ? ' selected' : ''}>${esc(L(f.name))} (${count})</option>`).join('')}
       </select><span class="muted small">${esc(familyHint)}</span></div>
-    ${filterBar([...sortedModels, ...sets])}${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => L(f.name), modelCard, esc)).join('')}
+    ${filterBar([...sortedModels, ...sets])}
+    <div class="row platform-set-reset">${button('reset', t('bpReset'), !base && !Object.keys(S.picks.platforms).length)}</div>
+    ${battleGroup('platform:sets', t('sets'), sets.map(it => {
+      const covered = [...new Set(it.writes.map(w => w.member))];
+      const uniqueFiles = [...new Set(it.writes.map(w => w.file))];
+      const images = uniqueFiles.map(file => {
+        const model = models.find(m => m.file === file);
+        return model && hasThumb(model.id) ? thumb(model.id, 'disc') : '';
+      }).filter(Boolean).slice(0, 3);
+      return `<article class="card platform-set-card ${base?.id === it.id ? 'sel' : ''}" data-platform-set="${esc(it.id)}"
+        data-f="${esc(filterKey(it))}" data-by="${esc(it.by)}"
+        data-kind="${covered.length === MEMBERS.length ? 'complete' : 'partial'}"
+        data-compatible="${selected.length > 0 && selected.every(member => covered.includes(member))}">
+        <div class="thumb set-thumbs">${images.length ? images.join('') : thumb(it.id, 'disc')}</div>
+        <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(authorName(it.by))}${attribution(it.id)}</div>
+          <span class="pill ${covered.length === MEMBERS.length ? 'ok' : 'info'}">${esc(xt(covered.length === MEMBERS.length ? 'complete' : 'partial'))}</span>
+          <div class="note">${esc(xt('coverage'))} ${covered.length}/${MEMBERS.length} · ${esc(xt('designs'))} ${uniqueFiles.length}</div>
+          <details><summary>${esc(xt('coverage'))}</summary>
+            <label class="catalog-filter">${esc(xt('coverage'))}
+              <select data-set-member="${esc(it.id)}">${covered.map(member =>
+                `<option value="${member}">#${numbered(member)} · ${esc(platformName(lib, member))}</option>`).join('')}</select>
+            </label>
+            <label class="catalog-filter">${esc(xt('compareSet'))}
+              <select data-compare-set><option value="">${esc(xt('compareRom'))}</option>
+                ${sets.filter(other => other.id !== it.id).map(other =>
+                  `<option value="${esc(other.id)}">${esc(L(other.name))}</option>`).join('')}</select>
+            </label>${previewButton('preview-set-member-' + it.id, t('preview') + ' · ' + L(it.name), 'icon-btn')}
+          </details>
+          <div class="row"><button type="button" class="secondary small" data-bp="set-${esc(it.id)}" aria-pressed="${it.id === base?.id}"
+            ${target && !it.writes.every(w => available.includes(w.member)) ? 'disabled' : ''}>${esc(t('bpApply'))}<span class="sr-only"> ${esc(L(it.name))}</span></button>
+            ${previewButton('preview-set-' + it.id, t('preview') + ' · ' + L(it.name), 'icon-btn')}</div></div></article>`;
+    }).join(''), sets.length, esc)}
+    ${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => ({ id: 'platform:' + f.id, title: L(f.name) }), modelCard, esc)).join('')}
     <p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
 
   const update = control => updated(control);
@@ -273,7 +279,8 @@ export function platformPicker(body, C) {
     const action = b.dataset.bp;
     if (action.startsWith('preview-set-member-')) {
       const field = b.closest('details').querySelector('[data-set-member]');
-      return preview('preview-set-' + field.dataset.setMember, Number(field.value));
+      const reference = b.closest('details').querySelector('[data-compare-set]').value;
+      return preview('preview-set-' + field.dataset.setMember, Number(field.value), reference);
     }
     if (action.startsWith('preview-') || action.startsWith('current-') || action.startsWith('effective-')) return preview(action);
     if (action === 'catalog' || action === 'destinations') {

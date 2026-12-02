@@ -17,6 +17,7 @@ export async function connectLocalService() {
   const initial = await request('status').catch(() => null);
   if (initial?.mode !== 'local-test') return null;
   return { initial, status: () => request('status'), login: code => request('login', { code }),
-    logout: () => request('logout', {}), simulateHandoff: format =>
+    logout: () => request('logout', {}),
+    verified: job => request('handoff', job), simulateHandoff: format =>
       request('synthetic', { id: crypto.randomUUID(), format, mode: 'synthetic' }) };
 }

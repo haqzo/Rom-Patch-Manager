@@ -22,7 +22,7 @@ export function normalizeEdits(e) {
 }
 
 const ITEM_FIELDS = ['cat', 'name', 'by', 'desc', 'linked', 'view'];
-const SCENE_FIELDS = ['name', 'by', 'modelOnly', 'native'];
+const SCENE_FIELDS = ['name', 'by', 'desc', 'modelOnly', 'native'];
 const BUILT_IN = new Set(['surf','fly','battle','platforms','hmbg','title','world']);
 const ARCHIVES = new Set(['a/0/7/5','a/0/1/1','a/1/1/5','a/1/6/0','a/1/5/7']);
 export function safeRelativeRef(value) {
@@ -94,6 +94,7 @@ export function applyEdits(lib, edits, resolve) {
       if (!model) { model = { id }; P.models.push(model); }
       for (const k of ['name', 'by', 'desc', 'empty', 'members']) if (d[k] !== undefined) model[k] = d[k];
       if (d.file) { model.file = R(d.file); delete model.set; }
+      if (d.archived !== undefined) { if (d.archived) model.archived = true; else delete model.archived; }
     }
     for (const [editKey, collection] of [['platformGroups', 'groups'], ['platformSlots', 'slots']]) {
       for (const [id, d] of Object.entries(E[editKey])) {
@@ -117,7 +118,7 @@ export function applyEdits(lib, edits, resolve) {
     lib.items = first < 0 ? others : [...others.slice(0, first), ...sorted, ...others.slice(first)];
   }
   // official presets
-  lib.presets = E.presets.map((p) => ({ id: p.id, name: p.name, ...(p.desc ? { desc: p.desc } : {}), ...(p.group ? { group: p.group } : {}), items: { ...(p.items || {}) }, battle: { ...(p.battle || {}) }, ...(p.platforms ? { platforms: structuredClone(p.platforms) } : {}), ...(p.hidden ? { hidden: true } : {}) }));
+  lib.presets = E.presets.map((p) => ({ id: p.id, name: p.name, ...(p.desc ? { desc: p.desc } : {}), ...(p.group ? { group: p.group } : {}), ...(p.by ? { by: p.by } : {}), ...(p.featured ? { featured: true } : {}), items: { ...(p.items || {}) }, battle: { ...(p.battle || {}) }, ...(p.platforms ? { platforms: structuredClone(p.platforms) } : {}), ...(p.hidden ? { hidden: true } : {}) }));
   if (E.experience !== undefined) lib.experience = structuredClone(E.experience);
   else delete lib.experience;
   return lib;
@@ -211,6 +212,7 @@ export function validateEdits(lib, edits, exists) {
   const seen = new Set();
   for (const p of E.presets) {
     if (!p.id || seen.has(p.id)) bad(`Preset “${p.id || '?'}”: missing or duplicate id`); seen.add(p.id);
+    if (p.featured && !['Haqzo','MaToRiuKo'].includes(p.by)) bad(`Featured official preset “${p.id}” needs maintainer attribution`);
     if (!p.name?.en) bad(`Preset “${p.id}” needs a name`);
     for (const [cat, id] of Object.entries(p.items || {})) { if (!catIds.has(cat)) bad(`Preset “${p.id}”: unknown category “${cat}”`); if (!itemIds.has(id)) bad(`Preset “${p.id}”: item “${id}” doesn't exist`); }
     for (const [m, a] of Object.entries(p.battle || {})) {

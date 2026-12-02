@@ -37,11 +37,23 @@ export function checkPortablePreset(record, lib) {
   return record;
 }
 
+export function catalogFilterKeys(category) {
+  const keys = ['by','source','order','selectedOnly'];
+  if (category === 'platforms') keys.push('kind','number','variant','compatibleOnly');
+  if (category === 'battle') keys.push('motion');
+  return keys;
+}
+
 export function validateExperience(config, lib) {
   if (config === undefined) return;
-  if (!keys(config, ['version','groups','presets','metadata','announcements']) || config.version !== 1)
+  if (!keys(config, ['version','groups','presets','metadata','announcements','filters']) || config.version !== 1)
     throw new Error('Experience configuration must use version 1.');
   const available = new Set(lib.categories.map(c => c.id));
+  if (config.filters !== undefined && (!object(config.filters) ||
+      Object.entries(config.filters).some(([id, controls]) => !available.has(id) || !Array.isArray(controls) ||
+        new Set(controls).size !== controls.length || controls.some(control => !catalogFilterKeys(id).includes(control))))) {
+    throw new Error('Invalid catalog filter configuration.');
+  }
   const groups = config.groups ?? [];
   if (!Array.isArray(groups) || groups.length > 20) throw new Error('Invalid navigation groups.');
   const seenGroups = new Set(), seenCategories = new Set();
@@ -69,15 +81,47 @@ export function validateExperience(config, lib) {
   const metadata = config.metadata ?? {};
   const ids = new Set([...lib.items, ...lib.battle.scenes, ...(lib.platforms?.models || [])].map(asset => asset.id));
   if (!object(metadata) || Object.entries(metadata).some(([id, value]) => !ids.has(id) ||
-      !keys(value, ['source','added','updated','revision','testing']) || !['team','community'].includes(value.source) ||
+      !keys(value, ['source','added','updated','revision','testing','certification']) || !['team','community'].includes(value.source) ||
       (value.added !== undefined && !day(value.added)) || (value.updated !== undefined && !day(value.updated)) ||
       (value.added && value.updated && value.added > value.updated) ||
       (value.revision !== undefined && (typeof value.revision !== 'string' || !/^[a-f0-9]{64}$/.test(value.revision))) ||
-      (value.testing !== undefined && (!value.revision || !['unreported','author-reported'].includes(value.testing)))))
+      (value.testing !== undefined && (!value.revision || !['unreported','author-reported'].includes(value.testing))) ||
+      (value.certification !== undefined && !validCertification(value.certification))))
     throw new Error('Invalid asset provenance metadata.');
   if (config.announcements !== undefined && (!Array.isArray(config.announcements) ||
       config.announcements.length > 5 || !config.announcements.every(localized)))
     throw new Error('Invalid announcements.');
+}
+
+function validCertification(value) {
+  return keys(value, ['by','date','scope','revision']) && certifiers.includes(value.by) &&
+    day(value.date) && text(value.scope, 240) && typeof value.revision === 'string' && /^[a-f0-9]{64}$/.test(value.revision);
+}
+
+export const certifiers = ['haqzo', 'matoriuko-cmd'];
+
+const fileIdentity = value => String(value || '').replace(/^draft:dev\//, '').replace(/^lib:/, '');
+export function assetSignature(lib, id) {
+  const item = lib.items.find(asset => asset.id === id);
+  if (item) return item.writes.map(write => [write.path, write.member, fileIdentity(write.file)])
+    .sort((a,b) => JSON.stringify(a).localeCompare(JSON.stringify(b), 'en'));
+  const scene = lib.battle.scenes.find(asset => asset.id === id);
+  if (scene) return [fileIdentity(scene.model), fileIdentity(scene.anim), !!scene.modelOnly];
+  const model = lib.platforms?.models.find(asset => asset.id === id);
+  if (model) return Array.from({length:34}, (_, member) => fileIdentity(modelFile(model, member, lib)));
+  return null;
+}
+export async function certificationRevision(lib, id) {
+  const signature = assetSignature(lib, id);
+  return signature ? presetRevision(signature) : '';
+}
+
+export async function currentCertifications(lib) {
+  const checked = new Set();
+  await Promise.all(Object.entries(lib.experience?.metadata || {}).map(async ([id, metadata]) => {
+    if (metadata.certification && await certificationRevision(lib, id) === metadata.certification.revision) checked.add(id);
+  }));
+  return checked;
 }
 
 export async function presetRevision(record) {

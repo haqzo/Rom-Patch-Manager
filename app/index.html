@@ -31,6 +31,7 @@
 
   <aside class="side">
     <section class="panel rom" id="romCard"></section>
+    <section class="panel" id="romWorkspace" hidden></section>
     <section class="panel changes">
       <div class="panel-head"><h2 data-t="yourChanges"></h2><button class="link" id="clearAll" data-t="clearAll"></button></div>
       <ul class="change-list" id="changeList" tabindex="-1"></ul>
@@ -95,13 +96,16 @@
       <label class="field"><span>Local QA invite</span><input type="password" name="invite" autocomplete="off"></label>
       <button class="secondary small" type="submit">Unlock local QA</button>
       <button class="ghost small" id="localLock" type="button" hidden>Lock local QA</button>
-      <p class="fine">Synthetic counters only. ROM exports do not send data to this service.</p>
+      <p class="fine">Optional on this unlocked loopback origin. Production telemetry is disabled.</p>
       <div class="row" id="syntheticButtons" hidden>
         <button class="ghost small" type="button" data-simulate="bps">Simulate BPS</button>
         <button class="ghost small" type="button" data-simulate="nds">Simulate NDS</button>
         <button class="ghost small" type="button" data-simulate="gba">Simulate GBA</button>
       </div>
+      <label id="localHandoffChoice" hidden><input type="checkbox" id="localHandoff"> Count actual export handoffs in this tab</label>
       <p role="status" id="localState"></p>
+      <p id="localActual" hidden></p>
+      <details id="localUsage" hidden><summary>Effective asset usage</summary><ul id="localAssetCounts"></ul></details>
     </form>
     <button class="primary" id="aboutClose">OK</button>
   </div>

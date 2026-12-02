@@ -1,3 +1,4 @@
+import { MAX_BACKUP_BYTES, makeDraftBackup, parseDraftBackup } from './core/draft-backup.js';
 /*
  * Dev mode: library management (Haqzo & MaToRiuKo). Loaded only with ?dev.
  * Every change goes into a DRAFT (kept in this browser) = an edits.json document + new files.
@@ -9,8 +10,8 @@ import { EMPTY_EDITS, normalizeEdits, applyEdits, validateEdits, describeEdits }
 
 import { t } from './i18n.js';
 import { MAX_CREATOR_SUBMISSION, parseCreatorSubmission } from './core/creator-submission.js';
-import { assertPresetRevisions, parsePresetSubmission, presetRevision } from './core/experience.js';
-import { GROUPS, MEMBERS, SLOT, modelFile, modelHeader } from './core/platforms.js';
+import { assertPresetRevisions, parsePresetSubmission, presetRevision, certificationRevision, certifiers, catalogFilterKeys } from './core/experience.js';
+import { GROUPS, MEMBERS, SLOT, modelFile, modelHeader, platformAssignments } from './core/platforms.js';
 import { platformName } from './battle-platforms.js';
 import { fingerprint } from './core/rom.js';
 
@@ -126,10 +127,12 @@ export async function assertPublishHead(branch, expected, request = gh) {
 export function initLibraryDev(C) {
   const { S, esc, icon, toast, renderPanel, refreshChanges, checkModel, L, mb } = C;
   const $ = (id) => document.getElementById(id);
+  const bundledEdits = { ...EMPTY_EDITS(), presets: clone(S.lib.presets || []),
+    ...(S.lib.experience ? { experience: clone(S.lib.experience) } : {}) };
   const X = {
     pristine: clone(S.lib), // the published library as this browser got it
-    draft: { edits: EMPTY_EDITS(), base: EMPTY_EDITS(), files: {} },
-    remoteLoaded: false, storageRevision: 0, preview: true, experienceUndo: [], experienceRedo: [], moderation: [], account: null, libCat: null, urls: new Map(), busy: '',
+    draft: { edits: clone(bundledEdits), base: bundledEdits, files: {} },
+    remoteLoaded: false, storageRevision: 0, preview: true, history: [], future: [], recorded: null, moderation: [], account: null, libCat: null, urls: new Map(), busy: '',
   };
   const E = () => X.draft.edits;
   const hasChanges = () => !same(normalizeEdits(X.draft.edits), normalizeEdits(X.draft.base));
@@ -144,26 +147,36 @@ export function initLibraryDev(C) {
     const saved = await kvGet('draft').catch(() => null);
     X.storageRevision = saved?.localRevision ?? 0;
     X.moderation = await kvGet('moderation').catch(() => []) || [];
+    X.history = saved?.history || [];
+    X.future = saved?.future || [];
     if (saved) X.draft = { edits: normalizeEdits(saved.edits), base: normalizeEdits(saved.base), files: saved.files || {}, pending: saved.pending, baseSha: saved.baseSha };
     try {
       const ref = await gh(`git/ref/heads/${BRANCH}`);
       const remote = await loadRemote(ref.object.sha);
       X.remoteLoaded = true;
-      if (!saved) X.draft = { edits: clone(remote), base: clone(remote), files: {}, baseSha: ref.object.sha };
+      if (!saved) {
+        const edits = clone(remote);
+        const remoteIds = new Set(edits.presets.map(preset => preset.id));
+        edits.presets.push(...(X.pristine.presets || []).filter(preset => !remoteIds.has(preset.id)));
+        if (!edits.experience && X.pristine.experience) edits.experience = clone(X.pristine.experience);
+        X.draft = { edits, base: clone(remote), files: {}, baseSha: ref.object.sha };
+      }
       else if (X.draft.baseSha !== ref.object.sha || !same(X.draft.base, remote)) {
+        if (!same(X.draft.base, remote)) { X.history = []; X.future = []; }
         X.draft.edits = mergeEdits(X.draft.base, X.draft.edits, remote);
         X.draft.base = remote;
         X.draft.baseSha = ref.object.sha;
         await save();
       }
     } catch (e) { console.warn('dev: could not load edits.json', e); }
+    X.recorded = clone(E());
     if (hasChanges() && X.preview) await applyPreview().catch(error => toast(error.message, 'bad'));
     if (token.get()) verify().catch((e) => { X.account = { login: '?', push: false, error: e.message || String(e) }; }).finally(() => { if (S.tab === 'dev') renderPanel(); });
     if (S.tab === 'dev') renderPanel();
   }
   async function save() {
     await kvSet('draft', { edits: X.draft.edits, base: X.draft.base, files: X.draft.files,
-      pending: X.draft.pending, baseSha: X.draft.baseSha }, X.storageRevision);
+      pending: X.draft.pending, baseSha: X.draft.baseSha, history: X.history, future: X.future }, X.storageRevision);
     X.storageRevision++;
   }
 
@@ -183,16 +196,42 @@ export function initLibraryDev(C) {
     }
     await C.setLibrary(lib, true);
   }
-  async function changed(strict = false) {
+  async function changed(strict = false, record = true) {
+    const history = X.history, future = X.future;
+    const updated = clone(E());
+    if (record && X.recorded && !same(X.recorded, updated)) {
+      const changes = describeEdits(X.recorded, updated);
+      X.history = [...history.slice(-11), { edits: X.recorded, date: new Date().toISOString(), changes }];
+      X.future = [];
+    }
     try {
       await save();
-      if (X.preview) await applyPreview(); else renderPanel();
     } catch (error) {
+      X.history = history; X.future = future;
       toast(error.message, 'warn');
       if (strict) throw error;
       renderPanel();
+      return;
     }
+    X.recorded = updated;
+    if (X.preview) await applyPreview();
+    else renderPanel();
   }
+
+  async function restoreDraftStep(undo) {
+    const from = undo ? X.history : X.future, to = undo ? X.future : X.history;
+    if (!from.length) return;
+    const step = from.at(-1);
+    const errors = problems(step.edits).filter(problem => problem.level === 'error');
+    if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
+    const previous = E();
+    X.draft.edits = clone(step.edits);
+    from.pop();
+    to.push({ edits: previous, date: step.date, changes: step.changes });
+    try { await changed(true, false); }
+    catch (error) { X.draft.edits = previous; from.push(step); to.pop(); throw error; }
+  }
+
   const draftFile = async (name) => { const b = X.draft.files[name.slice(6)]; if (!b) throw new Error('Draft file is gone: ' + name); return new Uint8Array(b); };
   function thumbUrl(id) {
     if (!X.preview) return null;
@@ -294,13 +333,25 @@ export function initLibraryDev(C) {
       <fieldset><legend>Files — what goes where in the ROM (archive path + entry number)</legend>
         <p class="muted small">Keep complete features complete (e.g. Fly = all its entries). New files are checked before they're accepted.</p>
         <table class="dev-rows"><thead><tr><th>Archive</th><th>Entry</th><th>File</th><th></th></tr></thead><tbody id="deRows"></tbody></table>
-        <button class="ghost small" id="deAdd">+ Add a row</button></fieldset>
+        <button class="ghost small" id="deAdd">+ Add a row</button>
+        ${cat.id === 'platforms' ? '<button class="secondary small" id="deFillSet">Use queued catalog platform assignments</button>' : ''}</fieldset>
       <fieldset><legend>Preview picture</legend><div class="row"><div class="dev-thumb">${thumb}</div><button class="secondary small" id="dePic">Choose picture…</button>${E().previews?.[id] ? '<button class="ghost small" id="dePicDel">Use the automatic preview</button>' : ''}<span class="muted small">480×288, cropped to fit. Without one, the site renders a 3D preview.</span></div></fieldset>
       <div class="row dev-actions"><button class="primary" id="deSave">Save to draft</button>
         ${cur ? `<button class="secondary" id="deDup">Duplicate</button><button class="secondary" id="deArch">${cur.archived ? 'Restore' : 'Archive'}</button><button class="danger" id="deRm">Remove…</button>` : ''}
         <span class="muted small">Draft only — nothing is published yet.</span></div>`, (root) => {
       draw(root);
       root.querySelector('#deAdd').onclick = () => { const last = st.rows[st.rows.length - 1]; st.rows.push({ path: last?.path || cat.path || '', member: last ? (last.member ?? 0) + 1 : 0, ref: null }); draw(root); };
+      const fillSet = root.querySelector('#deFillSet');
+      if (fillSet) fillSet.onclick = () => {
+        const assignments = [...platformAssignments(S.picks, S.lib)]
+          .filter(([, assignment]) => assignment.file)
+          .map(([member, assignment]) => ({ path: PLATFORM_PATH, member, ref: toRef(assignment.file) }))
+          .sort((a,b) => a.member - b.member);
+        if (!assignments.length) { toast('Queue catalog models to fill a set.', 'warn'); return; }
+        if (!confirm(`Replace the rows with ${assignments.length} catalog assignments? Local stock and Keep are excluded.`)) return;
+        st.rows = assignments;
+        draw(root);
+      };
       root.querySelector('#dePic').onclick = async () => { const [f] = await pick('image/*'); if (!f) return; st.pic = f; root.querySelector('.dev-thumb').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`; };
       if (root.querySelector('#dePicDel')) root.querySelector('#dePicDel').onclick = () => { st.picDel = true; root.querySelector('.dev-thumb').innerHTML = icon(cat.icon, 'glyph'); };
       root.querySelector('#deSave').onclick = async () => {
@@ -568,6 +619,8 @@ export function initLibraryDev(C) {
       <div class="row"><label class="field"><span>Group (optional — presets with the same group are shown together)</span><input name="group" value="${esc(cur?.group || '')}"></label>
         <label><input type="checkbox" name="hidden" ${cur?.hidden ? 'checked' : ''}> Hidden (dev mode only)</label></div>
       <div class="row"><button class="secondary small" id="dpFill">Fill from my current picks</button><span class="muted small">Takes what's selected in the library right now.</span></div>
+      <div class="row"><label class="field"><span>Creator credit</span><input name="official-by" value="${esc(cur?.by || '')}"></label>
+        <label><input type="checkbox" name="featured" ${cur?.featured ? 'checked' : ''}> Featured official preset</label></div>
       <fieldset><legend>Included items</legend><div class="dev-grid2" id="dpItems"></div></fieldset>
       <details><summary><b>Battle backgrounds</b> <span class="muted small">(per battle type)</span></summary><div class="dev-grid2" id="dpBattle"></div></details>
       ${S.lib.platforms ? `<details><summary><b>${esc(t('bpAssignments'))}</b></summary>
@@ -579,6 +632,12 @@ export function initLibraryDev(C) {
         const name = tri(root, 'name'); if (!name?.en) { toast('Give it an English name.', 'warn'); return; }
         if (!Object.keys(st.items).length && !Object.keys(st.battle).length && !Object.keys(st.platforms).length) { toast('A preset needs at least one item or battle background.', 'warn'); return; }
         const p = { id: cur?.id || slug(`preset-${name.en}`), name, ...(tri(root, 'desc') ? { desc: tri(root, 'desc') } : {}), ...(val(root, '[name="group"]') ? { group: val(root, '[name="group"]') } : {}), items: st.items, battle: st.battle, ...(Object.keys(st.platforms).length ? { platforms: st.platforms } : {}), ...(root.querySelector('[name="hidden"]').checked ? { hidden: true } : {}) };
+        const by = val(root, '[name="official-by"]');
+        if (by) p.by = by;
+        if (root.querySelector('[name="featured"]').checked) {
+          if (!['Haqzo','MaToRiuKo'].includes(by)) { toast('Featured official presets require maintainer attribution.', 'warn'); return; }
+          p.featured = true;
+        }
         if (!cur && E().presets.some((x) => x.id === p.id)) p.id += '-' + Date.now().toString(36).slice(-4);
         const i = E().presets.findIndex((x) => x.id === p.id); if (i >= 0) E().presets[i] = p; else E().presets.push(p);
         closeModal(); toast('Preset saved to the draft.', 'ok'); await changed();
@@ -653,7 +712,7 @@ export function initLibraryDev(C) {
     } else {
       await gh(`git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha, force: false }) });
       url = `https://github.com/${REPO}/actions`;
-      X.draft.base = clone(merged); X.draft.edits = clone(merged); X.draft.baseSha = c.sha; delete X.draft.pending;
+      X.draft.base = clone(merged); X.draft.edits = clone(merged); X.draft.baseSha = c.sha; delete X.draft.pending; X.history = []; X.future = []; X.recorded = clone(merged);
     }
     await save();
     return { url, summary };
@@ -664,7 +723,7 @@ export function initLibraryDev(C) {
     await kvSet('moderation', X.moderation).catch(error => toast('Moderation log could not be saved: ' + error.message, 'warn'));
   }
 
-  async function setExperience(config, recordHistory = true) {
+  async function setExperience(config) {
     await assertPresetRevisions(config);
     const candidate = { ...E(), experience: config };
     const errors = problems(candidate).filter(problem => problem.level === 'error');
@@ -673,12 +732,149 @@ export function initLibraryDev(C) {
     E().experience = config;
     try { await changed(true); }
     catch (error) { E().experience = previous; throw error; }
-    if (recordHistory) {
-      X.experienceUndo.push(previous);
-      if (X.experienceUndo.length > 20) X.experienceUndo.shift();
-      X.experienceRedo = [];
-    }
     renderPanel();
+  }
+
+  function changedCertifications(before, after) {
+    return Object.entries(after?.metadata || {}).filter(([id, value]) => value.certification &&
+      !same(before?.metadata?.[id]?.certification, value.certification)).map(([, value]) => value.certification);
+  }
+
+  async function commitDraft(candidate) {
+    const errors = problems(candidate).filter(problem => problem.level === 'error');
+    if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
+    const previous = E();
+    X.draft.edits = candidate;
+    try { await changed(true); } catch (error) { X.draft.edits = previous; throw error; }
+  }
+
+  function editNavigationGroup(key) {
+    const config = E().experience || { version: 1 };
+    const defaults = [
+      { key: 'surf-fly', name: { en: 'Surf & Fly', zh: '冲浪和飞翔', es: 'Surf y Vuelo' }, ids: ['surf','fly'] },
+      { key: 'battle', name: { en: 'Battle', zh: '对战', es: 'Combate' }, ids: ['platforms','battle'] },
+      { key: 'visual', name: { en: 'Visual customization', zh: '外观定制', es: 'Personalización visual' }, ids: ['hmbg','title'] },
+    ];
+    const groups = config.groups ?? defaults;
+    const current = groups.find(group => group.key === key);
+    const options = S.lib.categories.map(cat => `<label><input type="checkbox" name="category" value="${esc(cat.id)}"
+      ${current?.ids.includes(cat.id) ? 'checked' : ''}> ${esc(L(cat.name))}</label>`).join('');
+    openModal('Navigation groups', `
+      <label class="field"><span>Choose an existing group or create one</span><select id="dnGroup">
+        <option value="">New group</option>${groups.map(group =>
+          `<option value="${esc(group.key)}" ${group === current ? 'selected' : ''}>${esc(L(group.name))}</option>`).join('')}</select></label>
+      ${triFields('navname','Group label',current?.name)}
+      <fieldset><legend>Categories in this group</legend>${options}</fieldset>
+      <p class="muted small">Categories selected here move out of their former group. Reorder categories under Categories.</p>
+      <div class="row"><button id="dnSave" class="primary">Save group</button>
+        ${current ? '<button id="dnRemove" class="ghost">Remove grouping</button>' : ''}</div>`, root => {
+      root.querySelector('#dnGroup').onchange = e => editNavigationGroup(e.target.value);
+      const commit = async remove => {
+        try {
+          const ids = [...root.querySelectorAll('[name=category]:checked')].map(field => field.value);
+          const name = tri(root, 'navname');
+          if (!remove && (!ids.length || !name?.en)) throw new Error('Choose categories and give the group an English name.');
+          const id = key || slug(name.en);
+          if (!key && groups.some(group => group.key === id)) throw new Error('A group already uses that name.');
+          const next = groups.flatMap(group => {
+            if (group.key === id) return remove ? [] : [{ key: id, name, ids }];
+            const keep = remove ? group.ids : group.ids.filter(category => !ids.includes(category));
+            return keep.length ? [{ ...group, ids: keep }] : [];
+          });
+          if (!remove && !current) next.push({ key: id, name, ids });
+          await setExperience({ ...config, groups: next });
+          closeModal();
+        } catch (error) { toast(error.message, 'bad'); }
+      };
+      root.querySelector('#dnSave').onclick = () => commit(false);
+      if (current) root.querySelector('#dnRemove').onclick = () => commit(true);
+    });
+  }
+
+  function editCatalogFilters(category) {
+    const config = E().experience || { version: 1 };
+    const active = category || S.lib.categories[0].id;
+    const all = catalogFilterKeys(active);
+    const enabled = config.filters?.[active] ?? all;
+    openModal('Catalog filters', `
+      <label class="field"><span>Category</span><select id="dfCategory">${S.lib.categories.map(cat =>
+        `<option value="${esc(cat.id)}" ${cat.id === active ? 'selected' : ''}>${esc(L(cat.name))}</option>`).join('')}</select></label>
+      <fieldset><legend>Visible controls</legend>${all.map(key =>
+        `<label><input type="checkbox" name="control" value="${key}" ${enabled.includes(key) ? 'checked' : ''}> ${esc({by:'Creator',source:'Source',order:'Sort',selectedOnly:'Selected only',kind:'Set coverage',number:'Design number',variant:'Artwork variant',compatibleOnly:'Compatible only',motion:'Static / Animated'}[key])}</label>`)
+        .join('')}</fieldset>
+      <p class="muted small">Search, Clear filters and Show All remain available.</p>
+      <button id="dfSave" class="primary">Save filters</button>`, root => {
+      root.querySelector('#dfCategory').onchange = e => editCatalogFilters(e.target.value);
+      root.querySelector('#dfSave').onclick = async () => {
+        try {
+          const controls = [...root.querySelectorAll('[name=control]:checked')].map(field => field.value);
+          await setExperience({ ...config, filters: { ...config.filters, [active]: controls } });
+          closeModal();
+        } catch (error) { toast(error.message, 'bad'); }
+      };
+    });
+  }
+
+  function editAnnouncements() {
+    const config = E().experience || { version: 1 };
+    openModal('Announcements', `
+      ${Array.from({ length: 5 }, (_, i) => triFields('announcement' + i, 'Announcement ' + (i + 1), config.announcements?.[i], true)).join('')}
+      <button id="daSave" class="primary">Save announcements</button>`, root => {
+      root.querySelector('#daSave').onclick = async () => {
+        try {
+          const announcements = Array.from({ length: 5 }, (_, i) => tri(root,'announcement' + i)).filter(Boolean);
+          await setExperience({ ...config, announcements });
+          closeModal();
+        } catch (error) { toast(error.message, 'bad'); }
+      };
+    });
+  }
+
+  function editMetadata(id) {
+    const config = E().experience || { version: 1 };
+    const current = config.metadata?.[id] || {};
+    const certificate = current.certification;
+    openModal('Asset provenance and testing', `
+      <p>${esc(id)}</p>
+      <div class="row"><label class="field"><span>Source</span><select name="source">
+        ${['','team','community'].map(source => `<option value="${source}" ${(current.source || '') === source ? 'selected' : ''}>${source || 'Unclassified'}</option>`).join('')}</select></label>
+        <label class="field"><span>Added</span><input type="date" name="added" value="${esc(current.added)}"></label>
+        <label class="field"><span>Updated</span><input type="date" name="updated" value="${esc(current.updated)}"></label></div>
+      <fieldset><legend>In-game certification</legend>
+        <p class="muted small">Haqzo or MaToRiuKo can certify a revision after personally testing it in-game. Changing the asset disables its badge.</p>
+        ${certificate ? `<p>${esc(certificate.by)} · ${esc(certificate.date)} · ${esc(certificate.scope)}</p>` : ''}
+        <label class="field"><span>Tested game, client and scope</span><input name="scope" maxlength="240"></label>
+        <label><input name="certify" type="checkbox"> I personally tested this exact revision in-game</label>
+        ${certificate ? '<label><input name="revoke" type="checkbox"> Withdraw certification</label>' : ''}</fieldset>
+      <button id="dmSave" class="primary">Save metadata</button>`, root => {
+      root.querySelector('#dmSave').onclick = async () => {
+        try {
+          const source = val(root,'[name=source]');
+          const metadata = { ...config.metadata };
+          const next = { ...current, source };
+          for (const key of ['added','updated']) {
+            const value = val(root,`[name=${key}]`);
+            if (value) next[key] = value;
+            else delete next[key];
+          }
+          if (root.querySelector('[name=revoke]')?.checked) delete next.certification;
+          if (root.querySelector('[name=certify]').checked) {
+            if (!source || !token.get()) throw new Error('Classify the source and sign in first.');
+            const scope = val(root,'[name=scope]');
+            if (!scope) throw new Error('Describe the in-game test and its scope.');
+            const account = await verify();
+            const by = account.login.toLowerCase();
+            if (!account.push || !certifiers.includes(by)) throw new Error('Certification is limited to Haqzo and MaToRiuKo.');
+            const revision = await certificationRevision(S.lib, id);
+            next.certification = { by, scope, revision, date: new Date().toISOString().slice(0,10) };
+          }
+          if (source) metadata[id] = next;
+          else delete metadata[id];
+          await setExperience({ ...config, metadata });
+          closeModal();
+        } catch (error) { toast(error.message, 'bad'); }
+      };
+    });
   }
 
   // ---------------------------------------------------------------- Dev tab sections
@@ -686,8 +882,10 @@ export function initLibraryDev(C) {
     const lib = S.lib, cats = lib.categories;
     const cat = X.libCat || cats.find((c) => c.id !== 'battle')?.id;
     const isBattle = cat === 'battle';
-    const list = isBattle ? lib.battle.scenes : lib.items.filter((x) => x.cat === cat);
-    const ed = isBattle ? E().scenes : E().items;
+    const variants = cat === 'platforms' && !!X.libVariants;
+    const kind = isBattle ? 'scenes' : variants ? 'platformModels' : 'items';
+    const list = isBattle ? lib.battle.scenes : variants ? lib.platforms.models : lib.items.filter(x => x.cat === cat);
+    const ed = E()[kind];
     const summary = describeEdits(X.draft.base, E());
     const probs = problems(E());
     const newFiles = Object.entries(X.draft.files).filter(([p]) => JSON.stringify(E()).includes(JSON.stringify(p)));
@@ -700,19 +898,26 @@ export function initLibraryDev(C) {
       <label class="field"><span>Navigation groups, provenance, announcements and reviewed presets</span>
         <textarea id="dxConfig" rows="12" spellcheck="false">${esc(JSON.stringify(E().experience ?? { version: 1 }, null, 2))}</textarea></label>
       <div class="row"><button id="dxSave" class="secondary small">Validate and preview</button>
-        <button id="dxUndo" class="ghost small" ${X.experienceUndo.length ? '' : 'disabled'}>Undo configuration</button>
-        <button id="dxRedo" class="ghost small" ${X.experienceRedo.length ? '' : 'disabled'}>Redo configuration</button>
+        <button id="dxUndo" class="ghost small" ${X.history.length ? '' : 'disabled'}>Undo draft change</button>
+        <button id="dxRedo" class="ghost small" ${X.future.length ? '' : 'disabled'}>Redo draft change</button>
         <button id="dxBackup" class="ghost small">Export configuration JSON</button></div>
-      <p class="muted small">Keep a metadata-only draft backup for this origin or another device. Binary files are excluded and must already exist in the destination draft or published catalog.</p>
-      <div class="row"><button id="dxDraftExport" class="ghost small">Export draft metadata</button>
-        <label class="field"><span>Restore draft metadata</span><input type="file" id="dxDraftImport" accept=".json,application/json"></label></div>
-      <label class="field"><span>Open a preset or Surf submission JSON for moderation</span>
+      <p class="muted small">A private draft backup includes referenced staged assets. It excludes ROMs, GitHub credentials and local moderation records.</p>
+      <div class="row"><button id="dxDraftExport" class="ghost small">Export draft backup</button>
+        <label class="field"><span>Restore draft backup</span><input type="file" id="dxDraftImport" accept=".json,application/json"></label></div>
+      <label class="field"><span>Open a preset or creator model submission JSON for moderation</span>
         <input type="file" id="dxSubmission" accept=".json,application/json"></label>
+      <details><summary>Draft change history</summary><ol>${X.history.slice().reverse().map(step =>
+        `<li>${esc(step.date)} · ${esc(step.changes.join(' · ') || 'Draft revised')}</li>`).join('')}</ol></details>
       <div id="dxModeration"></div>
       <h3>Reviewed presets in this draft</h3>
       <ul class="devlist">${(E().experience?.presets || []).map(entry => `<li><span><b>${esc(entry.record.name)}</b> · ${esc(entry.creator)} · ${esc(entry.revision.slice(0,12))}</span>
         <span class="row"><button class="ghost small" data-feature="${esc(entry.id)}">${entry.featured ? 'Remove feature' : 'Feature'}</button>
         <button class="ghost small" data-withdraw="${esc(entry.id)}">Withdraw</button></span></li>`).join('') || '<li>None in this draft.</li>'}</ul>
+      <h3>Reviewed creator assets</h3>
+      <ul class="devlist">${Object.entries(E().experience?.metadata || {}).filter(([, value]) => value.source === 'community' && value.revision)
+        .map(([id, value]) => `<li><span>${esc(id)} · ${esc(value.revision.slice(0,12))}</span><span class="row">
+          <button class="ghost small" data-metadata="${esc(id)}">Metadata</button><button class="ghost small" data-asset-withdraw="${esc(id)}">Withdraw</button>
+          </span></li>`).join('') || '<li>None in this draft.</li>'}</ul>
       <details><summary>Local moderation log</summary><ul>${X.moderation.slice(-20).reverse().map(entry =>
         `<li>${esc(entry.date)} · ${esc(entry.decision)} · ${esc(entry.id)}${entry.reason ? ' · ' + esc(entry.reason) : ''}</li>`).join('')}</ul></details>
       <pre id="dxStatus" role="status"></pre>
@@ -720,15 +925,26 @@ export function initLibraryDev(C) {
         <details class="panel" open><summary><h2>Library</h2></summary>
       <div class="row"><label class="field"><span>Category</span><select id="dlCat">${cats.map((c) => `<option value="${esc(c.id)}" ${c.id === cat ? 'selected' : ''}>${esc(L(c.name))}${c.hidden ? ' (hidden)' : ''}</option>`).join('')}</select></label>
         <button class="primary small" id="dlNew">+ New ${isBattle ? 'battle background' : 'item'}</button><span class="muted small">Edit here or with the ✎ buttons in the normal tabs.</span></div>
+      ${cat === 'platforms' ? `<label class="field"><span>Platforms coverage</span><select id="dlVariants">
+        <option value="sets">Sets</option><option value="variants" ${variants ? 'selected' : ''}>Individual designs</option></select></label>` : ''}
       <label class="field"><span>Search this category</span><input type="search" id="dlSearch"></label>
-      <ul class="devlist dev-lib">${list.map((x, i) => `<li class="${x.archived ? 'is-archived' : ''}"><span class="row"><b>${esc(L(x.name))}</b> <span class="muted small">${esc(x.id)} · ${esc(x.by || '')}${isBattle ? '' : ` · ${x.writes.length} file${x.writes.length === 1 ? '' : 's'}`}</span> ${tag(x)}</span>
-        <span class="row"><button class="ghost small" data-up="${esc(x.id)}" ${i ? '' : 'disabled'} title="Move up">▲</button><button class="ghost small" data-down="${esc(x.id)}" ${i < list.length - 1 ? '' : 'disabled'} title="Move down">▼</button>
+      <div class="row"><button id="dlAll" class="ghost small">Select visible</button>
+        <button id="dlNone" class="ghost small">Clear selection</button>
+        <label class="field"><span>Bulk action</span><select id="dlBulk">
+          <option value="creator">Set creator credit</option><option value="archive">Archive</option><option value="restore">Restore</option>
+          <option value="community">Mark source community</option><option value="team">Mark source RPM team</option>
+        </select></label><button id="dlApply" class="secondary small">Review and apply</button></div>
+      <ul class="devlist dev-lib">${list.map((x, i) => `<li class="${x.archived ? 'is-archived' : ''}"><span class="row"><label><input type="checkbox" data-bulk-id="${esc(x.id)}"
+        aria-label="${esc('Select ' + L(x.name))}"></label><b>${esc(L(x.name))}</b> <span class="muted small">${esc(x.id)} · ${esc(x.by || '')}${isBattle || variants ? '' : ` · ${x.writes.length} file${x.writes.length === 1 ? '' : 's'}`}</span> ${tag(x)}</span>
+        <span class="row"><button class="ghost small" data-metadata="${esc(x.id)}">Metadata</button><button class="ghost small" data-up="${esc(x.id)}" ${i ? '' : 'disabled'} title="Move up" ${variants ? 'hidden' : ''}>▲</button><button class="ghost small" data-down="${esc(x.id)}" ${i < list.length - 1 ? '' : 'disabled'} title="Move down" ${variants ? 'hidden' : ''}>▼</button>
         <button class="secondary small" data-edit="${esc(x.id)}">Edit</button></span></li>`).join('') || '<li class="muted">Nothing in this category yet.</li>'}</ul>
     </details>
     <details class="panel"><summary><h2>Categories</h2></summary>
       <ul class="devlist">${cats.map((c, i) => `<li><span class="row">${icon(c.icon)} <b>${esc(L(c.name))}</b> <span class="muted small">${esc(c.id)}${c.hidden ? ' · hidden' : ''}</span> ${E().categories[c.id] ? '<span class="pill">edited</span>' : ''}</span>
         <span class="row"><button class="ghost small" data-cup="${esc(c.id)}" ${i ? '' : 'disabled'}>▲</button><button class="ghost small" data-cdown="${esc(c.id)}" ${i < cats.length - 1 ? '' : 'disabled'}>▼</button><button class="secondary small" data-cedit="${esc(c.id)}">Edit</button></span></li>`).join('')}</ul>
-      <button class="primary small" id="dcNew">+ New category</button></details>
+      <div class="row"><button class="primary small" id="dcNew">+ New category</button>
+        <button class="secondary small" id="dnEdit">Navigation groups</button><button class="secondary small" id="daEdit">Announcements</button>
+        <button class="secondary small" id="dfEdit">Catalog filters</button></div></details>
     ${lib.platforms ? `<details class="panel"><summary><h2>${esc(t('bpDevTitle'))}</h2></summary>
       <div class="row"><button class="primary small" id="bpDevNew">${esc(t('bpDevNewModel'))}</button>
         <button class="ghost small" id="bpDevLabels">${esc(t('bpDevLabels'))}</button></div>
@@ -766,47 +982,52 @@ export function initLibraryDev(C) {
       if (status) status.textContent = error.message || String(error);
     };
     on('dxSave', async () => {
-      try { await setExperience(JSON.parse($('dxConfig').value)); toast('Configuration validated and saved locally.', 'ok'); }
+      try {
+        const candidate = JSON.parse($('dxConfig').value);
+        const ids = new Set([...Object.keys(E().experience?.metadata || {}), ...Object.keys(candidate?.metadata || {})]);
+        if ([...ids].some(id => !same(E().experience?.metadata?.[id]?.certification, candidate?.metadata?.[id]?.certification)))
+          throw new Error('Use the asset metadata editor to change in-game certification.');
+        await setExperience(candidate);
+        toast('Configuration validated and saved locally.', 'ok');
+      }
       catch (error) { report(error); }
     });
-    const restore = async (from, to) => {
-      if (!from.length) return;
-      const previous = E().experience;
-      try {
-        await setExperience(from.at(-1), false);
-        from.pop();
-        to.push(previous);
-        renderPanel();
-      } catch (error) { report(error); }
-    };
-    on('dxUndo', () => restore(X.experienceUndo, X.experienceRedo));
-    on('dxRedo', () => restore(X.experienceRedo, X.experienceUndo));
+    on('dxUndo', () => restoreDraftStep(true).catch(report));
+    on('dxRedo', () => restoreDraftStep(false).catch(report));
     on('dxBackup', () => C.saveBytes('rpm-experience-config.json',
       new TextEncoder().encode(JSON.stringify(E().experience ?? { version: 1 }, null, 2)), 'json').catch(report));
-    on('dxDraftExport', () => C.saveBytes('rpm-draft-metadata.json', new TextEncoder().encode(JSON.stringify({
-      format: 'rpm-draft-metadata', version: 1, base: X.draft.base, edits: E(), baseSha: X.draft.baseSha,
-    }, null, 2)), 'json').catch(report));
+    on('dxDraftExport', async () => {
+      try {
+        const raw = await makeDraftBackup(X.draft.base, E(), X.draft.files);
+        await C.saveBytes('rpm-draft-backup.json', new TextEncoder().encode(raw), 'json');
+      } catch (error) { report(error); }
+    });
     $('dxDraftImport').onchange = async event => {
       const file = event.target.files[0];
       if (!file) return;
+      const previous = X.draft;
       try {
-        if (file.size > 2 * 1024 * 1024) throw new Error('Draft metadata is too large.');
-        const incoming = JSON.parse(await file.text());
-        if (incoming.format !== 'rpm-draft-metadata' || incoming.version !== 1 || !incoming.base || !incoming.edits)
-          throw new Error('Choose a version 1 draft metadata backup.');
+        if (file.size > MAX_BACKUP_BYTES) throw new Error('Draft backup is too large.');
+        const incoming = await parseDraftBackup(await file.text());
         const merged = mergeEdits(incoming.base, incoming.edits, E());
         const allowed = new Set([...Object.keys(EMPTY_EDITS()), 'experience']);
         if (Object.keys(merged).some(key => !allowed.has(key))) throw new Error('Unknown draft configuration fields.');
         await assertPresetRevisions(merged.experience);
+        const certificates = changedCertifications(E().experience, merged.experience);
+        if (certificates.length) {
+          if (!token.get()) throw new Error('Sign in with the certifying maintainer to restore an in-game certification.');
+          const account = await verify();
+          const by = account.login.toLowerCase();
+          if (!account.push || !certifiers.includes(by) || certificates.some(certificate => certificate.by !== by))
+            throw new Error('Only the original certifying maintainer can restore that certification from a backup.');
+        }
+        if (!confirm('Restore the compatible changes and referenced attachments into this local draft?')) return;
+        X.draft = { ...previous, edits: merged, files: { ...previous.files, ...incoming.files } };
         const errors = problems(merged).filter(problem => problem.level === 'error');
         if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
-        if (!confirm('Restore the compatible metadata changes into this local draft?')) return;
-        const previous = E();
-        X.draft.edits = merged;
-        try { await changed(true); }
-        catch (error) { X.draft.edits = previous; throw error; }
-        toast('Draft metadata restored locally.', 'ok');
-      } catch (error) { report(error); }
+        await changed(true);
+        toast('Draft restored locally.', 'ok');
+      } catch (error) { X.draft = previous; report(error); }
     };
     for (const button of body.querySelectorAll('[data-feature], [data-withdraw]')) button.onclick = async () => {
       const config = E().experience;
@@ -837,8 +1058,9 @@ export function initLibraryDev(C) {
         const incoming = asset ? asset.metadata : parsePresetSubmission(raw, S.lib);
         const title = asset ? incoming.title : incoming.record.name;
         const description = asset ? incoming.description : incoming.record.description;
-        const family = asset ? 'bw · Surf #49' : incoming.record.family;
-        const id = asset ? 'surf-submission-' + asset.revision.slice(0, 20) : slug(title);
+        const family = asset ? 'Black / White · ' + asset.kind : incoming.record.family;
+        const prefix = { surf: 'surf', battle: 'bg', platform: 'platform' };
+        const id = asset ? `${prefix[asset.kind]}-submission-${asset.revision.slice(0, 20)}` : slug(title);
         const revision = asset ? asset.revision : await presetRevision(incoming.record);
         if (!field.isConnected || field.files[0] !== file) return;
         host.innerHTML = `<p><b>${esc(title)}</b> · Claimed creator ${esc(incoming.creator)}</p>
@@ -846,7 +1068,7 @@ export function initLibraryDev(C) {
           <p class="muted small">The submission passed structural checks. Verify the contributor’s identity and permission in GitHub review.</p>
           <label><input type="checkbox" data-verified> I reviewed attribution, rights and selections for this revision.</label>
           ${asset ? `<button class="ghost small" data-inspect>Preview model</button><p class="muted small">Declared testing · ${esc(incoming.testing)}</p>` : ''}
-          <div class="row"><button class="secondary small" data-approve>Stage reviewed ${asset ? 'Surf model' : 'preset'}</button>
+          <div class="row"><button class="secondary small" data-approve>Stage reviewed ${asset ? 'creator model' : 'preset'}</button>
           <button class="ghost small" data-reject>Reject locally</button></div>`;
         host.querySelector('[data-reject]').onclick = async () => {
           const reason = prompt('Reason for rejection. This stays in the local moderation log.')?.trim();
@@ -862,18 +1084,31 @@ export function initLibraryDev(C) {
             if (!host.querySelector('[data-verified]').checked) throw new Error('Complete the review first.');
             const config = E().experience ?? { version: 1 };
             if (asset) {
-              if (S.lib.items.some(item => item.id === id) || Object.hasOwn(E().items, id)) throw new Error('This asset is already in the catalog or draft.');
+              const { kind } = asset;
+              const section = kind === 'platform' ? 'platformModels' : kind === 'battle' ? 'scenes' : 'items';
+              if ([...S.lib.items, ...S.lib.battle.scenes, ...S.lib.platforms.models].some(item => item.id === id) ||
+                  Object.hasOwn(E()[section], id)) throw new Error('This asset is already in the catalog or draft.');
               const path = `dev/${revision.slice(0, 16)}.nsbmd`;
-              E().items[id] = { new: true, cat: 'surf', by: incoming.creator, name: { en: title },
-                ...(description ? { desc: { en: description } } : {}), writes: [{ path: 'a/0/7/5', member: 49, file: path }] };
+              const names = kind === 'platform' ? { en: title, zh: title, es: title } : { en: title };
+              const common = { by: incoming.creator, name: names, ...(description ? { desc: { en: description } } : {}) };
+              const route = kind === 'platform' ? { file: path }
+                : kind === 'battle' ? { new: true, model: path, modelOnly: true }
+                : { new: true, cat: 'surf', writes: [{ path: 'a/0/7/5', member: 49, file: path }] };
+              E()[section][id] = { ...common, ...route };
+              const prior = X.draft.files[path];
               X.draft.files[path] = asset.bytes;
               try {
                 await setExperience({ ...config, metadata: { ...config.metadata,
-                  [id]: { source: 'community', revision, testing: incoming.testing } } }, false);
-              } catch (error) { delete E().items[id]; delete X.draft.files[path]; throw error; }
+                  [id]: { source: 'community', revision, testing: incoming.testing } } });
+              } catch (error) {
+                delete E()[section][id];
+                if (prior) X.draft.files[path] = prior;
+                else delete X.draft.files[path];
+                throw error;
+              }
               await moderationDecision('approved', id, revision);
               renderPanel();
-              toast('Reviewed Surf model staged locally.', 'ok');
+              toast('Reviewed creator model staged locally.', 'ok');
             } else {
               if (config.presets?.some(entry => entry.id === id)) throw new Error('That preset ID is already in use.');
               await setExperience({ ...config, presets: [...(config.presets || []), { id, revision, creator: incoming.creator,
@@ -891,15 +1126,65 @@ export function initLibraryDev(C) {
       for (const row of body.querySelectorAll('.dev-lib li')) row.hidden = !row.textContent.toLocaleLowerCase().includes(phrase);
     };
     $('dlCat').onchange = (e) => { X.libCat = e.target.value; renderPanel(); };
-    const cat = X.libCat || S.lib.categories.find((c) => c.id !== 'battle')?.id, isBattle = cat === 'battle';
-    on('dlNew', () => (isBattle ? editScene(null) : editItem(null, cat)));
-    for (const b of body.querySelectorAll('[data-edit]')) b.onclick = () => (isBattle ? editScene(b.dataset.edit) : editItem(b.dataset.edit));
+    const cat = X.libCat || S.lib.categories.find(c => c.id !== 'battle')?.id, isBattle = cat === 'battle';
+    const variants = cat === 'platforms' && !!X.libVariants;
+    const group = id => S.lib.battle.scenes.some(scene => scene.id === id) ? 'scenes'
+      : S.lib.platforms.models.some(model => model.id === id) ? 'platformModels' : 'items';
+    const bulkChecks = [...body.querySelectorAll('[data-bulk-id]')];
+    if ($('dlVariants')) $('dlVariants').onchange = event => { X.libVariants = event.target.value === 'variants'; renderPanel(); };
+    on('dlAll', () => { for (const field of bulkChecks) if (!field.closest('li').hidden) field.checked = true; });
+    on('dlNone', () => { for (const field of bulkChecks) field.checked = false; });
+    on('dlApply', async () => {
+      const ids = bulkChecks.filter(field => field.checked).map(field => field.dataset.bulkId);
+      if (!ids.length) { toast('Select at least one asset.', 'warn'); return; }
+      const action = $('dlBulk').value;
+      const creator = action === 'creator' ? prompt('New creator credit for the selected assets')?.trim() : '';
+      if (action === 'creator' && (!creator || creator.length > 100)) return;
+      if (!confirm(`${action} · ${ids.length} assets. Apply to the local draft?`)) return;
+      try {
+        const candidate = clone(E());
+        for (const id of ids) {
+          if (action === 'team' || action === 'community') {
+            candidate.experience ||= { version: 1 };
+            const list = candidate.experience.metadata ||= {};
+            list[id] = { ...list[id], source: action };
+          } else {
+            const map = candidate[group(id)];
+            if (action === 'archive' && usedBy(id).length) throw new Error(`${id} is still used by a preset.`);
+            map[id] = { ...map[id], ...(action === 'creator' ? { by: creator } : { archived: action === 'archive' }) };
+          }
+        }
+        await commitDraft(candidate);
+        toast(`Updated ${ids.length} drafts.`, 'ok');
+      } catch (error) { toast(error.message, 'bad'); }
+    });
+    for (const button of body.querySelectorAll('[data-metadata]')) button.onclick = () => editMetadata(button.dataset.metadata);
+    for (const button of body.querySelectorAll('[data-asset-withdraw]')) button.onclick = async () => {
+      const id = button.dataset.assetWithdraw;
+      const reason = prompt('Reason for withdrawal. This stays in the local moderation log.')?.trim();
+      if (!reason) return;
+      try {
+        if (usedBy(id).length) throw new Error('Take this asset out of its presets first.');
+        const candidate = clone(E());
+        const map = candidate[group(id)];
+        map[id] = { ...map[id], archived: true };
+        await commitDraft(candidate);
+        await moderationDecision('withdrawn', id, E().experience.metadata[id].revision, reason.slice(0,400));
+        renderPanel();
+      } catch (error) { toast(error.message, 'bad'); }
+    };
+    on('dlNew', () => isBattle ? editScene(null) : variants ? editPlatformModel(null) : editItem(null, cat));
+    for (const b of body.querySelectorAll('[data-edit]')) b.onclick = () => isBattle ? editScene(b.dataset.edit)
+      : variants ? editPlatformModel(b.dataset.edit) : editItem(b.dataset.edit);
     for (const b of body.querySelectorAll('[data-up]')) b.onclick = () => move('item', cat, b.dataset.up, -1);
     for (const b of body.querySelectorAll('[data-down]')) b.onclick = () => move('item', cat, b.dataset.down, 1);
     for (const b of body.querySelectorAll('[data-cup]')) b.onclick = () => move('category', null, b.dataset.cup, -1);
     for (const b of body.querySelectorAll('[data-cdown]')) b.onclick = () => move('category', null, b.dataset.cdown, 1);
     for (const b of body.querySelectorAll('[data-cedit]')) b.onclick = () => editCategory(b.dataset.cedit);
     on('dcNew', () => editCategory(null));
+    on('dnEdit', () => editNavigationGroup());
+    on('daEdit', editAnnouncements);
+    on('dfEdit', () => editCatalogFilters());
     on('bpDevNew', () => editPlatformModel(null));
     on('bpDevLabels', editPlatformLocations);
     for (const b of body.querySelectorAll('[data-bp-model-edit]')) b.onclick = () => editPlatformModel(b.dataset.bpModelEdit);

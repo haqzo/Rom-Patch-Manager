@@ -59,7 +59,22 @@
     "surf-starmie": "previews/surf-starmie.jpg",
     "hm-pink-leaves": "previews/hm-pink-leaves.jpg"
   },
-  "presets": [],
+  "presets": [
+    {
+      "id": "official-haqzo-wailmer",
+      "name": { "en": "Haqzo’s Surf · Wailmer", "es": "Surf de Haqzo · Wailmer", "zh": "Haqzo 的冲浪 · 吼吼鲸" },
+      "featured": true,
+      "by": "Haqzo",
+      "items": { "surf": "surf-wailmer" }
+    },
+    {
+      "id": "official-matoriuko-transparent-surf",
+      "name": { "en": "MaToRiuKo’s Surf · Transparent", "es": "Surf de MaToRiuKo · Transparente", "zh": "MaToRiuKo 的冲浪 · 透明模型" },
+      "featured": true,
+      "by": "MaToRiuKo",
+      "items": { "surf": "surf-transparent" }
+    }
+  ],
   "experience": {
     "version": 1,
     "metadata": {

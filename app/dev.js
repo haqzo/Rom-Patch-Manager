@@ -164,6 +164,7 @@ export function initDev(C) {
   }
 
   function render(head, body) {
+    const openPanels = new Set([...body.querySelectorAll('.dev > details[open] > summary')].map(summary => summary.textContent.trim()));
     head.innerHTML = `<div><h2>Dev tools <span class="pill info">DEV</span></h2><p>Manage the library, categories and presets, then publish. Drafts stay in this browser until you publish. Close the tools from About.</p></div>`;
     const sizeOf = (it) => it.writes.reduce((a, w) => a + w.data.byteLength, 0);
     const pf = D.plat.files, used = platWrites();
@@ -193,6 +194,8 @@ export function initDev(C) {
         <div class="platgrid">${MEMBERS.map(m => `<label><span>#${m} ${esc(platformName(S.lib, m))}</span><select data-slot="${m}"><option value="">— keep —</option>${pf.map((f, i) => `<option value="${i}" ${D.plat.map[m] === String(i) ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>`).join('')}</div>
         <div class="row"><button class="primary" id="dvPlatAdd" ${used.length && !pf.some((f) => f.errors?.length) ? '' : 'disabled'}>Add to changes (${used.length} slots)</button><button class="ghost" id="dvPlatClear">Clear</button></div>` : ''}
       </details></div>`;
+    for (const summary of body.querySelectorAll('.dev > details > summary'))
+      if (openPanels.has(summary.textContent.trim())) summary.parentElement.open = true;
     LD.wire(body);
     $('dvSave').onclick = saveChanges;
     $('dvImport').onclick = async () => { const [f] = await platform.pickFiles({ accept: '.rpmpack,application/json' }); if (f) importPack(f); };
