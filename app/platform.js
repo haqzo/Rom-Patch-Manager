@@ -3,7 +3,7 @@
  * Edge/Chrome get a real "Save as" dialog (File System Access API); other browsers download.
  */
 export const platform = {
-  version: '1.1.4',
+  version: '1.2.0',
 
   /** Ask for files. Returns File objects. */
   pickFiles({ accept = '', multiple = false, directory = false } = {}) {

@@ -2,7 +2,7 @@
 
 **Open your ROM → pick what you want → preview it → save a new `.nds` or a `.bps`.**
 
-A browser tool for modding Pokémon Black / White ROMs for PokeMMO, made by **Haqzo & MaToRiuKo**.
+A browser tool for customizing PokeMMO ROM visuals, made by **Haqzo & MaToRiuKo**. Black/White is the primary supported patching route; FireRed Surf is experimental and other regional tools are inspection-only where writes have not been verified.
 UI in English, 简体中文 and Español. Works on Windows, Linux and Mac. Your ROM never leaves your computer:
 everything runs inside the browser.
 
@@ -13,10 +13,10 @@ everything runs inside the browser.
 **Open https://haqzo.github.io/Rom-Patch-Manager/** — that's it. Your ROM stays on your computer; the site only
 delivers the tool and its model library.
 
-1. **Open ROM** — any Pokémon Black or White `.nds`, clean or already modified, any language.
+1. **Open ROM** — choose a supported Pokémon Black or White `.nds` (clean recommended). English, Spanish, French, German, Italian and Japanese fixtures were checked offline; Korean writes are outside the verified matrix. FireRed Surf remains experimental.
 2. **Pick** what you want from the tabs (Surf, Fly, Battle backgrounds, Battle platforms …) or drop your own files.
 3. **Preview** in 3D, and compare with what's in your ROM.
-4. **Save new ROM (.nds)** or **Save patch (.bps)**. Your original ROM is never changed.
+4. **Save new ROM (.nds)** or **Save patch (.bps)** and choose a filename. Your original ROM is never changed. Experimental FireRed exports use `.gba` or `.bps`.
 
 - **Chrome / Edge:** click **Install app** (top right, or the install icon in the address bar). It becomes a normal
   app with its own icon. It works offline and updates itself.
@@ -28,6 +28,17 @@ delivers the tool and its model library.
 
 No ROMs are included or distributed — you need your own.
 
+## New in 1.2.0
+
+- Separate responsive categories and a multi-ROM workspace with up to six file references per tab, separate queues and one active decoded ROM.
+- Personal loadouts, JSON sharing and featured official presets; named loadouts remain on the same browser origin.
+- Battle Platforms and Battle Backgrounds start collapsed with representative previews, counts and search expansion. Complete sets support member comparisons, and backgrounds can be filtered by motion.
+- Submit eligible creator assets or portable loadouts through a prepared public GitHub issue; maintainers review before publishing. Private imports remain local. Community assets have not been tested in-game by Haqzo or MaToRiuKo unless explicitly certified.
+- Dedicated maintainer entry and expanded administration, with the original GitHub publishing credentials and workflow. Public source remains accessible; the optional local service is not a public statistics or hosting service.
+- Safer combined exports and custom filenames.
+
+See the [final QA report](docs/research/final-polish-qa.md) for the automated evidence and outstanding physical-device/gameplay checks.
+
 ## What's in it
 
 | | |
@@ -35,7 +46,7 @@ No ROMs are included or distributed — you need your own.
 | **Surf** | 17 models — MaToRiuKo's collection plus Haqzo's new Wailmer, Lapras Paddle (with saddle), Wailord and Gyarados (all four tested in PokeMMO) |
 | **Fly** | Complete take-off + landing sets (models and animations always installed together), incl. Legendary Fly — Rayquaza |
 | **Battle backgrounds** | MaToRiuKo's 13 scenes made for the current game version (Elite Four rooms, N's Castle, Distortion World, Groudon lava cave, PWT …), YOKA's Blue PVP Battle Field, MaToRiuKo's complete set, and **make your own from pictures** |
-| **Battle platforms** | Transparent Discs and Pixel Battle Grounds complete sets, 15 individual pixel models and Transparent Disc. Select individual model numbers or verified stage groups, mix assignments, and preview in 3D. |
+| **Battle platforms** | 286 visible platform designs and eight sets in the tested catalog, including Transparent Discs, Pixel Battle Grounds and Pixel Terrain Expanded A–F. Select individual model numbers or verified stage groups, mix assignments, and preview in 3D. |
 | **TM / HM / Fly backgrounds, Title screen, Overworld** | Clean backgrounds, title-screen showcases, monuments |
 | **Your files** | Your own `.nsbmd` / `.nsbca` on Surf, a battle type, all platforms, Fly or any archive entry; **map textures** (one area `.BTX0` or a whole map pack `.narc`) |
 
@@ -69,9 +80,7 @@ file name (`…_4_62_VillageBridge.BTX0` → #62 Village Bridge, 282 named areas
 
 **Library filter** — search by name or creator on every tab.
 
-**Dev mode** — add `?dev` to the address: manage the library, categories and presets (drafts previewed in your browser,
-published to GitHub only with a token that has write access), *My items*, `.rpmpack` packs, and a battle-platform builder
-with a different model per slot. `?dev=off` turns it off. Who can publish: [docs/dev-access-security.md](docs/dev-access-security.md).
+**Dev mode** — dedicated maintainer entry (`?maintainers=1`) for Haqzo and MaToRiuKo, using their existing GitHub credentials and repository write permission. Local drafts, category and asset management, community review, and publishing remain available. Public source remains accessible; GitHub enforces actual write permissions.
 
 <details><summary>More screenshots</summary>
 
@@ -88,8 +97,7 @@ with a different model per slot. `?dev=off` turns it off. Who can publish: [docs
 
 ## How it works
 
-- **Any Black or White ROM**, clean or already modified. Files are found through the ROM's own file table
-  (`a/0/7/5`, `a/0/1/1`, `a/1/1/5` …). There is no list of allowed ROMs.
+- **Supported Black/White ROMs**, clean or already modified where validation succeeds. Files are found through the ROM's own file table (`a/0/7/5`, `a/0/1/1`, `a/1/1/5` …).
 - **One choice = one complete feature.** Legendary Fly is one bundle of all 11 files; a battle scene keeps its model
   and skeletal animation together; Surf only ever touches `a/0/7/5 #49`.
 - **Battle platforms:** select stage groups or raw members #0–33, then apply a model. An override can keep the loaded model or restore stock from a compatible verified clean ROM. Ordinary vanilla Black/White battles share one model across both sides. Environment names remain unconfirmed until observed in PokeMMO. See the [Battle Platform Selector test and gameplay handoff](docs/research/battle-platform-selector.md#14-implemented-feature-branch).
@@ -136,7 +144,7 @@ ROM_MODIFIED=… ROM_EN=… ROM_ES=… ROM_WHITE=… npm test   # plus real-ROM 
 
 - **MaToRiuKo** — models, battle backgrounds, the battle-background templates, map packages, resource research and
   the original romtool.
-- **Haqzo** — the tool, the library, new Surf models and the pixel battle grounds (with Claude).
+- **Haqzo** — the tool, the library, new Surf models and the Pixel Terrain and pixel battle grounds.
 - **YOKA** — Blue PVP Battle Field (community upload).
 - **CTRMap-CE** by HelloOO7 and contributors — the model exporter every working custom model goes through.
 - Source models for the new Surf rides come from Pokémon X/Y and Sun/Moon via The Models Resource.
