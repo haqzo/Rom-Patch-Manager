@@ -1,5 +1,7 @@
 # Development batch QA
 
+Historical first handoff. The [continuation QA](development-batch-continuation-qa.md) supersedes its blocked allocation and integration results.
+
 **PARTIAL**. Tested app and tooling commit `b71b573340043933ea521fb3ac6887777a80c984` on `chatgpt/export-loadouts-surf-batch`. Base `f14aef764ec1e8ab499c4e198d702f8ee6f462e7`. The branch uses the verified current GitHub main in an isolated checkout because the canonical checkout contains local work and the drive is mounted read-only. Source-of-record drafts #9 and #10 remain open at their original heads. [Issue #11](https://github.com/haqzo/Rom-Patch-Manager/issues/11), [draft #9](https://github.com/haqzo/Rom-Patch-Manager/pull/9), [draft #10](https://github.com/haqzo/Rom-Patch-Manager/pull/10).
 
 | Gate | Result | Evidence |

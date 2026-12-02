@@ -38,3 +38,11 @@ The five experimental PNGs in `experiments/surf-layer-research/png` regenerated 
 Local read-only audit confirmed Emerald `BPEE` rev 0, HG `IPKE` rev 10, SS `IPGE` rev 10, Platinum `CPUE` rev 10 and Black `IRBO` rev 0. Emerald matched its 1536-byte three-frame stock block. HGSS matched `a/1/0/3` member 86 and Platinum matched `data/mmodel/fldeff.narc` member 81. Black had model member 49 and splash candidate member 54. `audit.mjs` checks those exact profile matches on local files. The Emerald, HGSS and Platinum routes are inspection-only.
 
 For owner gameplay review, compare the released artwork, offset and reduced-wake sheets on the same compatible FireRed source and avatar. Use the minimal and numbered designs to check independent ripple effects and direction and layer behavior. A later Gen IV diagnostic needs a creator-authorized CTRMap-CE model with an unmistakable silhouette, tested only through a reversible owner-side experiment. An Unova splash candidate should be assessed independently of replacing model member 49. No client renderer depth or new regional write route has been verified.
+
+## Donor comparison and import review
+
+An exact scan across English White `IRAO` r0 and Black 2 `IREO` r0 reused stock Black `IRBO` r0 members as references. White has byte-identical members 49 and 54 at the established `a/0/7/5` path. Black 2 has one exact match for the 1052-byte splash candidate at `a/0/7/4` member 54. No exact match for the 2628-byte Surf model member 49 was found in the Black 2 NitroFS NARCs. This is donor evidence. The client route and foreground behavior still require in-game observation. Run `node experiments/surf-layer-research/compare-ds-donors.mjs <Black> <White> <Black 2>` on local ROMs.
+
+A filename-only scan of the installed base resource ZIP and the available official sprite dump ZIPs found no entries named for a distinct surf, splash, ripple or water-wake asset. The scan cannot rule out unnamed or differently named resources. FireRed import now checks its fixed PNG header and dimensions before attempting to decode the image. Existing pixel assets and palette mapping are preserved.
+
+The stock-block-preserving offset variant also loaded as `BPRE v1.1` in the isolated offline desktop client revision 35119. In-game placement, mirroring, independent wake and layering remain owner tests.

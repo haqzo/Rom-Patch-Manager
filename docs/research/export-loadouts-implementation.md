@@ -13,3 +13,9 @@ Official presets keep their overlay rules and Dev Mode editor. My loadouts can c
 Import checks the exact shape, string and item limits, allowed versions and unsafe property keys. An imported ID is preserved unless it collides with an existing local record, when the import receives a new ID. Unresolved references survive in the saved record. The local v1 store keeps 60 named records and up to one recovery queue per supported family. Turning recovery off removes its stored queues. Recovery always opens the same explicit preview. Unreadable state stays in browser storage and quota failures leave the previous saved data intact. Future migrations can be added adjacent to the explicit schema-version checks.
 
 Reproduce with `tests/export-loadouts.test.mjs` and `experiments/export-batch/browser.cjs`. See the batch QA report for verification results and remaining platform gates.
+
+## Continuation review
+
+The native picker now accepts equivalent Unicode normalization and case on a matching extension after checking the source filename. The download fallback remains available when the picker or initial write permission is unavailable. A failed write after the stream opens is aborted and reported without initiating a second download. Coarse-pointer dialogs and list actions have 44 px controls, and text inputs use a 16 px minimum on touch devices.
+
+Open loadout panels synchronize browser-local changes from other tabs. Update, rename and delete compare the original record before committing, so a stale dialog cannot replace a newer edit. Storage errors appear in the dialog while it remains open. Recovery writes are retryable and avoid revalidating serialized previous data on every edit. Imported records can be edited when the local clock is behind their original timestamps. Record browsing counts choices directly and opens the full diff only for the chosen record.

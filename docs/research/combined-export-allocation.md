@@ -1,5 +1,7 @@
 # Combined Black and White exports
 
+This documents the first fix and its original limits. See the [DSi allocation follow-up](dsi-allocation-follow-up.md) for the measured expansion fallback and client recognition.
+
 The exact report in [issue #11](https://github.com/haqzo/Rom-Patch-Manager/issues/11) was reproduced at base `f14aef764ec1e8ab499c4e198d702f8ee6f462e7`. English Black `IRBO` rev 0, CRC32 `4F6E5580`, 268435456 bytes, 484 NitroFS files. English White `IRAO` rev 0 CRC32 `B552501C` reproduced the four-choice failure and retained the earlier Fly + Clean TM/HM positive control.
 
 ## Actual writes
@@ -18,7 +20,7 @@ Transparent Surf writes member 49. Transparent platforms write all 34 members in
 
 The legacy builder trusted the NTR used offset. The destination crossed the pre-ARM9i data at `0xc400000` and the DSi executable and digest-covered ranges starting at `0xc403000`. The real three-pick case without Fly produced the same bad placement. The Fly verifier correctly blocked the four-pick output.
 
-## Change and expected limits
+## Initial allocator policy and limits
 
 The shared builder now checks metadata boundaries, rejects protected/aliased source file extents, and finds aligned space consisting of original `0xFF` bytes outside protected header, executable, overlay, banner, digest-table and modcrypt ranges. It starts at the greatest original file or filesystem end. Success preserves the two English ROMs' physical sizes, capacity bytes, original TWL bytes and unrelated members. When relocation ends beyond the previous logical extent, the builder updates the NTR used size, the DSi total used size when needed, FAT entries and header CRC. The independent Fly verifier still runs.
 
