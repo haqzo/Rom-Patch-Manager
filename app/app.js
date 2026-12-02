@@ -1,3 +1,7 @@
+import { emptyPicks, mergePicks } from './core/loadouts.js';
+import { initLoadouts } from './loadout-ui.js';
+import { featureText } from './feature-strings.js';
+import { chooseExportName } from './export-name.js';
 import { initRegional } from './regional/ui.js';
 let regional = null;
 /*
@@ -19,6 +23,7 @@ import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115p
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ft = key => featureText(getLang(), key);
 const tick = () => new Promise((r) => setTimeout(r, 30));
 const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
 const SOFT_LIMIT = 25 * 1048576; // MaToRiuKo tested 24.8 MB of extra data loading fine in game (Nov 2026)
@@ -83,36 +88,40 @@ async function loadFile(name) {
   return b;
 }
 const getFile = (n) => { const b = S.files.get(n); if (!b) throw new Error('not loaded ' + n); return b; };
-function filesOfPicks() {
-  const lib = S.lib, need = new Set();
-  for (const [cat, id] of Object.entries(S.picks.items))
+function filesOfPicks(picks, lib) {
+  const need = new Set();
+  for (const [cat, id] of Object.entries(picks.items))
     if (cat !== 'platforms') lib.items.find((x) => x.id === id)?.writes.forEach(w => need.add(w.file));
-  for (const a of platformAssignments(S.picks, lib).values()) if (a.file) need.add(a.file);
-  for (const a of Object.values(S.picks.battle)) { const s = lib.battle.scenes.find((x) => x.id === a.scene); if (s) { need.add(s.model); if (s.anim) need.add(s.anim); } }
-  for (const id of S.picks.extras) lib.battle.sets.find((x) => x.id === id)?.extras.forEach((w) => need.add(w.file));
+  for (const a of platformAssignments(picks, lib).values()) if (a.file) need.add(a.file);
+  for (const a of Object.values(picks.battle)) { const s = lib.battle.scenes.find((x) => x.id === a.scene); if (s) { need.add(s.model); if (s.anim) need.add(s.anim); } }
+  for (const id of picks.extras) lib.battle.sets.find((x) => x.id === id)?.extras.forEach((w) => need.add(w.file));
   return [...need];
 }
 let planRevision = 0;
 const platformContext = () => ({ target: S.rom?.platformProfile, stock: S.stockPlatforms });
-async function refreshChanges() {
+async function makePlan(picks, lib, context, source) {
+  await Promise.all(filesOfPicks(picks, lib).map(loadFile));
+  const changes = changesFor(picks, lib, getFile, context);
+  const fly = await regional?.flyChange(picks, source);
+  if (fly) changes.push(fly);
+  regional?.assertFly(changes);
+  return changes;
+}
+async function refreshChanges({ remember = true } = {}) {
   const revision = ++planRevision;
   S.changes = [];
   S.planError = null;
   renderChanges();
   try {
-    await Promise.all(filesOfPicks().map(loadFile));
+    const changes = await makePlan(S.picks, S.lib, platformContext(), S.rom);
     if (revision !== planRevision) return;
-    const changes = changesFor(S.picks, S.lib, getFile, platformContext());
-    const fly = await regional?.flyChange();
-    if (revision !== planRevision) return;
-    if (fly) changes.push(fly);
-    regional?.assertFly(changes);
     S.changes = changes;
   } catch (e) {
     if (revision !== planRevision) return;
     S.changes = [];
     S.planError = e.message || String(e);
   }
+  if (remember) loadouts?.recordSession();
   renderChanges();
 }
 
@@ -182,7 +191,7 @@ async function openRomFile(file) {
   } catch (e) {
     toast(e.message || String(e), 'bad');
   } finally { busy(''); }
-  renderRom(); renderPanel(); await refreshChanges();
+  renderRom(); renderPanel(); await refreshChanges({ remember: false });
   regional?.finishBW();
 }
 
@@ -281,7 +290,7 @@ const visiblePresets = () => (S.lib.presets || []).filter((p) => !p.hidden || S.
 function renderTabs() {
   const used = new Set([...Object.keys(S.picks.items), ...(Object.keys(S.picks.battle).length ? ['battle'] : []), ...(Object.keys(S.picks.platforms).length ? ['platforms'] : []), ...(S.picks.custom.length ? ['import'] : [])]);
   const tabs = visibleCats().map((c) => ({ id: c.id, label: L(c.name), icon: c.icon }));
-  if (visiblePresets().length || S.dev) tabs.unshift({ id: 'presets', label: t('presets'), icon: 'star' });
+  tabs.unshift({ id: 'presets', label: ft('presetsLoadouts'), icon: 'star' });
   tabs.push({ id: 'import', label: t('yourFiles'), icon: 'upload', sep: true });
   if (S.dev) tabs.push({ id: 'dev', label: 'Dev', icon: 'box' });
   $('tabs').innerHTML = tabs.map((x) => `<button class="tab ${x.sep ? 'sep' : ''}" role="tab" aria-selected="${S.tab === x.id}" data-tab="${x.id}">${icon(x.icon)}${esc(x.label)}${used.has(x.id) ? '<span class="dot"></span>' : ''}</button>`).join('');
@@ -296,7 +305,15 @@ function renderPanel() {
   body.scrollTop = 0;
   if (S.tab === 'import') { renderImport(head, body); return; }
   if (S.tab === 'dev') { if (S.dev) S.dev.render(head, body); else { S.tab = 'surf'; renderPanel(); } return; }
-  if (S.tab === 'presets') { renderPresets(head, body); S.dev?.decorate('presets', head, body); return; }
+  if (S.tab === 'presets') {
+    head.innerHTML = `<div><h2>${esc(ft('presetsLoadouts'))}</h2></div>`;
+    loadouts.render(body, 'bw', official => {
+      head.querySelector('.dev-ctx')?.remove();
+      renderPresets(official);
+      S.dev?.decorate('presets', head, official);
+    });
+    return;
+  }
   const cat = S.lib.categories.find((c) => c.id === S.tab);
   if (!cat) { S.tab = visibleCats()[0]?.id || 'import'; renderPanel(); return; }
   const orig = CAT_ORIG[cat.id];
@@ -634,8 +651,7 @@ function presetParts(p) {
   if (pCount) parts.push(t('bpPresetOverrides').replace('{n}', pCount));
   return parts;
 }
-function renderPresets(head, body) {
-  head.innerHTML = `<div><h2>${esc(t('presets'))}</h2><p>${esc(t('presetsHint'))}</p></div>`;
+function renderPresets(body) {
   const P = visiblePresets(), groups = [...new Set(P.map((p) => p.group || ''))];
   body.innerHTML = P.length ? groups.map((g) => `${g ? `<div class="group-title">${esc(g)}</div>` : ''}<div class="grid presets">${P.filter((p) => (p.group || '') === g).map((p) => {
     const first = Object.values(p.items || {})[0] || Object.values(p.battle || {})[0]?.scene ||
@@ -645,6 +661,7 @@ function renderPresets(head, body) {
       <ul class="note plist">${presetParts(p).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <button class="primary small" data-apply="${esc(p.id)}">${esc(t('presetApply'))}</button></div></div>`; }).join('')}</div>`).join('')
     : `<p class="muted">${esc(t('presetsNone'))}</p>`;
+  if (P.length) body.insertAdjacentHTML('afterbegin', `<p class="muted">${esc(t('presetsHint'))}</p>`);
   for (const b of body.querySelectorAll('[data-apply]')) b.onclick = () => applyPreset(b.dataset.apply);
 }
 async function applyPreset(id) {
@@ -667,6 +684,129 @@ async function applyPreset(id) {
   }
   toast(t('presetApplied').replace('{n}', L(p.name)), 'ok');
   renderPanel(); await refreshChanges();
+}
+
+function loadoutSnapshot() {
+  const family = regional.family();
+  if (family === 'firered') return { family, picks: emptyPicks(), ...regional.loadoutState().snapshot };
+  if (family !== 'bw') return null;
+  const { items, battle, platforms, extras, custom } = S.picks;
+  const profile = S.rom && { code: S.rom.info.code, revision: S.rom.platformProfile.revision, crc32: S.rom.info.crc };
+  return structuredClone({ family, picks: { items, battle, platforms, extras }, profile, customCount: custom.length });
+}
+
+function describeLoadout({ picks, regional: sprite, customCount }) {
+  const rows = {};
+  for (const [cat, id] of Object.entries(picks.items)) {
+    const item = id === regional.FLY_ID ? regional.flyItem() : S.lib.items.find(entry => entry.cat === cat && entry.id === id);
+    rows['item:' + cat] = `${L(S.lib.categories.find(entry => entry.id === cat)?.name) || cat} · ${L(item?.name) || id}`;
+  }
+  for (const [member, { scene, mode }] of Object.entries(picks.battle)) {
+    rows['battle:' + member] = `${slotName(Number(member)) || '#' + member} · ${L(sceneById(scene)?.name) || scene} (${ft(mode === 'both' ? 'loadBoth' : 'loadModel')})`;
+  }
+  for (const [member, { kind, id }] of Object.entries(picks.platforms)) {
+    const label = kind === 'model' ? L(S.lib.platforms?.models.find(entry => entry.id === id)?.name) || id :
+      ft(kind === 'stock' ? 'loadStock' : 'loadKeep');
+    rows['platform:' + member] = `${L(S.lib.categories.find(entry => entry.id === 'platforms')?.name)} #${member} · ${label}`;
+  }
+  picks.extras.forEach((id, index) => {
+    rows['extra:' + index] = L(S.lib.battle.sets.find(entry => entry.id === id)?.name) || id;
+  });
+  if (sprite) rows.surf = ft('loadRegionalPick');
+  if (customCount) rows.custom = `${ft('loadCustomQueue')} (${customCount})`;
+  return rows;
+}
+
+async function prepareLoadout(record, mode) {
+  const current = loadoutSnapshot();
+  if (current?.family !== record.family) return { errors: [ft('loadFamily')] };
+  const notices = [], omissions = [];
+  if (record.profile && Object.keys(record.profile).some(key => record.profile[key] !== current.profile?.[key])) {
+    const profileLabel = profile => profile ? `${profile.code} · Rev ${profile.revision}${profile.crc32 ? ' · ' + profile.crc32 : ''}` : ft('loadNoSource');
+    notices.push(ft('loadProfile').replace('{saved}', profileLabel(record.profile)).replace('{current}', profileLabel(current.profile)));
+  }
+  if (record.customCount) omissions.push(ft('loadCustom').replace('{n}', record.customCount));
+  if (mode === 'replace' && current.customCount) notices.push(ft('loadClearsCustom').replace('{n}', current.customCount));
+  if (record.family === 'firered') {
+    const state = regional.loadoutState();
+    if (state.blocked) return { current, omissions, notices, errors: [state.blocked] };
+    const customCount = mode === 'merge' && !record.regional ? current.customCount : 0;
+    if (current.customCount && mode === 'merge' && record.regional) notices.push(ft('loadClearsCustom').replace('{n}', current.customCount));
+    const sprite = record.regional || (mode === 'merge' ? current.regional : undefined);
+    const next = { ...current, regional: sprite, customCount };
+    return { current, next, notices, omissions, commit: () => state.apply(sprite, !!customCount) };
+  }
+
+  const lib = S.lib, source = S.rom, stock = S.stockPlatforms, revision = planRevision;
+  const context = { target: source?.platformProfile, stock };
+  const initial = S.picks;
+  const checkCurrent = () => {
+    if (S.lib !== lib || S.rom !== source || S.picks !== initial || S.stockPlatforms !== stock ||
+        planRevision !== revision || regional.family() !== 'bw' || regional.isLocked() || exportingBW) {
+      throw new Error('loadStale');
+    }
+  };
+  checkCurrent();
+  const valid = emptyPicks();
+  const unavailable = (label, reason) => omissions.push(`${label} · ${reason}`);
+  const missing = ft('loadArchival'), invalid = ft('loadInvalidTarget');
+  for (const [cat, id] of Object.entries(record.picks.items)) {
+    const item = lib.items.find(entry => entry.cat === cat && entry.id === id && !entry.archived);
+    if (cat === 'fly' && id === regional.FLY_ID) valid.items[cat] = id;
+    else if (!item || !lib.categories.some(entry => entry.id === cat && (!entry.hidden || S.dev))) unavailable(id, missing);
+    else valid.items[cat] = id;
+  }
+  for (const [member, choice] of Object.entries(record.picks.battle)) {
+    const slot = lib.battle.slots.find(entry => entry.model === Number(member));
+    const scene = lib.battle.scenes.find(entry => entry.id === choice.scene && !entry.archived);
+    if (!scene) unavailable(choice.scene, missing);
+    else if (!slot || (choice.mode === 'both' && !isAnimated(scene))) unavailable(`${choice.scene} #${member}`, invalid);
+    else valid.battle[member] = choice;
+  }
+  for (const [member, choice] of Object.entries(record.picks.platforms)) {
+    const model = choice.kind === 'model' ? lib.platforms?.models.find(entry => entry.id === choice.id && !entry.archived) : null;
+    const label = `#${member} · ${choice.id || ft(choice.kind === 'keep' ? 'loadKeep' : 'loadStock')}`;
+    if (Number(member) >= 34) unavailable(label, invalid);
+    else if (choice.kind === 'model' && (!model || (model.set && !lib.items.some(entry => entry.id === model.set && !entry.archived)))) unavailable(label, missing);
+    else if (choice.kind === 'model' && !modelFile(model, Number(member), lib)) unavailable(label, invalid);
+    else valid.platforms[member] = choice;
+  }
+  for (const id of record.picks.extras) {
+    if (!lib.battle.sets.some(entry => entry.id === id && !entry.archived && entry.extras?.length)) unavailable(id, missing);
+    else valid.extras.push(id);
+  }
+
+  const picks = mode === 'merge' ? mergePicks(current.picks, valid) : valid;
+  picks.custom = mode === 'merge' ? initial.custom : [];
+  const next = { ...current, picks, customCount: picks.custom.length };
+  let changes;
+  try {
+    const problems = platformProblems(picks, lib, context.target, context.stock);
+    if (problems.length) return { current, next, omissions, notices,
+      errors: problems.map(({ member, code }) => `#${member} · ${t(code)}`) };
+    changes = await makePlan(picks, lib, context, source);
+  } catch (error) {
+    return { current, next, omissions, notices, errors: [error.message] };
+  }
+  const risky = PROTECTED_SLOTS.filter(member => {
+    const slot = lib.battle.slots.find(entry => entry.model === member);
+    return slot && changes.some(change => change.writes.some(write => write.path === lib.battle.path &&
+      (write.member == null || write.member === slot.anim)));
+  });
+  if (risky.length) notices.push(t('slotAskBody').replace('{slots}', risky.join(' / ')));
+  const whole = changes.flatMap(change => change.writes).filter(write => write.member == null);
+  if (overlaps(changes).size || whole.some(write => changes.some(change =>
+      change.writes.some(other => other !== write && other.path === write.path)))) notices.push(ft('loadConflict'));
+  return { current, next, omissions, notices, commit() {
+    checkCurrent();
+    ++planRevision;
+    S.picks = picks;
+    S.changes = changes;
+    S.planError = null;
+    S.selPlatforms.clear();
+    S.selSlots.clear();
+    renderChanges();
+  } };
 }
 
 // ---------------------------------------------------------------- library refresh (new items without a reload)
@@ -1194,22 +1334,33 @@ async function removeChange(key) {
 }
 
 // ---------------------------------------------------------------- export
-async function saveBytes(name, bytes, kind) {
-  const r = await platform.save(name, bytes);
+async function saveBytes(name, bytes, kind, validPickerName) {
+  const r = await platform.save(name, bytes, validPickerName);
   if (!r) { toast(t('cancelled')); return null; }
+  if (r.invalidName) { toast(ft('namePickerInvalid'), 'warn'); return null; }
   if (r.name) toast(`${t('saved')}: ${r.name}`);
   else toast(`${t('saved')} — ${t('inDownloads')}`);
   return r;
 }
+let loadouts;
+let exportingBW = false;
 async function exportRom(asPatch) {
+  if (exportingBW) return;
   if (regional && !regional.canBWExport()) { toast(t('needRom'), 'warn'); return; }
   if (S.planError || (S.rom && !S.rom.info.supported)) { toast(S.planError || t('unknownGame'), 'bad'); return; }
   if (!S.rom) { toast(t('needRom'), 'warn'); return; }
   if (!S.changes.length) { toast(t('needChanges'), 'warn'); return; }
   const jobRom = S.rom, jobChanges = S.changes, jobRevision = planRevision;
-  const checkJob = () => { if (S.rom !== jobRom || S.changes !== jobChanges || planRevision !== jobRevision) throw new Error(t('cancelled')); };
-  busy(t('building')); await tick();
+  const checkJob = () => { if (S.rom !== jobRom || S.changes !== jobChanges || planRevision !== jobRevision || !regional.canBWExport()) throw new Error(t('cancelled')); };
+  const extension = asPatch ? 'bps' : 'nds';
+  exportingBW = true;
   try {
+    const named = await chooseExportName({ lang: getLang(), family: 'bw', source: jobRom.name, extension,
+      suggestion: loadouts?.exportSuggestion('bw') });
+    if (!named) return;
+    checkJob();
+    busy(t('building'));
+    await tick();
     checkJob();
     const problems = platformProblems(S.picks, S.lib, S.rom.platformProfile, S.stockPlatforms);
     if (problems.length) throw new Error(t(problems[0].code));
@@ -1220,18 +1371,18 @@ async function exportRom(asPatch) {
     checkJob();
     busy(t('verifying')); await tick();
     checkJob();
-    const base = jobRom.name.replace(/\.nds$/i, '');
-    if (!asPatch) { busy(''); await saveBytes(`${base} (modded).nds`, out, 'nds'); return; }
+    if (!asPatch) { busy(''); await saveBytes(named.name, out, extension, named.validPickerName); return; }
     busy(t('makingPatch')); await tick();
     checkJob();
     const bps = rom.makeBps(jobRom.bytes, out, `Rom Patch Manager — ${jobChanges.map((c) => changeView(c).title).join(', ')}`);
     if (!rom.bytesEqual(rom.applyBps(bps, jobRom.bytes), out)) throw new Error('Patch check failed.');
     busy('');
-    await saveBytes(`${base} (modded).bps`, bps, 'bps');
+    await saveBytes(named.name, bps, extension, named.validPickerName);
   } catch (e) {
     busy('');
-    toast(`${t('error')}: ${e.message || e}`, 'bad');
-  }
+    const message = e.code === 'NO_SAFE_SPACE' ? ft('allocNoSafe').replace('{path}', e.path) : e.message || e;
+    toast(`${t('error')}: ${message}`, 'bad');
+  } finally { exportingBW = false; }
 }
 
 // ---------------------------------------------------------------- your files (custom import)
@@ -1600,7 +1751,14 @@ async function boot() {
     return;
   }
   S.fps = new Map(Object.entries(S.lib.files));
-  regional = initRegional({ S, getLang, L, loadFile, saveBytes, openViewer, toast, checkModel, icon, prepareBW: prepareRegionalBW, modelPhoto: (m,a)=>platformPhoto(m,'object',a),
+  regional = initRegional({ S, getLang, L, loadFile, saveBytes, openViewer, toast, checkModel, icon,
+    exportSuggestion: family => loadouts.exportSuggestion(family),
+    loadoutLabel: () => ft('presetsLoadouts'),
+    renderLoadouts: (host, family) => loadouts.render(host, family, official => {
+      const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = t('presetsNone'); official.append(empty);
+    }),
+    recordSession: () => loadouts.recordSession(),
+    prepareBW: prepareRegionalBW, modelPhoto: (m,a)=>platformPhoto(m,'object',a),
     openFile: openRomFile, pickFiles: opts=>platform.pickFiles(opts), flyFingerprints: [[58,"27600:F4509272"],[66,"28132:E5D5ABFB"],[103,"27600:E3688F8E"],[107,"27600:31657620"],[111,"28132:1E089EAC"],[60,"4848:6E2F4B52"],[61,"428:FEAA94FE"],[62,"708:A4A0789A"],[67,"4692:2DAE35AF"],[68,"392:1ACF815A"],[69,"684:7063E058"],[104,"4848:A116CB5C"],[105,"428:23C16D0F"],[106,"708:D59B334B"],[108,"4848:C68A0B5B"],[109,"428:5AF8A3E0"],[110,"708:5E1E83E3"],[112,"4692:D4432F3E"],[113,"392:2E92EEBB"],[114,"684:A851148A"]],
     clearBW: () => { ++planRevision; S.rom=null; S.scan=null; S.stockPlatforms=null; S.romThumbs=new Map();
       S.picks={items:{},battle:{},platforms:{},extras:[],custom:[]}; S.changes=[]; S.planError=null;
@@ -1608,6 +1766,8 @@ async function boot() {
       S.imp={target:'surf',files:[],slot:'sel',path:'a/0/7/5',member:49,archive:null,mapItem:62}; },
     renderBW: () => { renderRom(); renderPanel(); renderChanges(); }
   });
+  loadouts = initLoadouts({ getLang, esc, toast, snapshot: loadoutSnapshot, prepare: prepareLoadout, describe: describeLoadout,
+    download: (name, json) => saveBytes(name, new TextEncoder().encode(json), 'json') });
   regional.render();
   $('lang').onchange = (e) => { setLang(e.target.value); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
   $('saveNds').onclick = () => exportRom(false);

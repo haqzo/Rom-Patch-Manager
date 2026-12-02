@@ -24,7 +24,7 @@ export const platform = {
   },
 
   /** Save bytes. Returns { name } (save dialog), { downloaded: true } or null if cancelled. */
-  async save(defaultName, bytes) {
+  async save(defaultName, bytes, validPickerName) {
     // Mobile hosts may expose a picker but immediately reject it with AbortError.
     // Use ordinary browser downloads instead of reporting a false cancellation.
     const ua = navigator.userAgent || '';
@@ -38,6 +38,7 @@ export const platform = {
           suggestedName: defaultName,
           types: ext ? [{ description: ext.slice(1).toUpperCase() + ' file', accept: { 'application/octet-stream': [ext] } }] : undefined,
         });
+        if (validPickerName && !validPickerName(h.name)) return { invalidName: true };
         const w = await h.createWritable();
         await w.write(bytes);
         await w.close();

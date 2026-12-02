@@ -357,3 +357,30 @@ button.danger:hover { background: rgba(255, 90, 90, .12); }
 /* Compact platform family picker; native menu follows dark theme. */
 #bpFamily { color-scheme: dark; background: var(--raised); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 10px; max-width: 100%; }
 #bpFamily option { background: var(--raised); color: var(--text); }
+
+.feature-dialog { width: min(32rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; margin: auto; padding: 1.25rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.feature-dialog::backdrop { background: rgba(6, 9, 16, .76); }
+.feature-dialog h2 { margin: 0 0 .45rem; }
+.feature-dialog form { display: grid; gap: .65rem; }
+.feature-dialog output { color: var(--muted); min-height: 1.4em; overflow-wrap: anywhere; }
+.feature-dialog input:not([type=checkbox]), .feature-dialog textarea, .loadouts input:not([type=checkbox]), .loadouts select { min-width: 0; width: 100%; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--ink); color: var(--text); font: inherit; }
+.feature-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.feature-dialog .feature-actions { justify-content: flex-end; }
+.feature-check { display: flex; align-items: baseline; gap: .5rem; }
+.feature-check input { flex: none; }
+
+.loadout-switch { margin-bottom: 1rem; width: fit-content; flex-wrap: wrap; }
+.loadouts { display: grid; gap: .85rem; max-width: 62rem; }
+.loadout-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(8rem, 1fr); gap: .65rem; }
+.loadout-filters label { display: grid; min-width: 0; gap: .25rem; }
+.loadout-import { position: relative; cursor: pointer; display: inline-flex; align-items: center; padding: 8px 13px; border-radius: 8px; }
+.loadout-import:focus-within { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.loadout-storage { margin: 0; }
+.loadout-list { display: grid; gap: .6rem; }
+.loadout-card p { margin: .25rem 0 .6rem; overflow-wrap: anywhere; }
+.loadout-title { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.loadout-title h3 { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.feature-dialog [data-review] ul { margin: .3rem 0; padding-inline-start: 1.35rem; overflow-wrap: anywhere; }
+.feature-dialog .loadout-diff { max-height: 34dvh; overflow-y: auto; }
+.feature-dialog select { padding: .5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--ink); }
+@media (max-width: 420px) { .loadout-filters { grid-template-columns: 1fr; } }
