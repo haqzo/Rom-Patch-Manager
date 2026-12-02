@@ -21,12 +21,11 @@ for (const filename of files) {
   assert.ok(identity?.family === 'bw' && identity.supportedLanguage && R.headerOk);
   const sourceHash = sha(src);
   const crc32 = rom.hex8(rom.crc32(src));
-  const exactEnglish = ['4F6E5580', 'B552501C'].includes(crc32);
   console.log(JSON.stringify({ fixture: identity, crc32, sha256: sourceHash, size: src.length, files: R.count,
     used: hex(R.h.used), twlEnd: hex(rom.u32(src, 0x210)), cap: R.h.cap }));
   const target = inspectPlatforms(src, R);
   const fly = { key: 'item:fly-no-effects', writes: await flyWithoutEffects(src, meta) };
-  const masks = exactEnglish ? Array.from({ length: 15 }, (_, i) => i + 1) : [7, 12, 15];
+  const masks = Array.from({ length: 15 }, (_, i) => i + 1);
   for (const mask of masks) {
     const ids = [['surf', 'surf-transparent'], ['platforms', 'disc-transparent'], ['hmbg', 'hm-clean']];
     const picks = { items: Object.fromEntries(ids.filter((_, i) => mask & (1 << i))),
@@ -71,8 +70,23 @@ for (const filename of files) {
       await verifyFlyExport(src, out, changes, meta);
       assert.ok(locations.every(p => p.nonFF === 0), 'Relocation overwrote occupied source bytes');
       assert.ok(O.headerOk && O.count === R.count && O.h.code === R.h.code);
-      assert.equal(out.length, src.length);
-      assert.equal(O.h.cap, R.h.cap);
+      assert.ok(out.length >= src.length && out.length <= rom.MAX_ROM_BYTES);
+      if (out.length === src.length) assert.equal(O.h.cap, R.h.cap);
+      else {
+        const appended = destinations.filter(([a]) => a >= src.length).sort(([a], [b]) => a - b);
+        assert.ok(appended.length);
+        const alignment = 0x200;
+        assert.equal(out.length, rom.align(appended.at(-1)[1], alignment));
+        assert.equal(O.h.cap, Math.max(R.h.cap, Math.ceil(Math.log2(out.length / 0x20000))));
+        let cursor = src.length;
+        for (const [a, b] of appended) {
+          assert.equal(a % alignment, 0);
+          assert.ok(a >= cursor && out.subarray(cursor, a).every(byte => byte === 0xff));
+          cursor = b;
+        }
+        assert.ok(out.subarray(cursor).every(byte => byte === 0xff));
+        allowed.push([0x14, 0x15]);
+      }
       const declaredTotal = rom.u32(out, 0x210);
       assert.ok(O.h.used <= out.length && declaredTotal <= out.length);
       if (O.h.used > R.h.used) assert.ok(declaredTotal >= O.h.used);
@@ -95,15 +109,18 @@ for (const filename of files) {
           bytes++;
         }
         if (bytes) diffRanges.push({ allowed: [a, b].map(hex), diff: [first, last + 1].map(hex), bytes });
-        if (a > previousEnd) assert.ok(rom.bytesEqual(src.subarray(previousEnd, a), out.subarray(previousEnd, a)));
+        if (a > previousEnd && previousEnd < src.length) {
+          const until = Math.min(a, src.length);
+          assert.ok(rom.bytesEqual(src.subarray(previousEnd, until), out.subarray(previousEnd, until)));
+        }
         previousEnd = Math.max(previousEnd, b);
       }
-      assert.ok(rom.bytesEqual(src.subarray(previousEnd), out.subarray(previousEnd)));
+      assert.ok(rom.bytesEqual(src.subarray(previousEnd), out.subarray(previousEnd, src.length)));
       assert.equal(sha(src), sourceHash);
       const digest = sha(out);
       if (mask === 15 && mode === 'verify') assert.equal(sha(rom.buildRom(src, writes).rom), digest);
       console.log(JSON.stringify({ code: identity.code, crc32, mask, format: 'nds', status: 'PASS', locations, diffRanges, growth, digest,
-        used: hex(O.h.used), twlEnd: hex(rom.u32(out, 0x210)), elapsedMs: Math.round(performance.now() - start) }));
+        outputSize: out.length, cap: O.h.cap, used: hex(O.h.used), twlEnd: hex(rom.u32(out, 0x210)), elapsedMs: Math.round(performance.now() - start) }));
       stage = 'bps';
       const bps = rom.makeBps(src, out, 'ROM Patch Manager regression');
       bpsBytes = bps.length;

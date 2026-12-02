@@ -105,3 +105,88 @@ test('whole archive and protected animation conflicts remain rejected by Fly gua
   }
   assert.doesNotThrow(() => assertNoFlyConflict([fly, { writes: [{ path: 'a/1/1/5', member: 25 }] }]));
 });
+
+test('DSi relocation can use a verified unused interior gap outside the NTR digest', () => {
+  const src = fixture();
+  src.fill(0, 0x1700);
+  src.fill(255, 0x1640, 0x1900);
+  rom.w32(src, 0x80, 0x1900);
+  src.fill(255, 0x1000, 0x1100);
+  rom.w32(src, 0x1e0, 0x1000);
+  rom.w32(src, 0x1e4, 0x100);
+  const out = testBuild(src, [write('a', 0x88)]);
+  assert.deepEqual(rom.parseRom(out).files[0], [0x1800, 0x1888]);
+  assert.deepEqual(out.subarray(0x1000, 0x1100), src.subarray(0x1000, 0x1100));
+  assert.equal(out.length, src.length);
+});
+
+test('valid DSi BW appends after EOF, increments capacity only as needed and preserves both processor regions', () => {
+  const src = new Uint8Array(0x20000).fill(0x72);
+  src.set(fixture());
+  src.fill(0x72, 0x1700);
+  for (const [field, sizeField, offset, size] of [
+    [0x20, 0x2c, 0x4000, 0x1000], [0x30, 0x3c, 0x6000, 0x1000],
+    [0x1c0, 0x1cc, 0x8000, 0x1000], [0x1d0, 0x1dc, 0x9000, 0x1000],
+  ]) {
+    rom.w32(src, field, offset);
+    rom.w32(src, sizeField, size);
+  }
+  rom.w32(src, 0x210, 0xa000);
+  rom.w16(src, 0x15e, rom.crc16(src, 0, 0x15e));
+  const out = testBuild(src, [write('a', 0x241), write('b', 0x279)]);
+  const R = rom.parseRom(out);
+  assert.deepEqual(R.files, [[0x20000, 0x20241], [0x20400, 0x20679]]);
+  assert.equal(out.length, 0x20800);
+  assert.equal(R.h.cap, 1);
+  assert.equal(R.h.used, 0x20679);
+  assert.equal(rom.u32(out, 0x210), 0x20679);
+  assert.deepEqual(out.subarray(0x1210, src.length), src.subarray(0x1210));
+  assert.ok(out.subarray(0x20241, 0x20400).every(byte => byte === 255));
+  assert.ok(out.subarray(0x20679).every(byte => byte === 255));
+});
+
+test('editing one aliased NARC member rebuilds the archive and keeps the other member intact', () => {
+  const src = fixture();
+  const head = new Uint8Array(16);
+  head.set([0x4e, 0x41, 0x52, 0x43, 0xfe, 0xff]);
+  rom.w16(head, 0x0c, 16);
+  const btnf = new Uint8Array([0x42, 0x54, 0x4e, 0x46, 8, 0, 0, 0]);
+  const stock = new Uint8Array([1, 2, 3, 4]);
+  const arc = rom.buildNarc({ head, hs: 16, btnf }, [stock, stock]);
+  rom.w32(arc, 16 + 20, 0);
+  rom.w32(arc, 16 + 24, 4);
+  src.set(arc, 0x1400);
+  const result = testBuild(src, [write('a', 4, 0)]);
+  assert.deepEqual(rom.readMember(result, rom.parseRom(result), 'a', 1), stock);
+});
+
+test('FireRed importer checks PNG signature and dimensions before image decoding', async () => {
+  const { checkSpritePngHeader } = await import('../app/regional/core.js');
+  const header = new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,64,0,0,0,96]);
+  assert.doesNotThrow(() => checkSpritePngHeader(header));
+  header[16] = 0xff;
+  assert.throws(() => checkSpritePngHeader(header), /64 × 96/);
+  assert.throws(() => checkSpritePngHeader(header.subarray(0, 20)), /PNG required/);
+  header[0] = 2;
+  assert.throws(() => checkSpritePngHeader(header), /PNG required/);
+});
+
+test('legacy BW archive crossing TWL is moved as a complete NARC without modifying its occupied source range', () => {
+  const src = fixture();
+  const head = new Uint8Array(16);
+  head.set([0x4e, 0x41, 0x52, 0x43, 0xfe, 0xff]);
+  rom.w16(head, 0x0c, 16);
+  const btnf = new Uint8Array([0x42, 0x54, 0x4e, 0x46, 8, 0, 0, 0]);
+  const stock = new Uint8Array([1, 2, 3, 4]);
+  const archive = rom.buildNarc({ head, hs: 16, btnf }, [stock, stock]);
+  src.set(archive, 0x1400);
+  rom.w32(src, 0x1204, 0x1400 + archive.length);
+  rom.w32(src, 0x1c0, 0x1430);
+  rom.w32(src, 0x1cc, 0x40);
+  rom.w16(src, 0x15e, rom.crc16(src, 0, 0x15e));
+  const output = testBuild(src, [write('a', 2, 0)]);
+  const parsed = rom.parseRom(output);
+  assert.notEqual(parsed.files[0][0], 0x1400);
+  assert.deepEqual(rom.readMember(output, parsed, 'a', 1), stock);
+  assert.deepEqual(output.subarray(0x1400, 0x1470), src.subarray(0x1400, 0x1470));
+});
