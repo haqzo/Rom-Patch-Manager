@@ -678,7 +678,7 @@ async function beginBrowser() {
       await page.locator('#aboutBtn').click();
       await page.locator('#devEntry').click();
       const config = page.locator('details').filter({ has: page.locator('#dxSubmission') });
-      await config.locator('summary').click();
+      await config.locator(':scope > summary').click();
       await page.locator('#dxSubmission').setInputFiles({ name: 'local-submission.json', mimeType: 'application/json', buffer: output.bytes });
       await page.locator('[data-approve]').click();
       await page.getByText('Complete the review first.').waitFor();
@@ -709,7 +709,7 @@ async function beginBrowser() {
       const asset = await downloaded(page, () => creator.getByRole('button', { name: 'Export submission' }).click());
       assert.equal(JSON.parse(asset.bytes).schema, 'rpm-creator-submission');
       await clickTab(page, 'dev');
-      await config.locator('summary').click();
+      await config.locator(':scope > summary').click();
       await page.locator('#dxSubmission').setInputFiles({ name: 'qa-asset.json', mimeType: 'application/json', buffer: asset.bytes });
       await page.locator('[data-inspect]').click();
       await page.locator('#viewerStage canvas').waitFor();
