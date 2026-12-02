@@ -150,7 +150,7 @@ export function initLibraryDev(C) {
       const remote = await loadRemote(ref.object.sha);
       X.remoteLoaded = true;
       if (!saved) X.draft = { edits: clone(remote), base: clone(remote), files: {}, baseSha: ref.object.sha };
-      else {
+      else if (X.draft.baseSha !== ref.object.sha || !same(X.draft.base, remote)) {
         X.draft.edits = mergeEdits(X.draft.base, X.draft.edits, remote);
         X.draft.base = remote;
         X.draft.baseSha = ref.object.sha;
@@ -183,9 +183,15 @@ export function initLibraryDev(C) {
     }
     await C.setLibrary(lib, true);
   }
-  async function changed() {
-    await save();
-    if (X.preview) await applyPreview(); else renderPanel();
+  async function changed(strict = false) {
+    try {
+      await save();
+      if (X.preview) await applyPreview(); else renderPanel();
+    } catch (error) {
+      toast(error.message, 'warn');
+      if (strict) throw error;
+      renderPanel();
+    }
   }
   const draftFile = async (name) => { const b = X.draft.files[name.slice(6)]; if (!b) throw new Error('Draft file is gone: ' + name); return new Uint8Array(b); };
   function thumbUrl(id) {
@@ -665,7 +671,7 @@ export function initLibraryDev(C) {
     if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
     const previous = E().experience;
     E().experience = config;
-    try { await changed(); }
+    try { await changed(true); }
     catch (error) { E().experience = previous; throw error; }
     if (recordHistory) {
       X.experienceUndo.push(previous);
@@ -797,7 +803,7 @@ export function initLibraryDev(C) {
         if (!confirm('Restore the compatible metadata changes into this local draft?')) return;
         const previous = E();
         X.draft.edits = merged;
-        try { await changed(); }
+        try { await changed(true); }
         catch (error) { X.draft.edits = previous; throw error; }
         toast('Draft metadata restored locally.', 'ok');
       } catch (error) { report(error); }
