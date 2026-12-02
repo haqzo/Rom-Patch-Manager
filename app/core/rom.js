@@ -141,12 +141,14 @@ export function parseNarc(b) {
   if (!b || b.length < 0x1C || ascii(b, 0, 4) !== 'NARC' || u16(b, 4) !== 0xFFFE) return null;
   const hs = u16(b, 0x0C);
   let p = hs;
-  if (p + 12 > b.length || ascii(b, p, 4) !== 'BTAF') return null;
+  if (hs < 16 || p + 12 > b.length || ascii(b, p, 4) !== 'BTAF') return null;
   const btafSize = u32(b, p + 4), count = u16(b, p + 8), ent = p + 12;
-  if (ent + count * 8 > b.length) return null;
+  if (btafSize < 12 + count * 8) return null;
   p += btafSize;
   if (p + 8 > b.length || ascii(b, p, 4) !== 'BTNF') return null;
-  const btnf = b.subarray(p, p + u32(b, p + 4));
+  const namesSize = u32(b, p + 4);
+  if (namesSize < 8 || p + namesSize + 8 > b.length) return null;
+  const btnf = b.subarray(p, p + namesSize);
   p += btnf.length;
   if (p + 8 > b.length || ascii(b, p, 4) !== 'GMIF') return null;
   const img = p + 8, imgEnd = p + u32(b, p + 4);
@@ -193,6 +195,61 @@ export function magic(b) {
 }
 
 // ---------------------------------------------------------------- build
+// Nintendo DS header ranges (including the DSi extension when present).
+// Treat structural ranges as occupied even where their bytes are all 0xFF.
+function protectedRomRanges(src, R, dsi) {
+  const headerEnd = Math.max(dsi ? 0x1000 : 0x200, u32(src, 0x84));
+  const banner = u32(src, 0x68);
+  const bannerSize = dsi && u32(src, 0x208) || ({2: 0x940, 3: 0xa40, 0x103: 0x23c0}[u16(src, banner)] || 0x840);
+  const bounds = ([start, length]) => {
+    const end = start + length;
+    if (end > src.length) fail('BAD_ROM_RANGE', 'A ROM header range points outside the input.');
+    return [start, end];
+  };
+  const declared = fields => fields.map(([offset, size]) => [u32(src, offset), u32(src, size)])
+    .filter(([, length]) => length).map(bounds);
+  const fixed = [[0, headerEnd], R.h.fnt, R.h.fat, ...(banner ? [[banner, bannerSize]] : [])].map(bounds);
+  fixed.push(...declared([[0x20, 0x2c], [0x30, 0x3c], [0x50, 0x54], [0x58, 0x5c], [0x160, 0x164]]));
+  if (dsi) fixed.push(...declared([[0x1f0, 0x1f4], [0x1f8, 0x1fc]]));
+  const twl = dsi ? declared([[0x1c0, 0x1cc], [0x1d0, 0x1dc], [0x1e8, 0x1ec],
+    [0x220, 0x224], [0x228, 0x22c]]) : [];
+  const ntrDigest = dsi ? declared([[0x1e0, 0x1e4]]) : [];
+  return { fixed, twl, ntrDigest };
+}
+
+const ROM_ALIGNMENT = 0x200;
+export const MAX_ROM_BYTES = 512 * 1024 * 1024;
+
+function ffOffset(src, first, last, size) {
+  let candidate = align(first, ROM_ALIGNMENT);
+  while (candidate + size <= last) {
+    let end = candidate;
+    while (end < candidate + size && src[end] === 0xff) end++;
+    if (end === candidate + size) return candidate;
+    candidate = align(end + 1, ROM_ALIGNMENT);
+  }
+  return -1;
+}
+
+function freeOffset(src, first, last, size, occupied) {
+  const ranges = occupied.filter(([a, b]) => a < b && a < last && first < b).sort(([a], [b]) => a - b);
+  for (const [a, b] of ranges) {
+    const offset = ffOffset(src, first, a, size);
+    if (offset >= 0) return offset;
+    first = Math.max(first, b);
+  }
+  return ffOffset(src, first, last, size);
+}
+
+function canAppendDsi(src, R) {
+  const capacity = 0x20000 * 2 ** R.h.cap;
+  const total = u32(src, 0x210);
+  return src[0x12] === 2 && R.headerOk && R.game?.family === 'bw' && R.lang && R.lang !== 'ko' &&
+    u32(src, 0x84) >= 0x1000 && src.length >= 0x8000 && src.length <= capacity && capacity <= MAX_ROM_BYTES && total <= src.length &&
+    [[0x20, 0x2c], [0x30, 0x3c], [0x1c0, 0x1cc], [0x1d0, 0x1dc]].every(([offset, size]) =>
+      u32(src, offset) >= u32(src, 0x84) && u32(src, offset) > 0 && u32(src, size) > 0);
+}
+
 /**
  * writes: [{ path: 'a/0/7/5', member: 49, data: Uint8Array, label? }]
  *         member === null/undefined replaces the whole file.
@@ -201,6 +258,16 @@ export function magic(b) {
  */
 export function buildRom(src, writes, { onProgress } = {}) {
   const R = parseRom(src);
+  const dsi = (src[0x12] & 2) !== 0;
+  const { fixed, twl, ntrDigest } = protectedRomRanges(src, R, dsi);
+  const allocationRanges = fixed.concat(twl, ntrDigest);
+  if (R.h.used > src.length) fail('BAD_ROM_RANGE', 'The ROM used size exceeds the input.');
+  const [fatStart, fatSize] = R.h.fat;
+  const fatEnd = fatStart + fatSize;
+  const intersectsFat = ([a, b]) => a < b && fatStart < b && a < fatEnd;
+  if (fixed.some((range, i) => i !== 2 && intersectsFat(range)) || twl.some(intersectsFat) || R.files.some(intersectsFat)) {
+    fail('FAT_DAMAGED', 'The ROM file table overlaps another ROM range.');
+  }
   // group by file
   const byPath = new Map();
   for (const w of writes) {
@@ -215,15 +282,33 @@ export function buildRom(src, writes, { onProgress } = {}) {
   const report = [];
   for (const [path, g] of byPath) {
     const id = fileId(R, path);
-    const [s, e] = R.files[id];
-    let data = g.whole ? g.whole : src.subarray(s, e);
+    const previous = R.files[id];
+    if (!previous) fail('FAT_DAMAGED', `No file allocation for "${path}".`, { path });
+    const [s, e] = previous;
+    const intersects = ([a, b]) => a < b && s < e && s < b && a < e;
+    const sourceFile = src.subarray(s, e);
+    const overlapsTwl = twl.some(intersects);
+    // Older RPM output can already have an archive in the TWL region. Move an
+    // intact, unaliased BW NARC out without writing any bytes in its old extent.
+    const recoverable = overlapsTwl && R.headerOk && R.game?.family === 'bw' && R.lang && R.lang !== 'ko' &&
+      parseNarc(sourceFile) && (!g.whole || parseNarc(g.whole));
+    if (fixed.some(intersects) || R.files.some((range, other) => id !== other && intersects(range)) ||
+        (overlapsTwl && !recoverable)) {
+      fail('FILE_OVERLAP', `The ROM allocation for "${path}" overlaps another ROM range.`, { path });
+    }
+    let data = g.whole || sourceFile;
     if (g.members.size) {
       const N = parseNarc(data);
       if (!N) fail('NOT_NARC', `"${path}" is not an archive in this ROM.`, { path });
-      for (const [i] of g.members) if (i < 0 || i >= N.members.length) fail('NO_MEMBER', `"${path}" has no entry ${i} in this ROM (it has ${N.members.length}).`, { path, index: i });
+      for (const [i] of g.members) if (!Number.isInteger(i) || i < 0 || i >= N.members.length) fail('NO_MEMBER', `"${path}" has no entry ${i} in this ROM (it has ${N.members.length}).`, { path, index: i });
       // entries that are the same size or smaller are written in place (only their end offset changes),
       // so a patch only carries the bytes that really differ; anything bigger rebuilds the archive
-      if ([...g.members].every(([i, d]) => d.length <= N.members[i].length)) {
+      if ([...g.members].every(([i, d]) => {
+        const member = N.members[i];
+        const start = member.byteOffset, end = start + member.length;
+        return d.length <= member.length && (!member.length || !N.members.some((other, index) =>
+          i !== index && other.length && start < other.byteOffset + other.length && other.byteOffset < end));
+      })) {
         // A Node Buffer is a Uint8Array, but Buffer.slice() shares the source memory.
         const out = new Uint8Array(data);
         const ent = N.hs + 12;
@@ -242,23 +327,45 @@ export function buildRom(src, writes, { onProgress } = {}) {
       }
     }
     newFiles.set(id, data);
-    report.push({ path, id, oldSize: e - s, newSize: data.length, members: [...g.members.keys()], whole: !!g.whole });
+    report.push({ path, id, oldSize: e - s, newSize: data.length, members: [...g.members.keys()], whole: !!g.whole,
+      ...(overlapsTwl ? { preserveOldRange: true } : {}) });
   }
 
-  // where free space starts: after every file, the FNT/FAT, and the header's "used" size
-  let tail = Math.max(R.h.used, R.h.fat[0] + R.h.fat[1], R.h.fnt[0] + R.h.fnt[1]);
-  for (const [fs, fe] of R.files) if (fe > tail) tail = fe;
-  let next = align(tail, 0x200);
+  // The recorded filesystem tail is only a search hint, especially in DSi-enhanced ROMs.
+  let tail = Math.max(R.h.used, ...fixed.slice(0, 3).map(([, end]) => end));
+  for (const [, end] of R.files) tail = Math.max(tail, end);
+  let next = tail;
+  let interiorRanges;
   const placements = [];
-  for (const [id, data] of newFiles) {
+  for (const { id, path, preserveOldRange } of report) {
+    const data = newFiles.get(id);
     const [s, e] = R.files[id];
-    if (data.length <= e - s) placements.push({ id, at: s, data, oldEnd: e });
-    else { placements.push({ id, at: next, data, oldEnd: e, appended: true }); next = align(next + data.length, 0x200); }
+    if (!preserveOldRange && data.length <= e - s) {
+      placements.push({ id, at: s, data, oldEnd: e });
+    } else {
+      let at = freeOffset(src, next, src.length, data.length, allocationRanges);
+      if (at < 0) {
+        // A FAT gap is only a candidate after excluding all owned and authenticated ranges.
+        interiorRanges ??= allocationRanges.concat(R.files);
+        at = freeOffset(src, 0, tail, data.length, interiorRanges);
+        if (at >= 0) interiorRanges.push([at, at + data.length]);
+      }
+      if (at < 0) {
+        // Append wholly after EOF. Keep all existing DSi bytes, even on dumps with a
+        // non-FF tail. A larger BW image is a trimmed file with the next capacity.
+        at = align(Math.max(src.length, next), ROM_ALIGNMENT);
+        if (align(at + data.length, ROM_ALIGNMENT) > MAX_ROM_BYTES || (dsi && !canAppendDsi(src, R))) {
+          fail('NO_SAFE_SPACE', `No verified free space for "${path}". Try exporting fewer changes or use a less modified ROM.`, { path, size: data.length });
+        }
+      }
+      placements.push({ id, at, data, oldEnd: e, appended: true });
+      next = Math.max(next, at + data.length);
+    }
   }
-  const need = Math.max(src.length, next);
-  const out = new Uint8Array(need);
+  const size = next > src.length ? align(next, ROM_ALIGNMENT) : src.length;
+  const out = new Uint8Array(size);
   out.set(src);
-  if (need > src.length) out.fill(0xFF, src.length);
+  if (size > src.length) out.fill(0xff, src.length);
   let usedEnd = R.h.used;
   for (const p of placements) {
     out.set(p.data, p.at);
@@ -268,9 +375,13 @@ export function buildRom(src, writes, { onProgress } = {}) {
     usedEnd = Math.max(usedEnd, p.at + p.data.length);
   }
   w32(out, 0x80, usedEnd);
-  let cap = out[0x14];
-  while (0x20000 * Math.pow(2, cap) < out.length) cap++;
-  out[0x14] = cap;
+  if (dsi && usedEnd > R.h.used && usedEnd > u32(out, 0x210)) {
+    // The full NTR+TWL size also covers relocated FAT files past the original TWL end.
+    w32(out, 0x210, usedEnd);
+  }
+  if (out.length > src.length) {
+    while (0x20000 * 2 ** out[0x14] < out.length) out[0x14]++;
+  }
   w16(out, 0x15E, crc16(out, 0, 0x15E));
 
   // verify: every written member reads back

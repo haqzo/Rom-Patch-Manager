@@ -12,16 +12,24 @@ import * as rom from '../app/core/rom.js';
 import { checkModel } from '../app/core/check.js';
 import * as TEMPLATE from '../app/core/bgtemplate.js';
 import { modelHeader, PLATFORM_PATH, validMember } from '../app/core/platforms.js';
-import { applyEdits, validateEdits } from '../app/core/edits.js';
+import { assertPresetRevisions } from '../app/core/experience.js';
+import { applyEdits, safeRelativeRef, validateEdits } from '../app/core/edits.js';
 
 const SRC = 'library-src/community', OUT = 'app/library';
 const EXT = { BMD0: 'nsbmd', BCA0: 'nsbca' };
 
-export function addCommunity(lib, out = OUT) {
+function existingSource(name) {
+  if (!safeRelativeRef(name)) throw new Error('Invalid community asset path');
+  const root = fs.realpathSync(SRC);
+  const target = fs.realpathSync(path.join(root, name));
+  if (!target.startsWith(root + path.sep)) throw new Error('Community assets must stay within the library source');
+  return target;
+}
+export async function addCommunity(lib, out = OUT) {
   const priorModels = new Map((lib.platforms?.models || []).map(model => [model.id, model]));
   const defs = JSON.parse(fs.readFileSync(path.join(SRC, 'items.json'), 'utf8'));
   const put = (name) => {
-    const b = new Uint8Array(fs.readFileSync(path.join(SRC, name)));
+    const b = new Uint8Array(fs.readFileSync(existingSource(name)));
     const m = rom.magic(b);
     if (m === 'BMD0') { const c = checkModel(b); if (c.errors.length) throw new Error(`${name}: ${JSON.stringify(c.errors)}`); }
     const h = crypto.createHash('sha256').update(b).digest('hex').slice(0, 16);
@@ -38,7 +46,7 @@ export function addCommunity(lib, out = OUT) {
       if (i >= 0) lib.battle.scenes[i] = sc; else lib.battle.scenes.push(sc);
       continue;
     }
-    const map = {};
+    const map = Object.create(null);
     const f = (n) => (map[n] ??= put(n));
     const item = { ...d, writes: d.writes.map((w) => ({ ...w, file: f(w.file) })), sources: [...new Set(d.writes.map((w) => `community/${w.file}`))] };
     if (d.view) item.view = { ...d.view, model: f(d.view.model), ...(d.view.anim ? { anim: f(d.view.anim) } : {}) };
@@ -51,7 +59,7 @@ export function addCommunity(lib, out = OUT) {
     const { parseTemplate } = TEMPLATE;
     lib.templates = JSON.parse(fs.readFileSync(tp, 'utf8')).map((d) => {
       const file = put(d.file);
-      const T = parseTemplate(new Uint8Array(fs.readFileSync(path.join(SRC, d.file))));
+      const T = parseTemplate(new Uint8Array(fs.readFileSync(existingSource(d.file))));
       const slots = d.slots.map((s) => { const x = T.textures.find((q) => q.name === s.tex); if (!x) throw new Error(`${d.id}: no texture ${s.tex}`); return { ...s, width: x.width, height: x.height, colors: x.bpp === 8 ? 256 : 16 }; });
       return { ...d, file, slots };
     });
@@ -104,9 +112,10 @@ export function addCommunity(lib, out = OUT) {
     };
     const problems = validateEdits(lib, E, (ref) => (ref.startsWith('lib:') ? !!lib.files[ref.slice(4)] : fs.existsSync(path.join(SRC, ref)))).filter((x) => x.level === 'error');
     if (problems.length) throw new Error('edits.json:\n  ' + problems.map((x) => x.msg).join('\n  '));
+    await assertPresetRevisions(E.experience);
     applyEdits(lib, E, resolve);
     for (const [id, ref] of Object.entries(E.previews || {})) {
-      fs.copyFileSync(path.join(SRC, ref), path.join(out, 'previews', id + '.jpg'));
+      fs.copyFileSync(existingSource(ref), path.join(out, 'previews', id + '.jpg'));
       customPictures.add(id);
     }
   }
@@ -154,7 +163,7 @@ export function addCommunity(lib, out = OUT) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const p = path.join(OUT, 'library.json');
   const lib = JSON.parse(fs.readFileSync(p, 'utf8'));
-  const n = addCommunity(lib);
+  const n = await addCommunity(lib);
   fs.writeFileSync(p, JSON.stringify(lib, null, 1));
   console.log(`community items merged: ${n}`);
 }

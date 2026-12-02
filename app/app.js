@@ -1,3 +1,15 @@
+import { submissionHandoff } from './community-handoff.js';
+import { categoryButtons } from './category-nav.js';
+import { effectiveAssetIds } from './core/handoffs.js';
+import { createRomWorkspace } from './core/workspace.js';
+import { creatorKinds, makeCreatorSubmission } from './core/creator-submission.js';
+import { connectLocalService } from './local-service.js';
+import { parsePresetSubmission, checkPortablePreset, assertPresetRevisions, currentCertifications, catalogFilterKeys } from './core/experience.js';
+import { experienceText } from './experience-text.js';
+import { emptyPicks, mergePicks, makeLoadout } from './core/loadouts.js';
+import { initLoadouts } from './loadout-ui.js';
+import { featureText } from './feature-strings.js';
+import { chooseExportName } from './export-name.js';
 import { initRegional } from './regional/ui.js';
 let regional = null;
 /*
@@ -7,8 +19,8 @@ let regional = null;
 import { t, L, setLang, getLang, LANGS, authorName } from './i18n.js';
 import * as rom from './core/rom.js';
 import { changesFor, overlaps, sizeGrowth, scanInstalled } from './core/plan.js';
-import { battleSlotCard, battleLibraryCard, battleLibraryGroups } from './battle-cards.js';
-import { platformPicker, platformName, memberRanges, assignmentState } from './battle-platforms.js';
+import { battleSlotCard, battleLibraryCard, battleLibraryGroups, representativeThumbs, updateBattleGroups, wireBattleGroups } from './battle-cards.js';
+import { platformModelMember, platformModelVariant, platformPicker, platformName, memberRanges, assignmentState } from './battle-platforms.js';
 import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatible, modelFile,
   platformAssignments, cleanPlatformPicks, platformProblems } from './core/platforms.js';
 import { ModelViewer, loadModel } from './viewer.js';
@@ -19,6 +31,8 @@ import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115p
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ft = key => featureText(getLang(), key);
+const xt = key => experienceText(getLang(), key);
 const tick = () => new Promise((r) => setTimeout(r, 30));
 const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
 const SOFT_LIMIT = 25 * 1048576; // MaToRiuKo tested 24.8 MB of extra data loading fine in game (Nov 2026)
@@ -67,7 +81,7 @@ const S = {
   imp: { target: 'surf', files: [], slot: 'sel', path: 'a/0/7/5', member: 49, archive: null, mapItem: 62 },
   mapNames: null,
   changes: [],
-  filter: { q: '', by: '' },
+  filter: { q: '', by: '' }, filters: Object.create(null),
   staticOnly: false,
   bgt: { tpl: null, imgs: {}, colors: {}, open: false },
 };
@@ -83,36 +97,40 @@ async function loadFile(name) {
   return b;
 }
 const getFile = (n) => { const b = S.files.get(n); if (!b) throw new Error('not loaded ' + n); return b; };
-function filesOfPicks() {
-  const lib = S.lib, need = new Set();
-  for (const [cat, id] of Object.entries(S.picks.items))
+function filesOfPicks(picks, lib) {
+  const need = new Set();
+  for (const [cat, id] of Object.entries(picks.items))
     if (cat !== 'platforms') lib.items.find((x) => x.id === id)?.writes.forEach(w => need.add(w.file));
-  for (const a of platformAssignments(S.picks, lib).values()) if (a.file) need.add(a.file);
-  for (const a of Object.values(S.picks.battle)) { const s = lib.battle.scenes.find((x) => x.id === a.scene); if (s) { need.add(s.model); if (s.anim) need.add(s.anim); } }
-  for (const id of S.picks.extras) lib.battle.sets.find((x) => x.id === id)?.extras.forEach((w) => need.add(w.file));
+  for (const a of platformAssignments(picks, lib).values()) if (a.file) need.add(a.file);
+  for (const a of Object.values(picks.battle)) { const s = lib.battle.scenes.find((x) => x.id === a.scene); if (s) { need.add(s.model); if (s.anim) need.add(s.anim); } }
+  for (const id of picks.extras) lib.battle.sets.find((x) => x.id === id)?.extras.forEach((w) => need.add(w.file));
   return [...need];
 }
 let planRevision = 0;
 const platformContext = () => ({ target: S.rom?.platformProfile, stock: S.stockPlatforms });
-async function refreshChanges() {
+async function makePlan(picks, lib, context, source) {
+  await Promise.all(filesOfPicks(picks, lib).map(loadFile));
+  const changes = changesFor(picks, lib, getFile, context);
+  const fly = await regional?.flyChange(picks, source);
+  if (fly) changes.push(fly);
+  regional?.assertFly(changes);
+  return changes;
+}
+async function refreshChanges({ remember = true } = {}) {
   const revision = ++planRevision;
   S.changes = [];
   S.planError = null;
   renderChanges();
   try {
-    await Promise.all(filesOfPicks().map(loadFile));
+    const changes = await makePlan(S.picks, S.lib, platformContext(), S.rom);
     if (revision !== planRevision) return;
-    const changes = changesFor(S.picks, S.lib, getFile, platformContext());
-    const fly = await regional?.flyChange();
-    if (revision !== planRevision) return;
-    if (fly) changes.push(fly);
-    regional?.assertFly(changes);
     S.changes = changes;
   } catch (e) {
     if (revision !== planRevision) return;
     S.changes = [];
     S.planError = e.message || String(e);
   }
+  if (remember) loadouts?.recordSession();
   renderChanges();
 }
 
@@ -164,26 +182,118 @@ function prepareRegionalBW(bytes, name) {
   const scan = scanInstalled(bytes, R, S.lib, S.fps, platformProfile, stock);
   return { rom: { bytes, R, info, name, platformProfile }, stock, scan };
 }
-async function openRomFile(file) {
-  if (!file) return;
-  const routed = regional ? await regional.handleOpen(file) : null;
-  if (routed === true) return;
+const workspace = createRomWorkspace();
+let switchingRom = false;
+let romThumbTimer;
+function rememberQueue() {
+  const entry = workspace.current();
+  if (!entry) return;
+  if (entry.family === 'bw') {
+    // Replace-on-edit containers reference private imported asset bytes without copying them.
+    entry.queue = { picks: { items: { ...S.picks.items }, battle: { ...S.picks.battle },
+      platforms: { ...S.picks.platforms }, extras: [...S.picks.extras], custom: [...S.picks.custom] },
+      tab: S.tab, slots: [...S.selSlots], platforms: [...S.selPlatforms],
+      donor: S.stockPlatforms !== S.rom?.platformProfile ? S.stockPlatforms : null };
+  } else entry.queue = regional.captureWorkspaceQueue();
+}
+function renderWorkspace(container) {
+  if (!container) return;
+  const entries = workspace.entries(), active = workspace.current();
+  container.hidden = !entries.length;
+  container.innerHTML = entries.length ? `<h2>${esc(xt('workspace'))}</h2><ul class="workspace-list">${entries.map(entry =>
+    `<li><button type="button" class="ghost small" data-rom-use="${entry.id}" aria-current="${entry === active ? 'true' : 'false'}"
+      ${switchingRom || entry === active ? 'disabled' : ''}><bdi>${esc(entry.file.name)}</bdi>${entry === active ? `<span class="workspace-active">${esc(xt('activeRom'))}</span>` : ''}</button>
+      ${entry !== active ? `<button type="button" class="icon-btn" data-rom-remove="${entry.id}" ${switchingRom ? 'disabled' : ''}
+        aria-label="${esc(t('remove') + ' ' + entry.file.name)}">✕</button>` : ''}</li>`).join('')}</ul>
+    <p class="fine">${esc(xt('workspaceLocal'))}</p>` : '';
+  for (const button of container.querySelectorAll('[data-rom-use]')) button.onclick = () => {
+    const entry = workspace.get(button.dataset.romUse);
+    if (entry) void openRomFile(entry.file, entry);
+  };
+  for (const button of container.querySelectorAll('[data-rom-remove]')) button.onclick = () => {
+    const entry = workspace.get(button.dataset.romRemove);
+    const queued = entry?.queue && (entry.family === 'bw'
+      ? Object.values(entry.queue.picks).some(picks => Object.keys(picks).length) : entry.queue.selection);
+    if (queued && !window.confirm(xt('removeQueuedRom'))) return;
+    if (entry) workspace.remove(entry.id);
+    renderWorkspace(container);
+  };
+}
+function renderWorkspacePanels() {
+  renderWorkspace($('romWorkspace'));
+  renderWorkspace($('regionalWorkspace'));
+}
+async function loadWorkspaceFile(file, existing, previous) {
+  const routed = await regional.handleOpen(file, {
+    existing,
+    onHeader() {
+      if (!previous) return;
+      workspace.deactivate();
+      clearTimeout(romThumbTimer);
+      regional.detachWorkspaceSource();
+      // Release decoder and views before allocating the next full image.
+      closeViewer();
+      renderRom();
+      renderChanges();
+      renderWorkspacePanels();
+    },
+  });
+  if (!routed) return false;
+  if (!routed.prepared) {
+    workspace.remember(file, routed.family, routed.identity, existing);
+    regional.restoreWorkspaceQueue(existing?.queue);
+    return true;
+  }
+  const staged = routed.prepared;
+  const identity = staged.rom.info.code + ':' + staged.rom.info.crc;
+  if (existing && existing.identity !== identity) throw new Error(xt('romChanged'));
+  routed.commit();
+  S.rom = staged.rom;
+  S.stockPlatforms = staged.stock;
+  S.scan = staged.scan;
+  S.romThumbs = new Map();
+  const entry = workspace.remember(file, 'bw', identity, existing);
+  if (entry.queue) {
+    const { picks, tab, slots, platforms, donor } = entry.queue;
+    S.picks = picks;
+    // External donors already retain only copied models. The source CRC is
+    // checked above before restoring its verified donor and selections.
+    if (donor) S.stockPlatforms = donor;
+    S.tab = tab === 'dev' && !S.dev ? 'surf' : tab;
+    S.selSlots = new Set(slots);
+    S.selPlatforms = new Set(platforms);
+    S.filter = S.filters[S.tab] ??= { q: '', by: '' };
+  }
+  romThumbTimer = setTimeout(renderRomThumbs, 50);
+  return true;
+}
+async function openRomFile(file, existing = null) {
+  if (!file || switchingRom || exportingBW || regional.isLocked()) return;
   if (/\.(zip|7z|rar)$/i.test(file.name)) { toast('Unzip the archive first and open the .nds inside.', 'bad'); return; }
+  if (!existing && !workspace.hasRoom()) { toast(xt('workspaceFull'), 'warn'); return; }
+  const previous = workspace.current();
+  rememberQueue();
+  switchingRom = true;
+  renderWorkspacePanels();
   busy(t('openRom') + '…');
-  await tick();
   try {
-    const staged = routed?.prepared || prepareRegionalBW(new Uint8Array(await file.arrayBuffer()), file.name);
-    routed?.commit();
-    S.rom = staged.rom;
-    S.stockPlatforms = staged.stock;
-    S.scan = staged.scan;
-    S.romThumbs = new Map();
-    setTimeout(renderRomThumbs, 50);
-  } catch (e) {
-    toast(e.message || String(e), 'bad');
-  } finally { busy(''); }
-  renderRom(); renderPanel(); await refreshChanges();
-  regional?.finishBW();
+    await tick();
+    const opened = await loadWorkspaceFile(file, existing, previous);
+    if (!opened && previous && !workspace.current()) await loadWorkspaceFile(previous.file, previous, null);
+  } catch (error) {
+    toast(error.message || String(error), 'bad');
+    if (previous && !workspace.current()) {
+      try { await loadWorkspaceFile(previous.file, previous, null); }
+      catch { toast(xt('romChanged'), 'warn'); }
+    }
+  } finally {
+    switchingRom = false;
+    busy('');
+    regional.finishBW();
+    renderRom(); renderPanel();
+    renderWorkspacePanels();
+    await refreshChanges({ remember: false });
+  }
 }
 
 /** Small renders of what each battle type shows in the opened ROM (rendered locally, nothing shipped). */
@@ -229,6 +339,7 @@ function renderRom() {
     dropTarget(d, (files) => openRomFile(files.find((f) => /\.(nds|gba)$/i.test(f.name)) || files[0]));
     return;
   }
+  const openDetails = el.querySelector('.rom-summary')?.open ?? !matchMedia('(max-width: 650px)').matches;
   const { info, name } = S.rom;
   const game = info.game ? info.game.name : info.title;
   const langName = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', ja: '日本語', ko: '한국어' }[info.lang] || info.code;
@@ -237,14 +348,14 @@ function renderRom() {
   el.innerHTML = `
     <div class="rom-title"><div class="rom-badge ${isWhite ? 'white' : 'black'}">${isWhite ? 'W' : 'B'}</div>
       <div style="min-width:0"><div class="rom-name">${esc(game)}</div><div class="rom-file" title="${esc(name)}">${esc(name)}</div></div></div>
-    <dl class="facts"><dt>Code</dt><dd>${esc(info.code)} · ${esc(langName)}</dd><dt>CRC32</dt><dd>${esc(info.crc)}</dd><dt>Size</dt><dd>${mb(info.size)} · ${info.files} ${esc(t('files'))}</dd></dl>
-    ${info.clean ? `<span class="pill ok">${icon('check')}${esc(t('clean'))}</span>` : `<span class="pill info">${esc(t('modified'))}</span>`}
-    ${!info.supported ? `<div class="callout">${icon('warn')}<span>${esc(t('unknownGame'))}</span></div>` : ''}
+    <div class="rom-state">${info.clean ? `<span class="pill ok">${icon('check')}${esc(t('clean'))}</span>` : `<span class="pill info">${esc(t('modified'))}</span>`}
+      ${!info.supported ? `<div class="callout">${icon('warn')}<span>${esc(t('unknownGame'))}</span></div>` : ''}</div>
+    <details class="rom-summary" ${openDetails ? 'open' : ''}><summary>${esc(xt('romDetails'))}</summary><dl class="facts"><dt>Code</dt><dd>${esc(info.code)} · ${esc(langName)}</dd><dt>CRC32</dt><dd>${esc(info.crc)}</dd><dt>Size</dt><dd>${mb(info.size)} · ${info.files} ${esc(t('files'))}</dd></dl>
     <div class="now"><h4>${esc(t('nowInRom'))}</h4><ul>
       ${S.lib.categories.filter((c) => c.pick === 'one').map((c) => { const s = scanLabel(c.id); return `<li><span>${esc(L(c.name))}</span><span class="${s.mod ? 'is-mod' : ''}">${esc(s.text)}</span></li>`; }).join('')}
       <li><span>${esc(L(S.lib.categories.find((c) => c.id === 'battle').name))}</span><span class="${battleMods ? 'is-mod' : ''}">${battleMods ? `${battleMods} / 25 ${esc(t('slotsCount'))}` : esc(t('original'))}</span></li>
     </ul></div>
-    <div class="row" style="margin-top:12px"><button class="ghost small" id="changeRom">${esc(t('changeRom'))}</button></div>`;
+    </details><div class="row" style="margin-top:12px"><button class="ghost small" id="changeRom">${esc(xt('addRom'))}</button></div>`;
   $('changeRom').onclick = pickRom;
 }
 async function pickRom() { const [f] = await platform.pickFiles({ accept: '.nds,.gba' }); if (f) openRomFile(f); }
@@ -279,16 +390,39 @@ const shown = (x) => !x.archived || !!S.dev;
 const visibleCats = () => S.lib.categories.filter((c) => !c.hidden || S.dev);
 const visiblePresets = () => (S.lib.presets || []).filter((p) => !p.hidden || S.dev);
 function renderTabs() {
-  const used = new Set([...Object.keys(S.picks.items), ...(Object.keys(S.picks.battle).length ? ['battle'] : []), ...(Object.keys(S.picks.platforms).length ? ['platforms'] : []), ...(S.picks.custom.length ? ['import'] : [])]);
-  const tabs = visibleCats().map((c) => ({ id: c.id, label: L(c.name), icon: c.icon }));
-  if (visiblePresets().length || S.dev) tabs.unshift({ id: 'presets', label: t('presets'), icon: 'star' });
-  tabs.push({ id: 'import', label: t('yourFiles'), icon: 'upload', sep: true });
-  if (S.dev) tabs.push({ id: 'dev', label: 'Dev', icon: 'box' });
-  $('tabs').innerHTML = tabs.map((x) => `<button class="tab ${x.sep ? 'sep' : ''}" role="tab" aria-selected="${S.tab === x.id}" data-tab="${x.id}">${icon(x.icon)}${esc(x.label)}${used.has(x.id) ? '<span class="dot"></span>' : ''}</button>`).join('');
-  for (const b of $('tabs').querySelectorAll('.tab')) b.onclick = () => { if (S.tab !== b.dataset.tab) S.filter = { q: '', by: '' }; S.tab = b.dataset.tab; renderTabs(); renderPanel(); };
+  const used = new Set([...Object.keys(S.picks.items), ...(Object.keys(S.picks.battle).length ? ['battle'] : []),
+    ...(Object.keys(S.picks.platforms).length ? ['platforms'] : []), ...(S.picks.custom.length ? ['import'] : [])]);
+  const tabs = [{ id:'presets', label:ft('presetsLoadouts'), icon:'star' },
+    ...visibleCats().map(c => ({ id:c.id, label:L(c.name), icon:c.icon, used:used.has(c.id) }))];
+  if (S.dev) tabs.push({ id:'dev', label:'Dev', icon:'box' });
+  tabs.push({ id:'import', label:t('yourFiles'), icon:'upload', used:used.has('import') });
+  const nav = $('tabs');
+  const focused = nav.contains(document.activeElement) && document.activeElement?.dataset.tab;
+  nav.classList.add('category-nav');
+  nav.setAttribute('aria-label', xt('nav'));
+  nav.innerHTML = categoryButtons(tabs, S.tab, { esc, icon });
+  const focusTab = id => nav.querySelector(`[data-tab="${CSS.escape(id)}"]`)?.focus({ preventScroll:true });
+  for (const button of nav.querySelectorAll('button[data-tab]')) button.onclick = () => {
+    S.tab = button.dataset.tab;
+    S.filter = S.filters[S.tab] ??= { q:'', by:'' };
+    renderPanel();
+    focusTab(S.tab);
+  };
+  if (focused) focusTab(focused);
+}
+
+function renderAnnouncements() {
+  const host = $('catalogAnnouncements');
+  host.replaceChildren(...(S.lib.experience?.announcements || []).map(message => {
+    const line = document.createElement('p');
+    line.textContent = L(message);
+    return line;
+  }));
+  host.hidden = !host.childElementCount;
 }
 
 function renderPanel() {
+  renderAnnouncements();
   platformPhotoObserver?.disconnect();
   backgroundPhotoObserver?.disconnect();
   renderTabs();
@@ -296,7 +430,16 @@ function renderPanel() {
   body.scrollTop = 0;
   if (S.tab === 'import') { renderImport(head, body); return; }
   if (S.tab === 'dev') { if (S.dev) S.dev.render(head, body); else { S.tab = 'surf'; renderPanel(); } return; }
-  if (S.tab === 'presets') { renderPresets(head, body); S.dev?.decorate('presets', head, body); return; }
+  if (S.tab === 'presets') {
+    head.innerHTML = `<div><h2>${esc(ft('presetsLoadouts'))}</h2></div>`;
+    loadouts.render(body, 'bw', official => {
+      head.querySelector('.dev-ctx')?.remove();
+      renderPresets(official);
+      renderCommunity(official, 'bw');
+      S.dev?.decorate('presets', head, official);
+    });
+    return;
+  }
   const cat = S.lib.categories.find((c) => c.id === S.tab);
   if (!cat) { S.tab = visibleCats()[0]?.id || 'import'; renderPanel(); return; }
   const orig = CAT_ORIG[cat.id];
@@ -309,7 +452,7 @@ function renderPanel() {
   if (cat.id === 'platforms') {
     platformPicker(body, { S, esc, icon, updated: updatePlatformPanel, ask, chooseDonor: choosePlatformDonor,
       preview: previewPlatform, thumb: thumbHtml,
-      hasThumb: id => S.lib.thumbs?.includes(id) || !!S.dev?.thumbUrl(id), filterBar, filterKey });
+      hasThumb: id => S.lib.thumbs?.includes(id) || !!S.dev?.thumbUrl(id), filterBar, filterKey, xt, attribution });
     wireFilter(body);
     loadVisiblePlatformPictures(body);
     S.dev?.decorate(cat.id, head, body);
@@ -323,6 +466,9 @@ function renderPanel() {
   wireFilter(body);
   if (isHm) wireA115(body);
   for (const c of body.querySelectorAll('.card')) {
+    c.onkeydown = event => {
+      if (event.target === c && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); c.click(); }
+    };
     c.onclick = (e) => { if (e.target.closest('.peek')) return; toggleItem(cat.id, c.dataset.id); };
     c.querySelector('.peek')?.addEventListener('click', (e) => { e.stopPropagation(); previewItem(c.dataset.id); });
   }
@@ -346,28 +492,105 @@ document.addEventListener('error', (e) => {
 // ---- library filter (search + creator); hides cards in place so typing keeps focus
 const filterKey = (x) => [x.name?.en, x.name?.zh, x.name?.es, x.by, x.desc?.en].filter(Boolean).join(' ').toLowerCase();
 function filterBar(list) {
-  const people = [...new Set(list.map((x) => x.by).filter(Boolean))].sort();
+  const controls = new Set(S.lib.experience?.filters?.[S.tab] ?? catalogFilterKeys(S.tab));
+  for (const key of Object.keys(S.filter)) if (key !== 'q' && !controls.has(key)) delete S.filter[key];
+  const people = [...new Set(list.map(x => x.by).filter(Boolean))].sort();
   if (S.filter.by && !people.includes(S.filter.by)) S.filter.by = '';
+  const select = (key, label, options) => !controls.has(key) ? '' : `<label class="catalog-filter">${esc(label)}
+    <select data-filter="${key}">${options.map(([value, name]) =>
+      `<option value="${esc(value)}" ${(S.filter[key] || '') === value ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
+  const all = ['', xt('all')];
+  const check = (key, disabled = false) => !controls.has(key) ? '' : `<label class="catalog-filter"><input type="checkbox" data-filter="${key}"
+    ${S.filter[key] ? 'checked' : ''} ${disabled ? 'disabled' : ''}> ${esc(xt(key))}</label>`;
+  const modelNumbers = [...new Set(list.map(platformModelMember).filter(n => n !== null))].sort((a,b) => a - b);
+  const variants = [...new Set(list.map(platformModelVariant).filter(Boolean))].sort();
+  if (!S.selPlatforms.size) S.filter.compatibleOnly = false;
   return `<div class="filter-bar"><input type="search" id="fq" placeholder="${esc(t('search'))}" value="${esc(S.filter.q)}" aria-label="${esc(t('search'))}">
-    <div class="seg" id="fby"><button data-by="" class="${S.filter.by ? '' : 'on'}">${esc(t('everyone'))}</button>${people.map((p) => `<button data-by="${esc(p)}" class="${S.filter.by === p ? 'on' : ''}">${esc(authorName(p))}</button>`).join('')}</div>
-    <span class="muted" id="fcount"></span></div>`;
+    ${select('by', t('by'), [['', t('everyone')], ...people.map(p => [p, authorName(p)])])}
+    ${select('source', xt('source'), [all, ...['team','community','unknown'].map(key => [key, xt(key)])])}
+    ${select('order', xt('order'), [['',xt('defaultOrder')],['name',xt('nameOrder')],['added',xt('recentAdded')],['updated',xt('recentUpdated')]])}
+    ${check('selectedOnly')}
+    ${S.tab === 'platforms' ? select('kind',xt('kind'),[all,...['individual','complete','partial'].map(key => [key,xt(key)])]) + select('number',xt('modelNumber'),[all,...modelNumbers.map(n => [String(n),String(n).padStart(2,'0')])]) +
+      select('variant',xt('variant'),[all,...variants.map(v => [v,v])]) + check('compatibleOnly', !S.selPlatforms.size) : ''}
+    ${S.tab === 'battle' ? select('motion',xt('motion'),[all,['static',xt('static')],['animated',xt('animated')]]) : ''}
+    <button class="ghost small" id="freset" type="button">${esc(xt('reset'))}</button>
+    <span class="muted" id="fcount" role="status"></span>
+    ${['battle','platforms'].includes(S.tab) ? `<button class="ghost small" data-group-bulk="expand">${esc(xt('expandAll'))}</button>
+      <button class="ghost small" data-group-bulk="collapse">${esc(xt('collapseAll'))}</button><button class="ghost small" data-group-bulk="reset">${esc(xt('resetGroups'))}</button>` : ''}</div>`;
+}
+function catalogMetadata(id) { return S.lib.experience?.metadata?.[id]; }
+function attribution(id) {
+  const { source = 'unknown', added, updated, revision, testing, certification } = catalogMetadata(id) || {};
+  if (source === 'unknown') return '';
+  const certified = S.certified?.has(id);
+  const tooltip = source === 'community' && !certified ? ` title="${esc(xt('communityWarning'))}"` : '';
+  const item = S.lib.items.find(item => item.id === id);
+  const scene = S.lib.battle.scenes.find(scene => scene.id === id);
+  const model = S.lib.platforms?.models.find(model => model.id === id);
+  const file = revision && revision.slice(0, 16) + '.nsbmd';
+  const exact = file && [scene?.model, model?.file, ...(item?.writes || []).map(write => write.file)].some(ref =>
+    ref === file || ref === 'draft:dev/' + file);
+  return ` · <span${tooltip}>${esc(xt(source))}</span>` +
+    (certified ? ` · <span class="certified" title="${esc(certification.scope + ' · ' + certification.date)}">${esc(xt('teamTested'))}</span>` : '') +
+    (!certified && testing === 'author-reported' && exact ? ` · ${esc(xt('authorReported'))}` : '') +
+    (added ? ` · ${esc(xt('added'))} ${esc(added)}` : '') + (updated ? ` · ${esc(xt('updated'))} ${esc(updated)}` : '');
 }
 function applyFilter(body) {
-  const q = S.filter.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const f = S.filter, q = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let shown = 0, total = 0;
+  const grids = new Set();
   for (const c of body.querySelectorAll('.card[data-f]')) {
+    if (!c.dataset.catalogOrder) c.dataset.catalogOrder = String(total);
+    grids.add(c.parentElement);
     total++;
-    const ok = (!S.filter.by || c.dataset.by === S.filter.by) && q.every((w) => c.dataset.f.includes(w));
-    c.hidden = !ok; if (ok) shown++;
+    c.hidden = !((!f.by || c.dataset.by === f.by) &&
+      (!f.source || (catalogMetadata(c.dataset.id || c.dataset.platformModel || c.dataset.platformSet)?.source || 'unknown') === f.source) &&
+      (!f.selectedOnly || c.classList.contains('sel')) && (!f.compatibleOnly || c.dataset.compatible === 'true') &&
+      (!f.kind || c.dataset.kind === f.kind) && (!f.number || c.dataset.number === f.number) && (!f.variant || c.dataset.variant === f.variant) &&
+      (!f.motion || c.dataset.motion === f.motion) && q.every(w => c.dataset.f.includes(w)));
+    if (!c.hidden) shown++;
   }
-  for (const g of body.querySelectorAll('.fgroup')) g.hidden = !g.querySelector('.card[data-f]:not([hidden])');
-  const n = $('fcount'); if (n) n.textContent = shown === total ? '' : `${shown} / ${total}`;
+  for (const grid of grids) {
+    const cards = [...grid.children].filter(card => card.dataset.catalogOrder !== undefined);
+    const dateFor = card => catalogMetadata(card.dataset.id || card.dataset.platformModel || card.dataset.platformSet)?.[f.order] || '';
+    const sorted = cards.slice().sort((a, b) => {
+      if (f.order === 'name') return a.querySelector('.name').textContent.trim()
+        .localeCompare(b.querySelector('.name').textContent.trim(), document.documentElement.lang);
+      const dates = ['added', 'updated'].includes(f.order) ? dateFor(b).localeCompare(dateFor(a)) : 0;
+      return dates || Number(a.dataset.catalogOrder) - Number(b.dataset.catalogOrder);
+    });
+    if (cards.some((card, index) => card !== sorted[index])) grid.append(...sorted);
+  }
+  const criteria = Object.entries(f).filter(([key, value]) => key !== 'order' && (key === 'q' ? q.length : value));
+  updateBattleGroups(body, criteria.length ? JSON.stringify(criteria.sort()) : '');
+  const n = $('fcount'); if (n) n.textContent = `${shown} / ${total}`;
   const e = $('fempty'); if (e) e.hidden = shown > 0;
 }
 function wireFilter(body) {
   const q = $('fq'); if (!q) return;
+  wireBattleGroups(body);
   q.oninput = () => { S.filter.q = q.value; applyFilter(body); };
-  for (const b of body.querySelectorAll('#fby button')) b.onclick = () => { S.filter.by = b.dataset.by; for (const x of body.querySelectorAll('#fby button')) x.classList.toggle('on', x === b); applyFilter(body); };
+  for (const input of body.querySelectorAll('[data-filter]')) input.onchange = () => {
+    S.filter[input.dataset.filter] = input.type === 'checkbox' ? input.checked : input.value;
+    applyFilter(body);
+  };
+  $('freset').onclick = () => {
+    if (S.tab === 'platforms' && S.platformFamily) {
+      S.platformFamily = '';
+      S.filters[S.tab] = { q: '', by: '' };
+      renderPanel();
+      $('fq')?.focus({ preventScroll: true });
+      return;
+    }
+    for (const key of Object.keys(S.filter)) delete S.filter[key];
+    S.filter.q = q.value = '';
+    for (const input of body.querySelectorAll('[data-filter]')) {
+      if (input.type === 'checkbox') input.checked = false;
+      else input.selectedIndex = 0;
+    }
+    applyFilter(body);
+    q.focus();
+  };
   applyFilter(body);
 }
 
@@ -378,14 +601,18 @@ function itemCard(it, cat) {
     <div class="thumb">${thumbHtml(it.id, cat.icon)}
       <div class="flag">${sel ? `<span class="pill sel">${icon('check')}${esc(t('selected'))}</span>` : ''}${inRom ? `<span class="pill in">${esc(t('installed'))}</span>` : ''}${it.archived ? '<span class="pill">Archived</span>' : ''}</div>
       ${it.view ? `<button class="peek" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}">${icon('eye')}</button>` : ''}</div>
-    <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(it.by))}</div>
+    <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(it.by))}${attribution(it.id)}</div>
       ${it.desc ? `<div class="note">${esc(L(it.desc))}</div>` : ''}
       ${it.linked ? `<div class="note">${icon('box')} ${esc(L(it.linked))}</div>` : ''}</div></div>`;
 }
 
 async function toggleItem(cat, id) {
+  const scroll = $('panel').scrollTop;
+  const focused = document.activeElement?.dataset.id === id;
   if (S.picks.items[cat] === id) delete S.picks.items[cat]; else S.picks.items[cat] = id;
   renderPanel();
+  $('panel').scrollTop = scroll;
+  if (focused) $('panel').querySelector(`[data-id="${CSS.escape(id)}"]:not([hidden])`)?.focus({ preventScroll: true });
   await refreshChanges();
 }
 
@@ -521,7 +748,8 @@ function renderBattle(body) {
   const allScenes = B.scenes.filter(shown).filter((s) => !S.staticOnly || !isAnimated(s));
   const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
   const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
-  const groupTitle = sc => sc.set ? L(B.sets.find(x => x.id === sc.set)?.name) || sc.set : authorName(sc.by) || '—';
+  const groupFor = sc => sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
+    : { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' };
   const selWarn = [...S.selSlots].some((m) => B.slots.find((s) => s.model === m)?.warn);
   body.innerHTML = `
     <div class="battle-bar">
@@ -538,7 +766,8 @@ function renderBattle(body) {
     <div class="row">${B.sets.map((s) => `<button class="secondary small" data-set="${esc(s.id)}">${esc(L(s.name))}</button>`).join('')}</div>
     <div class="group-title" id="battleLibrary">${esc(t('library'))}</div>
     <div class="battle-bar"><button type="button" class="secondary small" id="battleRecommended" aria-pressed="${!!S.battleRecommended}" ${S.selSlots.size ? '' : 'disabled'}>${esc(L({en:S.battleRecommended ? 'Show all backgrounds' : 'Show matching backgrounds',zh:S.battleRecommended ? '显示全部背景' : '显示匹配背景',es:S.battleRecommended ? 'Mostrar todos' : 'Mostrar fondos compatibles visualmente'}))}</button><span class="muted small">${esc(L({en:'Suggestions are aesthetic, not verified location or camera compatibility.',zh:'仅为视觉搭配建议，不代表已验证的地点或镜头兼容性。',es:'Sugerencias estéticas; ubicación y cámara sin verificar.'}))}</span></div>${filterBar(list)}
-    ${battleLibraryGroups(list, groupTitle, sceneCard, esc)}<p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
+    ${battleLibraryGroups(list, groupFor, sceneCard, esc, cards =>
+      representativeThumbs(cards, scene => ({ id:scene.id, file:scene.model }), id => S.lib.thumbs?.includes(id), thumbHtml, 'mountain'))}<p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
   wireFilter(body);
   $('battleRecommended').onclick = () => { S.battleRecommended = !S.battleRecommended; renderPanel(); $('battleLibrary')?.scrollIntoView({block:'start'}); };
   const allBtn = $('staticAll');
@@ -548,6 +777,9 @@ function renderBattle(body) {
   $('slotNone').onclick = () => { S.selSlots.clear(); renderPanel(); };
   for (const el of body.querySelectorAll('.slot')) {
     const m = +el.dataset.m;
+    el.onkeydown = event => {
+      if (event.target === el && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); el.click(); }
+    };
     el.onclick = (e) => {
       if (e.target.closest('.clear')) { delete S.picks.battle[m]; renderPanel(); refreshChanges(); return; }
       if (e.target.closest('.peek')) { previewSlot(m); return; }
@@ -560,6 +792,9 @@ function renderBattle(body) {
   loadVisibleBackgroundPictures(body);
   for (const c of body.querySelectorAll('.card')) {
     c.onclick = (e) => { if (e.target.closest('button')) return; assignScene(c.dataset.id); };
+    c.onkeydown = event => {
+      if (event.target === c && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); c.click(); }
+    };
     const suggest = c.querySelector('[data-suggest-slots]');
     if (suggest) suggest.onclick = e => { e.stopPropagation(); const scroll = body.scrollTop; S.selSlots = new Set(sceneDestinations(sceneById(c.dataset.id))); S.battleRecommended = false; renderPanel(); body.scrollTop = scroll; };
     c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
@@ -592,13 +827,13 @@ function sceneCard(s) {
   const native = destinations.map(m => `#${m} ${slotName(m)}`).filter(Boolean);
   const animated = isAnimated(s);
   return battleLibraryCard({
-    attrs: `data-id="${esc(s.id)}" data-f="${esc(filterKey(s) + ' ' + native.join(' ').toLowerCase())}" data-by="${esc(s.by)}" role="button" tabindex="0"`,
+    attrs: `data-id="${esc(s.id)}" data-f="${esc(filterKey(s) + ' ' + native.join(' ').toLowerCase())}" data-by="${esc(s.by)}" data-motion="${animated ? 'animated' : 'static'}" role="button" tabindex="0"`,
     selected: !!used, thumbnail: thumbHtml(s.id, 'mountain'),
     thumbnailAttrs: !S.lib.thumbs?.includes(s.id) && !S.dev?.thumbUrl(s.id) && s.id !== 'bg-transparent' ? `data-background-photo="${esc(s.id)}"` : '',
     badge: `<span class="motion-tag ${animated ? 'anim' : 'static'}">${icon(animated ? 'spark' : 'box')}${esc(t(animated ? 'badgeAnim' : 'badgeStatic'))}</span>`,
     flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${s.archived ? '<span class="pill">Archived</span>' : ''}`,
     preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
-    meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(s.by))}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
+    meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
       ${native.length ? `<div class="note">${esc(battleGuidanceLabel(s))}: ${esc(native.join(', '))}</div><button type="button" class="ghost small" data-suggest-slots>${esc(L({en:'Select these destinations',zh:'选择这些场景',es:'Seleccionar estos destinos'}))}</button>` : ''}
       ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}`,
   });
@@ -634,18 +869,140 @@ function presetParts(p) {
   if (pCount) parts.push(t('bpPresetOverrides').replace('{n}', pCount));
   return parts;
 }
-function renderPresets(head, body) {
-  head.innerHTML = `<div><h2>${esc(t('presets'))}</h2><p>${esc(t('presetsHint'))}</p></div>`;
-  const P = visiblePresets(), groups = [...new Set(P.map((p) => p.group || ''))];
-  body.innerHTML = P.length ? groups.map((g) => `${g ? `<div class="group-title">${esc(g)}</div>` : ''}<div class="grid presets">${P.filter((p) => (p.group || '') === g).map((p) => {
+function renderPresets(body) {
+  const P = visiblePresets().slice().sort((a,b) => Number(!!b.featured) - Number(!!a.featured));
+  const groupOf = preset => preset.featured ? xt('featured') : preset.group || '';
+  const groups = [...new Set(P.map(groupOf))];
+  body.innerHTML = P.length ? groups.map((g) => `${g ? `<div class="group-title">${esc(g)}</div>` : ''}<div class="grid presets">${P.filter(p => groupOf(p) === g).map((p) => {
     const first = Object.values(p.items || {})[0] || Object.values(p.battle || {})[0]?.scene ||
       Object.values(p.platforms || {}).find(a => a.kind === 'model')?.id;
     return `<div class="card preset" data-preset="${esc(p.id)}"><div class="thumb">${first ? thumbHtml(first, 'star') : icon('star', 'glyph')}${p.hidden ? '<div class="flag"><span class="pill">Hidden</span></div>' : ''}</div>
-      <div class="meta"><div class="name">${esc(L(p.name))}</div>${p.desc ? `<div class="note">${esc(L(p.desc))}</div>` : ''}
+      <div class="meta"><div class="name">${esc(L(p.name))}</div>${p.by ? `<div class="by">${esc(authorName(p.by))}</div>` : ''}${p.desc ? `<div class="note">${esc(L(p.desc))}</div>` : ''}
       <ul class="note plist">${presetParts(p).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <button class="primary small" data-apply="${esc(p.id)}">${esc(t('presetApply'))}</button></div></div>`; }).join('')}</div>`).join('')
     : `<p class="muted">${esc(t('presetsNone'))}</p>`;
+  if (P.length) body.insertAdjacentHTML('afterbegin', `<p class="muted">${esc(t('presetsHint'))}</p>`);
   for (const b of body.querySelectorAll('[data-apply]')) b.onclick = () => applyPreset(b.dataset.apply);
+}
+const communityButtons = () => `<button type="submit" class="primary small" value="github">${esc(xt('submitCommunity'))}</button>
+  <button type="submit" class="ghost small" value="download">${esc(xt('submissionExport'))}</button>
+  <a class="secondary small" data-submission-link target="_blank" rel="noopener noreferrer" hidden>${esc(xt('openIssue'))}</a>`;
+async function prepareCommunityHandoff(form, packet, filename, mode) {
+  const result = submissionHandoff(packet, filename);
+  const link = form.querySelector('[data-submission-link]');
+  const status = form.querySelector('[role=status]');
+  link.hidden = true;
+  form.oninput = () => { link.hidden = true; status.textContent = ''; };
+  if (mode === 'download' || result.attachment) {
+    const saved = await saveBytes(filename, new TextEncoder().encode(result.raw), 'json');
+    if (!saved) return;
+  }
+  if (mode === 'download') return;
+  link.href = result.url;
+  link.hidden = false;
+  status.textContent = xt(result.attachment ? 'attachIssue' : 'inlineIssue');
+  link.focus();
+}
+function submitSavedLoadout(saved) {
+  const { profile, ...record } = saved;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'feature-dialog';
+  dialog.innerHTML = `<form class="contribution-form"><h2>${esc(xt('submitCommunity'))}</h2>
+    <p>${esc(xt('publicIssue'))}</p>
+    <label>${esc(xt('creator'))}<input name="creator" required maxlength="100"></label>
+    <label>${esc(xt('submissionTitle'))}<input name="title" required maxlength="100" value="${esc(record.name)}"></label>
+    <label>${esc(xt('submissionDescription'))}<input name="description" maxlength="400" value="${esc(record.description)}"></label>
+    <label><input type="checkbox" name="permission" required> ${esc(xt('submissionPermission'))}</label>
+    <div class="row">${communityButtons()}<button type="button" class="ghost" data-close>${esc(t('close'))}</button></div>
+    <p role="status"></p></form>`;
+  const form = dialog.querySelector('form');
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const packet = { schema:'rpm-preset-submission', version:1, permission:data.get('permission') === 'on',
+      creator:data.get('creator').trim(), tags:[], record:{ ...record, name:data.get('title').trim(), description:data.get('description').trim() } };
+    try {
+      parsePresetSubmission(JSON.stringify(packet), S.lib);
+      await prepareCommunityHandoff(form, packet, 'rpm-preset-submission.json', event.submitter?.value);
+    } catch (error) { form.querySelector('[role=status]').textContent = error.message; }
+  };
+  form.querySelector('[data-close]').onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+function renderCommunity(host, family) {
+  const entries = (S.lib.experience?.presets || []).filter(entry => entry.record.family === family);
+  const section = document.createElement('section');
+  section.className = 'community-presets';
+  const actions = (entry) => `<button class="primary small" data-review>${esc(t('preview'))}</button>
+    <button class="secondary small" data-copy>${esc(xt('privateCopy'))}</button>
+    <button class="ghost small" data-json>JSON</button>
+    <button class="ghost small" data-share>${esc(xt('share'))}</button>`;
+  const card = (entry) => `<article class="card" data-community-preset="${esc(entry.id)}" tabindex="-1">
+    <div class="meta"><div class="name">${esc(entry.record.name)}</div>
+      <div class="by">${esc(entry.creator)} · ${esc(family === 'bw' ? 'Black / White' : 'FireRed')}</div>
+      <div class="note">${esc(entry.record.description)}</div>
+      <div class="note">${esc(entry.tags.join(' · '))} · ${esc(entry.revision.slice(0, 12))}</div>
+      <div class="row">${actions(entry)}</div></div></article>`;
+  section.innerHTML = `<h3>${esc(xt('reviewed'))}</h3>
+    <p class="muted small">${esc(xt('communityWarning'))}</p>
+    ${entries.length ? `<input type="search" aria-label="${esc(xt('searchCommunity'))}" placeholder="${esc(xt('searchCommunity'))}">
+      ${entries.some(e => e.featured) ? `<h4>${esc(xt('featured'))}</h4><div class="grid">${entries.filter(e => e.featured).map(card).join('')}</div>` : ''}
+      <div class="grid">${entries.filter(e => !e.featured).map(card).join('')}</div>` : `<p class="muted">${esc(xt('noCommunity'))}</p>`}
+    <details><summary>${esc(xt('contribution'))}</summary><p class="muted small">${esc(xt('contributionHint'))}</p>
+      <form class="contribution-form">
+        <label>${esc(xt('creator'))} <input name="creator" required maxlength="100"></label>
+        <label>${esc(xt('submissionTitle'))} <input name="title" required maxlength="100"></label>
+        <label>${esc(xt('submissionDescription'))} <input name="description" maxlength="400"></label>
+        <label><input type="checkbox" name="permission" required> ${esc(xt('submissionPermission'))}</label>
+        <div class="row">${communityButtons()}</div><p class="fine">${esc(xt('publicIssue'))}</p>
+        <p role="status" data-submit-status></p>
+      </form></details>`;
+  host.append(section);
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const search = section.querySelector('input[type=search]');
+  const cards = [...section.querySelectorAll('[data-community-preset]')];
+  if (search) search.oninput = () => {
+    const q = search.value.trim().toLocaleLowerCase();
+    for (const node of cards) {
+      const entry = byId.get(node.dataset.communityPreset);
+      node.hidden = ![entry.record.name, entry.creator, entry.record.description, ...entry.tags].join(' ').toLocaleLowerCase().includes(q);
+    }
+  };
+  const download = (name, value) => saveBytes(name, new TextEncoder().encode(JSON.stringify(value, null, 2)), 'json');
+  for (const node of cards) {
+    const entry = byId.get(node.dataset.communityPreset);
+    node.querySelector('[data-review]').onclick = () => loadouts.reviewPublic(entry.record, () => {
+      if (family === 'bw') renderPanel(); else regional.render();
+    });
+    node.querySelector('[data-copy]').onclick = () => {
+      if (loadouts.savePublic(entry.record)) toast(xt('privateCopySaved'), 'ok');
+    };
+    node.querySelector('[data-json]').onclick = () => download(`rpm-preset-${entry.id}.json`, entry.record).catch(error => toast(error.message, 'bad'));
+    node.querySelector('[data-share]').onclick = async () => {
+      const url = new URL(location.pathname, location.origin);
+      url.searchParams.set('preset', entry.id);
+      try { await navigator.clipboard.writeText(url.href); toast(xt('linkCopied'), 'ok'); }
+      catch { window.prompt(xt('share'), url.href); }
+    };
+  }
+  const form = section.querySelector('form');
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const status = form.querySelector('[data-submit-status]');
+    const data = new FormData(form);
+    try {
+      const selection = loadoutSnapshot();
+      if (selection?.family !== family) throw new Error(xt('submissionNeedsSelection'));
+      const { profile, ...portable } = selection;
+      const record = makeLoadout(portable, { name: data.get('title'), description: data.get('description') });
+      const submission = { schema: 'rpm-preset-submission', version: 1, permission: data.get('permission') === 'on',
+        creator: data.get('creator').trim(), tags: [], record };
+      parsePresetSubmission(JSON.stringify(submission), S.lib);
+      await prepareCommunityHandoff(form, submission, 'rpm-preset-submission.json', event.submitter?.value);
+    } catch (error) { status.textContent = error.message; }
+  };
 }
 async function applyPreset(id) {
   const p = S.lib.presets.find((x) => x.id === id); if (!p) return;
@@ -669,9 +1026,133 @@ async function applyPreset(id) {
   renderPanel(); await refreshChanges();
 }
 
+function loadoutSnapshot() {
+  const family = regional.family();
+  if (family === 'firered') return { family, picks: emptyPicks(), ...regional.loadoutState().snapshot };
+  if (family !== 'bw') return null;
+  const { items, battle, platforms, extras, custom } = S.picks;
+  const profile = S.rom && { code: S.rom.info.code, revision: S.rom.platformProfile.revision, crc32: S.rom.info.crc };
+  return structuredClone({ family, picks: { items, battle, platforms, extras }, profile, customCount: custom.length });
+}
+
+function describeLoadout({ picks, regional: sprite, customCount }) {
+  const rows = {};
+  for (const [cat, id] of Object.entries(picks.items)) {
+    const item = id === regional.FLY_ID ? regional.flyItem() : S.lib.items.find(entry => entry.cat === cat && entry.id === id);
+    rows['item:' + cat] = `${L(S.lib.categories.find(entry => entry.id === cat)?.name) || cat} · ${L(item?.name) || id}`;
+  }
+  for (const [member, { scene, mode }] of Object.entries(picks.battle)) {
+    rows['battle:' + member] = `${slotName(Number(member)) || '#' + member} · ${L(sceneById(scene)?.name) || scene} (${ft(mode === 'both' ? 'loadBoth' : 'loadModel')})`;
+  }
+  for (const [member, { kind, id }] of Object.entries(picks.platforms)) {
+    const label = kind === 'model' ? L(S.lib.platforms?.models.find(entry => entry.id === id)?.name) || id :
+      ft(kind === 'stock' ? 'loadStock' : 'loadKeep');
+    rows['platform:' + member] = `${L(S.lib.categories.find(entry => entry.id === 'platforms')?.name)} #${member} · ${label}`;
+  }
+  picks.extras.forEach((id, index) => {
+    rows['extra:' + index] = L(S.lib.battle.sets.find(entry => entry.id === id)?.name) || id;
+  });
+  if (sprite) rows.surf = ft('loadRegionalPick');
+  if (customCount) rows.custom = `${ft('loadCustomQueue')} (${customCount})`;
+  return rows;
+}
+
+async function prepareLoadout(record, mode) {
+  const current = loadoutSnapshot();
+  if (current?.family !== record.family) return { errors: [ft('loadFamily')] };
+  const notices = [], omissions = [];
+  if (record.profile && Object.keys(record.profile).some(key => record.profile[key] !== current.profile?.[key])) {
+    const profileLabel = profile => profile ? `${profile.code} · Rev ${profile.revision}${profile.crc32 ? ' · ' + profile.crc32 : ''}` : ft('loadNoSource');
+    notices.push(ft('loadProfile').replace('{saved}', profileLabel(record.profile)).replace('{current}', profileLabel(current.profile)));
+  }
+  if (record.customCount) omissions.push(ft('loadCustom').replace('{n}', record.customCount));
+  if (mode === 'replace' && current.customCount) notices.push(ft('loadClearsCustom').replace('{n}', current.customCount));
+  if (record.family === 'firered') {
+    const state = regional.loadoutState();
+    if (state.blocked) return { current, omissions, notices, errors: [state.blocked] };
+    const customCount = mode === 'merge' && !record.regional ? current.customCount : 0;
+    if (current.customCount && mode === 'merge' && record.regional) notices.push(ft('loadClearsCustom').replace('{n}', current.customCount));
+    const sprite = record.regional || (mode === 'merge' ? current.regional : undefined);
+    const next = { ...current, regional: sprite, customCount };
+    return { current, next, notices, omissions, commit: () => state.apply(sprite, !!customCount) };
+  }
+
+  const lib = S.lib, source = S.rom, stock = S.stockPlatforms, revision = planRevision;
+  const context = { target: source?.platformProfile, stock };
+  const initial = S.picks;
+  const checkCurrent = () => {
+    if (S.lib !== lib || S.rom !== source || S.picks !== initial || S.stockPlatforms !== stock ||
+        planRevision !== revision || regional.family() !== 'bw' || regional.isLocked() || exportingBW) {
+      throw new Error('loadStale');
+    }
+  };
+  checkCurrent();
+  const valid = emptyPicks();
+  const unavailable = (label, reason) => omissions.push(`${label} · ${reason}`);
+  const missing = ft('loadArchival'), invalid = ft('loadInvalidTarget');
+  for (const [cat, id] of Object.entries(record.picks.items)) {
+    const item = lib.items.find(entry => entry.cat === cat && entry.id === id && !entry.archived);
+    if (cat === 'fly' && id === regional.FLY_ID) valid.items[cat] = id;
+    else if (!item || !lib.categories.some(entry => entry.id === cat && (!entry.hidden || S.dev))) unavailable(id, missing);
+    else valid.items[cat] = id;
+  }
+  for (const [member, choice] of Object.entries(record.picks.battle)) {
+    const slot = lib.battle.slots.find(entry => entry.model === Number(member));
+    const scene = lib.battle.scenes.find(entry => entry.id === choice.scene && !entry.archived);
+    if (!scene) unavailable(choice.scene, missing);
+    else if (!slot || (choice.mode === 'both' && !isAnimated(scene))) unavailable(`${choice.scene} #${member}`, invalid);
+    else valid.battle[member] = choice;
+  }
+  for (const [member, choice] of Object.entries(record.picks.platforms)) {
+    const model = choice.kind === 'model' ? lib.platforms?.models.find(entry => entry.id === choice.id && !entry.archived) : null;
+    const label = `#${member} · ${choice.id || ft(choice.kind === 'keep' ? 'loadKeep' : 'loadStock')}`;
+    if (Number(member) >= 34) unavailable(label, invalid);
+    else if (choice.kind === 'model' && (!model || (model.set && !lib.items.some(entry => entry.id === model.set && !entry.archived)))) unavailable(label, missing);
+    else if (choice.kind === 'model' && !modelFile(model, Number(member), lib)) unavailable(label, invalid);
+    else valid.platforms[member] = choice;
+  }
+  for (const id of record.picks.extras) {
+    if (!lib.battle.sets.some(entry => entry.id === id && !entry.archived && entry.extras?.length)) unavailable(id, missing);
+    else valid.extras.push(id);
+  }
+
+  const picks = mode === 'merge' ? mergePicks(current.picks, valid) : valid;
+  picks.custom = mode === 'merge' ? initial.custom : [];
+  const next = { ...current, picks, customCount: picks.custom.length };
+  let changes;
+  try {
+    const problems = platformProblems(picks, lib, context.target, context.stock);
+    if (problems.length) return { current, next, omissions, notices,
+      errors: problems.map(({ member, code }) => `#${member} · ${t(code)}`) };
+    changes = await makePlan(picks, lib, context, source);
+  } catch (error) {
+    return { current, next, omissions, notices, errors: [error.message] };
+  }
+  const risky = PROTECTED_SLOTS.filter(member => {
+    const slot = lib.battle.slots.find(entry => entry.model === member);
+    return slot && changes.some(change => change.writes.some(write => write.path === lib.battle.path &&
+      (write.member == null || write.member === slot.anim)));
+  });
+  if (risky.length) notices.push(t('slotAskBody').replace('{slots}', risky.join(' / ')));
+  const whole = changes.flatMap(change => change.writes).filter(write => write.member == null);
+  if (overlaps(changes).size || whole.some(write => changes.some(change =>
+      change.writes.some(other => other !== write && other.path === write.path)))) notices.push(ft('loadConflict'));
+  return { current, next, omissions, notices, commit() {
+    checkCurrent();
+    ++planRevision;
+    S.picks = picks;
+    S.changes = changes;
+    S.planError = null;
+    S.selPlatforms.clear();
+    S.selSlots.clear();
+    renderChanges();
+  } };
+}
+
 // ---------------------------------------------------------------- library refresh (new items without a reload)
 /** Swap in a new library, keeping every selection that still exists. */
 async function setLibrary(lib, fromDev = false) {
+  S.certified = await currentCertifications(lib);
   if (!fromDev) S.dev?.onLibrary?.(lib);
   S.lib = lib; S.fps = new Map(Object.entries(lib.files));
   for (const [cat, id] of Object.entries(S.picks.items)) if (!(cat === 'fly' && id === 'fly-no-effects') && !lib.items.some((x) => x.id === id && x.cat === cat)) delete S.picks.items[cat];
@@ -690,6 +1171,7 @@ async function checkLibrary() {
     const text = await r.text();
     if (text === libStamp) return;
     const next = JSON.parse(text);
+    await assertPresetRevisions(next.experience);
     if (S.lib.platforms?.version === 1 && next.platforms?.version !== 1) return;
     const first = !libStamp; libStamp = text;
     if (first) return;
@@ -941,7 +1423,7 @@ async function choosePlatformDonor() {
   finally { busy(''); }
 }
 
-async function previewPlatform(action) {
+async function previewPlatform(action, setMember, referenceSet) {
   try {
     const { lib } = S;
     const selected = [...S.selPlatforms];
@@ -957,7 +1439,8 @@ async function previewPlatform(action) {
       empty = model.empty;
     } else if (action.startsWith('preview-set-')) {
       const set = lib.items.find(it => it.id === action.slice(12));
-      const w = set.writes.find(w => w.file === set.view?.model) || set.writes[0];
+      const w = setMember === undefined ? set.writes.find(w => w.file === set.view?.model) || set.writes[0]
+        : set.writes.find(w => w.member === setMember);
       member = w?.member;
       file = w?.file;
       label = L(set.name);
@@ -980,10 +1463,18 @@ async function previewPlatform(action) {
     }
     if (file) bytes = await loadFile(file);
     if (!bytes) { toast(t('noPreview'), 'warn'); return; }
+    let comparison;
+    if (referenceSet) {
+      const set = lib.items.find(item => item.id === referenceSet && item.cat === 'platforms');
+      const reference = set?.writes.find(write => write.member === member);
+      if (!reference) { toast(xt('compareUnavailable'), 'warn'); return; }
+      comparison = { model: await loadFile(reference.file), label: L(set.name),
+        empty: ['disc-none','disc-transparent'].includes(referenceSet) };
+    }
     openViewer({ title: `${label} · ${platformName(lib, member)}`, model: bytes, kind: 'object', empty,
-      original: (!local || compare) && target?.valid.includes(member) ? { model: target.models[member],
-        label: platformName(lib, member), empty: lib.platforms.models.find(m => m.id === S.scan?.platforms[member]?.id)?.empty } : null,
-      fileBase: file?.replace(/\.nsbmd$/i, ''), privateModel: local, platform: true });
+      original: comparison || ((!local || compare) && target?.valid.includes(member) ? { model: target.models[member],
+        label: platformName(lib, member), empty: lib.platforms.models.find(m => m.id === S.scan?.platforms[member]?.id)?.empty } : null),
+      fileBase: file?.replace(/\.nsbmd$/i, ''), privateModel: local, platform: true, compareFromSet: !!comparison });
   } catch (e) { toast(e.message || String(e), 'bad'); }
 }
 
@@ -1038,7 +1529,7 @@ function openViewer(opts) {
   if (opts.original?.model && rom.magic(opts.original.model) === 'BMD0') {
     try { V.orig = loadModel(opts.original.model, opts.original.anim && rom.magic(opts.original.anim) === 'BCA0' ? opts.original.anim : null); } catch { V.orig = null; }
   }
-  V.mode = 'free'; V.frame = 0;
+  V.mode = opts.compareFromSet && V.orig ? 'compare' : 'free'; V.frame = 0;
   $('viewerTitle').textContent = opts.title;
   $('viewerModal').hidden = false;
   layoutViewer();
@@ -1046,6 +1537,7 @@ function openViewer(opts) {
 function closeViewer() {
   stopPlay();
   V.viewers.forEach((v) => v.destroy()); V.viewers = [];
+  V.opts = null; V.loaded = null; V.orig = null;
   $('viewerStage').innerHTML = '';
   $('viewerModal').hidden = true;
 }
@@ -1062,7 +1554,7 @@ function layoutViewer() {
       : [{ yaw: 0, pitch: 0, zoom: 1 }, { yaw: Math.PI / 2, pitch: 0, zoom: 1 }, { yaw: 0, pitch: 1.5, zoom: 1 }, { yaw: 0.6, pitch: 0.3, zoom: 1 }];
     cells = t('views').map((label, i) => ({ label, loaded: V.loaded, cam: cams[i], empty }));
   } else if (V.mode === 'compare') {
-    cells = [{ label: `${t('inRom')}${V.opts.original?.label ? ': ' + V.opts.original.label : ''}`, loaded: V.orig, empty: V.opts.original?.empty }, { label: t('replacement'), loaded: V.loaded, empty }];
+    cells = [{ label: V.opts.compareFromSet ? V.opts.original.label : `${t('inRom')}${V.opts.original?.label ? ': ' + V.opts.original.label : ''}`, loaded: V.orig, empty: V.opts.original?.empty }, { label: V.opts.compareFromSet ? V.opts.title : t('replacement'), loaded: V.loaded, empty }];
   } else cells = [{ label: '', loaded: V.loaded, empty }];
   stage.className = 'viewer-stage ' + (cells.length === 4 ? 'four' : cells.length === 2 ? 'two' : 'one');
   stage.innerHTML = cells.map((c) => `<div class="vcell"><canvas></canvas>${c.label ? `<span class="cap">${esc(c.label)}</span>` : ''}${c.empty ? `<div class="nothing">${esc(t('bpIntentionalEmpty'))}</div>` : c.loaded ? '' : `<div class="nothing">${esc(t('noPreview'))}</div>`}</div>`).join('');
@@ -1160,6 +1652,8 @@ function renderChanges() {
       <div style="min-width:0"><b>${esc(v.title)}</b><small>${esc(v.sub)}</small>${v.warn ? `<small class="warn">${esc(t('noAnimSlot'))}</small>` : ''}${over ? `<small class="warn">${esc(t('overrides'))} ${esc(over)}</small>` : ''}</div>
       <button class="icon-btn" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}">✕</button></li>`;
   }).join('');
+  if (S.changes.some(c => catalogMetadata(c.item?.id || c.scene?.id || c.model?.id)?.source === 'community' && !S.certified?.has(c.item?.id || c.scene?.id || c.model?.id)))
+    list.insertAdjacentHTML('beforeend', `<li class="empty warn">${esc(xt('communityWarning'))}</li>`);
   for (const li of list.querySelectorAll('.chg')) li.querySelector('button').onclick = () => removeChange(li.dataset.key);
   $('clearAll').hidden = !S.changes.length && !S.planError;
   // size meter
@@ -1177,6 +1671,7 @@ function renderChanges() {
     const { code } = platformIssues[0];
     list.insertAdjacentHTML('beforeend', `<li class="empty warn">${esc(t(code))} · ${platformIssues.map(x => '#' + x.member).join(', ')}</li>`);
   }
+  $('reviewExport').hidden = !S.rom || !(S.changes.length || S.planError);
   $('saveNds').disabled = $('saveBps').disabled = !(S.rom && S.rom.info.supported && !S.planError && S.changes.some(c => c.writes.length) && !platformIssues.length);
   renderTabs();
 }
@@ -1194,22 +1689,40 @@ async function removeChange(key) {
 }
 
 // ---------------------------------------------------------------- export
-async function saveBytes(name, bytes, kind) {
-  const r = await platform.save(name, bytes);
+async function saveBytes(name, bytes, kind, validPickerName) {
+  const r = await platform.save(name, bytes, validPickerName);
   if (!r) { toast(t('cancelled')); return null; }
+  if (r.invalidName) { toast(ft('namePickerInvalid'), 'warn'); return null; }
   if (r.name) toast(`${t('saved')}: ${r.name}`);
   else toast(`${t('saved')} — ${t('inDownloads')}`);
   return r;
 }
+let loadouts;
+let exportingBW = false;
+let sendLocalHandoff;
+function reportHandoff(format, result, assetsFor) {
+  if (!sendLocalHandoff || !result || (!result.name && !result.downloaded) || S.dev?.previewing?.()) return;
+  // Reporting never changes the result of a verified export.
+  try { void sendLocalHandoff({ id: crypto.randomUUID(), format, channel: result.name ? 'file' : 'download', assets: assetsFor() }).catch(() => {}); }
+  catch { /* Optional local statistics are unavailable. */ }
+}
 async function exportRom(asPatch) {
+  if (exportingBW) return;
   if (regional && !regional.canBWExport()) { toast(t('needRom'), 'warn'); return; }
   if (S.planError || (S.rom && !S.rom.info.supported)) { toast(S.planError || t('unknownGame'), 'bad'); return; }
   if (!S.rom) { toast(t('needRom'), 'warn'); return; }
   if (!S.changes.length) { toast(t('needChanges'), 'warn'); return; }
   const jobRom = S.rom, jobChanges = S.changes, jobRevision = planRevision;
-  const checkJob = () => { if (S.rom !== jobRom || S.changes !== jobChanges || planRevision !== jobRevision) throw new Error(t('cancelled')); };
-  busy(t('building')); await tick();
+  const checkJob = () => { if (S.rom !== jobRom || S.changes !== jobChanges || planRevision !== jobRevision || !regional.canBWExport()) throw new DOMException(t('cancelled'), 'AbortError'); };
+  const extension = asPatch ? 'bps' : 'nds';
+  exportingBW = true;
   try {
+    const named = await chooseExportName({ lang: getLang(), family: 'bw', source: jobRom.name, extension,
+      suggestion: loadouts?.exportSuggestion('bw') });
+    if (!named) return;
+    checkJob();
+    busy(t('building'));
+    await tick();
     checkJob();
     const problems = platformProblems(S.picks, S.lib, S.rom.platformProfile, S.stockPlatforms);
     if (problems.length) throw new Error(t(problems[0].code));
@@ -1217,21 +1730,29 @@ async function exportRom(asPatch) {
     const writes = S.changes.flatMap((c) => c.writes);
     const { rom: out } = rom.buildRom(jobRom.bytes, writes);
     await regional?.verifyFlyExport(jobRom.bytes, out, jobChanges);
+    const save = async bytes => {
+      const result = await saveBytes(named.name, bytes, extension, named.validPickerName);
+      reportHandoff(extension, result, () => effectiveAssetIds(jobChanges, jobRom.bytes, jobRom.R));
+      if (result && out.length > jobRom.bytes.length) {
+        toast(ft('expandedBW').replace('{size}', mb(out.length)));
+      }
+    };
     checkJob();
     busy(t('verifying')); await tick();
     checkJob();
-    const base = jobRom.name.replace(/\.nds$/i, '');
-    if (!asPatch) { busy(''); await saveBytes(`${base} (modded).nds`, out, 'nds'); return; }
+    if (!asPatch) { busy(''); await save(out); return; }
     busy(t('makingPatch')); await tick();
     checkJob();
     const bps = rom.makeBps(jobRom.bytes, out, `Rom Patch Manager — ${jobChanges.map((c) => changeView(c).title).join(', ')}`);
     if (!rom.bytesEqual(rom.applyBps(bps, jobRom.bytes), out)) throw new Error('Patch check failed.');
     busy('');
-    await saveBytes(`${base} (modded).bps`, bps, 'bps');
+    await save(bps);
   } catch (e) {
     busy('');
-    toast(`${t('error')}: ${e.message || e}`, 'bad');
-  }
+    if (e.name === 'AbortError') { toast(t('cancelled')); return; }
+    const message = e.code === 'NO_SAFE_SPACE' ? ft('allocNoSafe').replace('{path}', e.path) : e.message || e;
+    toast(`${t('error')}: ${message}`, 'bad');
+  } finally { exportingBW = false; }
 }
 
 // ---------------------------------------------------------------- your files (custom import)
@@ -1242,7 +1763,7 @@ async function readDropped(files) {
     const bytes = new Uint8Array(await f.arrayBuffer());
     const m = rom.magic(bytes);
     if (!['BMD0', 'BCA0', 'BTX0', 'BTA0', 'BTP0', 'BMA0', 'BVA0', 'NARC'].includes(m)) continue;
-    const item = { name: f.name, rel: f.relPath || f.webkitRelativePath || f.name, bytes, magic: m, role: '' };
+    const item = { name: f.name, originalFile:f, rel: f.relPath || f.webkitRelativePath || f.name, bytes, magic: m, role: '' };
     if (m === 'BMD0') {
       const c = checkModel(bytes);
       item.errors = c.errors;
@@ -1299,6 +1820,8 @@ function renderImport(head, body) {
     adv: [['data', t('member')]],
     map: [['data', t('mapFile')]],
   }[I.target];
+  const intakeKind = { surf:'surf', platforms:'platform', battle:'battle' }[I.target];
+  const imported = intakeKind && I.files.length === 1 && I.files[0].magic === 'BMD0' && !I.files[0].errors?.length ? I.files[0] : null;
   const writes = importWrites();
   const slotSel = I.target === 'battle' ? `<label class="field"><span>${esc(L(S.lib.categories.find((c) => c.id === 'battle').name))}</span><select id="impSlot">
       <option value="sel" ${I.slot === 'sel' ? 'selected' : ''}>${esc(t('selected'))} (${S.selSlots.size})</option>
@@ -1317,6 +1840,7 @@ function renderImport(head, body) {
       <div class="row">
         <button class="ghost" id="impPreview" ${I.files.some((f) => f.magic === 'BMD0' && f.role) ? '' : 'disabled'}>${icon('eye')}${esc(t('preview'))}</button>
         <button class="primary" id="impAdd" ${writes.length && !I.files.some((f) => f.role && f.errors?.length) ? '' : 'disabled'}>${esc(t('addToChanges'))}</button>
+        ${imported ? `<button class="ghost" id="impSubmit">${esc(xt('submitCommunity'))}</button>` : ''}
         ${writes.length ? `<span class="muted">${esc(nFiles(writes.length))}</span>` : ''}
       </div>
       ${I.target === 'battle' && I.slot === 'sel' && !S.selSlots.size ? `<p class="err">${esc(t('pickSlotsFirst'))}</p>` : ''}
@@ -1325,7 +1849,47 @@ function renderImport(head, body) {
       <h2>${esc(t('archiveImport'))}</h2><p class="muted" style="margin:0">${esc(t('archiveHint'))}</p>
       <div class="row"><button class="secondary" id="arcPick">${esc(t('chooseArchive'))}</button></div>
       ${archiveHtml()}
-    </section></div>`;
+    </section>
+    <details class="panel"><summary>${esc(xt('assetContribution'))}</summary>
+      <p class="muted small">${esc(xt('assetContributionHint'))}</p>
+      <form class="contribution-form" id="creatorSubmission">
+        <label>${esc(xt('creator'))} <input name="creator" required maxlength="100"></label>
+        <label>${esc(xt('submissionTitle'))} <input name="title" required maxlength="100"></label>
+        <label>${esc(xt('submissionDescription'))} <input name="description" maxlength="400"></label>
+        <label>${esc(t('target'))} <select name="kind">${creatorKinds.map(kind =>
+          `<option value="${kind}">${esc(xt('creatorKind-' + kind))}</option>`).join('')}</select></label>
+        <label>${esc(xt('surfModel'))} <input name="model" type="file" accept=".nsbmd" required></label>
+        <label>${esc(xt('testing'))} <select name="testing"><option value="unreported">${esc(xt('unreported'))}</option>
+          <option value="author-reported">${esc(xt('authorReported'))}</option></select></label>
+        <label><input type="checkbox" name="permission" required> ${esc(xt('assetPermission'))}</label>
+        <div class="row">${communityButtons()}</div><p class="fine">${esc(xt('publicIssue'))}</p>
+        <p role="status"></p>
+      </form></details></div>`;
+  if (imported) $('impSubmit').onclick = () => {
+    const form = $('creatorSubmission');
+    form.closest('details').open = true;
+    form.elements.title.value = imported.name.replace(/\.[^.]+$/, '').slice(0,100);
+    form.elements.kind.value = intakeKind;
+    const files = new DataTransfer();
+    files.items.add(new File([imported.originalFile || imported.bytes], 'creator-model.nsbmd'));
+    form.elements.model.files = files.files;
+    form.elements.creator.focus();
+  };
+  $('creatorSubmission').onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget, data = new FormData(form);
+    const status = form.querySelector('[role=status]');
+    try {
+      const packet = await makeCreatorSubmission({ creator: data.get('creator').trim(), title: data.get('title').trim(),
+        description: data.get('description').trim(), kind: data.get('kind'), testing: data.get('testing'), permission: data.get('permission') === 'on' }, data.get('model'));
+      const model = S.rom && new Uint8Array(await data.get('model').arrayBuffer());
+      const archive = packet.kind === 'surf' ? 'a/0/7/5' : 'a/0/1/1';
+      const original = model && rom.parseNarc(rom.readFile(S.rom.bytes, S.rom.R, archive));
+      if (original?.members.some(bytes => rom.bytesEqual(bytes, model)))
+        throw new Error(xt('matchesLoadedRom'));
+      await prepareCommunityHandoff(form, packet, `rpm-${packet.kind}-submission.json`, event.submitter?.value);
+    } catch (error) { status.textContent = error.message; }
+  };
   $('impTarget').onchange = async (e) => { I.target = e.target.value; if (I.target === 'map') await loadMapNames(); autoRoles(I.files, I.target); renderPanel(); };
   if ($('impSlot')) $('impSlot').onchange = (e) => { I.slot = e.target.value; renderPanel(); };
   if ($('impMap')) $('impMap').onchange = (e) => { I.mapItem = +e.target.value; renderPanel(); };
@@ -1595,21 +2159,47 @@ async function boot() {
   try {
     libStamp = await (await fetch('library/library.json', { cache: 'no-cache' })).text();
     S.lib = JSON.parse(libStamp);
+    await assertPresetRevisions(S.lib.experience);
+    S.certified = await currentCertifications(S.lib);
   } catch (e) {
     document.body.innerHTML = `<p style="padding:30px">Could not load the library: ${esc(e.message)}</p>`;
     return;
   }
   S.fps = new Map(Object.entries(S.lib.files));
-  regional = initRegional({ S, getLang, L, loadFile, saveBytes, openViewer, toast, checkModel, icon, prepareBW: prepareRegionalBW, modelPhoto: (m,a)=>platformPhoto(m,'object',a),
-    openFile: openRomFile, pickFiles: opts=>platform.pickFiles(opts), flyFingerprints: [[58,"27600:F4509272"],[66,"28132:E5D5ABFB"],[103,"27600:E3688F8E"],[107,"27600:31657620"],[111,"28132:1E089EAC"],[60,"4848:6E2F4B52"],[61,"428:FEAA94FE"],[62,"708:A4A0789A"],[67,"4692:2DAE35AF"],[68,"392:1ACF815A"],[69,"684:7063E058"],[104,"4848:A116CB5C"],[105,"428:23C16D0F"],[106,"708:D59B334B"],[108,"4848:C68A0B5B"],[109,"428:5AF8A3E0"],[110,"708:5E1E83E3"],[112,"4692:D4432F3E"],[113,"392:2E92EEBB"],[114,"684:A851148A"]],
+  regional = initRegional({ S, getLang, L, loadFile, saveBytes, openViewer, toast, checkModel, icon,
+    exportSuggestion: family => loadouts.exportSuggestion(family),
+    loadoutLabel: () => ft('presetsLoadouts'),
+    renderLoadouts: (host, family) => loadouts.render(host, family, official => {
+      const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = t('presetsNone'); official.append(empty);
+      renderCommunity(official, family);
+    }),
+    recordSession: () => loadouts.recordSession(),
+    prepareBW: prepareRegionalBW, modelPhoto: (m,a)=>platformPhoto(m,'object',a),
+    openFile: openRomFile, pickFiles: opts=>platform.pickFiles(opts), renderWorkspace, reportHandoff,
+    closeWorkspace: () => { clearTimeout(romThumbTimer); closeViewer(); const entry = workspace.current(); if (entry) workspace.remove(entry.id); },
+    romChanged: () => xt('romChanged'), flyFingerprints: [[58,"27600:F4509272"],[66,"28132:E5D5ABFB"],[103,"27600:E3688F8E"],[107,"27600:31657620"],[111,"28132:1E089EAC"],[60,"4848:6E2F4B52"],[61,"428:FEAA94FE"],[62,"708:A4A0789A"],[67,"4692:2DAE35AF"],[68,"392:1ACF815A"],[69,"684:7063E058"],[104,"4848:A116CB5C"],[105,"428:23C16D0F"],[106,"708:D59B334B"],[108,"4848:C68A0B5B"],[109,"428:5AF8A3E0"],[110,"708:5E1E83E3"],[112,"4692:D4432F3E"],[113,"392:2E92EEBB"],[114,"684:A851148A"]],
     clearBW: () => { ++planRevision; S.rom=null; S.scan=null; S.stockPlatforms=null; S.romThumbs=new Map();
       S.picks={items:{},battle:{},platforms:{},extras:[],custom:[]}; S.changes=[]; S.planError=null;
-      S.selPlatforms.clear(); S.selSlots.clear(); S.tab='surf'; S.filter={q:'',by:''};
+      S.selPlatforms.clear(); S.selSlots.clear(); S.tab='surf'; S.filters=Object.create(null); S.filter=S.filters.surf={q:'',by:''};
       S.imp={target:'surf',files:[],slot:'sel',path:'a/0/7/5',member:49,archive:null,mapItem:62}; },
-    renderBW: () => { renderRom(); renderPanel(); renderChanges(); }
+    renderBW: () => { renderRom(); renderPanel(); renderChanges(); renderWorkspacePanels(); }
   });
+  loadouts = initLoadouts({ getLang, esc, toast, snapshot: loadoutSnapshot, prepare: prepareLoadout, describe: describeLoadout,
+    submitCommunity: submitSavedLoadout,
+    canSubmitCommunity({ profile, ...record }) {
+      try { checkPortablePreset(record, S.lib); return true; } catch { return false; }
+    },
+    download: (name, json) => saveBytes(name, new TextEncoder().encode(json), 'json') });
   regional.render();
-  $('lang').onchange = (e) => { setLang(e.target.value); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
+  $('lang').onchange = (e) => { setLang(e.target.value); $('reviewExport').textContent = xt('review'); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
+  $('reviewExport').textContent = xt('review');
+  $('reviewExport').onclick = () => {
+    $('changeList').parentElement.scrollIntoView({ block: 'start' });
+    ($('saveNds').disabled ? $('changeList') : $('saveNds')).focus({ preventScroll: true });
+  };
+  document.addEventListener('pointerdown', event => {
+    if (!$('tabs').contains(event.target)) $('tabs').querySelectorAll('details[open]').forEach(group => { group.open = false; });
+  });
   $('saveNds').onclick = () => exportRom(false);
   $('saveBps').onclick = () => exportRom(true);
   $('clearAll').onclick = async () => { S.picks = { items: {}, battle: {}, platforms: {}, extras: [], custom: [] }; S.selPlatforms.clear(); renderPanel(); await refreshChanges(); };
@@ -1625,17 +2215,135 @@ async function boot() {
     const f = [...e.dataTransfer.files].find((x) => /\.(nds|gba)$/i.test(x.name));
     if (f) openRomFile(f);
   });
-  // dev mode: ?dev turns it on (remembered in this browser), ?dev=off turns it off
-  try {
-    const q = new URLSearchParams(location.search);
-    if (q.has('dev')) { if (q.get('dev') === 'off') localStorage.removeItem('rpm-dev'); else localStorage.setItem('rpm-dev', '1'); }
-    if (localStorage.getItem('rpm-dev') === '1') {
+  const query = new URLSearchParams(location.search);
+  const local = await connectLocalService();
+  let localUnlocked = local?.initial.unlocked;
+  const devEntry = $('devEntry');
+  const explorer = $('devExplorer');
+  const maintainer = $('maintainerModal');
+  const designatedEntry = query.get('maintainers') === '1';
+  const updateDevEntry = () => {
+    devEntry.disabled = !!local && !localUnlocked;
+    $('devEntryHint').textContent = devEntry.disabled ? 'Unlock the local QA invite in About first.' : '';
+    explorer.hidden = !S.dev;
+    explorer.textContent = xt('explorer');
+    explorer.href = 'research/explorer.html?lang=' + encodeURIComponent(getLang());
+  };
+  if (local) {
+    const form = $('localService'), state = $('localState');
+    const showLocal = result => {
+      localUnlocked = result.unlocked;
+      form.hidden = false;
+      form.elements.invite.disabled = localUnlocked;
+      form.querySelector('[type=submit]').disabled = localUnlocked;
+      $('localLock').hidden = !localUnlocked;
+      $('syntheticButtons').hidden = !localUnlocked;
+      $('localHandoffChoice').hidden = !localUnlocked;
+      $('localActual').hidden = !localUnlocked;
+      $('localUsage').hidden = !localUnlocked;
+      if (!localUnlocked) { $('localHandoff').checked = false; sendLocalHandoff = undefined; }
+      state.textContent = result.totals ? 'Synthetic: ' + Object.entries(result.totals)
+        .map(([format, count]) => format.toUpperCase() + ' ' + count).join(' · ') : '';
+      $('localActual').textContent = result.verified ? 'Actual handoffs (download / file): ' + Object.entries(result.verified.formats)
+        .map(([format, count]) => format.toUpperCase() + ' ' + count.download + ' / ' + count.file).join(' · ') : '';
+      $('localAssetCounts').replaceChildren(...Object.entries(result.verified?.assets || {}).map(([asset, count]) => {
+        const row = document.createElement('li');
+        row.textContent = `${asset} · ${count}`;
+        return row;
+      }));
+      updateDevEntry();
+    };
+    $('localHandoff').onchange = event => {
+      sendLocalHandoff = event.target.checked && localUnlocked ? async job => {
+        await local.verified(job);
+        showLocal(await local.status());
+      } : undefined;
+    };
+    $('aboutBtn').addEventListener('click', () => { void local.status().then(showLocal).catch(() => {}); });
+    const errorText = error => { state.textContent = error.message || 'Local test service unavailable.'; };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const code = form.elements.invite.value.trim();
+      form.elements.invite.value = '';
+      try { await local.login(code); showLocal(await local.status()); } catch (error) { errorText(error); }
+    };
+    $('localLock').onclick = async () => {
+      try {
+        await local.logout();
+        if (S.dev) {
+          const url = new URL(location.href);
+          url.searchParams.delete('maintainers');
+          location.replace(url.href);
+        } else showLocal(await local.status());
+      } catch (error) { errorText(error); }
+    };
+    for (const button of form.querySelectorAll('[data-simulate]')) button.onclick = async () => {
+      try { await local.simulateHandoff(button.dataset.simulate); showLocal(await local.status()); }
+      catch (error) { errorText(error); }
+    };
+    showLocal(local.initial);
+    $('aboutModal').hidden = false;
+  }
+  $('maintainerClose').onclick = () => maintainer.close();
+  $('maintainerForm').onsubmit = async event => {
+    event.preventDefault();
+    if (!designatedEntry || (local && !localUnlocked) || S.dev || devEntry.disabled) return;
+    const field = event.currentTarget.elements.credential;
+    const remember = event.currentTarget.elements.remember.checked;
+    const credential = field.value.trim();
+    field.value = '';
+    devEntry.disabled = true;
+    try {
+      const { token, requireMaintainer } = await import('./dev-library.js');
+      await requireMaintainer(credential || token.get());
+      if (credential) token.set(credential, remember);
       const { initDev } = await import('./dev.js');
-      S.dev = initDev({ S, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped, saveBytes, nFiles, changeTitle: (c) => changeView(c).title, L, setLibrary, thumbFor: thumbHtml, loadFile, openViewer, busy, tick, legalSizes });
+      const publicCatalog = S.lib;
+      const closeDeveloper = async () => {
+        S.dev = null;
+        S.tab = 'presets';
+        document.body.classList.remove('is-dev');
+        updateDevEntry();
+        await setLibrary(publicCatalog);
+      };
+      S.dev = initDev({ S, closeDeveloper, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped, saveBytes, nFiles, changeTitle: (c) => changeView(c).title, L, setLibrary, thumbFor: thumbHtml, loadFile, openViewer, busy, tick, legalSizes });
       document.body.classList.add('is-dev');
-    }
-  } catch (e) { console.warn('dev mode', e); }
-  renderRom(); renderPanel(); renderChanges();
+      maintainer.close();
+      const sessionUrl = new URL(location.href);
+      sessionUrl.searchParams.delete('maintainers');
+      history.replaceState(null, '', sessionUrl);
+      updateDevEntry();
+      S.tab = 'dev';
+      renderPanel();
+      renderChanges();
+    } catch (error) {
+      $('devEntryHint').textContent = error.message;
+    } finally { devEntry.disabled = !!local && !localUnlocked; }
+  };
+  if (designatedEntry && !local) maintainer.showModal();
+  if (designatedEntry && local) {
+    $('aboutClose').addEventListener('click', () => { if (!S.dev) maintainer.showModal(); });
+  }
+  updateDevEntry();
+  $('lang').addEventListener('change', updateDevEntry);
+  renderRom(); renderPanel(); renderChanges(); renderWorkspacePanels();
+  const linkedPreset = new URLSearchParams(location.search).get('preset');
+  if (linkedPreset) {
+    const entry = S.lib.experience?.presets?.find(candidate => candidate.id === linkedPreset);
+    if (entry?.record.family === 'bw') {
+      S.tab = 'presets'; renderPanel();
+      document.querySelector('[data-load-tab=official]')?.click();
+      const card = document.querySelector(`[data-community-preset="${CSS.escape(entry.id)}"]`);
+      card?.focus();
+      card?.scrollIntoView({ block: 'center' });
+    } else if (entry?.record.family === 'firered') {
+      regional.showFireRedLoadouts();
+      document.querySelector('#regionalBody [data-load-tab=official]')?.click();
+      const card = document.querySelector(`[data-community-preset="${CSS.escape(entry.id)}"]`);
+      card?.focus();
+      card?.scrollIntoView({ block: 'center' });
+    } else toast(xt('noCommunity'), 'warn');
+  }
   // new library items show up without a reload: check every 10 minutes and when the tab comes back
   setInterval(checkLibrary, 10 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkLibrary(); });

@@ -15,6 +15,7 @@ const rows = {
     "Cerrar ROM",
     "关闭 ROM"
   ],
+  "add": ["Add ROM", "Añadir ROM", "添加 ROM"],
   "change": [
     "Change ROM",
     "Cambiar ROM",

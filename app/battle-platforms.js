@@ -1,4 +1,4 @@
-import { battleSlotCard, battleLibraryCard, battleLibraryGroups } from './battle-cards.js';
+import { battleSlotCard, battleLibraryCard, battleLibraryGroups, battleGroup, representativeThumbs } from './battle-cards.js';
 import { t, L, authorName } from './i18n.js';
 import { bytesEqual } from './core/rom.js';
 import { GROUPS, MEMBERS, SLOT, modelFile, platformAssignments } from './core/platforms.js';
@@ -25,6 +25,7 @@ export function platformModelMember(m) {
   const match = /^platform-terrain-p(\d{2})[a-z]+$/i.exec(m.id);
   return match ? Number(match[1]) : null;
 }
+export const platformModelVariant = m => /^platform-terrain-p\d{2}([a-g])$/i.exec(m.id)?.[1].toUpperCase() || '';
 export function platformModelFamily(m) {
   const member = platformModelMember(m);
   if (/^platform-bw2-/.test(m.id)) return 'bw2';
@@ -73,7 +74,7 @@ function metaLine(meta, esc) {
 }
 
 export function platformPicker(body, C) {
-  const { S, esc, icon, updated, ask, chooseDonor, preview, thumb, hasThumb, filterBar, filterKey } = C;
+  const { S, esc, icon, updated, ask, chooseDonor, preview, thumb, hasThumb, filterBar, filterKey, xt, attribution } = C;
   const lib = S.lib;
   if (lib.platforms?.version !== 1) {
     body.innerHTML = `<p class="callout">${esc(t('bpLibraryUpdate'))}</p>`;
@@ -177,13 +178,13 @@ export function platformPicker(body, C) {
     const canApply = selected.length > 0 && selected.every(member => !!modelFile(m, member, lib));
     const pending = [...assignments.values()].filter(a => a.model?.id === m.id).length;
     return battleLibraryCard({
-      attrs: `data-platform-model="${esc(m.id)}" data-f="${esc(filterKey(m) + ' ' + allFamilies.filter(f => f.id === platformModelFamily(m)).flatMap(f => Object.values(f.name)).join(' ').toLowerCase())}" data-by="${esc(m.by)}"${canApply ? ' tabindex="0" role="button"' : ''}`,
+      attrs: `data-platform-model="${esc(m.id)}" data-kind="individual" data-f="${esc(filterKey(m) + ' ' + allFamilies.filter(f => f.id === platformModelFamily(m)).flatMap(f => Object.values(f.name)).join(' ').toLowerCase())}" data-by="${esc(m.by)}" data-number="${platformModelMember(m) ?? ''}" data-variant="${platformModelVariant(m)}" data-compatible="${canApply}"${canApply ? ' tabindex="0" role="button"' : ''}`,
       selected: pending > 0,
       thumbnail: m.empty ? esc(t('bpIntentionalEmpty')) : thumb(m.id, 'disc'),
       thumbnailAttrs: !m.empty && m.file && !hasThumb(m.id) ? `data-platform-photo="file:${esc(m.file)}"` : '',
       flag: pending ? `<span class="pill sel">${icon('check')}${esc(t('bpAssigned').replace('{n}', pending))}</span>` : '',
       preview: previewButton('preview-model-' + m.id, t('preview') + ' · ' + L(m.name)),
-      meta: `<div class="name">${esc(L(m.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(m.by))}</div>
+      meta: `<div class="name">${esc(L(m.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(m.by))}${attribution(m.id)}</div>
         ${m.desc ? `<div class="note">${esc(L(m.desc))}</div>` : ''}
         ${m.members ? `<div class="note">${esc(t('bpCompatible').replace('{members}', memberRanges(m.members)))}</div>` : ''}
         <div class="row">${button('model-' + m.id, t('bpApply'), !canApply, 'secondary')}</div>`,
@@ -202,12 +203,6 @@ export function platformPicker(body, C) {
       ${button('all', t('selectAll'), !available.length)}${button('none', t('selectNone'), !selected.length)}
       ${button('catalog', t('bpBrowseModels'))}</div>
     <div class="slots">${groups ? GROUPS.map((members, group) => destination(members, group)).join('') : MEMBERS.map(member => destination([member])).join('')}</div>
-    <div class="group-title platform-heading">${esc(t('sets'))}
-      ${button('reset', t('bpReset'), !base && !Object.keys(S.picks.platforms).length)}</div>
-    <div class="row">${sets.map(it => `<div class="row">
-      <button type="button" class="secondary small" data-bp="set-${esc(it.id)}" aria-pressed="${it.id === base?.id}"
-        ${target && !it.writes.every(w => available.includes(w.member)) ? 'disabled' : ''}>${esc(L(it.name))}</button>
-      ${previewButton('preview-set-' + it.id, t('preview') + ' · ' + L(it.name), 'icon-btn')}</div>`).join('')}</div>
     <div class="group-title platform-heading" id="bpLibrary" tabindex="-1">${esc(t('library'))}
       <span class="muted" aria-live="polite">${esc(selected.length ? selectedLabel + ' · ' + memberRanges(selected) : t('bpChooseTargets'))}</span>
       ${button('destinations', t('bpChooseDestinations'))}</div>
@@ -221,7 +216,45 @@ export function platformPicker(body, C) {
         <option value="">${esc(allLabel)} (${models.length})</option>
         ${allFamilies.map(f => ({f, count: models.filter(m => platformModelFamily(m) === f.id).length})).filter(x => x.count).map(({f,count}) => `<option value="${esc(f.id)}"${activeFamily === f.id ? ' selected' : ''}>${esc(L(f.name))} (${count})</option>`).join('')}
       </select><span class="muted small">${esc(familyHint)}</span></div>
-    ${filterBar(sortedModels)}${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => L(f.name), modelCard, esc)).join('')}
+    ${filterBar([...sortedModels, ...sets])}
+    <div class="row platform-set-reset">${button('reset', t('bpReset'), !base && !Object.keys(S.picks.platforms).length)}</div>
+    ${battleGroup('platform:sets', t('sets'), sets.map(it => {
+      const covered = [...new Set(it.writes.map(w => w.member))];
+      const uniqueFiles = [...new Set(it.writes.map(w => w.file))];
+      const images = uniqueFiles.map(file => {
+        const model = models.find(m => m.file === file);
+        return model && hasThumb(model.id) ? thumb(model.id, 'disc') : '';
+      }).filter(Boolean).slice(0, 3);
+      return `<article class="card platform-set-card ${base?.id === it.id ? 'sel' : ''}" data-platform-set="${esc(it.id)}"
+        data-f="${esc(filterKey(it))}" data-by="${esc(it.by)}"
+        data-kind="${covered.length === MEMBERS.length ? 'complete' : 'partial'}"
+        data-compatible="${selected.length > 0 && selected.every(member => covered.includes(member))}">
+        <div class="thumb set-thumbs">${images.length ? images.join('') : thumb(it.id, 'disc')}</div>
+        <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(authorName(it.by))}${attribution(it.id)}</div>
+          <span class="pill ${covered.length === MEMBERS.length ? 'ok' : 'info'}">${esc(xt(covered.length === MEMBERS.length ? 'complete' : 'partial'))}</span>
+          <div class="note">${esc(xt('coverage'))} ${covered.length}/${MEMBERS.length} · ${esc(xt('designs'))} ${uniqueFiles.length}</div>
+          <details><summary>${esc(xt('coverage'))}</summary>
+            <label class="catalog-filter">${esc(xt('coverage'))}
+              <select data-set-member="${esc(it.id)}">${covered.map(member =>
+                `<option value="${member}">#${numbered(member)} · ${esc(platformName(lib, member))}</option>`).join('')}</select>
+            </label>
+            <label class="catalog-filter">${esc(xt('compareSet'))}
+              <select data-compare-set><option value="">${esc(xt('compareRom'))}</option>
+                ${sets.filter(other => other.id !== it.id).map(other =>
+                  `<option value="${esc(other.id)}">${esc(L(other.name))}</option>`).join('')}</select>
+            </label>${previewButton('preview-set-member-' + it.id, t('preview') + ' · ' + L(it.name), 'icon-btn')}
+          </details>
+          <div class="row"><button type="button" class="secondary small" data-bp="set-${esc(it.id)}" aria-pressed="${it.id === base?.id}"
+            ${target && !it.writes.every(w => available.includes(w.member)) ? 'disabled' : ''}>${esc(t('bpApply'))}<span class="sr-only"> ${esc(L(it.name))}</span></button>
+            ${previewButton('preview-set-' + it.id, t('preview') + ' · ' + L(it.name), 'icon-btn')}</div></div></article>`;
+    }).join(''), sets.length, esc,
+      representativeThumbs(sets, item => {
+        const file = item.view?.model || item.writes[0]?.file;
+        const id = hasThumb(item.id) ? item.id : models.find(model => model.file === file && hasThumb(model.id))?.id;
+        return id && { id, file };
+      }, hasThumb, thumb, 'disc'))}
+    ${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => ({ id: 'platform:' + f.id, title: L(f.name) }), modelCard, esc, cards =>
+      representativeThumbs(cards, model => !model.empty && ({ id:model.id, file:model.file }), hasThumb, thumb, 'disc'))).join('')}
     <p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
 
   const update = control => updated(control);
@@ -250,6 +283,11 @@ export function platformPicker(body, C) {
   familyFilter.onchange = () => { S.platformFamily = familyFilter.value; update(familyFilter); };
   for (const b of body.querySelectorAll('button[data-bp]')) b.onclick = async () => {
     const action = b.dataset.bp;
+    if (action.startsWith('preview-set-member-')) {
+      const field = b.closest('details').querySelector('[data-set-member]');
+      const reference = b.closest('details').querySelector('[data-compare-set]').value;
+      return preview('preview-set-' + field.dataset.setMember, Number(field.value), reference);
+    }
     if (action.startsWith('preview-') || action.startsWith('current-') || action.startsWith('effective-')) return preview(action);
     if (action === 'catalog' || action === 'destinations') {
       const focus = body.querySelector(action === 'catalog' ? '#bpLibrary' : '#bpTargets');

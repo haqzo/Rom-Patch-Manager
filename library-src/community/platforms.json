@@ -266,7 +266,7 @@
         "zh": "短草小路 · #00A",
         "es": "Sendero de hierba corta · #00A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P00A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #00, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -281,7 +281,7 @@
         "zh": "簇草小路 · #00B",
         "es": "Sendero con matas · #00B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P00B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #00, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -296,7 +296,7 @@
         "zh": "林缘小路 · #00C",
         "es": "Sendero de borde de bosque · #00C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P00C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #00, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -311,7 +311,7 @@
         "zh": "混合地面 · 矮草与裸地斑块 · #00D",
         "es": "Terreno mixto · hierba baja y zonas de tierra · #00D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P00D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #00, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -326,7 +326,7 @@
         "zh": "短草小路 · #01A",
         "es": "Sendero de hierba corta · #01A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P01A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #01, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -341,7 +341,7 @@
         "zh": "密集短草 · #01B",
         "es": "Hierba corta densa · #01B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P01B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #01, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -356,7 +356,7 @@
         "zh": "森林小路 · #01C",
         "es": "Sendero forestal · #01C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P01C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #01, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -371,7 +371,7 @@
         "zh": "混合地面 · 矮草与裸地斑块 · #01D",
         "es": "Terreno mixto · hierba baja y zonas de tierra · #01D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P01D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #01, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -386,7 +386,7 @@
         "zh": "短草小路 · #02A",
         "es": "Sendero de hierba corta · #02A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P02A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #02, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -401,7 +401,7 @@
         "zh": "密集短草 · #02B",
         "es": "Hierba corta densa · #02B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P02B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #02, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -416,7 +416,7 @@
         "zh": "森林小路 · #02C",
         "es": "Sendero forestal · #02C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P02C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #02, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -431,7 +431,7 @@
         "zh": "混合地面 · 矮草与裸地斑块 · #02D",
         "es": "Terreno mixto · hierba baja y zonas de tierra · #02D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P02D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #02, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -446,7 +446,7 @@
         "zh": "秋季小路 · #03A",
         "es": "Sendero otoñal · #03A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P03A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #03, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -461,7 +461,7 @@
         "zh": "落叶遍布的小路 · #03B",
         "es": "Sendero cubierto de hojas · #03B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P03B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #03, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -476,7 +476,7 @@
         "zh": "秋季森林小路 · #03C",
         "es": "Sendero de bosque otoñal · #03C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P03C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #03, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -491,7 +491,7 @@
         "zh": "混合地面 · 低矮季节植被 · #03D",
         "es": "Terreno mixto · cobertura estacional baja · #03D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P03D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #03, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -506,7 +506,7 @@
         "zh": "方形陶瓷地砖 · #04A",
         "es": "Baldosas cerámicas cuadradas · #04A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-indoor/P04A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Indoor-style option A for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
@@ -521,7 +521,7 @@
         "zh": "积雪边缘小路",
         "es": "Sendero bordeado de nieve"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P04A.nsbmd",
       "desc": {
         "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
@@ -536,7 +536,7 @@
         "zh": "错缝石板 · #04B",
         "es": "Losas de piedra escalonadas · #04B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-indoor/P04B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Indoor-style option B for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
@@ -551,7 +551,7 @@
         "zh": "霜覆草地小路",
         "es": "Sendero de hierba escarchada"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P04B.nsbmd",
       "desc": {
         "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
@@ -566,7 +566,7 @@
         "zh": "灰褐色木地板 · #04C",
         "es": "Tablas de madera gris topo · #04C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-indoor/P04C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Indoor-style option C for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
@@ -581,7 +581,7 @@
         "zh": "积雪森林小路",
         "es": "Sendero forestal nevado"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P04C.nsbmd",
       "desc": {
         "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
@@ -596,7 +596,7 @@
         "zh": "斜铺陶瓷地砖 · #04D",
         "es": "Baldosas cerámicas diagonales · #04D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-indoor/P04D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Indoor-style option D for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
@@ -611,7 +611,7 @@
         "zh": "混合地面 · 低矮季节植被",
         "es": "Terreno mixto · cobertura estacional baja"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P04D.nsbmd",
       "desc": {
         "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
@@ -626,7 +626,7 @@
         "zh": "洞穴岩石 · #05A",
         "es": "Rocas de cueva · #05A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P05A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #05, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -641,7 +641,7 @@
         "zh": "岩石洞穴 · #05B",
         "es": "Cueva rocosa · #05B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P05B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #05, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -656,7 +656,7 @@
         "zh": "苔藓洞穴 · #05C",
         "es": "Cueva musgosa · #05C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P05C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #05, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -671,7 +671,7 @@
         "zh": "深层洞穴岩面 · #05D",
         "es": "Piedra de cueva profunda · #05D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P05D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #05, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -686,7 +686,7 @@
         "zh": "石铺路面 · #06A",
         "es": "Pavimento de piedra · #06A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P06A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #06, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -701,7 +701,7 @@
         "zh": "整洁地板 · #06B",
         "es": "Suelo limpio · #06B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P06B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #06, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -716,7 +716,7 @@
         "zh": "石板 · #06C",
         "es": "Paneles de piedra · #06C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P06C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #06, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -731,7 +731,7 @@
         "zh": "暖色磨光石 · #06D",
         "es": "Piedra cálida pulida · #06D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P06D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #06, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -746,7 +746,7 @@
         "zh": "洞穴水潭 · #07A",
         "es": "Charca de cueva · #07A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P07A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #07, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -761,7 +761,7 @@
         "zh": "紫色洞穴岩面 · #07B",
         "es": "Piedra violeta de cueva · #07B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P07B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #07, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -776,7 +776,7 @@
         "zh": "苔藓洞穴水潭 · #07C",
         "es": "Charca de cueva musgosa · #07C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P07C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #07, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -791,7 +791,7 @@
         "zh": "洞穴深潭 · #07D",
         "es": "Charca profunda de cueva · #07D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P07D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #07, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -806,7 +806,7 @@
         "zh": "短草坪 · #08A",
         "es": "Césped corto · #08A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P08A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #08, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -821,7 +821,7 @@
         "zh": "簇草草地 · #08B",
         "es": "Césped con matas · #08B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P08B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #08, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -836,7 +836,7 @@
         "zh": "浅色森林草地 · #08C",
         "es": "Hierba clara de bosque · #08C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P08C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #08, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -851,7 +851,7 @@
         "zh": "混合地面 · 矮草与裸地斑块 · #08D",
         "es": "Terreno mixto · hierba baja y zonas de tierra · #08D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P08D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #08, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -866,7 +866,7 @@
         "zh": "短草坪 · #09A",
         "es": "Césped corto · #09A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P09A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #09, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -881,7 +881,7 @@
         "zh": "密集短草坪 · #09B",
         "es": "Césped corto denso · #09B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P09B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #09, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -896,7 +896,7 @@
         "zh": "圆形林间空地 · 低矮植被 · #09C",
         "es": "Claro circular de bosque · vegetación baja · #09C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P09C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #09, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -911,7 +911,7 @@
         "zh": "混合地面 · 矮草与裸地斑块 · #09D",
         "es": "Terreno mixto · hierba baja y zonas de tierra · #09D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P09D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #09, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -926,7 +926,7 @@
         "zh": "短草坪 · #10A",
         "es": "Césped corto · #10A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P10A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #10, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -941,7 +941,7 @@
         "zh": "密集短草坪 · #10B",
         "es": "Césped corto denso · #10B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P10B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #10, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -956,7 +956,7 @@
         "zh": "圆形林间空地 · 低矮植被 · #10C",
         "es": "Claro circular de bosque · vegetación baja · #10C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P10C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #10, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -971,7 +971,7 @@
         "zh": "混合地面 · 矮草与裸地斑块 · #10D",
         "es": "Terreno mixto · hierba baja y zonas de tierra · #10D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P10D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #10, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -986,7 +986,7 @@
         "zh": "秋季草地 · #11A",
         "es": "Césped otoñal · #11A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P11A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #11, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1001,7 +1001,7 @@
         "zh": "落叶 · #11B",
         "es": "Hojas caídas · #11B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P11B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #11, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1016,7 +1016,7 @@
         "zh": "圆形林间空地 · 低矮植被 · #11C",
         "es": "Claro circular de bosque · vegetación baja · #11C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P11C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #11, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1031,7 +1031,7 @@
         "zh": "混合地面 · 低矮季节植被 · #11D",
         "es": "Terreno mixto · cobertura estacional baja · #11D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P11D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #11, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1046,7 +1046,7 @@
         "zh": "积雪 · #12A",
         "es": "Nieve · #12A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P12A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #12, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1061,7 +1061,7 @@
         "zh": "覆雪草地 · #12B",
         "es": "Hierba nevada · #12B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P12B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #12, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1076,7 +1076,7 @@
         "zh": "圆形林间空地 · 低矮植被 · #12C",
         "es": "Claro circular de bosque · vegetación baja · #12C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P12C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #12, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1091,7 +1091,7 @@
         "zh": "混合地面 · 低矮季节植被 · #12D",
         "es": "Terreno mixto · cobertura estacional baja · #12D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P12D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #12, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1106,7 +1106,7 @@
         "zh": "夯实泥土 · #13A",
         "es": "Tierra compacta · #13A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P13A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #13, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1121,7 +1121,7 @@
         "zh": "卵石泥土 · #13B",
         "es": "Tierra con guijarros · #13B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P13B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #13, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1136,7 +1136,7 @@
         "zh": "干燥灌丛土 · #13C",
         "es": "Tierra seca con matorral · #13C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P13C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #13, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1151,7 +1151,7 @@
         "zh": "岩石灌丛小路 · #13D",
         "es": "Sendero rocoso con matorral · #13D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P13D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #13, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1166,7 +1166,7 @@
         "zh": "水面波纹 · #14A",
         "es": "Ondulaciones de agua · #14A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P14A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #14, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1181,7 +1181,7 @@
         "zh": "平静水面 · #14B",
         "es": "Agua tranquila · #14B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P14B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #14, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1196,7 +1196,7 @@
         "zh": "浅水芦苇 · #14C",
         "es": "Juncos de aguas someras · #14C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P14C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #14, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1211,7 +1211,7 @@
         "zh": "沼泽水边 · #14D",
         "es": "Orilla de marisma · #14D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P14D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #14, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1226,7 +1226,7 @@
         "zh": "深水潭 · #15A",
         "es": "Charca profunda · #15A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P15A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #15, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1241,7 +1241,7 @@
         "zh": "洞穴水潭岩石 · #15B",
         "es": "Piedras de charca cavernosa · #15B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P15B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #15, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1256,7 +1256,7 @@
         "zh": "暗色洞穴水潭 · #15C",
         "es": "Charca oscura de cueva · #15C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P15C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #15, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1271,7 +1271,7 @@
         "zh": "岩环水潭 · #15D",
         "es": "Charca rodeada de rocas · #15D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P15D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #15, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1286,7 +1286,7 @@
         "zh": "细沙 · #16A",
         "es": "Arena fina · #16A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P16A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #16, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1301,7 +1301,7 @@
         "zh": "波纹沙地 · #16B",
         "es": "Arena ondulada · #16B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P16B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #16, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1316,7 +1316,7 @@
         "zh": "风蚀沙地 · 混合沉积物 · #16C",
         "es": "Arena erosionada por el viento · sedimento mixto · #16C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P16C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #16, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1331,7 +1331,7 @@
         "zh": "干燥灌丛沙地 · #16D",
         "es": "Arena seca con matorral · #16D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P16D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #16, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1346,7 +1346,7 @@
         "zh": "暖色沙地 · #17A",
         "es": "Arena cálida · #17A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P17A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #17, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1361,7 +1361,7 @@
         "zh": "卵石沙地 · #17B",
         "es": "Arena con guijarros · #17B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P17B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #17, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1376,7 +1376,7 @@
         "zh": "风蚀沙地 · 混合沉积物 · #17C",
         "es": "Arena erosionada por el viento · sedimento mixto · #17C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P17C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #17, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1391,7 +1391,7 @@
         "zh": "暖色岩石沙地 · #17D",
         "es": "Arena cálida rocosa · #17D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P17D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #17, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1406,7 +1406,7 @@
         "zh": "浅水 · #18A",
         "es": "Agua poco profunda · #18A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P18A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #18, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1421,7 +1421,7 @@
         "zh": "芦苇水边 · #18B",
         "es": "Orilla con juncos · #18B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P18B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #18, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1436,7 +1436,7 @@
         "zh": "沼泽边缘 · #18C",
         "es": "Borde de marisma · #18C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P18C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #18, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1451,7 +1451,7 @@
         "zh": "密集芦苇 · #18D",
         "es": "Juncos densos · #18D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P18D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #18, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1466,7 +1466,7 @@
         "zh": "纯净积雪 · #19A",
         "es": "Nieve pura · #19A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P19A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #19, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1481,7 +1481,7 @@
         "zh": "雪堆 · #19B",
         "es": "Ventisqueros · #19B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P19B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #19, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1496,7 +1496,7 @@
         "zh": "风吹雪地 · 散落霜斑 · #19C",
         "es": "Nieve barrida por el viento · zonas de escarcha · #19C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P19C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #19, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1511,7 +1511,7 @@
         "zh": "森林积雪 · #19D",
         "es": "Nieve de bosque · #19D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P19D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #19, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1526,7 +1526,7 @@
         "zh": "光滑地板 · #20A",
         "es": "Suelo liso · #20A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P20A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #20, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1541,7 +1541,7 @@
         "zh": "石砖 · #20B",
         "es": "Baldosas de piedra · #20B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P20B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #20, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1556,7 +1556,7 @@
         "zh": "拼板地板 · #20C",
         "es": "Suelo de paneles · #20C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P20C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #20, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1571,7 +1571,7 @@
         "zh": "烟灰色磨光石 · #20D",
         "es": "Piedra ahumada pulida · #20D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P20D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #20, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1586,7 +1586,7 @@
         "zh": "洞穴岩面 · #21A",
         "es": "Piedra de cueva · #21A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P21A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #21, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1601,7 +1601,7 @@
         "zh": "岩石洞穴 · #21B",
         "es": "Cueva rocosa · #21B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P21B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #21, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1616,7 +1616,7 @@
         "zh": "苔藓洞穴 · #21C",
         "es": "Cueva musgosa · #21C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P21C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #21, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1631,7 +1631,7 @@
         "zh": "卵石洞穴 · #21D",
         "es": "Cueva de guijarros · #21D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P21D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #21, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1646,7 +1646,7 @@
         "zh": "霜覆冰面 · #22A",
         "es": "Hielo escarchado · #22A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P22A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #22, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1661,7 +1661,7 @@
         "zh": "碎裂冰面 · #22B",
         "es": "Hielo fracturado · #22B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P22B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #22, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1676,7 +1676,7 @@
         "zh": "霜环冰面 · #22C",
         "es": "Hielo con anillo de escarcha · #22C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P22C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #22, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1691,7 +1691,7 @@
         "zh": "冰雪硬壳 · #22D",
         "es": "Costra de nieve helada · #22D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P22D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #22, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1706,7 +1706,7 @@
         "zh": "红色地板 · #23A",
         "es": "Suelo rojo · #23A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P23A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #23, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1721,7 +1721,7 @@
         "zh": "石边地板 · #23B",
         "es": "Suelo bordeado de piedra · #23B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P23B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #23, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1736,7 +1736,7 @@
         "zh": "红色拼板地板 · #23C",
         "es": "Suelo de paneles rojos · #23C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P23C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #23, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1751,7 +1751,7 @@
         "zh": "深红缎面竞技场 · #23D",
         "es": "Arena roja oscura satinada · #23D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P23D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #23, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1766,7 +1766,7 @@
         "zh": "奶油色地板 · #24A",
         "es": "Pavimento crema · #24A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P24A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #24, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1781,7 +1781,7 @@
         "zh": "木板式地板 · #24B",
         "es": "Pavimento tipo tablones · #24B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P24B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #24, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1796,7 +1796,7 @@
         "zh": "奶油色石板 · #24C",
         "es": "Paneles de piedra crema · #24C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P24C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #24, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1811,7 +1811,7 @@
         "zh": "暖象牙色缎面地板 · #24D",
         "es": "Suelo marfil cálido satinado · #24D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P24D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #24, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1826,7 +1826,7 @@
         "zh": "深蓝竞技场 · #25A",
         "es": "Arena azul marino · #25A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P25A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #25, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1841,7 +1841,7 @@
         "zh": "精细竞技场面板 · #25B",
         "es": "Paneles finos de arena · #25B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P25B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #25, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1856,7 +1856,7 @@
         "zh": "竞技场圆环 · #25C",
         "es": "Anillo de arena · #25C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P25C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #25, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1871,7 +1871,7 @@
         "zh": "钢蓝色竞技场饰面 · #25D",
         "es": "Acabado de arena azul acero · #25D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P25D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #25, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1886,7 +1886,7 @@
         "zh": "深蓝竞技场 · #26A",
         "es": "Arena azul marino · #26A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P26A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #26, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1901,7 +1901,7 @@
         "zh": "精细竞技场面板 · #26B",
         "es": "Paneles finos de arena · #26B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P26B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #26, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1916,7 +1916,7 @@
         "zh": "竞技场圆环 · #26C",
         "es": "Anillo de arena · #26C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P26C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #26, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1931,7 +1931,7 @@
         "zh": "蓝绿色竞技场饰面 · #26D",
         "es": "Acabado de arena azul verdoso · #26D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P26D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #26, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1946,7 +1946,7 @@
         "zh": "卡其色小路 · #27A",
         "es": "Sendero caqui · #27A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P27A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #27, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1961,7 +1961,7 @@
         "zh": "卵石小路 · #27B",
         "es": "Sendero de guijarros · #27B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P27B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #27, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1976,7 +1976,7 @@
         "zh": "风蚀沙地 · 混合沉积物 · #27C",
         "es": "Arena erosionada por el viento · sedimento mixto · #27C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P27C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #27, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -1991,7 +1991,7 @@
         "zh": "卡其色岩石小路 · #27D",
         "es": "Sendero caqui rocoso · #27D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P27D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #27, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2006,7 +2006,7 @@
         "zh": "短草坪 · #28A",
         "es": "Césped corto · #28A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P28A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #28, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2021,7 +2021,7 @@
         "zh": "密集短草坪 · #28B",
         "es": "Césped corto denso · #28B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P28B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #28, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2036,7 +2036,7 @@
         "zh": "圆形林间空地 · 低矮植被 · #28C",
         "es": "Claro circular de bosque · vegetación baja · #28C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P28C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #28, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2051,7 +2051,7 @@
         "zh": "混合地面 · 矮草与裸地斑块 · #28D",
         "es": "Terreno mixto · hierba baja y zonas de tierra · #28D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P28D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #28, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2066,7 +2066,7 @@
         "zh": "短草坪 · #29A",
         "es": "Césped corto · #29A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P29A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #29, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2081,7 +2081,7 @@
         "zh": "密集短草坪 · #29B",
         "es": "Césped corto denso · #29B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P29B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #29, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2096,7 +2096,7 @@
         "zh": "圆形林间空地 · 低矮植被 · #29C",
         "es": "Claro circular de bosque · vegetación baja · #29C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P29C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #29, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2111,7 +2111,7 @@
         "zh": "混合地面 · 矮草与裸地斑块 · #29D",
         "es": "Terreno mixto · hierba baja y zonas de tierra · #29D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P29D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #29, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2126,7 +2126,7 @@
         "zh": "秋季草地 · #30A",
         "es": "Césped otoñal · #30A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P30A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #30, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2141,7 +2141,7 @@
         "zh": "落叶 · #30B",
         "es": "Hojas caídas · #30B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P30B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #30, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2156,7 +2156,7 @@
         "zh": "圆形林间空地 · 低矮植被 · #30C",
         "es": "Claro circular de bosque · vegetación baja · #30C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P30C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #30, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2171,7 +2171,7 @@
         "zh": "混合地面 · 低矮季节植被 · #30D",
         "es": "Terreno mixto · cobertura estacional baja · #30D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P30D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #30, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2186,7 +2186,7 @@
         "zh": "积雪 · #31A",
         "es": "Nieve · #31A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P31A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #31, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2201,7 +2201,7 @@
         "zh": "覆雪草地 · #31B",
         "es": "Hierba nevada · #31B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P31B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #31, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2216,7 +2216,7 @@
         "zh": "圆形林间空地 · 低矮植被 · #31C",
         "es": "Claro circular de bosque · vegetación baja · #31C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P31C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #31, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2231,7 +2231,7 @@
         "zh": "混合地面 · 低矮季节植被 · #31D",
         "es": "Terreno mixto · cobertura estacional baja · #31D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P31D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #31, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2246,7 +2246,7 @@
         "zh": "短草坪 · #32A",
         "es": "Césped corto · #32A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P32A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #32, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2261,7 +2261,7 @@
         "zh": "密集短草坪 · #32B",
         "es": "Césped corto denso · #32B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P32B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #32, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2276,7 +2276,7 @@
         "zh": "圆形林间空地 · 低矮植被 · #32C",
         "es": "Claro circular de bosque · vegetación baja · #32C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P32C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #32, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2291,7 +2291,7 @@
         "zh": "混合地面 · 矮草与裸地斑块 · #32D",
         "es": "Terreno mixto · hierba baja y zonas de tierra · #32D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P32D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #32, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2306,7 +2306,7 @@
         "zh": "灰色竞技场 · #33A",
         "es": "Arena gris · #33A"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P33A.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #33, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2321,7 +2321,7 @@
         "zh": "精细竞技场面板 · #33B",
         "es": "Paneles finos de arena · #33B"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P33B.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #33, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2336,7 +2336,7 @@
         "zh": "竞技场环形地板 · #33C",
         "es": "Suelo de arena circular · #33C"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P33C.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #33, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2351,7 +2351,7 @@
         "zh": "烟银色竞技场饰面 · #33D",
         "es": "Acabado de arena plateado ahumado · #33D"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P33D.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #33, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2366,7 +2366,7 @@
         "zh": "矮草 · 散落小石 · #00E",
         "es": "Hierba corta · guijarros dispersos · #00E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P00E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #00, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2381,7 +2381,7 @@
         "zh": "自然小路 · 边缘石块 · #00F",
         "es": "Sendero natural · piedras en el borde · #00F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P00F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #00, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2396,7 +2396,7 @@
         "zh": "草地 · 散落小石 · #01E",
         "es": "Hierba · guijarros pequeños dispersos · #01E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P01E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #01, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2411,7 +2411,7 @@
         "zh": "林地 · 多样苔藓边缘石块 · #01F",
         "es": "Bosque · piedras variadas con musgo en el borde · #01F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P01F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #01, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2426,7 +2426,7 @@
         "zh": "草地 · 散落小石 · #02E",
         "es": "Hierba · guijarros pequeños dispersos · #02E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P02E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #02, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2441,7 +2441,7 @@
         "zh": "林地 · 多样苔藓边缘石块 · #02F",
         "es": "Bosque · piedras variadas con musgo en el borde · #02F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P02F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #02, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2456,7 +2456,7 @@
         "zh": "秋季 · 落叶边缘小石 · #03E",
         "es": "Otoño · guijarros entre hojas · #03E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P03E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #03, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2471,7 +2471,7 @@
         "zh": "秋季空地 · 落叶边缘石块 · #03F",
         "es": "Claro otoñal · piedras entre hojas · #03F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P03F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #03, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2486,7 +2486,7 @@
         "zh": "平滑灰色地板 · #04E",
         "es": "Paneles grises lisos · #04E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-indoor/P04E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Indoor-style option E for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
@@ -2501,7 +2501,7 @@
         "zh": "雪地 · 半埋小石",
         "es": "Nieve · guijarros semienterrados"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P04E.nsbmd",
       "desc": {
         "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
@@ -2516,7 +2516,7 @@
         "zh": "博物馆石材镶嵌 · #04F",
         "es": "Incrustación de piedra de museo · #04F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-indoor/P04F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Indoor-style option F for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
@@ -2531,7 +2531,7 @@
         "zh": "自然雪地 · 覆霜石块",
         "es": "Nieve natural · piedras escarchadas"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P04F.nsbmd",
       "desc": {
         "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
@@ -2546,7 +2546,7 @@
         "zh": "洞穴 · 散落棱角小石 · #05E",
         "es": "Cueva · guijarros angulares dispersos · #05E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P05E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #05, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2561,7 +2561,7 @@
         "zh": "苔藓洞穴 · 多样石簇 · #05F",
         "es": "Cueva musgosa · grupos de piedras variadas · #05F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P05F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #05, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2576,7 +2576,7 @@
         "zh": "石灰岩 · 缎面细纹 · #06E",
         "es": "Caliza · grano satinado · #06E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P06E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #06, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2591,7 +2591,7 @@
         "zh": "石灰岩 · 细致嵌饰 · #06F",
         "es": "Caliza · incrustación discreta · #06F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P06F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #06, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2606,7 +2606,7 @@
         "zh": "清澈洞穴水 · 柔和波纹 · #07E",
         "es": "Agua clara de cueva · ondas suaves · #07E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P07E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #07, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2621,7 +2621,7 @@
         "zh": "清澈洞穴水 · 自然倒影 · #07F",
         "es": "Agua clara de cueva · reflejos naturales · #07F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P07F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #07, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2636,7 +2636,7 @@
         "zh": "薄荷色草地 · 散落小石 · #08E",
         "es": "Césped verde menta · piedras pequeñas dispersas · #08E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P08E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #08, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2651,7 +2651,7 @@
         "zh": "林地 · 多样苔藓边缘石块 · #08F",
         "es": "Bosque · piedras variadas con musgo en el borde · #08F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P08F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #08, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2666,7 +2666,7 @@
         "zh": "草地 · 散落小石 · #09E",
         "es": "Hierba · guijarros pequeños dispersos · #09E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P09E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #09, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2681,7 +2681,7 @@
         "zh": "茂密林地 · 自然空地 · #09F",
         "es": "Bosque denso · claro natural · #09F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P09F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #09, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2696,7 +2696,7 @@
         "zh": "茂密林地 · 连续苔藓地面 · #09G",
         "es": "Bosque denso · suelo continuo de musgo · #09G"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P09G.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #09, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2711,7 +2711,7 @@
         "zh": "草地 · 散落小石 · #10E",
         "es": "Hierba · guijarros pequeños dispersos · #10E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P10E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #10, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2726,7 +2726,7 @@
         "zh": "茂密林地 · 自然空地 · #10F",
         "es": "Bosque denso · claro natural · #10F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P10F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #10, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2741,7 +2741,7 @@
         "zh": "茂密林地 · 连续苔藓地面 · #10G",
         "es": "Bosque denso · suelo continuo de musgo · #10G"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P10G.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #10, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2756,7 +2756,7 @@
         "zh": "秋季 · 落叶边缘小石 · #11E",
         "es": "Otoño · guijarros entre hojas · #11E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P11E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #11, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2771,7 +2771,7 @@
         "zh": "秋季林地 · 自然空地 · #11F",
         "es": "Bosque otoñal · claro natural · #11F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P11F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #11, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2786,7 +2786,7 @@
         "zh": "秋季林地 · 连续落叶地面 · #11G",
         "es": "Bosque otoñal · suelo de hojas continuo · #11G"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P11G.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #11, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2801,7 +2801,7 @@
         "zh": "雪地 · 半埋小石 · #12E",
         "es": "Nieve · guijarros semienterrados · #12E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P12E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #12, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2816,7 +2816,7 @@
         "zh": "雪林 · 自然空地 · #12F",
         "es": "Bosque nevado · claro natural · #12F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P12F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #12, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2831,7 +2831,7 @@
         "zh": "雪林 · 连续霜冻地面 · #12G",
         "es": "Bosque nevado · suelo escarchado continuo · #12G"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P12G.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #12, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2846,7 +2846,7 @@
         "zh": "泥土 · 散落小石 · #13E",
         "es": "Tierra · guijarros pequeños dispersos · #13E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P13E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #13, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2861,7 +2861,7 @@
         "zh": "磨损泥土 · 多样边缘石块 · #13F",
         "es": "Tierra desgastada · piedras variadas en el borde · #13F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P13F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #13, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2876,7 +2876,7 @@
         "zh": "平静蓝水 · 清晰波纹 · #14E",
         "es": "Agua azul tranquila · ondas suaves · #14E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P14E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #14, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2891,7 +2891,7 @@
         "zh": "沼泽 · 清澈蓝水 · #14F",
         "es": "Marisma · agua azul más clara · #14F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P14F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #14, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2906,7 +2906,7 @@
         "zh": "清澈深水 · 柔和波纹 · #15E",
         "es": "Agua profunda clara · ondas suaves · #15E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P15E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #15, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2921,7 +2921,7 @@
         "zh": "深水池 · 清澈水面 · #15F",
         "es": "Poza profunda · superficie más clara · #15F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P15F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #15, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2936,7 +2936,7 @@
         "zh": "沙地 · 风磨小石 · #16E",
         "es": "Arena · guijarros erosionados por el viento · #16E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P16E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #16, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2951,7 +2951,7 @@
         "zh": "自然沙地 · 多样边缘石块 · #16F",
         "es": "Arena natural · piedras variadas en el borde · #16F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P16F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #16, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2966,7 +2966,7 @@
         "zh": "沙地 · 风磨小石 · #17E",
         "es": "Arena · guijarros erosionados por el viento · #17E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P17E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #17, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2981,7 +2981,7 @@
         "zh": "自然沙地 · 多样边缘石块 · #17F",
         "es": "Arena natural · piedras variadas en el borde · #17F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P17F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #17, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -2996,7 +2996,7 @@
         "zh": "清澈浅水 · 柔和波纹 · #18E",
         "es": "Agua somera clara · ondas suaves · #18E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P18E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #18, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3011,7 +3011,7 @@
         "zh": "芦苇浅滩 · 清澈碧水 · #18F",
         "es": "Bajíos con juncos · agua turquesa más clara · #18F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P18F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #18, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3026,7 +3026,7 @@
         "zh": "雪地 · 半埋小石 · #19E",
         "es": "Nieve · guijarros semienterrados · #19E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P19E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #19, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3041,7 +3041,7 @@
         "zh": "自然雪地 · 覆霜石块 · #19F",
         "es": "Nieve natural · piedras escarchadas · #19F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P19F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #19, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3056,7 +3056,7 @@
         "zh": "板岩 · 缎面细纹 · #20E",
         "es": "Pizarra · grano satinado · #20E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P20E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #20, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3071,7 +3071,7 @@
         "zh": "板岩 · 细致嵌饰 · #20F",
         "es": "Pizarra · incrustación discreta · #20F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P20F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #20, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3086,7 +3086,7 @@
         "zh": "洞穴 · 散落棱角小石 · #21E",
         "es": "Cueva · guijarros angulares dispersos · #21E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P21E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #21, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3101,7 +3101,7 @@
         "zh": "苔藓洞穴 · 多样石簇 · #21F",
         "es": "Cueva musgosa · grupos de piedras variadas · #21F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P21F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #21, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3116,7 +3116,7 @@
         "zh": "透明冰面 · 晶莹光泽 · #22E",
         "es": "Hielo claro · brillo cristalino · #22E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P22E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #22, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3131,7 +3131,7 @@
         "zh": "碎裂冰面 · 霜冻边缘 · #22F",
         "es": "Hielo agrietado · bordes escarchados · #22F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P22F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #22, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3146,7 +3146,7 @@
         "zh": "红色场地 · 缎面细纹 · #23E",
         "es": "Cancha roja · grano satinado · #23E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P23E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #23, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3161,7 +3161,7 @@
         "zh": "红色场地 · 细致嵌饰 · #23F",
         "es": "Cancha roja · incrustación discreta · #23F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P23F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #23, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3176,7 +3176,7 @@
         "zh": "奶油色地面 · 缎面细纹 · #24E",
         "es": "Suelo crema · grano satinado · #24E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P24E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #24, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3191,7 +3191,7 @@
         "zh": "奶油色地面 · 细致嵌饰 · #24F",
         "es": "Suelo crema · incrustación discreta · #24F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P24F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #24, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3206,7 +3206,7 @@
         "zh": "深蓝竞技场 · 缎面细纹 · #25E",
         "es": "Arena azul marino · grano satinado · #25E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P25E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #25, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3221,7 +3221,7 @@
         "zh": "深蓝竞技场 · 细致嵌饰 · #25F",
         "es": "Arena azul marino · incrustación discreta · #25F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P25F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #25, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3236,7 +3236,7 @@
         "zh": "深蓝竞技场 · 缎面细纹 · #26E",
         "es": "Arena azul marino · grano satinado · #26E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P26E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #26, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3251,7 +3251,7 @@
         "zh": "深蓝竞技场 · 细致嵌饰 · #26F",
         "es": "Arena azul marino · incrustación discreta · #26F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P26F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #26, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3266,7 +3266,7 @@
         "zh": "泥土 · 散落小石 · #27E",
         "es": "Tierra · guijarros pequeños dispersos · #27E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P27E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #27, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3281,7 +3281,7 @@
         "zh": "磨损泥土 · 多样边缘石块 · #27F",
         "es": "Tierra desgastada · piedras variadas en el borde · #27F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P27F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #27, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3296,7 +3296,7 @@
         "zh": "草地 · 散落小石 · #28E",
         "es": "Hierba · guijarros pequeños dispersos · #28E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P28E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #28, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3311,7 +3311,7 @@
         "zh": "茂密林地 · 自然空地 · #28F",
         "es": "Bosque denso · claro natural · #28F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P28F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #28, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3326,7 +3326,7 @@
         "zh": "茂密林地 · 连续苔藓地面 · #28G",
         "es": "Bosque denso · suelo continuo de musgo · #28G"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P28G.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #28, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3341,7 +3341,7 @@
         "zh": "草地 · 散落小石 · #29E",
         "es": "Hierba · guijarros pequeños dispersos · #29E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P29E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #29, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3356,7 +3356,7 @@
         "zh": "茂密林地 · 自然空地 · #29F",
         "es": "Bosque denso · claro natural · #29F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P29F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #29, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3371,7 +3371,7 @@
         "zh": "茂密林地 · 连续苔藓地面 · #29G",
         "es": "Bosque denso · suelo continuo de musgo · #29G"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P29G.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #29, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3386,7 +3386,7 @@
         "zh": "秋季 · 落叶边缘小石 · #30E",
         "es": "Otoño · guijarros entre hojas · #30E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P30E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #30, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3401,7 +3401,7 @@
         "zh": "秋季林地 · 自然空地 · #30F",
         "es": "Bosque otoñal · claro natural · #30F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P30F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #30, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3416,7 +3416,7 @@
         "zh": "秋季林地 · 连续落叶地面 · #30G",
         "es": "Bosque otoñal · suelo de hojas continuo · #30G"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P30G.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #30, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3431,7 +3431,7 @@
         "zh": "雪地 · 半埋小石 · #31E",
         "es": "Nieve · guijarros semienterrados · #31E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P31E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #31, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3446,7 +3446,7 @@
         "zh": "雪林 · 自然空地 · #31F",
         "es": "Bosque nevado · claro natural · #31F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P31F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #31, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3461,7 +3461,7 @@
         "zh": "雪林 · 连续霜冻地面 · #31G",
         "es": "Bosque nevado · suelo escarchado continuo · #31G"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P31G.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #31, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3476,7 +3476,7 @@
         "zh": "草地 · 散落小石 · #32E",
         "es": "Hierba · guijarros pequeños dispersos · #32E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P32E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #32, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3491,7 +3491,7 @@
         "zh": "茂密林地 · 自然空地 · #32F",
         "es": "Bosque denso · claro natural · #32F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P32F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #32, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3506,7 +3506,7 @@
         "zh": "茂密林地 · 连续苔藓地面 · #32G",
         "es": "Bosque denso · suelo continuo de musgo · #32G"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P32G.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #32, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3521,7 +3521,7 @@
         "zh": "灰色竞技场 · 缎面细纹 · #33E",
         "es": "Arena gris · grano satinado · #33E"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P33E.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #33, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -3536,7 +3536,7 @@
         "zh": "灰色竞技场 · 细致嵌饰 · #33F",
         "es": "Arena gris · incrustación discreta · #33F"
       },
-      "by": "Haqzo & MaToRiuKo",
+      "by": "Haqzo",
       "file": "grounds-expanded/P33F.nsbmd",
       "desc": {
         "en": "Pixel Terrain Expanded • Suggested stock member #33, option F. PokeMMO mapping and in-game appearance unconfirmed.",

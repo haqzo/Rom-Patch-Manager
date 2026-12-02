@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-12-02)
+- Safer combined ROM exports, including Transparent Surf, Transparent discs, Clean TM/HM backgrounds and experimental No Fly Effects. Archive relocation preserves occupied DSi data; verified expansion is used when safe space inside the original ROM is exhausted. Existing safety checks remain enabled.
+- Custom export filenames for Black/White NDS/BPS and experimental FireRed GBA/BPS.
+- Responsive, individually accessible categories, improved filters, collapsed platform/background collections with representative previews, clearer complete-set previews and per-member comparisons. Static/Animated filtering retains protected-slot warnings.
+- Multi-ROM workspace: up to six file references per tab, independent modification queues, one decoded active image. Named local loadouts support recovery and portable JSON; storage is browser/origin-specific.
+- Featured official presets and reviewed community loadouts; eligible creator-owned or licensed Surf, individual platform and static background models can prepare public GitHub submissions. Maintainers review before publishing. Private imports remain local.
+- Expanded developer administration: bulk metadata edits, categories, navigation, sets, announcements, moderation, revision-specific testing attestation, draft recovery and conflict-aware publishing. Dedicated maintainer entry replaces legacy public Dev controls; GitHub enforces write permissions. Existing credentials retained. Optional local invite and export statistics service only; global telemetry not enabled.
+- Creator attribution: 225 Pixel Terrain entries (six Expanded sets, 213 individual designs and six indoor #04 corrections) credit Haqzo. Project co-creator credits remain unchanged.
+- Regional browsing and experimental FireRed Surf; other regional write routes remain restricted where unverified. BW2 platform assets are catalog assets, not a released PokeMMO region.
+- QA at c9aa338: 360/360 Black/White export cases across 12 fixtures and six languages, 78 Node tests passed (two unavailable Korean fixtures skipped), 16 Chromium scenarios passed across full run and targeted reruns, four local service tests, 751 catalog assets/previews unchanged. Desktop appearance owner-approved. Physical Android, expanded German/Italian Black gameplay and FireRed Lapras gameplay remain pending. See docs/research/final-polish-qa.md.
+- Release preparation: align displayed version and offline cache revision with 1.2.0; include new application modules in the precache list.
+
+### Earlier changes retained in this update
 - Correct battle platform member #04 recommendations: six default-style indoor flooring options (A–F), all six Expanded presets and the original Pixel Battle Grounds preset. Existing snow models remain available as optional legacy choices. CTRMap exports reopened successfully; indoor usage reported in Hoenn, new models not yet game-tested.
 - Battle Platforms now shares the Battle Backgrounds destination cards, full-width grids, selection controls and searchable creator library. Choose any of the 34 physical members or 25 validated stage groups; apply complete sets or individual models, with separate Preview, Apply and Clear controls.
 - The public catalog offers Transparent Discs and Pixel Battle Grounds sets, MaToRiuKo's individual Transparent Disc and 15 individual Pixel models. No Battle Ground is archived for legacy presets and installed-model detection. Keep Current and verified stock restoration remain available. ROM-derived previews are rendered locally. Dev Mode supports localized labels, evidence and custom models.
@@ -11,7 +23,7 @@
 - Library refresh: open tabs check for a new library every 10 minutes (and when you come back to the tab), swap it in, keep every pick that still exists, and show a short notice.
 - Dev mode upgrade (Haqzo & MaToRiuKo), organized into sections: **Library** (add, edit names / descriptions / credits, replace or add files, move between categories, duplicate, archive / restore, remove, preview pictures, reorder — for published items and battle backgrounds too), **Categories** (create generic ones, rename, icon, description, reorder, hide), **Presets**, **Publish**, My items & packs, Battle platforms.
 - Dev mode: every change goes into a draft kept in the browser and previewed live; **Publish** shows the list of changes, checks for missing files and broken references, then commits `library-src/community/edits.json` (or opens a pull request for review). Edits made by both of you at the same time are merged.
-- Dev mode: ✎ buttons on library cards and “+ Add” / “✎ Category” in every tab (only with `?dev`).
+- Dev mode: ✎ buttons on library cards and “+ Add” / “✎ Category” in every tab (the earlier `?dev` entry is superseded by the dedicated maintainer entry).
 - Dev mode sign-in: the GitHub token is forgotten when the browser closes unless “Remember on this device” is ticked; GitHub's own permission check decides who can publish. See docs/dev-access-security.md.
 - Library: **Blue PVP Battle Field** by YOKA (model only, any battle type), uploaded by MaToRiuKo.
 - AGENTS.md + docs/HANDOFF-CHATGPT.md: rules and handoff for AI helpers; `experiments/` and `docs/research/` folders.

@@ -1,3 +1,5 @@
+import { fetchSubmissionIssues } from './community-handoff.js';
+import { MAX_BACKUP_BYTES, makeDraftBackup, parseDraftBackup } from './core/draft-backup.js';
 /*
  * Dev mode: library management (Haqzo & MaToRiuKo). Loaded only with ?dev.
  * Every change goes into a DRAFT (kept in this browser) = an edits.json document + new files.
@@ -8,7 +10,9 @@
 import { EMPTY_EDITS, normalizeEdits, applyEdits, validateEdits, describeEdits } from './core/edits.js';
 
 import { t } from './i18n.js';
-import { GROUPS, MEMBERS, SLOT, modelFile, modelHeader } from './core/platforms.js';
+import { MAX_CREATOR_SUBMISSION, parseCreatorSubmission } from './core/creator-submission.js';
+import { assertPresetRevisions, parsePresetSubmission, presetRevision, certificationRevision, certifiers, catalogFilterKeys } from './core/experience.js';
+import { GROUPS, MEMBERS, SLOT, modelFile, modelHeader, platformAssignments } from './core/platforms.js';
 import { platformName } from './battle-platforms.js';
 import { fingerprint } from './core/rom.js';
 
@@ -32,10 +36,15 @@ export const token = {
   set(t, remember) { try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, t); } catch { /* */ } },
   clear() { try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch { /* */ } },
 };
-export async function gh(path, opt = {}) {
-  const tk = token.get();
-  const url = path.startsWith('https://') ? path : `https://api.github.com/repos/${REPO}${path ? '/' + path : ''}`;
-  const r = await fetch(url, { ...opt, headers: { ...(tk ? { Authorization: `Bearer ${tk}` } : {}), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+export async function gh(path, { credential, ...opt } = {}) {
+  const root = new URL(`https://api.github.com/repos/${REPO}/`);
+  const url = path.startsWith('https://') ? new URL(path) : new URL(path || '.', root);
+  if (url.origin !== root.origin || url.username || url.password ||
+      (url.pathname !== '/user' && url.pathname !== root.pathname &&
+       !url.pathname.startsWith(root.pathname))) throw new Error('Unsupported GitHub API endpoint.');
+  if (!path) url.pathname = root.pathname.slice(0, -1);
+  const tk = credential ?? token.get();
+  const r = await fetch(url.href, { ...opt, redirect: 'error', headers: { ...(tk ? { Authorization: `Bearer ${tk}` } : {}), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
   if (r.status === 404 && opt.allow404) return null;
   if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch { /* */ } throw new Error(`GitHub ${r.status}: ${m || r.statusText}${r.status === 401 ? ' (sign in again: the token is wrong or expired)' : ''}${r.status === 403 || r.status === 404 ? ` (your token needs write access to ${REPO})` : ''}`); }
   return r.status === 204 ? null : r.json();
@@ -49,63 +58,143 @@ function kv() {
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
-async function kvGet(k) { const d = await kv(); return new Promise((res) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); }
-async function kvSet(k, v) { const d = await kv(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function kvGet(key) {
+  const database = await kv();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction('kv');
+    const request = transaction.objectStore('kv').get(key);
+    transaction.oncomplete = () => { database.close(); resolve(request.result); };
+    transaction.onabort = () => { database.close(); reject(transaction.error); };
+  });
+}
+async function kvSet(key, value, expectedRevision) {
+  const database = await kv();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction('kv', 'readwrite');
+    const store = transaction.objectStore('kv');
+    let conflict;
+    transaction.oncomplete = () => { database.close(); resolve(); };
+    transaction.onabort = () => {
+      database.close();
+      reject(conflict || transaction.error || new Error('The local draft could not be saved.'));
+    };
+    if (expectedRevision === undefined) { store.put(value, key); return; }
+    const request = store.get(key);
+    request.onsuccess = () => {
+      if ((request.result?.localRevision ?? 0) !== expectedRevision) {
+        conflict = new Error('A newer draft was saved in another tab. Export a metadata backup and reload to reconcile it.');
+        transaction.abort();
+      } else store.put({ ...value, localRevision: expectedRevision + 1 }, key);
+    };
+  });
+}
 
-/** 3-way merge: my draft (made on top of `base`) onto what is published now (`remote`). */
+/** Merge independent field edits. Conflicts require review before any GitHub write. */
 export function mergeEdits(base, mine, remote) {
-  const B = normalizeEdits(base), M = normalizeEdits(mine), R = clone(normalizeEdits(remote));
-  for (const k of ['items', 'scenes', 'categories', 'previews', 'order', 'platformModels', 'platformGroups', 'platformSlots']) {
-    for (const id of new Set([...Object.keys(B[k]), ...Object.keys(M[k])])) {
-      if (same(B[k][id], M[k][id])) continue;
-      if (M[k][id] === undefined) delete R[k][id]; else R[k][id] = clone(M[k][id]);
+  const B = normalizeEdits(base), M = normalizeEdits(mine), R = normalizeEdits(remote);
+  const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  function merge(b, m, r, path) {
+    if (same(m, b)) return r;
+    if (same(r, b) || same(m, r)) return m;
+    if ((b === undefined || plain(b)) && plain(m) && plain(r)) {
+      return Object.fromEntries([...new Set([...Object.keys(b || {}), ...Object.keys(m), ...Object.keys(r)])]
+        .map(k => [k, merge(b?.[k], m[k], r[k], `${path}/${k}`)]).filter(([, value]) => value !== undefined));
     }
+    throw new Error(`Concurrent edits conflict at ${path}. Review the published and local changes before retrying.`);
   }
-  const added = M.remove.filter((x) => !B.remove.includes(x)), undone = B.remove.filter((x) => !M.remove.includes(x));
-  R.remove = [...new Set([...R.remove.filter((x) => !undone.includes(x)), ...added])];
-  if (!same(B.categoryOrder, M.categoryOrder)) R.categoryOrder = clone(M.categoryOrder);
-  const pb = new Map(B.presets.map((p) => [p.id, p])), pm = new Map(M.presets.map((p) => [p.id, p]));
-  let P = R.presets.filter((p) => !(pb.has(p.id) && !pm.has(p.id)));
-  for (const [id, p] of pm) if (!same(pb.get(id), p)) { const i = P.findIndex((x) => x.id === id); if (i >= 0) P[i] = clone(p); else P.push(clone(p)); }
-  R.presets = P;
-  return R;
+  const presets = e => Object.fromEntries(e.presets.map(p => [p.id, p]));
+  const members = e => Object.fromEntries(e.remove.map(id => [id, true]));
+  const indexed = e => ({ ...e, presets: presets(e), remove: members(e) });
+  const result = merge(indexed(B), indexed(M), indexed(R), 'edits');
+  const baseIds = B.presets.map(p => p.id);
+  const known = new Set(baseIds);
+  const remaining = new Set(Object.keys(result.presets));
+  const orderOf = e => e.presets.map(p => p.id).filter(id => known.has(id) && remaining.has(id));
+  const order = merge(baseIds.filter(id => remaining.has(id)), orderOf(M), orderOf(R), 'edits/preset order');
+  const complete = [...new Set([...order, ...R.presets.map(p => p.id), ...M.presets.map(p => p.id)])];
+  return clone({ ...result, presets: complete.filter(id => remaining.has(id)).map(id => result.presets[id]), remove: Object.keys(result.remove) });
+}
+
+export async function requireMaintainer(credential = token.get()) {
+  if (!credential) throw new Error('Enter your existing GitHub token.');
+  const user = await gh('https://api.github.com/user', { credential });
+  if (!certifiers.includes(user.login?.toLowerCase())) throw new Error('Developer access is limited to Haqzo and MaToRiuKo.');
+  const repo = await gh('', { credential });
+  if (!repo.permissions?.push) throw new Error('This token needs its existing repository write access.');
+  return { login:user.login, push:true };
+}
+
+export async function assertPublishPermission(request = gh) {
+  const repo = await request('');
+  if (!repo.permissions?.push) throw new Error('Sign in with a GitHub token that has write access first.');
+}
+
+export async function assertPublishHead(branch, expected, request = gh) {
+  const latest = await request(`git/ref/heads/${branch}`);
+  if (latest?.object?.sha !== expected) throw new Error('The published branch advanced. Review the current draft and retry.');
 }
 
 export function initLibraryDev(C) {
   const { S, esc, icon, toast, renderPanel, refreshChanges, checkModel, L, mb } = C;
   const $ = (id) => document.getElementById(id);
+  const bundledEdits = { ...EMPTY_EDITS(), presets: clone(S.lib.presets || []),
+    ...(S.lib.experience ? { experience: clone(S.lib.experience) } : {}) };
   const X = {
     pristine: clone(S.lib), // the published library as this browser got it
-    draft: { edits: EMPTY_EDITS(), base: EMPTY_EDITS(), files: {} },
-    remoteLoaded: false, preview: true, account: null, libCat: null, urls: new Map(), busy: '',
+    draft: { edits: clone(bundledEdits), base: bundledEdits, files: {} },
+    remoteLoaded: false, storageRevision: 0, preview: true, history: [], future: [], recorded: null, moderation: [], account: null, libCat: null, urls: new Map(), busy: '',
   };
   const E = () => X.draft.edits;
   const hasChanges = () => !same(normalizeEdits(X.draft.edits), normalizeEdits(X.draft.base));
   const fileMap = () => X.draft.files;
 
   // ---- loading: the published edits.json from GitHub (public, so it works signed out too) + the saved draft
-  async function loadRemote() {
-    const f = await gh(`contents/${EDITS}?ref=${BRANCH}`, { allow404: true });
+  async function loadRemote(revision) {
+    const f = await gh(`contents/${EDITS}?ref=${revision}`, { allow404: true });
     return f ? normalizeEdits(JSON.parse(fromB64(f.content))) : EMPTY_EDITS();
   }
   async function init() {
     const saved = await kvGet('draft').catch(() => null);
-    if (saved) X.draft = { edits: normalizeEdits(saved.edits), base: normalizeEdits(saved.base), files: saved.files || {} };
+    X.storageRevision = saved?.localRevision ?? 0;
+    X.moderation = await kvGet('moderation').catch(() => []) || [];
+    X.history = saved?.history || [];
+    X.future = saved?.future || [];
+    if (saved) X.draft = { edits: normalizeEdits(saved.edits), base: normalizeEdits(saved.base), files: saved.files || {}, pending: saved.pending, baseSha: saved.baseSha };
     try {
-      const remote = await loadRemote(); X.remoteLoaded = true;
-      if (!saved) X.draft = { edits: clone(remote), base: clone(remote), files: {} };
-      else if (!same(remote, X.draft.base)) { X.draft.edits = mergeEdits(X.draft.base, X.draft.edits, remote); X.draft.base = remote; await save(); }
+      const ref = await gh(`git/ref/heads/${BRANCH}`);
+      const remote = await loadRemote(ref.object.sha);
+      X.remoteLoaded = true;
+      if (!saved) {
+        const edits = clone(remote);
+        const remoteIds = new Set(edits.presets.map(preset => preset.id));
+        edits.presets.push(...(X.pristine.presets || []).filter(preset => !remoteIds.has(preset.id)));
+        if (!edits.experience && X.pristine.experience) edits.experience = clone(X.pristine.experience);
+        X.draft = { edits, base: clone(remote), files: {}, baseSha: ref.object.sha };
+      }
+      else if (X.draft.baseSha !== ref.object.sha || !same(X.draft.base, remote)) {
+        if (!same(X.draft.base, remote)) { X.history = []; X.future = []; }
+        X.draft.edits = mergeEdits(X.draft.base, X.draft.edits, remote);
+        X.draft.base = remote;
+        X.draft.baseSha = ref.object.sha;
+        await save();
+      }
     } catch (e) { console.warn('dev: could not load edits.json', e); }
-    if (hasChanges() && X.preview) await applyPreview();
+    X.recorded = clone(E());
+    if (hasChanges() && X.preview) await applyPreview().catch(error => toast(error.message, 'bad'));
     if (token.get()) verify().catch((e) => { X.account = { login: '?', push: false, error: e.message || String(e) }; }).finally(() => { if (S.tab === 'dev') renderPanel(); });
     if (S.tab === 'dev') renderPanel();
   }
-  async function save() { await kvSet('draft', { edits: X.draft.edits, base: X.draft.base, files: X.draft.files }); }
+  async function save() {
+    await kvSet('draft', { edits: X.draft.edits, base: X.draft.base, files: X.draft.files,
+      pending: X.draft.pending, baseSha: X.draft.baseSha, history: X.history, future: X.future }, X.storageRevision);
+    X.storageRevision++;
+  }
 
   // ---- live preview of the draft in this browser
   const resolveRef = (ref) => (ref.startsWith('lib:') ? ref.slice(4) : 'draft:' + ref);
   const toRef = (libName) => (libName?.startsWith('draft:') ? libName.slice(6) : libName ? 'lib:' + libName : null);
   async function applyPreview() {
+    await assertPresetRevisions(E().experience);
     const lib = applyEdits(clone(X.pristine), E(), resolveRef);
     lib.files = { ...lib.files };
     const changedModels = new Set((lib.platforms?.models || [])
@@ -117,10 +206,42 @@ export function initLibraryDev(C) {
     }
     await C.setLibrary(lib, true);
   }
-  async function changed() {
-    await save();
-    if (X.preview) await applyPreview(); else renderPanel();
+  async function changed(strict = false, record = true) {
+    const history = X.history, future = X.future;
+    const updated = clone(E());
+    if (record && X.recorded && !same(X.recorded, updated)) {
+      const changes = describeEdits(X.recorded, updated);
+      X.history = [...history.slice(-11), { edits: X.recorded, date: new Date().toISOString(), changes }];
+      X.future = [];
+    }
+    try {
+      await save();
+    } catch (error) {
+      X.history = history; X.future = future;
+      toast(error.message, 'warn');
+      if (strict) throw error;
+      renderPanel();
+      return;
+    }
+    X.recorded = updated;
+    if (X.preview) await applyPreview();
+    else renderPanel();
   }
+
+  async function restoreDraftStep(undo) {
+    const from = undo ? X.history : X.future, to = undo ? X.future : X.history;
+    if (!from.length) return;
+    const step = from.at(-1);
+    const errors = problems(step.edits).filter(problem => problem.level === 'error');
+    if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
+    const previous = E();
+    X.draft.edits = clone(step.edits);
+    from.pop();
+    to.push({ edits: previous, date: step.date, changes: step.changes });
+    try { await changed(true, false); }
+    catch (error) { X.draft.edits = previous; from.push(step); to.pop(); throw error; }
+  }
+
   const draftFile = async (name) => { const b = X.draft.files[name.slice(6)]; if (!b) throw new Error('Draft file is gone: ' + name); return new Uint8Array(b); };
   function thumbUrl(id) {
     if (!X.preview) return null;
@@ -133,6 +254,7 @@ export function initLibraryDev(C) {
 
   // ---- adding files to the draft
   async function addFile(file) {
+    if (file.size < 16 || file.size > 16 * 1024 * 1024) throw new Error('Nitro files must be between 16 bytes and 16 MiB.');
     const b = new Uint8Array(await file.arrayBuffer());
     const m = magicOf(b);
     if (m === 'BMD0') { const c = checkModel(b); if (c.errors.length) throw new Error(`${file.name}: model check failed (${c.errors.map((e) => e.code).join(', ')})`); }
@@ -142,11 +264,14 @@ export function initLibraryDev(C) {
     return { ref, magic: m, size: b.length, name: file.name };
   }
   async function addPreview(id, file, attach = true) {
+    if (file.size > 8 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Choose a JPG, PNG or WebP under 8 MiB.');
     const bmp = await createImageBitmap(file);
     const c = document.createElement('canvas'); c.width = 480; c.height = 288;
     const g = c.getContext('2d'), s = Math.max(480 / bmp.width, 288 / bmp.height);
     g.imageSmoothingQuality = 'high'; g.drawImage(bmp, (480 - bmp.width * s) / 2, (288 - bmp.height * s) / 2, bmp.width * s, bmp.height * s);
+    bmp.close();
     const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
+    if (!blob) throw new Error('Could not encode the preview.');
     const b = new Uint8Array(await blob.arrayBuffer());
     const ref = `dev/previews/${slug(id)}-${await sha(b, 8)}.jpg`;
     X.draft.files[ref] = b;
@@ -174,8 +299,12 @@ export function initLibraryDev(C) {
   const val = (root, sel) => root.querySelector(sel)?.value.trim() ?? '';
   const tri = (root, key) => { const o = {}; for (const l of ['en', 'zh', 'es']) { const v = val(root, `[name="${key}-${l}"]`); if (v) o[l] = v; } return Object.keys(o).length ? o : undefined; };
   const triFields = (key, label, v = {}, area = false) => `<fieldset class="tri"><legend>${esc(label)}</legend>${['en', 'zh', 'es'].map((l) => `<label><span>${{ en: 'English', zh: '中文', es: 'Español' }[l]}</span>${area ? `<textarea name="${key}-${l}" rows="2">${esc(v?.[l] || '')}</textarea>` : `<input name="${key}-${l}" value="${esc(v?.[l] || '')}">`}</label>`).join('')}</fieldset>`;
-  const usedBy = (id) => (S.lib.presets || []).filter((p) => Object.values(p.items || {}).includes(id) || Object.values(p.battle || {}).some((a) => a.scene === id) ||
-    Object.values(p.platforms || {}).some(a => a.kind === 'model' && a.id === id)).map((p) => L(p.name));
+  const usedBy = (id) => {
+    const has = (p) => Object.values(p.items || {}).includes(id) || Object.values(p.battle || {}).some(a => a.scene === id) ||
+      Object.values(p.platforms || {}).some(a => a.kind === 'model' && a.id === id);
+    return [...(S.lib.presets || []).filter(has).map(p => L(p.name)),
+      ...(S.lib.experience?.presets || []).filter(entry => has(entry.record.picks)).map(entry => entry.record.name)];
+  };
 
   // ---- item editor (Surf, Fly, platforms, TM/HM, title, overworld, new categories)
   function editItem(id, catId) {
@@ -214,13 +343,25 @@ export function initLibraryDev(C) {
       <fieldset><legend>Files — what goes where in the ROM (archive path + entry number)</legend>
         <p class="muted small">Keep complete features complete (e.g. Fly = all its entries). New files are checked before they're accepted.</p>
         <table class="dev-rows"><thead><tr><th>Archive</th><th>Entry</th><th>File</th><th></th></tr></thead><tbody id="deRows"></tbody></table>
-        <button class="ghost small" id="deAdd">+ Add a row</button></fieldset>
+        <button class="ghost small" id="deAdd">+ Add a row</button>
+        ${cat.id === 'platforms' ? '<button class="secondary small" id="deFillSet">Use queued catalog platform assignments</button>' : ''}</fieldset>
       <fieldset><legend>Preview picture</legend><div class="row"><div class="dev-thumb">${thumb}</div><button class="secondary small" id="dePic">Choose picture…</button>${E().previews?.[id] ? '<button class="ghost small" id="dePicDel">Use the automatic preview</button>' : ''}<span class="muted small">480×288, cropped to fit. Without one, the site renders a 3D preview.</span></div></fieldset>
       <div class="row dev-actions"><button class="primary" id="deSave">Save to draft</button>
         ${cur ? `<button class="secondary" id="deDup">Duplicate</button><button class="secondary" id="deArch">${cur.archived ? 'Restore' : 'Archive'}</button><button class="danger" id="deRm">Remove…</button>` : ''}
         <span class="muted small">Draft only — nothing is published yet.</span></div>`, (root) => {
       draw(root);
       root.querySelector('#deAdd').onclick = () => { const last = st.rows[st.rows.length - 1]; st.rows.push({ path: last?.path || cat.path || '', member: last ? (last.member ?? 0) + 1 : 0, ref: null }); draw(root); };
+      const fillSet = root.querySelector('#deFillSet');
+      if (fillSet) fillSet.onclick = () => {
+        const assignments = [...platformAssignments(S.picks, S.lib)]
+          .filter(([, assignment]) => assignment.file)
+          .map(([member, assignment]) => ({ path: PLATFORM_PATH, member, ref: toRef(assignment.file) }))
+          .sort((a,b) => a.member - b.member);
+        if (!assignments.length) { toast('Queue catalog models to fill a set.', 'warn'); return; }
+        if (!confirm(`Replace the rows with ${assignments.length} catalog assignments? Local stock and Keep are excluded.`)) return;
+        st.rows = assignments;
+        draw(root);
+      };
       root.querySelector('#dePic').onclick = async () => { const [f] = await pick('image/*'); if (!f) return; st.pic = f; root.querySelector('.dev-thumb').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`; };
       if (root.querySelector('#dePicDel')) root.querySelector('#dePicDel').onclick = () => { st.picDel = true; root.querySelector('.dev-thumb').innerHTML = icon(cat.icon, 'glyph'); };
       root.querySelector('#deSave').onclick = async () => {
@@ -266,6 +407,7 @@ export function initLibraryDev(C) {
     if (!confirm(`Remove “${name}” permanently?\n\nWhen published, it disappears for everyone and its files are deleted from the library. This can't be undone from dev mode (Archive hides it instead and can be restored).`)) return;
     const onlyDraft = E()[kind][id]?.new;
     delete E()[kind][id]; delete E().previews[id];
+    if (E().experience?.metadata) delete E().experience.metadata[id];
     if (!onlyDraft && !E().remove.includes(id)) E().remove.push(id);
     closeModal(); toast(onlyDraft ? 'Removed from the draft.' : 'Marked for removal in the draft.', 'ok'); await changed();
   }
@@ -487,6 +629,8 @@ export function initLibraryDev(C) {
       <div class="row"><label class="field"><span>Group (optional — presets with the same group are shown together)</span><input name="group" value="${esc(cur?.group || '')}"></label>
         <label><input type="checkbox" name="hidden" ${cur?.hidden ? 'checked' : ''}> Hidden (dev mode only)</label></div>
       <div class="row"><button class="secondary small" id="dpFill">Fill from my current picks</button><span class="muted small">Takes what's selected in the library right now.</span></div>
+      <div class="row"><label class="field"><span>Creator credit</span><input name="official-by" value="${esc(cur?.by || '')}"></label>
+        <label><input type="checkbox" name="featured" ${cur?.featured ? 'checked' : ''}> Featured official preset</label></div>
       <fieldset><legend>Included items</legend><div class="dev-grid2" id="dpItems"></div></fieldset>
       <details><summary><b>Battle backgrounds</b> <span class="muted small">(per battle type)</span></summary><div class="dev-grid2" id="dpBattle"></div></details>
       ${S.lib.platforms ? `<details><summary><b>${esc(t('bpAssignments'))}</b></summary>
@@ -498,6 +642,12 @@ export function initLibraryDev(C) {
         const name = tri(root, 'name'); if (!name?.en) { toast('Give it an English name.', 'warn'); return; }
         if (!Object.keys(st.items).length && !Object.keys(st.battle).length && !Object.keys(st.platforms).length) { toast('A preset needs at least one item or battle background.', 'warn'); return; }
         const p = { id: cur?.id || slug(`preset-${name.en}`), name, ...(tri(root, 'desc') ? { desc: tri(root, 'desc') } : {}), ...(val(root, '[name="group"]') ? { group: val(root, '[name="group"]') } : {}), items: st.items, battle: st.battle, ...(Object.keys(st.platforms).length ? { platforms: st.platforms } : {}), ...(root.querySelector('[name="hidden"]').checked ? { hidden: true } : {}) };
+        const by = val(root, '[name="official-by"]');
+        if (by) p.by = by;
+        if (root.querySelector('[name="featured"]').checked) {
+          if (!['Haqzo','MaToRiuKo'].includes(by)) { toast('Featured official presets require maintainer attribution.', 'warn'); return; }
+          p.featured = true;
+        }
         if (!cur && E().presets.some((x) => x.id === p.id)) p.id += '-' + Date.now().toString(36).slice(-4);
         const i = E().presets.findIndex((x) => x.id === p.id); if (i >= 0) E().presets[i] = p; else E().presets.push(p);
         closeModal(); toast('Preset saved to the draft.', 'ok'); await changed();
@@ -534,17 +684,21 @@ export function initLibraryDev(C) {
   const existsRef = (ref, extra) => (ref.startsWith('lib:') ? !!(X.pristine.files[ref.slice(4)] || S.lib.files[ref.slice(4)]) : !!X.draft.files[ref] || (extra && extra.includes(JSON.stringify(ref))));
   function problems(edits, remoteText) { return validateEdits(X.pristine, edits, (ref) => existsRef(ref, remoteText || JSON.stringify(X.draft.base))); }
   async function publish(mode, onStep) {
-    if (!X.account?.push) throw new Error('Sign in with a GitHub token that has write access first.');
+    if (!token.get()) throw new Error('Sign in with a GitHub token that has write access first.');
+    await save();
+    X.account = await requireMaintainer();
     onStep('Reading what is published…');
     const ref = await gh(`git/ref/heads/${BRANCH}`);
     const head = await gh(`git/commits/${ref.object.sha}`);
-    const remote = await loadRemote();
+    const remote = await loadRemote(ref.object.sha);
     const merged = same(remote, X.draft.base) ? clone(E()) : mergeEdits(X.draft.base, E(), remote);
     for (const d of Object.values(merged.items)) delete d.new; for (const d of Object.values(merged.scenes)) delete d.new;
     const errs = problems(merged, JSON.stringify(remote)).filter((p) => p.level === 'error');
     if (errs.length) throw new Error('Fix these first:\n• ' + errs.map((e) => e.msg).join('\n• '));
+    await assertPresetRevisions(merged.experience);
     const text = JSON.stringify(merged);
     const files = Object.entries(X.draft.files).filter(([p]) => text.includes(JSON.stringify(p)));
+    await assertPublishHead(BRANCH, ref.object.sha);
     onStep(`Uploading ${files.length} file(s)…`);
     const tree = [];
     for (const [p, b] of files) { const bl = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64(new Uint8Array(b)), encoding: 'base64' }) }); tree.push({ path: `${COMMUNITY}/${p}`, mode: '100644', type: 'blob', sha: bl.sha }); }
@@ -555,20 +709,180 @@ export function initLibraryDev(C) {
     onStep('Committing…');
     const t = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
     const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message, tree: t.sha, parents: [ref.object.sha] }) });
+    await assertPublishHead(BRANCH, ref.object.sha);
     let url;
     if (mode === 'pr') {
       const branch = `dev/${slug(X.account.login)}-${Date.now().toString(36)}`;
       await gh('git/refs', { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: c.sha }) });
       const pr = await gh('pulls', { method: 'POST', body: JSON.stringify({ title: `Library edits from dev mode (${X.account.login})`, head: branch, base: BRANCH, body: `${summary.map((x) => '- ' + x).join('\n')}\n\nMade in Rom Patch Manager dev mode. Merging publishes it on the website.` }) });
       url = pr.html_url;
-      X.draft.base = clone(merged); X.draft.edits = clone(merged); // the PR is the source of truth now; keep the files for the preview
+      X.draft.pending = { url, sha: c.sha, base: ref.object.sha };
     } else {
-      await gh(`git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
+      await gh(`git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha, force: false }) });
       url = `https://github.com/${REPO}/actions`;
-      X.draft.base = clone(merged); X.draft.edits = clone(merged);
+      X.draft.base = clone(merged); X.draft.edits = clone(merged); X.draft.baseSha = c.sha; delete X.draft.pending; X.history = []; X.future = []; X.recorded = clone(merged);
     }
     await save();
     return { url, summary };
+  }
+
+  async function moderationDecision(decision, id, revision, reason = '') {
+    X.moderation = [...X.moderation.slice(-99), { decision, id, revision, reason, date: new Date().toISOString() }];
+    await kvSet('moderation', X.moderation).catch(error => toast('Moderation log could not be saved: ' + error.message, 'warn'));
+  }
+
+  async function setExperience(config) {
+    await assertPresetRevisions(config);
+    const candidate = { ...E(), experience: config };
+    const errors = problems(candidate).filter(problem => problem.level === 'error');
+    if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
+    const previous = E().experience;
+    E().experience = config;
+    try { await changed(true); }
+    catch (error) { E().experience = previous; throw error; }
+    renderPanel();
+  }
+
+  function changedCertifications(before, after) {
+    return Object.entries(after?.metadata || {}).filter(([id, value]) => value.certification &&
+      !same(before?.metadata?.[id]?.certification, value.certification)).map(([, value]) => value.certification);
+  }
+
+  async function commitDraft(candidate) {
+    const errors = problems(candidate).filter(problem => problem.level === 'error');
+    if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
+    const previous = E();
+    X.draft.edits = candidate;
+    try { await changed(true); } catch (error) { X.draft.edits = previous; throw error; }
+  }
+
+  function editNavigationGroup(key) {
+    const config = E().experience || { version: 1 };
+    const defaults = [
+      { key: 'surf-fly', name: { en: 'Surf & Fly', zh: '冲浪和飞翔', es: 'Surf y Vuelo' }, ids: ['surf','fly'] },
+      { key: 'battle', name: { en: 'Battle', zh: '对战', es: 'Combate' }, ids: ['platforms','battle'] },
+      { key: 'visual', name: { en: 'Visual customization', zh: '外观定制', es: 'Personalización visual' }, ids: ['hmbg','title'] },
+    ];
+    const groups = config.groups ?? defaults;
+    const current = groups.find(group => group.key === key);
+    const options = S.lib.categories.map(cat => `<label><input type="checkbox" name="category" value="${esc(cat.id)}"
+      ${current?.ids.includes(cat.id) ? 'checked' : ''}> ${esc(L(cat.name))}</label>`).join('');
+    openModal('Navigation groups', `
+      <label class="field"><span>Choose an existing group or create one</span><select id="dnGroup">
+        <option value="">New group</option>${groups.map(group =>
+          `<option value="${esc(group.key)}" ${group === current ? 'selected' : ''}>${esc(L(group.name))}</option>`).join('')}</select></label>
+      ${triFields('navname','Group label',current?.name)}
+      <fieldset><legend>Categories in this group</legend>${options}</fieldset>
+      <p class="muted small">Saved group definitions are retained for existing drafts. The category bar uses individual tabs. Reorder them under Categories.</p>
+      <div class="row"><button id="dnSave" class="primary">Save group</button>
+        ${current ? '<button id="dnRemove" class="ghost">Remove grouping</button>' : ''}</div>`, root => {
+      root.querySelector('#dnGroup').onchange = e => editNavigationGroup(e.target.value);
+      const commit = async remove => {
+        try {
+          const ids = [...root.querySelectorAll('[name=category]:checked')].map(field => field.value);
+          const name = tri(root, 'navname');
+          if (!remove && (!ids.length || !name?.en)) throw new Error('Choose categories and give the group an English name.');
+          const id = key || slug(name.en);
+          if (!key && groups.some(group => group.key === id)) throw new Error('A group already uses that name.');
+          const next = groups.flatMap(group => {
+            if (group.key === id) return remove ? [] : [{ key: id, name, ids }];
+            const keep = remove ? group.ids : group.ids.filter(category => !ids.includes(category));
+            return keep.length ? [{ ...group, ids: keep }] : [];
+          });
+          if (!remove && !current) next.push({ key: id, name, ids });
+          await setExperience({ ...config, groups: next });
+          closeModal();
+        } catch (error) { toast(error.message, 'bad'); }
+      };
+      root.querySelector('#dnSave').onclick = () => commit(false);
+      if (current) root.querySelector('#dnRemove').onclick = () => commit(true);
+    });
+  }
+
+  function editCatalogFilters(category) {
+    const config = E().experience || { version: 1 };
+    const active = category || S.lib.categories[0].id;
+    const all = catalogFilterKeys(active);
+    const enabled = config.filters?.[active] ?? all;
+    openModal('Catalog filters', `
+      <label class="field"><span>Category</span><select id="dfCategory">${S.lib.categories.map(cat =>
+        `<option value="${esc(cat.id)}" ${cat.id === active ? 'selected' : ''}>${esc(L(cat.name))}</option>`).join('')}</select></label>
+      <fieldset><legend>Visible controls</legend>${all.map(key =>
+        `<label><input type="checkbox" name="control" value="${key}" ${enabled.includes(key) ? 'checked' : ''}> ${esc({by:'Creator',source:'Source',order:'Sort',selectedOnly:'Selected only',kind:'Set coverage',number:'Design number',variant:'Artwork variant',compatibleOnly:'Compatible only',motion:'Static / Animated'}[key])}</label>`)
+        .join('')}</fieldset>
+      <p class="muted small">Search, Clear filters and Show All remain available.</p>
+      <button id="dfSave" class="primary">Save filters</button>`, root => {
+      root.querySelector('#dfCategory').onchange = e => editCatalogFilters(e.target.value);
+      root.querySelector('#dfSave').onclick = async () => {
+        try {
+          const controls = [...root.querySelectorAll('[name=control]:checked')].map(field => field.value);
+          await setExperience({ ...config, filters: { ...config.filters, [active]: controls } });
+          closeModal();
+        } catch (error) { toast(error.message, 'bad'); }
+      };
+    });
+  }
+
+  function editAnnouncements() {
+    const config = E().experience || { version: 1 };
+    openModal('Announcements', `
+      ${Array.from({ length: 5 }, (_, i) => triFields('announcement' + i, 'Announcement ' + (i + 1), config.announcements?.[i], true)).join('')}
+      <button id="daSave" class="primary">Save announcements</button>`, root => {
+      root.querySelector('#daSave').onclick = async () => {
+        try {
+          const announcements = Array.from({ length: 5 }, (_, i) => tri(root,'announcement' + i)).filter(Boolean);
+          await setExperience({ ...config, announcements });
+          closeModal();
+        } catch (error) { toast(error.message, 'bad'); }
+      };
+    });
+  }
+
+  function editMetadata(id) {
+    const config = E().experience || { version: 1 };
+    const current = config.metadata?.[id] || {};
+    const certificate = current.certification;
+    openModal('Asset provenance and testing', `
+      <p>${esc(id)}</p>
+      <div class="row"><label class="field"><span>Source</span><select name="source">
+        ${['','team','community'].map(source => `<option value="${source}" ${(current.source || '') === source ? 'selected' : ''}>${source || 'Unclassified'}</option>`).join('')}</select></label>
+        <label class="field"><span>Added</span><input type="date" name="added" value="${esc(current.added)}"></label>
+        <label class="field"><span>Updated</span><input type="date" name="updated" value="${esc(current.updated)}"></label></div>
+      <fieldset><legend>In-game certification</legend>
+        <p class="muted small">Haqzo or MaToRiuKo can certify a revision after personally testing it in-game. Changing the asset disables its badge.</p>
+        ${certificate ? `<p>${esc(certificate.by)} · ${esc(certificate.date)} · ${esc(certificate.scope)}</p>` : ''}
+        <label class="field"><span>Tested game, client and scope</span><input name="scope" maxlength="240"></label>
+        <label><input name="certify" type="checkbox"> I personally tested this exact revision in-game</label>
+        ${certificate ? '<label><input name="revoke" type="checkbox"> Withdraw certification</label>' : ''}</fieldset>
+      <button id="dmSave" class="primary">Save metadata</button>`, root => {
+      root.querySelector('#dmSave').onclick = async () => {
+        try {
+          const source = val(root,'[name=source]');
+          const metadata = { ...config.metadata };
+          const next = { ...current, source };
+          for (const key of ['added','updated']) {
+            const value = val(root,`[name=${key}]`);
+            if (value) next[key] = value;
+            else delete next[key];
+          }
+          if (root.querySelector('[name=revoke]')?.checked) delete next.certification;
+          if (root.querySelector('[name=certify]').checked) {
+            if (!source || !token.get()) throw new Error('Classify the source and sign in first.');
+            const scope = val(root,'[name=scope]');
+            if (!scope) throw new Error('Describe the in-game test and its scope.');
+            const account = await verify();
+            const by = account.login.toLowerCase();
+            if (!account.push || !certifiers.includes(by)) throw new Error('Certification is limited to Haqzo and MaToRiuKo.');
+            const revision = await certificationRevision(S.lib, id);
+            next.certification = { by, scope, revision, date: new Date().toISOString().slice(0,10) };
+          }
+          if (source) metadata[id] = next;
+          else delete metadata[id];
+          await setExperience({ ...config, metadata });
+          closeModal();
+        } catch (error) { toast(error.message, 'bad'); }
+      };
+    });
   }
 
   // ---------------------------------------------------------------- Dev tab sections
@@ -576,8 +890,10 @@ export function initLibraryDev(C) {
     const lib = S.lib, cats = lib.categories;
     const cat = X.libCat || cats.find((c) => c.id !== 'battle')?.id;
     const isBattle = cat === 'battle';
-    const list = isBattle ? lib.battle.scenes : lib.items.filter((x) => x.cat === cat);
-    const ed = isBattle ? E().scenes : E().items;
+    const variants = cat === 'platforms' && !!X.libVariants;
+    const kind = isBattle ? 'scenes' : variants ? 'platformModels' : 'items';
+    const list = isBattle ? lib.battle.scenes : variants ? lib.platforms.models : lib.items.filter(x => x.cat === cat);
+    const ed = E()[kind];
     const summary = describeEdits(X.draft.base, E());
     const probs = problems(E());
     const newFiles = Object.entries(X.draft.files).filter(([p]) => JSON.stringify(E()).includes(JSON.stringify(p)));
@@ -585,17 +901,61 @@ export function initLibraryDev(C) {
     const tag = (x) => `${ed[x.id]?.new ? '<span class="pill info">new</span>' : ed[x.id] ? '<span class="pill">edited</span>' : ''}${x.archived ? '<span class="pill">archived</span>' : ''}`;
     return `
     ${hasChanges() ? `<div class="callout dev-draft">${icon('warn')}<span><b>You have unpublished changes (${summary.length}).</b> ${X.preview ? 'This browser shows the draft.' : 'This browser shows the published library.'} Review and publish them under <b>Publish</b>.</span></div>` : ''}
-    <details class="panel" open><summary><h2>Library</h2></summary>
+    <details class="panel"><summary><h2>Website and community</h2></summary>
+      <p class="muted small">Edit versioned catalog configuration. Changes preview here and stay in the local draft until you publish or submit them for review.</p>
+      <label class="field"><span>Navigation groups, provenance, announcements and reviewed presets</span>
+        <textarea id="dxConfig" rows="12" spellcheck="false">${esc(JSON.stringify(E().experience ?? { version: 1 }, null, 2))}</textarea></label>
+      <div class="row"><button id="dxSave" class="secondary small">Validate and preview</button>
+        <button id="dxUndo" class="ghost small" ${X.history.length ? '' : 'disabled'}>Undo draft change</button>
+        <button id="dxRedo" class="ghost small" ${X.future.length ? '' : 'disabled'}>Redo draft change</button>
+        <button id="dxBackup" class="ghost small">Export configuration JSON</button></div>
+      <p class="muted small">A private draft backup includes referenced staged assets. It excludes ROMs, GitHub credentials and local moderation records.</p>
+      <div class="row"><button id="dxDraftExport" class="ghost small">Export draft backup</button>
+        <label class="field"><span>Restore draft backup</span><input type="file" id="dxDraftImport" accept=".json,application/json"></label></div>
+      <label class="field"><span>Open a preset or creator model submission JSON for moderation</span>
+        <input type="file" id="dxSubmission" accept=".json,application/json"></label>
+      <details><summary>Draft change history</summary><ol>${X.history.slice().reverse().map(step =>
+        `<li>${esc(step.date)} · ${esc(step.changes.join(' · ') || 'Draft revised')}</li>`).join('')}</ol></details>
+      <div class="row"><button id="dxInbox" class="secondary small">Load public GitHub submissions</button></div>
+      <p class="fine">Review inline loadouts here. For attachments, open the GitHub issue, download the JSON, and import it above.</p>
+      <div id="dxIssues" aria-live="polite"></div>
+      <div id="dxModeration"></div>
+      <h3>Reviewed presets in this draft</h3>
+      <ul class="devlist">${(E().experience?.presets || []).map(entry => `<li><span><b>${esc(entry.record.name)}</b> · ${esc(entry.creator)} · ${esc(entry.revision.slice(0,12))}</span>
+        <span class="row"><button class="ghost small" data-feature="${esc(entry.id)}">${entry.featured ? 'Remove feature' : 'Feature'}</button>
+        <button class="ghost small" data-withdraw="${esc(entry.id)}">Withdraw</button></span></li>`).join('') || '<li>None in this draft.</li>'}</ul>
+      <h3>Reviewed creator assets</h3>
+      <ul class="devlist">${Object.entries(E().experience?.metadata || {}).filter(([, value]) => value.source === 'community' && value.revision)
+        .map(([id, value]) => `<li><span>${esc(id)} · ${esc(value.revision.slice(0,12))}</span><span class="row">
+          <button class="ghost small" data-metadata="${esc(id)}">Metadata</button><button class="ghost small" data-asset-withdraw="${esc(id)}">Withdraw</button>
+          </span></li>`).join('') || '<li>None in this draft.</li>'}</ul>
+      <details><summary>Local moderation log</summary><ul>${X.moderation.slice(-20).reverse().map(entry =>
+        `<li>${esc(entry.date)} · ${esc(entry.decision)} · ${esc(entry.id)}${entry.reason ? ' · ' + esc(entry.reason) : ''}</li>`).join('')}</ul></details>
+      <pre id="dxStatus" role="status"></pre>
+    </details>
+        <details class="panel" open><summary><h2>Library</h2></summary>
       <div class="row"><label class="field"><span>Category</span><select id="dlCat">${cats.map((c) => `<option value="${esc(c.id)}" ${c.id === cat ? 'selected' : ''}>${esc(L(c.name))}${c.hidden ? ' (hidden)' : ''}</option>`).join('')}</select></label>
         <button class="primary small" id="dlNew">+ New ${isBattle ? 'battle background' : 'item'}</button><span class="muted small">Edit here or with the ✎ buttons in the normal tabs.</span></div>
-      <ul class="devlist dev-lib">${list.map((x, i) => `<li class="${x.archived ? 'is-archived' : ''}"><span class="row"><b>${esc(L(x.name))}</b> <span class="muted small">${esc(x.id)} · ${esc(x.by || '')}${isBattle ? '' : ` · ${x.writes.length} file${x.writes.length === 1 ? '' : 's'}`}</span> ${tag(x)}</span>
-        <span class="row"><button class="ghost small" data-up="${esc(x.id)}" ${i ? '' : 'disabled'} title="Move up">▲</button><button class="ghost small" data-down="${esc(x.id)}" ${i < list.length - 1 ? '' : 'disabled'} title="Move down">▼</button>
+      ${cat === 'platforms' ? `<label class="field"><span>Platforms coverage</span><select id="dlVariants">
+        <option value="sets">Sets</option><option value="variants" ${variants ? 'selected' : ''}>Individual designs</option></select></label>` : ''}
+      <label class="field"><span>Search this category</span><input type="search" id="dlSearch"></label>
+      <div class="row"><button id="dlAll" class="ghost small">Select visible</button>
+        <button id="dlNone" class="ghost small">Clear selection</button>
+        <label class="field"><span>Bulk action</span><select id="dlBulk">
+          <option value="creator">Set creator credit</option><option value="archive">Archive</option><option value="restore">Restore</option>
+          <option value="community">Mark source community</option><option value="team">Mark source RPM team</option>
+        </select></label><button id="dlApply" class="secondary small">Review and apply</button></div>
+      <ul class="devlist dev-lib">${list.map((x, i) => `<li class="${x.archived ? 'is-archived' : ''}"><span class="row"><label><input type="checkbox" data-bulk-id="${esc(x.id)}"
+        aria-label="${esc('Select ' + L(x.name))}"></label><b>${esc(L(x.name))}</b> <span class="muted small">${esc(x.id)} · ${esc(x.by || '')}${isBattle || variants ? '' : ` · ${x.writes.length} file${x.writes.length === 1 ? '' : 's'}`}</span> ${tag(x)}</span>
+        <span class="row"><button class="ghost small" data-metadata="${esc(x.id)}">Metadata</button><button class="ghost small" data-up="${esc(x.id)}" ${i ? '' : 'disabled'} title="Move up" ${variants ? 'hidden' : ''}>▲</button><button class="ghost small" data-down="${esc(x.id)}" ${i < list.length - 1 ? '' : 'disabled'} title="Move down" ${variants ? 'hidden' : ''}>▼</button>
         <button class="secondary small" data-edit="${esc(x.id)}">Edit</button></span></li>`).join('') || '<li class="muted">Nothing in this category yet.</li>'}</ul>
     </details>
     <details class="panel"><summary><h2>Categories</h2></summary>
       <ul class="devlist">${cats.map((c, i) => `<li><span class="row">${icon(c.icon)} <b>${esc(L(c.name))}</b> <span class="muted small">${esc(c.id)}${c.hidden ? ' · hidden' : ''}</span> ${E().categories[c.id] ? '<span class="pill">edited</span>' : ''}</span>
         <span class="row"><button class="ghost small" data-cup="${esc(c.id)}" ${i ? '' : 'disabled'}>▲</button><button class="ghost small" data-cdown="${esc(c.id)}" ${i < cats.length - 1 ? '' : 'disabled'}>▼</button><button class="secondary small" data-cedit="${esc(c.id)}">Edit</button></span></li>`).join('')}</ul>
-      <button class="primary small" id="dcNew">+ New category</button></details>
+      <div class="row"><button class="primary small" id="dcNew">+ New category</button>
+        <button class="secondary small" id="dnEdit">Navigation groups</button><button class="secondary small" id="daEdit">Announcements</button>
+        <button class="secondary small" id="dfEdit">Catalog filters</button></div></details>
     ${lib.platforms ? `<details class="panel"><summary><h2>${esc(t('bpDevTitle'))}</h2></summary>
       <div class="row"><button class="primary small" id="bpDevNew">${esc(t('bpDevNewModel'))}</button>
         <button class="ghost small" id="bpDevLabels">${esc(t('bpDevLabels'))}</button></div>
@@ -613,6 +973,8 @@ export function initLibraryDev(C) {
           <label class="small"><input type="checkbox" id="dvRemember" ${token.remembered() ? 'checked' : ''}> Remember on this device</label>
           <button class="secondary small" id="dvSignIn">${token.get() ? 'Replace token' : 'Sign in'}</button>${token.get() ? '<button class="ghost small" id="dvSignOut">Sign out</button>' : ''}</div>
         <p class="muted small" style="margin:0">Without “remember” the token is forgotten when the browser closes. GitHub decides who may publish; this page never sends the token anywhere else.</p></div>
+      ${X.draft.baseSha ? `<p class="muted small">Draft base · ${esc(X.draft.baseSha.slice(0, 12))}</p>` : ''}
+      ${X.draft.pending ? `<p class="muted">Last submitted for review · ${esc(X.draft.pending.sha.slice(0, 12))} · ${esc(X.draft.pending.url)}</p>` : ''}
       ${hasChanges() ? `<h3>Changes in your draft</h3><ul class="dev-sum">${summary.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="muted small">${newFiles.length} new file(s), ${mb(newFiles.reduce((a, [, b]) => a + b.byteLength, 0))}.</p>
         ${probs.length ? `<ul class="dev-probs">${probs.map((p) => `<li class="${p.level}">${p.level === 'error' ? '⛔' : '⚠️'} ${esc(p.msg)}</li>`).join('')}</ul>` : '<p class="small">✅ No missing files or broken references.</p>'}
@@ -626,16 +988,240 @@ export function initLibraryDev(C) {
   }
   function wire(body) {
     const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+    const report = error => {
+      const status = $('dxStatus');
+      if (status) status.textContent = error.message || String(error);
+    };
+    on('dxSave', async () => {
+      try {
+        const candidate = JSON.parse($('dxConfig').value);
+        const ids = new Set([...Object.keys(E().experience?.metadata || {}), ...Object.keys(candidate?.metadata || {})]);
+        if ([...ids].some(id => !same(E().experience?.metadata?.[id]?.certification, candidate?.metadata?.[id]?.certification)))
+          throw new Error('Use the asset metadata editor to change in-game certification.');
+        await setExperience(candidate);
+        toast('Configuration validated and saved locally.', 'ok');
+      }
+      catch (error) { report(error); }
+    });
+    on('dxUndo', () => restoreDraftStep(true).catch(report));
+    on('dxRedo', () => restoreDraftStep(false).catch(report));
+    on('dxBackup', () => C.saveBytes('rpm-experience-config.json',
+      new TextEncoder().encode(JSON.stringify(E().experience ?? { version: 1 }, null, 2)), 'json').catch(report));
+    on('dxDraftExport', async () => {
+      try {
+        const raw = await makeDraftBackup(X.draft.base, E(), X.draft.files);
+        await C.saveBytes('rpm-draft-backup.json', new TextEncoder().encode(raw), 'json');
+      } catch (error) { report(error); }
+    });
+    $('dxDraftImport').onchange = async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const previous = X.draft;
+      try {
+        if (file.size > MAX_BACKUP_BYTES) throw new Error('Draft backup is too large.');
+        const incoming = await parseDraftBackup(await file.text());
+        const merged = mergeEdits(incoming.base, incoming.edits, E());
+        const allowed = new Set([...Object.keys(EMPTY_EDITS()), 'experience']);
+        if (Object.keys(merged).some(key => !allowed.has(key))) throw new Error('Unknown draft configuration fields.');
+        await assertPresetRevisions(merged.experience);
+        const certificates = changedCertifications(E().experience, merged.experience);
+        if (certificates.length) {
+          if (!token.get()) throw new Error('Sign in with the certifying maintainer to restore an in-game certification.');
+          const account = await verify();
+          const by = account.login.toLowerCase();
+          if (!account.push || !certifiers.includes(by) || certificates.some(certificate => certificate.by !== by))
+            throw new Error('Only the original certifying maintainer can restore that certification from a backup.');
+        }
+        if (!confirm('Restore the compatible changes and referenced attachments into this local draft?')) return;
+        X.draft = { ...previous, edits: merged, files: { ...previous.files, ...incoming.files } };
+        const errors = problems(merged).filter(problem => problem.level === 'error');
+        if (errors.length) throw new Error(errors.map(problem => problem.msg).join('\n'));
+        await changed(true);
+        toast('Draft restored locally.', 'ok');
+      } catch (error) { X.draft = previous; report(error); }
+    };
+    for (const button of body.querySelectorAll('[data-feature], [data-withdraw]')) button.onclick = async () => {
+      const config = E().experience;
+      const withdraw = button.dataset.withdraw;
+      const entry = config.presets.find(item => item.id === (withdraw || button.dataset.feature));
+      try {
+        if (withdraw) {
+          const reason = prompt('Reason for withdrawal. This stays in the local moderation log.')?.trim();
+          if (!reason) return;
+          await setExperience({ ...config, presets: config.presets.filter(item => item.id !== withdraw) });
+          await moderationDecision('withdrawn', entry.id, entry.revision, reason.slice(0, 400));
+        } else {
+          await setExperience({ ...config, presets: config.presets.map(item =>
+            item.id === entry.id ? { ...item, featured: !item.featured } : item) });
+          await moderationDecision(entry.featured ? 'unfeatured' : 'featured', entry.id, entry.revision);
+        }
+      } catch (error) { report(error); }
+    };
+    const field = $('dxSubmission'), host = $('dxModeration');
+    let reviewRevision = 0;
+    async function reviewSubmission(raw, current) {
+      host.replaceChildren();
+      try {
+        if (raw.length > MAX_CREATOR_SUBMISSION) throw new Error('Submission file is too large.');
+        const isAsset = JSON.parse(raw)?.schema === 'rpm-creator-submission';
+        const asset = isAsset ? await parseCreatorSubmission(raw) : null;
+        const incoming = asset ? asset.metadata : parsePresetSubmission(raw, S.lib);
+        const title = asset ? incoming.title : incoming.record.name;
+        const description = asset ? incoming.description : incoming.record.description;
+        const family = asset ? 'Black / White · ' + asset.kind : incoming.record.family;
+        const prefix = { surf: 'surf', battle: 'bg', platform: 'platform' };
+        const id = asset ? `${prefix[asset.kind]}-submission-${asset.revision.slice(0, 20)}` : slug(title);
+        const revision = asset ? asset.revision : await presetRevision(incoming.record);
+        if (!host.isConnected || current !== reviewRevision) return;
+        host.innerHTML = `<p><b>${esc(title)}</b> · Claimed creator ${esc(incoming.creator)}</p>
+          <p>${esc(description)} · ${esc(family)} · ${esc(revision.slice(0, 12))}</p>
+          <p class="muted small">The submission passed structural checks. Verify the contributor’s identity and permission in GitHub review.</p>
+          <label><input type="checkbox" data-verified> I reviewed attribution, rights and selections for this revision.</label>
+          ${asset ? `<button class="ghost small" data-inspect>Preview model</button><p class="muted small">Declared testing · ${esc(incoming.testing)}</p>` : ''}
+          <div class="row"><button class="secondary small" data-approve>Stage reviewed ${asset ? 'creator model' : 'preset'}</button>
+          <button class="ghost small" data-reject>Reject locally</button></div>`;
+        host.querySelector('[data-reject]').onclick = async () => {
+          const reason = prompt('Reason for rejection. This stays in the local moderation log.')?.trim();
+          if (!reason) return;
+          await moderationDecision('rejected', id, revision, reason.slice(0, 400));
+          field.value = '';
+          host.textContent = 'Submission dismissed from this browser.';
+        };
+        const inspect = host.querySelector('[data-inspect]');
+        if (inspect) inspect.onclick = () => C.openViewer({ title, model: asset.bytes, kind: 'object', privateModel: true });
+        host.querySelector('[data-approve]').onclick = async () => {
+          try {
+            if (!host.querySelector('[data-verified]').checked) throw new Error('Complete the review first.');
+            const config = E().experience ?? { version: 1 };
+            if (asset) {
+              const { kind } = asset;
+              const section = kind === 'platform' ? 'platformModels' : kind === 'battle' ? 'scenes' : 'items';
+              if ([...S.lib.items, ...S.lib.battle.scenes, ...S.lib.platforms.models].some(item => item.id === id) ||
+                  Object.hasOwn(E()[section], id)) throw new Error('This asset is already in the catalog or draft.');
+              const path = `dev/${revision.slice(0, 16)}.nsbmd`;
+              const names = kind === 'platform' ? { en: title, zh: title, es: title } : { en: title };
+              const common = { by: incoming.creator, name: names, ...(description ? { desc: { en: description } } : {}) };
+              const route = kind === 'platform' ? { file: path }
+                : kind === 'battle' ? { new: true, model: path, modelOnly: true }
+                : { new: true, cat: 'surf', writes: [{ path: 'a/0/7/5', member: 49, file: path }] };
+              E()[section][id] = { ...common, ...route };
+              const prior = X.draft.files[path];
+              X.draft.files[path] = asset.bytes;
+              try {
+                await setExperience({ ...config, metadata: { ...config.metadata,
+                  [id]: { source: 'community', revision, testing: incoming.testing } } });
+              } catch (error) {
+                delete E()[section][id];
+                if (prior) X.draft.files[path] = prior;
+                else delete X.draft.files[path];
+                throw error;
+              }
+              await moderationDecision('approved', id, revision);
+              renderPanel();
+              toast('Reviewed creator model staged locally.', 'ok');
+            } else {
+              if (config.presets?.some(entry => entry.id === id)) throw new Error('That preset ID is already in use.');
+              await setExperience({ ...config, presets: [...(config.presets || []), { id, revision, creator: incoming.creator,
+                tags: incoming.tags, record: incoming.record }] });
+              await moderationDecision('approved', id, revision);
+              renderPanel();
+              toast('Reviewed preset staged locally.', 'ok');
+            }
+          } catch (error) { report(error); }
+        };
+      } catch (error) { if (host.isConnected && current === reviewRevision) report(error); }
+    }
+    field.onchange = async () => {
+      const current = ++reviewRevision;
+      const file = field.files[0];
+      host.replaceChildren();
+      if (!file) return;
+      if (file.size > MAX_CREATOR_SUBMISSION) { report(new Error('Submission file is too large.')); return; }
+      try {
+        const raw = await file.text();
+        if (host.isConnected && current === reviewRevision) await reviewSubmission(raw, current);
+      } catch (error) { if (host.isConnected && current === reviewRevision) report(error); }
+    };
+    on('dxInbox', async () => {
+      const results = $('dxIssues');
+      results.textContent = 'Loading open issues…';
+      try {
+        const issues = await fetchSubmissionIssues();
+        if (!results.isConnected) return;
+        results.innerHTML = issues.length ? `<ul class="devlist">${issues.map(issue =>
+          `<li><a href="${esc(issue.url)}" target="_blank" rel="noopener noreferrer">#${issue.number} ${esc(issue.title)}</a>
+            ${issue.inline ? `<button class="ghost small" data-review-issue="${issue.number}">Review inline loadout</button>` : ''}</li>`
+        ).join('')}</ul>` : '<p>No matching submissions among the latest 60 open issues.</p>';
+        for (const button of results.querySelectorAll('[data-review-issue]')) button.onclick = () => {
+          const issue = issues.find(entry => String(entry.number) === button.dataset.reviewIssue);
+          if (issue?.inline) void reviewSubmission(issue.inline, ++reviewRevision);
+        };
+      } catch (error) { results.textContent = error.message; }
+    });
+    $('dlSearch').oninput = event => {
+      const phrase = event.target.value.trim().toLocaleLowerCase();
+      for (const row of body.querySelectorAll('.dev-lib li')) row.hidden = !row.textContent.toLocaleLowerCase().includes(phrase);
+    };
     $('dlCat').onchange = (e) => { X.libCat = e.target.value; renderPanel(); };
-    const cat = X.libCat || S.lib.categories.find((c) => c.id !== 'battle')?.id, isBattle = cat === 'battle';
-    on('dlNew', () => (isBattle ? editScene(null) : editItem(null, cat)));
-    for (const b of body.querySelectorAll('[data-edit]')) b.onclick = () => (isBattle ? editScene(b.dataset.edit) : editItem(b.dataset.edit));
+    const cat = X.libCat || S.lib.categories.find(c => c.id !== 'battle')?.id, isBattle = cat === 'battle';
+    const variants = cat === 'platforms' && !!X.libVariants;
+    const group = id => S.lib.battle.scenes.some(scene => scene.id === id) ? 'scenes'
+      : S.lib.platforms.models.some(model => model.id === id) ? 'platformModels' : 'items';
+    const bulkChecks = [...body.querySelectorAll('[data-bulk-id]')];
+    if ($('dlVariants')) $('dlVariants').onchange = event => { X.libVariants = event.target.value === 'variants'; renderPanel(); };
+    on('dlAll', () => { for (const field of bulkChecks) if (!field.closest('li').hidden) field.checked = true; });
+    on('dlNone', () => { for (const field of bulkChecks) field.checked = false; });
+    on('dlApply', async () => {
+      const ids = bulkChecks.filter(field => field.checked).map(field => field.dataset.bulkId);
+      if (!ids.length) { toast('Select at least one asset.', 'warn'); return; }
+      const action = $('dlBulk').value;
+      const creator = action === 'creator' ? prompt('New creator credit for the selected assets')?.trim() : '';
+      if (action === 'creator' && (!creator || creator.length > 100)) return;
+      if (!confirm(`${action} · ${ids.length} assets. Apply to the local draft?`)) return;
+      try {
+        const candidate = clone(E());
+        for (const id of ids) {
+          if (action === 'team' || action === 'community') {
+            candidate.experience ||= { version: 1 };
+            const list = candidate.experience.metadata ||= {};
+            list[id] = { ...list[id], source: action };
+          } else {
+            const map = candidate[group(id)];
+            if (action === 'archive' && usedBy(id).length) throw new Error(`${id} is still used by a preset.`);
+            map[id] = { ...map[id], ...(action === 'creator' ? { by: creator } : { archived: action === 'archive' }) };
+          }
+        }
+        await commitDraft(candidate);
+        toast(`Updated ${ids.length} drafts.`, 'ok');
+      } catch (error) { toast(error.message, 'bad'); }
+    });
+    for (const button of body.querySelectorAll('[data-metadata]')) button.onclick = () => editMetadata(button.dataset.metadata);
+    for (const button of body.querySelectorAll('[data-asset-withdraw]')) button.onclick = async () => {
+      const id = button.dataset.assetWithdraw;
+      const reason = prompt('Reason for withdrawal. This stays in the local moderation log.')?.trim();
+      if (!reason) return;
+      try {
+        if (usedBy(id).length) throw new Error('Take this asset out of its presets first.');
+        const candidate = clone(E());
+        const map = candidate[group(id)];
+        map[id] = { ...map[id], archived: true };
+        await commitDraft(candidate);
+        await moderationDecision('withdrawn', id, E().experience.metadata[id].revision, reason.slice(0,400));
+        renderPanel();
+      } catch (error) { toast(error.message, 'bad'); }
+    };
+    on('dlNew', () => isBattle ? editScene(null) : variants ? editPlatformModel(null) : editItem(null, cat));
+    for (const b of body.querySelectorAll('[data-edit]')) b.onclick = () => isBattle ? editScene(b.dataset.edit)
+      : variants ? editPlatformModel(b.dataset.edit) : editItem(b.dataset.edit);
     for (const b of body.querySelectorAll('[data-up]')) b.onclick = () => move('item', cat, b.dataset.up, -1);
     for (const b of body.querySelectorAll('[data-down]')) b.onclick = () => move('item', cat, b.dataset.down, 1);
     for (const b of body.querySelectorAll('[data-cup]')) b.onclick = () => move('category', null, b.dataset.cup, -1);
     for (const b of body.querySelectorAll('[data-cdown]')) b.onclick = () => move('category', null, b.dataset.cdown, 1);
     for (const b of body.querySelectorAll('[data-cedit]')) b.onclick = () => editCategory(b.dataset.cedit);
     on('dcNew', () => editCategory(null));
+    on('dnEdit', () => editNavigationGroup());
+    on('daEdit', editAnnouncements);
+    on('dfEdit', () => editCatalogFilters());
     on('bpDevNew', () => editPlatformModel(null));
     on('bpDevLabels', editPlatformLocations);
     for (const b of body.querySelectorAll('[data-bp-model-edit]')) b.onclick = () => editPlatformModel(b.dataset.bpModelEdit);
@@ -645,11 +1231,15 @@ export function initLibraryDev(C) {
     on('dpNew', () => editPreset(null));
     on('dvSignIn', async () => {
       const tk = $('dvTok').value.trim(); if (!tk) { toast('Paste a token first.', 'warn'); return; }
-      token.set(tk, $('dvRemember').checked); X.account = null;
-      try { const a = await verify(); toast(a.push ? `Signed in as ${a.login}.` : `${a.login} has no write access to ${REPO}.`, a.push ? 'ok' : 'warn'); } catch (e) { toast(e.message, 'bad'); }
+      const remember = $('dvRemember').checked;
+      try {
+        X.account = await requireMaintainer(tk);
+        token.set(tk, remember);
+        toast(`Signed in as ${X.account.login}.`, 'ok');
+      } catch (error) { toast(error.message, 'bad'); }
       renderPanel();
     });
-    on('dvSignOut', () => { token.clear(); X.account = null; toast('Signed out. The token is removed from this browser.', 'ok'); renderPanel(); });
+    on('dvSignOut', () => { token.clear(); X.account = null; toast('Signed out. The token is removed from this browser.', 'ok'); void C.closeDeveloper(); });
     const prev = $('dvPrev'); if (prev) prev.onchange = async () => { X.preview = prev.checked; if (X.preview) await applyPreview(); else await C.setLibrary(clone(X.pristine), true); };
     on('dvDiscard', async () => { if (!confirm('Throw away every unpublished change in your draft? This can\'t be undone.')) return; X.draft = { edits: clone(X.draft.base), base: X.draft.base, files: {} }; await save(); await C.setLibrary(clone(X.pristine), true); });
     const go = (mode) => async () => {

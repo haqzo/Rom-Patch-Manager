@@ -9,6 +9,8 @@
  */
 import { GROUPS, SLOT, PLATFORM_PATH, validMember, modelFile } from './platforms.js';
 
+import { validateExperience } from './experience.js';
+
 const PLATFORM_EDITS = ['platformModels', 'platformGroups', 'platformSlots'];
 export const EMPTY_EDITS = () => ({ version: 1, items: {}, scenes: {}, remove: [], categories: {}, categoryOrder: [], order: {}, previews: {}, presets: [], platformModels: {}, platformGroups: {}, platformSlots: {} });
 
@@ -20,7 +22,13 @@ export function normalizeEdits(e) {
 }
 
 const ITEM_FIELDS = ['cat', 'name', 'by', 'desc', 'linked', 'view'];
-const SCENE_FIELDS = ['name', 'by', 'modelOnly', 'native'];
+const SCENE_FIELDS = ['name', 'by', 'desc', 'modelOnly', 'native'];
+const BUILT_IN = new Set(['surf','fly','battle','platforms','hmbg','title','world']);
+const ARCHIVES = new Set(['a/0/7/5','a/0/1/1','a/1/1/5','a/1/6/0','a/1/5/7']);
+export function safeRelativeRef(value) {
+  return typeof value === 'string' && value.length <= 240 &&
+    value.split('/').every(part => /^[a-z0-9_][a-z0-9._ -]*$/i.test(part) && !part.endsWith('.'));
+}
 const CAT_FIELDS = ['name', 'hint', 'icon', 'target', 'accepts', 'path', 'members'];
 
 function sortBy(list, order, key = (x) => x.id) {
@@ -86,6 +94,7 @@ export function applyEdits(lib, edits, resolve) {
       if (!model) { model = { id }; P.models.push(model); }
       for (const k of ['name', 'by', 'desc', 'empty', 'members']) if (d[k] !== undefined) model[k] = d[k];
       if (d.file) { model.file = R(d.file); delete model.set; }
+      if (d.archived !== undefined) { if (d.archived) model.archived = true; else delete model.archived; }
     }
     for (const [editKey, collection] of [['platformGroups', 'groups'], ['platformSlots', 'slots']]) {
       for (const [id, d] of Object.entries(E[editKey])) {
@@ -109,7 +118,9 @@ export function applyEdits(lib, edits, resolve) {
     lib.items = first < 0 ? others : [...others.slice(0, first), ...sorted, ...others.slice(first)];
   }
   // official presets
-  lib.presets = E.presets.map((p) => ({ id: p.id, name: p.name, ...(p.desc ? { desc: p.desc } : {}), ...(p.group ? { group: p.group } : {}), items: { ...(p.items || {}) }, battle: { ...(p.battle || {}) }, ...(p.platforms ? { platforms: structuredClone(p.platforms) } : {}), ...(p.hidden ? { hidden: true } : {}) }));
+  lib.presets = E.presets.map((p) => ({ id: p.id, name: p.name, ...(p.desc ? { desc: p.desc } : {}), ...(p.group ? { group: p.group } : {}), ...(p.by ? { by: p.by } : {}), ...(p.featured ? { featured: true } : {}), items: { ...(p.items || {}) }, battle: { ...(p.battle || {}) }, ...(p.platforms ? { platforms: structuredClone(p.platforms) } : {}), ...(p.hidden ? { hidden: true } : {}) }));
+  if (E.experience !== undefined) lib.experience = structuredClone(E.experience);
+  else delete lib.experience;
   return lib;
 }
 
@@ -117,7 +128,13 @@ export function applyEdits(lib, edits, resolve) {
 export function validateEdits(lib, edits, exists) {
   const E = normalizeEdits(edits), out = [];
   const bad = (msg) => out.push({ level: 'error', msg }), warn = (msg) => out.push({ level: 'warn', msg });
-  const refOk = (ref, where) => { if (ref && !exists(ref)) bad(`${where}: file “${ref}” is missing`); };
+  const refOk = (ref, where) => {
+    if (!ref) return;
+    const library = typeof ref === 'string' && ref.startsWith('lib:');
+    const name = library ? ref.slice(4) : ref;
+    if (!safeRelativeRef(name) || (library && name.includes('/'))) bad(`${where}: invalid file reference`);
+    else if (!exists(ref)) bad(`${where}: file “${ref}” is missing`);
+  };
   const catIds = new Set([...lib.categories.map((c) => c.id), ...Object.keys(E.categories)]);
   for (const [id, d] of Object.entries(E.items)) {
     const known = lib.items.some((x) => x.id === id);
@@ -129,11 +146,12 @@ export function validateEdits(lib, edits, exists) {
       if (platform && (w.path !== PLATFORM_PATH || !validMember(w.member) || destinations.has(w.member) ||
                        !/\.nsbmd$/i.test(w.file || ''))) bad(`Platform set “${id}”: invalid model destination #${w.member}`);
       destinations.add(w.member);
-      if (!w.path || !/^[\w/.-]+$/.test(w.path)) bad(`Item “${id}”: bad archive path “${w.path}”`);
+      if (!ARCHIVES.has(w.path)) bad(`Item “${id}”: unsupported archive path “${w.path}”`);
       if (w.member != null && (!Number.isInteger(+w.member) || +w.member < 0)) bad(`Item “${id}”: bad entry number “${w.member}”`);
       refOk(w.file, `Item “${id}”`);
     }
     if (d.view?.model) refOk(d.view.model, `Item “${id}” preview model`);
+    if (d.view?.anim) refOk(d.view.anim, `Item “${id}” preview animation`);
     if (d.name && !d.name.en) warn(`Item “${id}” has no English name`);
   }
   for (const [id, d] of Object.entries(E.scenes)) {
@@ -141,8 +159,20 @@ export function validateEdits(lib, edits, exists) {
     refOk(d.model, `Battle background “${id}”`); if (d.anim) refOk(d.anim, `Battle background “${id}” animation`);
     for (const m of d.native || []) if (!lib.battle.slots.some((s) => s.model === +m)) bad(`Battle background “${id}”: unknown battle type ${m}`);
   }
-  for (const [id, c] of Object.entries(E.categories)) if (!lib.categories.some((x) => x.id === id) && !c.name?.en) bad(`New category “${id}” needs a name`);
-  for (const [id, ref] of Object.entries(E.previews)) refOk(ref, `Preview of “${id}”`);
+  for (const [id, c] of Object.entries(E.categories)) {
+    if (!lib.categories.some(category => category.id === id) && !c.name?.en) bad(`New category “${id}” needs a name`);
+    if (BUILT_IN.has(id)) {
+      if (['path', 'members', 'accepts'].some(key => Object.hasOwn(c, key))) bad(`Built-in destinations are fixed for “${id}”`);
+    } else if (c.path !== undefined && (!ARCHIVES.has(c.path) || !Array.isArray(c.members) || !c.members.length ||
+      c.members.some(member => !Number.isInteger(member) || member < 0 || member > 4095) ||
+      !Array.isArray(c.accepts) || !c.accepts.length || c.accepts.some(kind => !['BMD0','BCA0','BTX0'].includes(kind)))) {
+      bad(`Invalid archive route for category “${id}”`);
+    }
+  }
+  for (const [id, ref] of Object.entries(E.previews)) {
+    if (!/^[a-z0-9][a-z0-9._-]{0,95}$/i.test(id)) bad('Invalid preview ID');
+    refOk(ref, `Preview of “${id}”`);
+  }
   const gone = new Set(E.remove);
   const itemIds = new Set([...lib.items.map((x) => x.id), ...Object.keys(E.items)].filter((x) => !gone.has(x)));
   const sceneIds = new Set([...lib.battle.scenes.map((x) => x.id), ...Object.keys(E.scenes)].filter((x) => !gone.has(x)));
@@ -182,6 +212,7 @@ export function validateEdits(lib, edits, exists) {
   const seen = new Set();
   for (const p of E.presets) {
     if (!p.id || seen.has(p.id)) bad(`Preset “${p.id || '?'}”: missing or duplicate id`); seen.add(p.id);
+    if (p.featured && !['Haqzo','MaToRiuKo'].includes(p.by)) bad(`Featured official preset “${p.id}” needs maintainer attribution`);
     if (!p.name?.en) bad(`Preset “${p.id}” needs a name`);
     for (const [cat, id] of Object.entries(p.items || {})) { if (!catIds.has(cat)) bad(`Preset “${p.id}”: unknown category “${cat}”`); if (!itemIds.has(id)) bad(`Preset “${p.id}”: item “${id}” doesn't exist`); }
     for (const [m, a] of Object.entries(p.battle || {})) {
@@ -199,6 +230,10 @@ export function validateEdits(lib, edits, exists) {
     if (!Object.keys(p.items || {}).length && !Object.keys(p.battle || {}).length && !Object.keys(p.platforms || {}).length) warn(`Preset “${p.id}” is empty`);
   }
   for (const id of gone) for (const p of E.presets) if (Object.values(p.items || {}).includes(id) || Object.values(p.battle || {}).some((a) => a.scene === id)) bad(`“${id}” is removed but preset “${p.id}” still uses it`);
+  try {
+    if (E.experience !== undefined) validateExperience(E.experience, applyEdits(structuredClone(lib), E,
+      ref => ref.startsWith('lib:') ? ref.slice(4) : ref));
+  } catch (error) { bad(error.message); }
   return out;
 }
 
@@ -222,5 +257,6 @@ export function describeEdits(before, after) {
   const pa = new Map(A.presets.map((p) => [p.id, p])), pb = new Map(B.presets.map((p) => [p.id, p]));
   for (const [id, p] of pb) if (!pa.has(id)) out.push(`New preset “${p.name?.en || id}”`); else if (!same(pa.get(id), p)) out.push(`Preset “${p.name?.en || id}” changed`);
   for (const [id, p] of pa) if (!pb.has(id)) out.push(`Delete preset “${p.name?.en || id}”`);
+  if (!same(A.experience, B.experience)) out.push('Website and reviewed community catalog configuration');
   return out;
 }

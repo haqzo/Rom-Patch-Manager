@@ -87,6 +87,28 @@ test('already-modified Black ROM: surf + platform + 3 battle scenes + Legendary 
   console.log(`    modified ROM: patch ${(bpsSize / 1048576).toFixed(2)} MB, growth ${(growth / 1048576).toFixed(2)} MB`);
 });
 
+const other = process.env.ROM_MODIFIED_OTHER;
+test('owner-provided modified Black ROM preserves previously modified unrelated files', { skip: !other }, () => {
+  const src = load(other);
+  assert.ok(src, 'ROM_MODIFIED_OTHER must name a readable local file');
+  const R = rom.parseRom(src);
+  const info = rom.describeRom(src, R);
+  assert.equal(info.code, 'IRBO');
+  assert.equal(info.clean, false);
+  assert.ok(info.headerOk);
+  const prior = scanInstalled(src, R, LIB, fps);
+  assert.ok(LIB.items.some(item => item.cat === 'surf' && item.id === prior.items.surf), 'recognizes a prior Surf replacement');
+  assert.equal(prior.items.platforms, 'mixed');
+  const { out, O } = checkBuild(src, 'owner-modified');
+  const id = rom.fileId(R, 'a/0/7/5');
+  const [start, end] = R.files[id];
+  const twlStart = rom.u32(src, 0x1c0);
+  assert.ok(start < twlStart && twlStart < end, 'legacy Surf archive overlaps the TWL area');
+  assert.notEqual(O.files[id][0], start, 'Surf archive moves away from the TWL area');
+  assert.ok(rom.bytesEqual(src.subarray(start, end), out.subarray(start, end)), 'old overlapping bytes stay intact');
+  assert.equal(rom.crc32(fs.readFileSync(other)), rom.crc32(src), 'the owner source file stays intact');
+});
+
 test('clean English Black', { skip: !EN }, () => {
   const R = rom.parseRom(EN);
   assert.equal(rom.describeRom(EN, R).clean, true);

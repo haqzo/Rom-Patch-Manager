@@ -3,7 +3,7 @@
  * Edge/Chrome get a real "Save as" dialog (File System Access API); other browsers download.
  */
 export const platform = {
-  version: '1.1.4',
+  version: '1.2.0',
 
   /** Ask for files. Returns File objects. */
   pickFiles({ accept = '', multiple = false, directory = false } = {}) {
@@ -24,7 +24,7 @@ export const platform = {
   },
 
   /** Save bytes. Returns { name } (save dialog), { downloaded: true } or null if cancelled. */
-  async save(defaultName, bytes) {
+  async save(defaultName, bytes, validPickerName) {
     // Mobile hosts may expose a picker but immediately reject it with AbortError.
     // Use ordinary browser downloads instead of reporting a false cancellation.
     const ua = navigator.userAgent || '';
@@ -33,19 +33,35 @@ export const platform = {
 
     if (!isMobile && typeof window.showSaveFilePicker === 'function' && !navigator.webdriver) {
       const ext = (defaultName.match(/\.[a-z0-9]+$/i) || [''])[0];
+      let target;
       try {
-        const h = await window.showSaveFilePicker({
+        target = await window.showSaveFilePicker({
           suggestedName: defaultName,
           types: ext ? [{ description: ext.slice(1).toUpperCase() + ' file', accept: { 'application/octet-stream': [ext] } }] : undefined,
         });
-        const w = await h.createWritable();
-        await w.write(bytes);
-        await w.close();
-        return { name: h.name };
-      } catch (e) {
-        // On desktop, explicit picker cancellation is still a cancellation.
-        if (e && e.name === 'AbortError') return null;
-        // Expired activation, permissions, unsupported picker: download instead.
+      } catch (error) {
+        if (error?.name === 'AbortError') return null;
+        // A picker without transient activation or permission falls back to downloads.
+      }
+      if (target) {
+        if (validPickerName && !validPickerName(target.name)) return { invalidName: true };
+        let stream;
+        try {
+          stream = await target.createWritable();
+        } catch (error) {
+          if (error?.name === 'AbortError') return null;
+          if (!['NotAllowedError', 'SecurityError'].includes(error?.name)) throw error;
+        }
+        if (stream) {
+          try {
+            await stream.write(bytes);
+            await stream.close();
+          } catch (error) {
+            try { await stream.abort(); } catch { /* Report the original write error. */ }
+            throw error;
+          }
+          return { name: target.name };
+        }
       }
     }
 
