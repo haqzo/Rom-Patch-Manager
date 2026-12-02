@@ -539,12 +539,20 @@ async function beginBrowser() {
       await page.locator('#tabs [data-tab=import]').click();
       assert.ok(await page.locator('#panel select').count() > 0);
       await page.locator('a[href^="research/explorer.html"]').click();
+      await page.locator('#groupMode[aria-pressed=true]').waitFor();
       await page.locator('#source').setInputFiles(ROM_BW);
-      await page.locator('#groupMode').click();
-      await page.locator('#groupList button').first().waitFor({ timeout: 45000 });
+      try {
+        await page.locator('#groupList button').first().waitFor({ timeout: 45000 });
+      } catch (error) {
+        throw new Error(`Asset Explorer: ${await page.locator('#status').textContent()} · ${await page.locator('#groupStatus').textContent()}`,
+          { cause: error });
+      }
+      await page.locator('#groupKind').selectOption('surf');
       await page.locator('#groupList button').first().click();
       assert.equal(await page.locator('#groupPreview').isEnabled(), true);
       assert.equal(await page.locator('#groupManifest').isEnabled(), true);
+      await page.locator('#groupCards article').first().waitFor();
+      await shot(page, 'grouped-surf-explorer');
       report('catalog-variants-previews-and-grouped-dev-preservation');
     } finally { await page.context().close(); }
   });
