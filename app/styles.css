@@ -398,6 +398,7 @@ button.danger:hover { background: rgba(255, 90, 90, .12); }
 .nav-group summary::-webkit-details-marker { display: none; }
 .nav-choices { position: absolute; z-index: 5; inset-inline-start: 0; top: 100%; min-width: max-content; display: grid; background: var(--panel); border: 1px solid var(--line); border-radius: 0 0 .75rem .75rem; box-shadow: 0 10px 24px #0006; }
 .nav-choices .tab { justify-content: flex-start; text-align: start; white-space: normal; }
+.rom-state { margin-top:.5rem; }
 .rom-summary summary { cursor: pointer; color: var(--muted); margin-block: .5rem; }
 #reviewExport { display: none; }
 @media (max-width: 900px) and (orientation: portrait) {
@@ -422,9 +423,11 @@ button.danger:hover { background: rgba(255, 90, 90, .12); }
 }
 @media (max-width: 500px) { .nav-choices { max-width: min(250px, 85vw); min-width: 160px; } }
 .catalog-filter { display:inline-flex; gap:.3rem; align-items:center; font-size:.8rem; }
-.catalog-filter select { max-width:min(100%, 12rem); }
+.catalog-filter select { min-height:2rem; max-width:min(100%, 12rem); padding:.25rem .4rem;
+  background:var(--raised); border:1px solid var(--line); border-radius:var(--r-sm); color-scheme:dark; }
+.catalog-filter input[type=checkbox] { accent-color:var(--cyan); }
 .platform-sets .set-thumbs { display:flex; background:var(--panel); }
-.platform-sets .set-thumbs img { min-width:0; flex:1; width:0; object-fit:cover; }
+.platform-sets .set-thumbs img { min-width:0; flex:1; width:0; object-fit:contain; }
 .platform-sets details { border:0; }
 .sr-only { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
 .community-presets { display:grid; gap:.65rem; margin-block:1.3rem; }
@@ -441,3 +444,7 @@ button.danger:hover { background: rgba(255, 90, 90, .12); }
 .about-card { max-height:90dvh; overflow:auto; }
 .catalog-announcements { padding:.35rem 1rem; background:var(--panel); border-bottom:1px solid var(--line); }
 .catalog-announcements p { margin:.25rem 0; overflow-wrap:anywhere; }
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .app :is(button,input,select,summary) { scroll-margin-block-end:3.75rem; }
+}

@@ -56,8 +56,36 @@ function kv() {
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
-async function kvGet(k) { const d = await kv(); return new Promise((res) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); }
-async function kvSet(k, v) { const d = await kv(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function kvGet(key) {
+  const database = await kv();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction('kv');
+    const request = transaction.objectStore('kv').get(key);
+    transaction.oncomplete = () => { database.close(); resolve(request.result); };
+    transaction.onabort = () => { database.close(); reject(transaction.error); };
+  });
+}
+async function kvSet(key, value, expectedRevision) {
+  const database = await kv();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction('kv', 'readwrite');
+    const store = transaction.objectStore('kv');
+    let conflict;
+    transaction.oncomplete = () => { database.close(); resolve(); };
+    transaction.onabort = () => {
+      database.close();
+      reject(conflict || transaction.error || new Error('The local draft could not be saved.'));
+    };
+    if (expectedRevision === undefined) { store.put(value, key); return; }
+    const request = store.get(key);
+    request.onsuccess = () => {
+      if ((request.result?.localRevision ?? 0) !== expectedRevision) {
+        conflict = new Error('A newer draft was saved in another tab. Export a metadata backup and reload to reconcile it.');
+        transaction.abort();
+      } else store.put({ ...value, localRevision: expectedRevision + 1 }, key);
+    };
+  });
+}
 
 /** Merge independent field edits. Conflicts require review before any GitHub write. */
 export function mergeEdits(base, mine, remote) {
@@ -101,7 +129,7 @@ export function initLibraryDev(C) {
   const X = {
     pristine: clone(S.lib), // the published library as this browser got it
     draft: { edits: EMPTY_EDITS(), base: EMPTY_EDITS(), files: {} },
-    remoteLoaded: false, preview: true, experienceUndo: [], experienceRedo: [], moderation: [], account: null, libCat: null, urls: new Map(), busy: '',
+    remoteLoaded: false, storageRevision: 0, preview: true, experienceUndo: [], experienceRedo: [], moderation: [], account: null, libCat: null, urls: new Map(), busy: '',
   };
   const E = () => X.draft.edits;
   const hasChanges = () => !same(normalizeEdits(X.draft.edits), normalizeEdits(X.draft.base));
@@ -114,6 +142,7 @@ export function initLibraryDev(C) {
   }
   async function init() {
     const saved = await kvGet('draft').catch(() => null);
+    X.storageRevision = saved?.localRevision ?? 0;
     X.moderation = await kvGet('moderation').catch(() => []) || [];
     if (saved) X.draft = { edits: normalizeEdits(saved.edits), base: normalizeEdits(saved.base), files: saved.files || {}, pending: saved.pending, baseSha: saved.baseSha };
     try {
@@ -132,7 +161,11 @@ export function initLibraryDev(C) {
     if (token.get()) verify().catch((e) => { X.account = { login: '?', push: false, error: e.message || String(e) }; }).finally(() => { if (S.tab === 'dev') renderPanel(); });
     if (S.tab === 'dev') renderPanel();
   }
-  async function save() { await kvSet('draft', { edits: X.draft.edits, base: X.draft.base, files: X.draft.files, pending: X.draft.pending, baseSha: X.draft.baseSha }); }
+  async function save() {
+    await kvSet('draft', { edits: X.draft.edits, base: X.draft.base, files: X.draft.files,
+      pending: X.draft.pending, baseSha: X.draft.baseSha }, X.storageRevision);
+    X.storageRevision++;
+  }
 
   // ---- live preview of the draft in this browser
   const resolveRef = (ref) => (ref.startsWith('lib:') ? ref.slice(4) : 'draft:' + ref);
@@ -211,8 +244,12 @@ export function initLibraryDev(C) {
   const val = (root, sel) => root.querySelector(sel)?.value.trim() ?? '';
   const tri = (root, key) => { const o = {}; for (const l of ['en', 'zh', 'es']) { const v = val(root, `[name="${key}-${l}"]`); if (v) o[l] = v; } return Object.keys(o).length ? o : undefined; };
   const triFields = (key, label, v = {}, area = false) => `<fieldset class="tri"><legend>${esc(label)}</legend>${['en', 'zh', 'es'].map((l) => `<label><span>${{ en: 'English', zh: '中文', es: 'Español' }[l]}</span>${area ? `<textarea name="${key}-${l}" rows="2">${esc(v?.[l] || '')}</textarea>` : `<input name="${key}-${l}" value="${esc(v?.[l] || '')}">`}</label>`).join('')}</fieldset>`;
-  const usedBy = (id) => (S.lib.presets || []).filter((p) => Object.values(p.items || {}).includes(id) || Object.values(p.battle || {}).some((a) => a.scene === id) ||
-    Object.values(p.platforms || {}).some(a => a.kind === 'model' && a.id === id)).map((p) => L(p.name));
+  const usedBy = (id) => {
+    const has = (p) => Object.values(p.items || {}).includes(id) || Object.values(p.battle || {}).some(a => a.scene === id) ||
+      Object.values(p.platforms || {}).some(a => a.kind === 'model' && a.id === id);
+    return [...(S.lib.presets || []).filter(has).map(p => L(p.name)),
+      ...(S.lib.experience?.presets || []).filter(entry => has(entry.record.picks)).map(entry => entry.record.name)];
+  };
 
   // ---- item editor (Surf, Fly, platforms, TM/HM, title, overworld, new categories)
   function editItem(id, catId) {
@@ -303,6 +340,7 @@ export function initLibraryDev(C) {
     if (!confirm(`Remove “${name}” permanently?\n\nWhen published, it disappears for everyone and its files are deleted from the library. This can't be undone from dev mode (Archive hides it instead and can be restored).`)) return;
     const onlyDraft = E()[kind][id]?.new;
     delete E()[kind][id]; delete E().previews[id];
+    if (E().experience?.metadata) delete E().experience.metadata[id];
     if (!onlyDraft && !E().remove.includes(id)) E().remove.push(id);
     closeModal(); toast(onlyDraft ? 'Removed from the draft.' : 'Marked for removal in the draft.', 'ok'); await changed();
   }
@@ -572,6 +610,7 @@ export function initLibraryDev(C) {
   function problems(edits, remoteText) { return validateEdits(X.pristine, edits, (ref) => existsRef(ref, remoteText || JSON.stringify(X.draft.base))); }
   async function publish(mode, onStep) {
     if (!token.get()) throw new Error('Sign in with a GitHub token that has write access first.');
+    await save();
     await assertPublishPermission();
     const account = await gh('https://api.github.com/user');
     X.account = { login: account.login, push: true };
@@ -827,12 +866,14 @@ export function initLibraryDev(C) {
                   [id]: { source: 'community', revision, testing: incoming.testing } } }, false);
               } catch (error) { delete E().items[id]; delete X.draft.files[path]; throw error; }
               await moderationDecision('approved', id, revision);
+              renderPanel();
               toast('Reviewed Surf model staged locally.', 'ok');
             } else {
               if (config.presets?.some(entry => entry.id === id)) throw new Error('That preset ID is already in use.');
               await setExperience({ ...config, presets: [...(config.presets || []), { id, revision, creator: incoming.creator,
                 tags: incoming.tags, record: incoming.record }] });
               await moderationDecision('approved', id, revision);
+              renderPanel();
               toast('Reviewed preset staged locally.', 'ok');
             }
           } catch (error) { report(error); }
