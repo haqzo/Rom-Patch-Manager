@@ -7,7 +7,21 @@ const LABELS={bw:'Black / White · Unova',platinum:'Platinum · Sinnoh',hgss:'He
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FLY_ID='fly-no-effects';
 const flyItem=()=>({id:FLY_ID,cat:'fly',name:localized('fly'),desc:localized('flyDesc'),by:'Haqzo & MaToRiuKo',view:{kind:'object'},writes:[]});
-async function readPng(source){let blob=source instanceof Blob?source:await (await fetch(source)).blob();C.requireThat(blob.size<2*1024*1024,'PNG too large');const im=await createImageBitmap(blob);try{C.requireThat(im.width===64&&im.height===96,'Expected transparent 64 × 96 PNG');const cv=document.createElement('canvas');cv.width=64;cv.height=96;const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);return ctx.getImageData(0,0,64,96).data;}finally{im.close();}}
+async function readPng(source) {
+  const blob = source instanceof Blob ? source : await (await fetch(source)).blob();
+  C.requireThat(blob.size < 2 * 1024 * 1024, 'PNG too large');
+  C.checkSpritePngHeader(new Uint8Array(await blob.slice(0, 24).arrayBuffer()));
+  const image = await createImageBitmap(blob);
+  try {
+    C.requireThat(image.width === 64 && image.height === 96, 'Expected transparent 64 × 96 PNG');
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 96;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, 64, 96).data;
+  } finally { image.close(); }
+}
 function drawSprite(canvas,indices,palette){canvas.width=64;canvas.height=96;const ctx=canvas.getContext('2d'),im=ctx.createImageData(64,96);for(let i=0;i<indices.length;i++)if(indices[i]){im.data.set([...palette[indices[i]],255],i*4);}ctx.putImageData(im,0,0);}
 export function initRegional(ctx){
   const {S,getLang,L,renderBW,clearBW,openFile,loadFile,saveBytes,openViewer,toast,checkModel}=ctx;
@@ -16,7 +30,7 @@ export function initRegional(ctx){
   const activeFR=()=>C.libraryMode(family)==='experimental';
   const flyPictures=new WeakMap();
   const meta=()=>metaPromise??=(fetch(META_URL).then(r=>{if(!r.ok)throw Error('Missing regional profiles');return r.json();}).catch(e=>{metaPromise=null;throw e;}));
-  const lapras=()=>rgbaPromise??=readPng(LAPRAS_URL);
+  const lapras=()=>rgbaPromise??=readPng(LAPRAS_URL).catch(error=>{rgbaPromise=null;throw error;});
   const top=document.createElement('div');top.className='regional-top';
   const bar=document.querySelector('.top-right');bar.prepend(top);
   if(new URLSearchParams(location.search).has('dev')){const link=document.createElement('a');link.className='ghost small';link.href='research/explorer.html';link.textContent=({en:'Asset Explorer',es:'Explorador ROM',zh:'资源浏览器'})[getLang()]||'Asset Explorer';link.addEventListener('click',()=>{link.href='research/explorer.html?lang='+encodeURIComponent(getLang());});bar.append(link);}
@@ -76,7 +90,7 @@ export function initRegional(ctx){
     if(!file)return true;if(locked){toast(t('working'),'warn');return true;}
     locked=true;render();
     let id,header;try{header=new Uint8Array(await file.slice(0,0x200).arrayBuffer());id=C.classify(header);}catch(e){locked=false;render();toast(e.message,'bad');return true;}
-    if(!id?.supportedLanguage||file.size>512*1024*1024){locked=false;render();toast(t('invalid'),'bad');return true;}
+    if(!id?.supportedLanguage||file.size>rom.MAX_ROM_BYTES){locked=false;render();toast(t('invalid'),'bad');return true;}
     if((loaded()||family!==id.family)&&!confirmDiscard()){locked=false;render();return true;}
     if(id.family==='bw'){
       try{const bytes=new Uint8Array(await file.arrayBuffer());const prepared=ctx.prepareBW(bytes,file.name);return {prepared,commit:()=>{if(src||S.rom||family!=='bw')release();family='bw';}};}

@@ -104,3 +104,33 @@ test('storage supports CRUD and recovery and preserves corrupt or unwritable dat
   assert.equal(denied.status, 'loadStorageRead');
   assert.equal(denied.change(state => state), 'loadStorageWrite');
 });
+
+test('picker accepts decomposed Unicode and an uppercase matching extension without dropping overwrite checks', () => {
+  const options = { extension: 'nds', source: 'Café.nds', defaultStem: 'Café (modded)' };
+  assert.equal(validPickerName('Re\u0301sultat.NDS', options), true);
+  assert.equal(validPickerName('Cafe\u0301.NDS', options), false);
+  assert.equal(validPickerName('Result.bps.NDS', options), false);
+  assert.equal(exportFilename('x\uD800', options).error, 'nameInvalid');
+});
+
+test('a saved record can be edited with a lagging clock and stale edits cannot replace another tab’s changes', () => {
+  const timestamp = '2080-01-01T00:00:00.000Z';
+  const record = makeLoadout(full, { name: 'Future clock', timestamp });
+  const corrected = makeLoadout(full, { name: 'Rename today', previous: record });
+  assert.equal(corrected.createdAt, timestamp);
+  assert.equal(corrected.updatedAt, timestamp);
+  assert.throws(() => parseLoadout(JSON.stringify({ ...record, profile: { ...record.profile, code: ['IRBO'] } })), /loadInvalid/);
+  const storage = {
+    raw: null,
+    getItem() { return this.raw; },
+    setItem(key, value) { this.raw = value; },
+  };
+  const writer = loadoutStore(storage);
+  assert.equal(writer.change(state => ({ ...state, records: [record] })), '');
+  const reader = loadoutStore(storage), expected = reader.state.records[0];
+  assert.equal(writer.change(state => ({ ...state, records: [corrected] }), record), '');
+  reader.reload();
+  assert.equal(reader.change(state => ({ ...state, records: [] }), expected), 'loadRecordStale');
+  assert.equal(reader.state.records[0].name, corrected.name);
+  assert.equal(reader.change(state => ({ ...state, records: [] }), corrected), '');
+});

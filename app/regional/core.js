@@ -49,6 +49,15 @@ export async function inspectGba(src,meta){
   requireThat(matches.length===1,`Expected exactly one stock Surf sprite block, found ${matches.length}. No changes made.`);
   return {id,spec,offset:matches[0]};
 }
+export function checkSpritePngHeader(bytes) {
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+  requireThat(bytes.length >= 24 && signature.every((byte, i) => bytes[i] === byte) &&
+    rom.ascii(bytes, 12, 4) === 'IHDR' && bytes[8] === 0 && bytes[9] === 0 && bytes[10] === 0 && bytes[11] === 13,
+    'PNG required');
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  requireThat(view.getUint32(16) === 64 && view.getUint32(20) === 96, 'Expected transparent 64 × 96 PNG');
+}
+
 export function spriteIndices(rgba,palette){
   requireThat(rgba.length===64*96*4,'Expected native 64 × 96 riderless sprite sheet');
   const out=new Uint8Array(64*96),used=new Set();for(let i=0;i<out.length;i++){

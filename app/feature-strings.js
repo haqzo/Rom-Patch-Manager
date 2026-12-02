@@ -1,5 +1,7 @@
 const strings = {
   en: {
+    loadRecordStale: "This loadout changed in another tab. Close this dialog and reopen the saved record.",
+    expandedBW: "The patched ROM uses {size}. The original file is untouched.",
     loadLocal: "Saved in this browser. Export JSON to share or move a loadout.",
     allocNoSafe: "No verified free space for {path}. Try fewer changes or a less modified ROM.",
     namePickerInvalid: "This filename may overwrite the source or use the wrong format. Choose a safe name with the selected extension.",
@@ -73,6 +75,8 @@ const strings = {
     nameStorage: 'The browser could not save your preference. Choose Export again to continue.',
   },
   es: {
+    loadRecordStale: "Esta configuración cambió en otra pestaña. Cierra este cuadro y vuelve a abrirla.",
+    expandedBW: "La ROM modificada ocupa {size}. Se conserva el archivo original.",
     loadLocal: "Se guardan en este navegador. Exporta JSON para compartir o trasladar una configuración.",
     allocNoSafe: "No hay espacio libre verificado para {path}. Prueba con menos cambios o con una ROM menos modificada.",
     namePickerInvalid: "Este nombre podría sobrescribir la ROM original o usar otro formato. Elige un nombre seguro con la extensión seleccionada.",
@@ -146,6 +150,8 @@ const strings = {
     nameStorage: 'El navegador no pudo guardar tu preferencia. Pulsa Exportar de nuevo para continuar.',
   },
   zh: {
+    loadRecordStale: "此配置已在另一标签页中更改。请关闭对话框后重新打开该配置。",
+    expandedBW: "修改后的 ROM 大小为 {size}，源文件保持原样。",
     loadLocal: "配置保存在此浏览器中。导出 JSON 即可分享或迁移配置。",
     allocNoSafe: "找不到可供 {path} 使用的已验证空闲空间。请减少修改项或使用修改较少的 ROM。",
     namePickerInvalid: "此文件名可能覆盖源 ROM 或使用错误格式。请选择使用指定扩展名的安全文件名。",

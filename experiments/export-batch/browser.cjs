@@ -357,13 +357,21 @@ async function beginBrowser() {
         Object.defineProperty(navigator, 'webdriver', { get: () => false });
         window.pickerMode = 'native';
         window.writeSizes = [];
+        window.abortedWrites = 0;
         window.showSaveFilePicker = async options => {
           window.suggested = options.suggestedName;
           if (window.pickerMode === 'fallback') throw new DOMException('Activation expired', 'SecurityError');
           if (window.pickerMode === 'cancel') throw new DOMException('Cancelled', 'AbortError');
           return {
             name: window.pickerMode === 'unsafe' ? window.sourceBasename : options.suggestedName,
-            createWritable: async () => ({ write: async bytes => window.writeSizes.push(bytes.byteLength), close: async () => {} }),
+            createWritable: async () => ({
+              write: async bytes => {
+                if (window.pickerMode === 'write-error') throw new Error('Simulated disk write failure');
+                window.writeSizes.push(bytes.byteLength);
+              },
+              close: async () => {},
+              abort: async () => window.abortedWrites++,
+            }),
           };
         };
       });
@@ -382,6 +390,13 @@ async function beginBrowser() {
       await page.waitForFunction(() => window.writeSizes.length === 1);
       assert.equal(await page.evaluate(() => window.suggested), 'FireRed picker.gba');
       assert.deepEqual(await page.evaluate(() => window.writeSizes), [16 * 1024 * 1024]);
+      await page.evaluate(() => { window.pickerMode = 'write-error'; });
+      const unexpectedDownload = page.waitForEvent('download', { timeout: 2500 }).catch(() => null);
+      await page.locator('#rSave').click();
+      await submit(page).click();
+      await page.getByText('Simulated disk write failure').waitFor();
+      assert.equal(await page.evaluate(() => window.abortedWrites), 1);
+      assert.equal(await unexpectedDownload, null);
       await page.evaluate(() => { window.pickerMode = 'cancel'; });
       await page.locator('#rBps').click();
       await submit(page).click();
@@ -409,6 +424,128 @@ async function beginBrowser() {
       await modal(page).locator('[data-dismiss]').click();
       assert.equal(await card(page, 'Quota').count(), 0);
       report('native-picker-contract-and-storage-quota');
+    } finally { await page.context().close(); }
+  });
+
+  await run('cross-tab-loadout', async () => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const mirror = await context.newPage();
+    try {
+      await page.goto(url);
+      await mirror.goto(url);
+      await personal(page);
+      await personal(mirror);
+      await save(page, 'Shared queue');
+      await card(mirror, 'Shared queue').waitFor();
+      await card(page, 'Shared queue').locator('[data-action=rename]').click();
+      await modal(page).locator('#loadName').fill('Older rename');
+      await card(mirror, 'Shared queue').locator('[data-action=rename]').click();
+      await modal(mirror).locator('#loadName').fill('Newer rename');
+      await submit(mirror).click();
+      await card(mirror, 'Newer rename').waitFor();
+      await page.waitForFunction(() => localStorage.getItem('rpm-loadouts-v1').includes('Newer rename'));
+      await submit(page).click();
+      await modal(page).getByText(/changed in another tab/).waitFor();
+      await modal(page).locator('[data-dismiss]').click();
+      await card(page, 'Newer rename').waitFor();
+      assert.equal(await card(page, 'Older rename').count(), 0);
+      report('cross-tab-conflict-preserves-newer-record');
+    } finally { await page.context().close(); }
+  });
+
+  for (const [code, fixture, mobile] of [['IRBD', process.env.ROM_GERMAN, false], ['IRBI', process.env.ROM_ITALIAN, true]]) {
+    if (!fixture) continue;
+    await run('expanded-' + code, async () => {
+      const page = await pageFor(mobile);
+      try {
+        await page.goto(url);
+        await fileOpen(page, fixture);
+        await feature(page, 'hmbg', 'hm-clean');
+        await feature(page, 'surf', 'surf-transparent');
+        await page.locator('#tabs [data-tab=platforms]').click();
+        await page.locator('[data-bp=set-disc-transparent]').click();
+        await page.locator('#changeList [data-key="item:disc-transparent"]').waitFor();
+        await feature(page, 'fly', 'fly-no-effects');
+        const bps = await exportNamed(page, '#saveBps', { name: code, expected: code + '.bps' });
+        await page.getByText(/patched ROM uses/).first().waitFor();
+        const direct = await exportNamed(page, '#saveNds', { name: code, expected: code + '.nds' });
+        const rom = await import('../../app/core/rom.js');
+        const source = fs.readFileSync(fixture);
+        const R = rom.parseRom(direct);
+        assert.equal(R.h.code, code);
+        assert.equal(R.files[253][0], source.length);
+        assert.ok(direct.length > source.length);
+        assert.equal(R.h.cap, 12);
+        assert.ok(rom.bytesEqual(direct, rom.applyBps(bps, source)));
+        report('expanded-download-' + code, { sha256: hash(direct), bytes: direct.length, bpsBytes: bps.length });
+      } finally { await page.context().close(); }
+    });
+  }
+
+  await run('original-feature-parity', async () => {
+    const page = await pageFor();
+    try {
+      await page.route('https://api.github.com/**', route => route.abort());
+      await page.goto(url + '/?dev');
+      await fileOpen(page, ROM_BW);
+      for (const group of catalog.categories) {
+        const tab = page.locator(`#tabs [data-tab="${group.id}"]`);
+        await tab.click();
+        if (group.id === 'platforms') {
+          const cards = page.locator('#panel [data-platform-model]');
+          assert.equal(await cards.count(), catalog.platforms.models.filter(model => !model.archived).length);
+          assert.equal(await page.locator('[data-platform-slot]').count(), 34);
+          await page.locator('[data-bp=groups]').click();
+          assert.equal(await page.locator('[data-platform-slot]').count(), 25);
+          await page.locator('[data-bp=members]').click();
+          assert.equal(await page.locator('[data-platform-slot]').count(), 34);
+          const filter = page.locator('#bpFamily');
+          const val = await filter.locator('option').nth(1).getAttribute('value');
+          await filter.selectOption(val);
+          assert.ok(await cards.count() < catalog.platforms.models.filter(model => !model.archived).length);
+          await filter.selectOption('');
+          assert.equal(await cards.count(), catalog.platforms.models.filter(model => !model.archived).length);
+          for (const set of catalog.items.filter(item => item.cat === 'platforms' && !item.archived)) {
+            assert.equal(await page.locator(`[data-bp="set-${set.id}"]`).count(), 1);
+          }
+        } else if (group.id === 'battle') {
+          for (const scene of catalog.battle.scenes.filter(item => !item.archived)) {
+            assert.equal(await page.locator(`#panel .card[data-id="${scene.id}"]`).count(), 1);
+          }
+        } else {
+          for (const item of catalog.items.filter(item => item.cat === group.id && !item.archived)) {
+            assert.equal(await page.locator(`#panel .card[data-id="${item.id}"]`).count(), 1);
+          }
+        }
+      }
+      await page.locator('#tabs [data-tab=surf]').click();
+      await page.locator('#panel [data-id=surf-transparent] .peek').click();
+      await page.locator('#viewerStage canvas').waitFor();
+      await page.locator('#vClose').click();
+      await page.locator('#tabs [data-tab=dev]').click();
+      for (const id of ['#dlNew', '#bpDevNew', '#dpNew', '#dvPlatDrop', '#dvImport', '#dvExport', '#dvTok']) {
+        assert.equal(await page.locator(id).count(), 1, id);
+      }
+      await page.locator('details').filter({ has: page.locator('#dpNew') }).locator('summary').click();
+      await page.locator('#dpNew').click();
+      await page.locator('#devModal [name=name-en]').fill('QA local preset');
+      await page.locator('#dpItems [data-cat=surf]').selectOption('surf-transparent');
+      await page.locator('#deSave').click();
+      await page.locator('#dvPrev').waitFor();
+      assert.equal(await page.locator('#dvPR').isDisabled(), true);
+      await page.locator('#tabs [data-tab=presets]').click();
+      await page.locator('[data-preset=preset-qa-local-preset]').waitFor();
+      await page.locator('#tabs [data-tab=import]').click();
+      assert.ok(await page.locator('#panel select').count() > 0);
+      await page.locator('a[href^="research/explorer.html"]').click();
+      await page.locator('#source').setInputFiles(ROM_BW);
+      await page.locator('#groupMode').click();
+      await page.locator('#groupList button').first().waitFor({ timeout: 45000 });
+      await page.locator('#groupList button').first().click();
+      assert.equal(await page.locator('#groupPreview').isEnabled(), true);
+      assert.equal(await page.locator('#groupManifest').isEnabled(), true);
+      report('catalog-variants-previews-and-grouped-dev-preservation');
     } finally { await page.context().close(); }
   });
 

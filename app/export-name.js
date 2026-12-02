@@ -1,7 +1,7 @@
 import { featureText } from './feature-strings.js';
 
 const formats = new Set(['nds', 'gba', 'bps']);
-const forbidden = /[<>:"/\\|?*\p{Cc}\u202a-\u202e\u2066-\u2069]/u;
+const forbidden = /[<>:"/\\|?*\p{Cc}\p{Cs}\u202a-\u202e\u2066-\u2069]/u;
 const reserved = /^(?:con|conin\$|conout\$|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])\s*(?:\.|$)/iu;
 const suffix = /(?:\.(?:nds|gba|bps))+$/i;
 const folded = name => name.normalize('NFC').toLowerCase();
@@ -29,7 +29,8 @@ export function exportDefault(source, family) {
 }
 
 export function validPickerName(name, options) {
-  return exportFilename(name, options).name === name;
+  const actual = name.normalize('NFC').replace(/\.[^.]+$/, extension => extension.toLowerCase());
+  return exportFilename(name, options).name === actual;
 }
 
 export function chooseExportName({ lang, family, source, extension, suggestion }) {
@@ -46,7 +47,7 @@ export function chooseExportName({ lang, family, source, extension, suggestion }
   dialog.innerHTML = `<form>
     <h2 id="rpmExportTitle">${t('nameTitle')} · ${extension.toUpperCase()}</h2>
     <label for="rpmExportStem">${t('nameLabel')}</label>
-    <input id="rpmExportStem" name="stem" aria-describedby="rpmExportPreview rpmExportError" autocomplete="off" autofocus>
+    <input id="rpmExportStem" name="stem" dir="auto" spellcheck="false" aria-describedby="rpmExportPreview rpmExportError" autocomplete="off" autofocus>
     <output id="rpmExportPreview" for="rpmExportStem" aria-live="polite"></output>
     <p id="rpmExportError" class="warn" role="status" hidden></p>
     <label class="feature-check"><input type="checkbox" name="remember"> ${t('nameRemember')}</label>

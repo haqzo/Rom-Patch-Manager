@@ -1,4 +1,4 @@
-import { emptyPicks, loadoutStore, makeLoadout, MAX_LOADOUT_BYTES, parseLoadout, selectionSignature } from './core/loadouts.js';
+import { emptyPicks, loadoutStore, makeLoadout, LOADOUT_STORAGE_KEY, MAX_LOADOUT_BYTES, parseLoadout, selectionSignature } from './core/loadouts.js';
 import { featureText } from './feature-strings.js';
 
 export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe, download }) {
@@ -7,19 +7,35 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
   const store = loadoutStore({ getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) });
   const signatures = new Map(), suggestions = new Map();
   const view = { bw: 'official', firered: 'personal' };
-  let query = '', sort = 'recent';
+  let query = '', sort = 'recent', refreshVisible = () => {};
+  window.addEventListener('storage', event => {
+    if (event.key === LOADOUT_STORAGE_KEY || event.key === null) {
+      const wasRecovering = store.state.recovery;
+      store.reload();
+      if (wasRecovering && !store.state.recovery) signatures.clear();
+      refreshVisible();
+    }
+  });
   const recent = () => store.state.sessions[snapshot()?.family];
-  const notify = code => toast(t(code) || code, 'warn');
-  function change(update) {
-    const error = store.change(update);
+  const notify = code => {
+    const message = t(code) || code;
+    const inline = document.querySelector('dialog.feature-dialog[open] [data-save-status]');
+    if (inline) {
+      inline.textContent = message;
+      inline.hidden = false;
+    } else toast(message, 'warn');
+  };
+  function change(update, expected) {
+    const error = store.change(update, expected);
     if (error) notify(error);
+    if (error === 'loadStorageConflict') refreshVisible();
     return !error;
   }
-  function put(record) {
+  function put(record, expected) {
     return change(state => ({ ...state, records: [
       ...state.records.filter(saved => saved.id !== record.id),
       record,
-    ] }));
+    ] }), expected);
   }
   function nameSelection(record) {
     const current = snapshot();
@@ -32,22 +48,23 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
     if (!current) return;
     const signature = selectionSignature(current);
     const previous = signatures.get(current.family);
-    signatures.set(current.family, signature);
     if (!store.state.recovery || signature === previous ||
         (!previous && signature === selectionSignature({ family: current.family, picks: emptyPicks() }))) return;
-    saveSession(current);
+    saveSession(current, signature);
   }
-  function saveSession(current) {
+  function saveSession(current, signature = selectionSignature(current)) {
     try {
       const session = makeLoadout(current, { name: 'Last queue', previous: store.state.sessions[current.family] });
-      change(state => ({ ...state, sessions: { ...state.sessions, [current.family]: session } }));
+      if (change(state => ({ ...state, sessions: { ...state.sessions, [current.family]: session } }))) {
+        signatures.set(current.family, signature);
+      }
     } catch (error) { notify(error.message); }
   }
   function dialog(title, html) {
     const window = document.createElement('dialog');
     window.className = 'feature-dialog';
     window.setAttribute('aria-labelledby', 'rpmLoadoutDialogTitle');
-    window.innerHTML = `<form><h2 id="rpmLoadoutDialogTitle">${esc(title)}</h2>${html}</form>`;
+    window.innerHTML = `<form><h2 id="rpmLoadoutDialogTitle"><bdi>${esc(title)}</bdi></h2>${html}</form>`;
     window.onclose = () => window.remove();
     window.querySelector('[data-dismiss]').onclick = () => window.close();
     document.body.append(window);
@@ -56,20 +73,20 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
   }
   const cancel = () => `<button type="button" class="secondary" data-dismiss>${t('cancel')}</button>`;
   function confirm(title, message, label, apply) {
-    const modal = dialog(title, `<p>${esc(message)}</p><div class="feature-actions">${cancel()}<button class="primary" type="submit">${esc(label)}</button></div>`);
+    const modal = dialog(title, `<p>${esc(message)}</p><p class="warn" role="status" data-save-status hidden></p><div class="feature-actions">${cancel()}<button class="primary" type="submit">${esc(label)}</button></div>`);
     modal.querySelector('form').onsubmit = event => {
       event.preventDefault();
       try { if (apply()) modal.close(); } catch (error) { notify(error.message); }
     };
   }
   function edit(record, family, done) {
-    const current = snapshot();
-    const customCount = record?.customCount || (!record ? current?.customCount : 0);
+    const captured = snapshot();
+    const customCount = record?.customCount || (!record ? captured?.customCount : 0);
     const modal = dialog(t(record ? 'loadRename' : 'loadSave'), `
       ${customCount ? `<p class="warn">${esc(t('loadCustom').replace('{n}', customCount))}</p>` : ''}
-      <label for="loadName">${t('loadName')}</label><input id="loadName" name="label" required maxlength="100" autofocus>
-      <label for="loadDescription">${t('loadDescription')}</label><input id="loadDescription" name="description" maxlength="400">
-      <p class="warn" role="status" hidden></p>
+      <label for="loadName">${t('loadName')}</label><input id="loadName" name="label" dir="auto" required maxlength="100" autofocus>
+      <label for="loadDescription">${t('loadDescription')}</label><input id="loadDescription" name="description" dir="auto" maxlength="400">
+      <p class="warn" role="status" data-save-status hidden></p>
       <div class="feature-actions">${cancel()}<button class="primary" type="submit">${t('loadSaveButton')}</button></div>`);
     const form = modal.querySelector('form');
     form.elements.label.value = record?.name || '';
@@ -78,10 +95,11 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
       event.preventDefault();
       try {
         const name = form.elements.label.value.trim(), description = form.elements.description.value.trim();
-        const current = snapshot();
-        if (!record && current?.family !== family) throw new Error('loadStale');
-        const next = makeLoadout(record || current, { name, description, previous: record });
-        if (put(next)) {
+        if (!record && (captured?.family !== family || JSON.stringify(snapshot()) !== JSON.stringify(captured))) {
+          throw new Error('loadStale');
+        }
+        const next = makeLoadout(record || captured, { name, description, previous: record });
+        if (put(next, record)) {
           if (!record || suggestions.get(family)?.id === record.id) {
             if (!record) nameSelection(next);
             else suggestions.get(family).name = next.name;
@@ -169,6 +187,18 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
     if (view[family] === 'official') official(pane);
     else renderPersonal(pane, family);
     host.replaceChildren(switcher, pane);
+    refreshVisible = () => {
+      if (!host.contains(switcher) || !host.isConnected || view[family] !== 'personal') return;
+      const search = pane.querySelector('[data-search]');
+      const focused = document.activeElement === search;
+      const cursor = focused ? [search.selectionStart, search.selectionEnd] : null;
+      rerender();
+      if (cursor) {
+        const updated = host.querySelector('[data-search]');
+        updated.focus({ preventScroll: true });
+        updated.setSelectionRange(...cursor);
+      }
+    };
     for (const button of switcher.children) button.onclick = () => {
       view[family] = button.dataset.loadTab;
       rerender();
@@ -198,9 +228,9 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
           `${record.name} ${record.description}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
         rows.sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : b.updatedAt.localeCompare(a.updatedAt));
         find('.loadout-list').innerHTML = rows.length ? rows.map(record => `<article class="panel loadout-card" data-loadout="${esc(record.id)}">
-          <div class="loadout-title"><h3>${esc(record.name)}</h3><span class="pill">${t(record.family === 'bw' ? 'loadBW' : 'loadFR')}</span></div>
-          ${record.description ? `<p>${esc(record.description)}</p>` : ''}
-          <p class="muted small">${t('loadChoices').replace('{n}', Object.keys(describe(record)).length)}
+          <div class="loadout-title"><h3><bdi>${esc(record.name)}</bdi></h3><span class="pill">${t(record.family === 'bw' ? 'loadBW' : 'loadFR')}</span></div>
+          ${record.description ? `<p dir="auto">${esc(record.description)}</p>` : ''}
+          <p class="muted small">${t('loadChoices').replace('{n}', Object.values(record.picks).reduce((count, picks) => count + Object.keys(picks).length, record.regional ? 1 : 0))}
             ${record.customCount ? `· ${esc(t('loadCustomQueue'))} (${record.customCount})` : ''}</p>
           <div class="feature-actions">
             <button type="button" class="primary small" data-action="preview">${t('loadPreview')}</button>
@@ -212,11 +242,15 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
       search.oninput = () => { query = search.value; list(); };
       order.onchange = () => { sort = order.value; list(); };
       find('[data-save]').onclick = () => edit(null, family, rerender);
-      find('[data-recover]')?.addEventListener('click', () => review(recent(), true, rerender));
+      find('[data-recover]')?.addEventListener('click', () => {
+        const record = recent();
+        if (record) review(record, true, rerender);
+      });
       find('[data-recovery]')?.addEventListener('change', event => {
         const recovery = event.target.checked;
         const enabled = change(state => ({ ...state, recovery, sessions: recovery ? state.sessions : {} }));
         if (enabled && recovery) saveSession(snapshot());
+        if (enabled && !recovery) signatures.clear();
         rerender();
       });
       find('input[type=file]').onchange = async event => {
@@ -242,7 +276,7 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
           case 'update': confirm(record.name, t('loadConfirmUpdate'), t('loadUpdate'), () => {
             const current = snapshot();
             if (current?.family !== record.family) { notify('loadStale'); return false; }
-            if (!put(makeLoadout(current, { ...record, previous: record }))) return false;
+            if (!put(makeLoadout(current, { ...record, previous: record }), record)) return false;
             nameSelection(record);
             rerender();
             return true;
@@ -253,9 +287,9 @@ export function initLoadouts({ getLang, esc, toast, snapshot, prepare, describe,
             rerender();
             break;
           }
-          case 'export': void download(`rpm-loadout-${record.id}.json`, JSON.stringify(record, null, 2)); break;
+          case 'export': void download(`rpm-loadout-${record.id}.json`, JSON.stringify(record, null, 2)).catch(error => notify(error.message)); break;
           case 'delete': confirm(record.name, t('loadConfirmDelete'), t('loadDelete'), () => {
-            if (!change(state => ({ ...state, records: state.records.filter(saved => saved.id !== record.id) }))) return false;
+            if (!change(state => ({ ...state, records: state.records.filter(saved => saved.id !== record.id) }), record)) return false;
             if (suggestions.get(record.family)?.id === record.id) suggestions.delete(record.family);
             rerender();
             return true;

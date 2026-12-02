@@ -50,7 +50,7 @@ export function validateLoadout(record) {
     require(Object.values(picks).every(value => !Object.keys(value).length));
     require(regional === undefined || regional === 'lapras-2d');
   } else require(regional === undefined);
-  if (profile !== undefined) require(fields(profile, ['code', 'revision'], ['crc32']) &&
+  if (profile !== undefined) require(fields(profile, ['code', 'revision'], ['crc32']) && typeof profile.code === 'string' &&
     (record.family === 'bw' ? /^IR[AB][OEPSFDIJ]$/ : /^BPR[OEPSFDIJ]$/).test(profile.code)
     && Number.isInteger(profile.revision) && profile.revision >= 0 && profile.revision <= 255
     && (profile.crc32 === undefined || typeof profile.crc32 === 'string' && /^[A-F0-9]{8}$/.test(profile.crc32)));
@@ -65,7 +65,8 @@ export function makeLoadout(snapshot, { name, description = '', previous, timest
   return validateLoadout({
     schema: 'rpm-loadout', schemaVersion: 1, id: previous?.id || crypto.randomUUID(),
     name: name.trim(), description: description.trim(), family: snapshot.family,
-    createdAt: previous?.createdAt || timestamp, updatedAt: timestamp,
+    createdAt: previous?.createdAt || timestamp,
+    updatedAt: previous && previous.updatedAt > timestamp ? previous.updatedAt : timestamp,
     picks: snapshot.picks,
     ...(snapshot.regional ? { regional: snapshot.regional } : {}),
     ...(snapshot.profile ? { profile: snapshot.profile } : {}),
@@ -91,12 +92,15 @@ export function selectionSignature(snapshot) {
   return JSON.stringify([family, sorted(picks.items), sorted(battle), sorted(platforms), picks.extras, regional || '', customCount || 0]);
 }
 
-const storeKey = 'rpm-loadouts-v1';
+export const LOADOUT_STORAGE_KEY = 'rpm-loadouts-v1';
 const emptyState = () => ({ version: 1, records: [], recovery: false, sessions: {} });
 
 function readState(raw) {
   if (raw === null) return emptyState();
-  const state = parse(raw, STORAGE_BYTES);
+  return validateState(parse(raw, STORAGE_BYTES));
+}
+
+function validateState(state) {
   require(fields(state, ['version', 'records', 'recovery', 'sessions']) && state.version === 1 &&
     typeof state.recovery === 'boolean' && Array.isArray(state.records) && state.records.length <= MAX_RECORDS);
   state.records.forEach(validateLoadout);
@@ -106,13 +110,14 @@ function readState(raw) {
 }
 
 export function loadoutStore(storage) {
-  let state = emptyState(), raw = null, status = '';
+  let state = emptyState(), raw = null, status = '', readable = false;
   function reload() {
     try {
-      raw = storage.getItem(storeKey);
+      raw = storage.getItem(LOADOUT_STORAGE_KEY);
       state = readState(raw);
       status = '';
-    } catch { status = 'loadStorageRead'; }
+      readable = true;
+    } catch { status = 'loadStorageRead'; readable = false; }
     return state;
   }
   reload();
@@ -120,9 +125,9 @@ export function loadoutStore(storage) {
     get state() { return state; },
     get status() { return status; },
     reload,
-    change(update) {
+    change(update, expected) {
       try {
-        if (storage.getItem(storeKey) !== raw) {
+        if (storage.getItem(LOADOUT_STORAGE_KEY) !== raw) {
           reload();
           return 'loadStorageConflict';
         }
@@ -130,17 +135,16 @@ export function loadoutStore(storage) {
         status = 'loadStorageWrite';
         return status;
       }
+      if (!readable) return 'loadStorageRead';
+      if (expected && !state.records.some(record => record.id === expected.id &&
+          (record === expected || JSON.stringify(record) === JSON.stringify(expected)))) return 'loadRecordStale';
       const next = update(state);
       if (next.records.length > MAX_RECORDS) return 'loadLimit';
       const serialized = JSON.stringify(next);
       if (new TextEncoder().encode(serialized).length > STORAGE_BYTES) return 'loadLimit';
       try {
-        // Preserve unreadable saved data instead of replacing it on a later save.
-        readState(raw);
-      } catch { return 'loadStorageRead'; }
-      try {
-        readState(serialized);
-        storage.setItem(storeKey, serialized);
+        validateState(next);
+        storage.setItem(LOADOUT_STORAGE_KEY, serialized);
         raw = serialized;
         state = next;
         status = '';

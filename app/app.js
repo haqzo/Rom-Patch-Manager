@@ -1351,7 +1351,7 @@ async function exportRom(asPatch) {
   if (!S.rom) { toast(t('needRom'), 'warn'); return; }
   if (!S.changes.length) { toast(t('needChanges'), 'warn'); return; }
   const jobRom = S.rom, jobChanges = S.changes, jobRevision = planRevision;
-  const checkJob = () => { if (S.rom !== jobRom || S.changes !== jobChanges || planRevision !== jobRevision || !regional.canBWExport()) throw new Error(t('cancelled')); };
+  const checkJob = () => { if (S.rom !== jobRom || S.changes !== jobChanges || planRevision !== jobRevision || !regional.canBWExport()) throw new DOMException(t('cancelled'), 'AbortError'); };
   const extension = asPatch ? 'bps' : 'nds';
   exportingBW = true;
   try {
@@ -1368,18 +1368,25 @@ async function exportRom(asPatch) {
     const writes = S.changes.flatMap((c) => c.writes);
     const { rom: out } = rom.buildRom(jobRom.bytes, writes);
     await regional?.verifyFlyExport(jobRom.bytes, out, jobChanges);
+    const save = async bytes => {
+      const result = await saveBytes(named.name, bytes, extension, named.validPickerName);
+      if (result && out.length > jobRom.bytes.length) {
+        toast(ft('expandedBW').replace('{size}', mb(out.length)));
+      }
+    };
     checkJob();
     busy(t('verifying')); await tick();
     checkJob();
-    if (!asPatch) { busy(''); await saveBytes(named.name, out, extension, named.validPickerName); return; }
+    if (!asPatch) { busy(''); await save(out); return; }
     busy(t('makingPatch')); await tick();
     checkJob();
     const bps = rom.makeBps(jobRom.bytes, out, `Rom Patch Manager — ${jobChanges.map((c) => changeView(c).title).join(', ')}`);
     if (!rom.bytesEqual(rom.applyBps(bps, jobRom.bytes), out)) throw new Error('Patch check failed.');
     busy('');
-    await saveBytes(named.name, bps, extension, named.validPickerName);
+    await save(bps);
   } catch (e) {
     busy('');
+    if (e.name === 'AbortError') { toast(t('cancelled')); return; }
     const message = e.code === 'NO_SAFE_SPACE' ? ft('allocNoSafe').replace('{path}', e.path) : e.message || e;
     toast(`${t('error')}: ${message}`, 'bad');
   } finally { exportingBW = false; }
