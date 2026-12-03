@@ -14,7 +14,7 @@ const localized = value => keys(value, ['en', 'es', 'zh']) && text(value.en, 240
 export function checkPortablePreset(record, lib) {
   validateLoadout(record);
   const { items, battle, platforms, extras } = record.picks;
-  if (record.profile || record.customCount || extras.length || Object.values(platforms).some(a => a.kind === 'stock') ||
+  if (record.profile || record.customCount || record.picks.effects?.hideWind || extras.length || Object.values(platforms).some(a => a.kind === 'stock') ||
       Object.values(items).includes('fly-no-effects')) throw new Error('Public presets can reference published creator assets only.');
   if (!Object.keys(items).length && !Object.keys(battle).length && !Object.keys(platforms).length && !record.regional)
     throw new Error('The preset has no shareable selections.');

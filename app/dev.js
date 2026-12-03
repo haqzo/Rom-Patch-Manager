@@ -122,7 +122,7 @@ export function initDev(C) {
   const load = async () => { D.items = (await allItems()).sort((a, b) => b.created - a.created); };
 
   async function saveChanges() {
-    if (S.changes.some(c => c.item?.id === 'fly-no-effects')) { toast('ROM-derived Fly changes cannot be saved or published as creator assets.', 'warn'); return; }
+    if (S.changes.some(c => c.item?.id === 'fly-no-effects' || c.kind==='effect')) { toast('ROM-derived Fly changes cannot be saved or published as creator assets.', 'warn'); return; }
     if (S.changes.some(c => c.assignment === 'stock' && c.writes.length)) { toast(t('bpDevStockPack'), 'warn'); return; }
     const writes = S.changes.flatMap((c) => c.writes);
     if (!writes.length) { toast('Nothing in Your changes to save.', 'warn'); return; }

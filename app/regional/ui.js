@@ -68,7 +68,7 @@ export function initRegional(ctx){
   const top=document.createElement('div');top.className='regional-top';
   const bar=document.querySelector('.top-right');bar.prepend(top);
   const pane=document.createElement('section');pane.id='regionalPane';pane.className='regional-pane';pane.hidden=true;document.querySelector('.app').append(pane);
-  const dirtyBW=()=>Object.keys(S.picks.items).length||Object.keys(S.picks.battle).length||Object.keys(S.picks.platforms).length||S.picks.extras.length||S.picks.custom.length;
+  const dirtyBW=()=>S.picks.effects?.hideWind||Object.keys(S.picks.items).length||Object.keys(S.picks.battle).length||Object.keys(S.picks.platforms).length||S.picks.extras.length||S.picks.custom.length;
   const confirmDiscard=()=>!(selection||dirtyBW())||window.confirm(t('discard'));
   const loaded=()=>!!(src||S.rom);
   function release(){++operation;src=null;info=null;sourceName='';failure='';selection=null;query='';creator='';tab='surf';clearBW();}
