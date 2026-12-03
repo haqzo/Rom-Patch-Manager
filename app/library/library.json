@@ -1473,7 +1473,7 @@
     {
      "path": "a/0/1/1",
      "member": 4,
-     "file": "12608d3062277041.nsbmd"
+     "file": "ab733d10f24be734.nsbmd"
     },
     {
      "path": "a/0/1/1",
@@ -1629,12 +1629,13 @@
     "community/grounds/Ground_Light_Path.nsbmd",
     "community/grounds/Ground_Green_Grass.nsbmd",
     "community/grounds/Ground_Autumn_Grass.nsbmd",
-    "community/grounds/Ground_Snowy_Grass.nsbmd",
+    "community/grounds-indoor/P04A.nsbmd",
     "community/grounds/Ground_Rocks_Brown.nsbmd",
     "community/grounds/Ground_Paved.nsbmd",
     "community/grounds/Ground_Cave_Pool.nsbmd",
     "community/grounds/Ground_Pale_Grass.nsbmd",
     "community/grounds/Ground_Forest.nsbmd",
+    "community/grounds/Ground_Snowy_Grass.nsbmd",
     "community/grounds/Ground_Dirt_Path.nsbmd",
     "community/grounds/Ground_River.nsbmd",
     "community/grounds/Ground_Snow.nsbmd",
@@ -1848,7 +1849,7 @@
     "zh": "扩展像素地形 — 套装 A",
     "es": "Terreno pixelado ampliado — Set A"
    },
-   "by": "Haqzo & MaToRiuKo",
+   "by": "Haqzo",
    "desc": {
     "en": "34 matched platform models, option A for every member. PokeMMO environment mappings and in-game appearance remain unconfirmed.",
     "zh": "34 个对应地台模型，每个编号使用选项 A。PokeMMO 环境对应关系和游戏内显示效果尚未确认。",
@@ -1878,7 +1879,7 @@
     {
      "path": "a/0/1/1",
      "member": 4,
-     "file": "e05ff48ed483b6cc.nsbmd"
+     "file": "ab733d10f24be734.nsbmd"
     },
     {
      "path": "a/0/1/1",
@@ -2035,7 +2036,7 @@
     "community/grounds-expanded/P01A.nsbmd",
     "community/grounds-expanded/P02A.nsbmd",
     "community/grounds-expanded/P03A.nsbmd",
-    "community/grounds-expanded/P04A.nsbmd",
+    "community/grounds-indoor/P04A.nsbmd",
     "community/grounds-expanded/P05A.nsbmd",
     "community/grounds-expanded/P06A.nsbmd",
     "community/grounds-expanded/P07A.nsbmd",
@@ -2075,7 +2076,7 @@
     "zh": "扩展像素地形 — 套装 B",
     "es": "Terreno pixelado ampliado — Set B"
    },
-   "by": "Haqzo & MaToRiuKo",
+   "by": "Haqzo",
    "desc": {
     "en": "34 matched platform models, option B for every member. PokeMMO environment mappings and in-game appearance remain unconfirmed.",
     "zh": "34 个对应地台模型，每个编号使用选项 B。PokeMMO 环境对应关系和游戏内显示效果尚未确认。",
@@ -2105,7 +2106,7 @@
     {
      "path": "a/0/1/1",
      "member": 4,
-     "file": "51806ef60a767a56.nsbmd"
+     "file": "5f65ca02aefb29f9.nsbmd"
     },
     {
      "path": "a/0/1/1",
@@ -2262,7 +2263,7 @@
     "community/grounds-expanded/P01B.nsbmd",
     "community/grounds-expanded/P02B.nsbmd",
     "community/grounds-expanded/P03B.nsbmd",
-    "community/grounds-expanded/P04B.nsbmd",
+    "community/grounds-indoor/P04B.nsbmd",
     "community/grounds-expanded/P05B.nsbmd",
     "community/grounds-expanded/P06B.nsbmd",
     "community/grounds-expanded/P07B.nsbmd",
@@ -2302,7 +2303,7 @@
     "zh": "扩展像素地形 — 套装 C",
     "es": "Terreno pixelado ampliado — Set C"
    },
-   "by": "Haqzo & MaToRiuKo",
+   "by": "Haqzo",
    "desc": {
     "en": "34 matched platform models, option C for every member. PokeMMO environment mappings and in-game appearance remain unconfirmed.",
     "zh": "34 个对应地台模型，每个编号使用选项 C。PokeMMO 环境对应关系和游戏内显示效果尚未确认。",
@@ -2332,7 +2333,7 @@
     {
      "path": "a/0/1/1",
      "member": 4,
-     "file": "e4f9d54c5c75ac90.nsbmd"
+     "file": "6420db38957339e7.nsbmd"
     },
     {
      "path": "a/0/1/1",
@@ -2489,7 +2490,7 @@
     "community/grounds-expanded/P01C.nsbmd",
     "community/grounds-expanded/P02C.nsbmd",
     "community/grounds-expanded/P03C.nsbmd",
-    "community/grounds-expanded/P04C.nsbmd",
+    "community/grounds-indoor/P04C.nsbmd",
     "community/grounds-expanded/P05C.nsbmd",
     "community/grounds-expanded/P06C.nsbmd",
     "community/grounds-expanded/P07C.nsbmd",
@@ -2529,7 +2530,7 @@
     "zh": "扩展像素地形 — 套装 D",
     "es": "Terreno pixelado ampliado — Set D"
    },
-   "by": "Haqzo & MaToRiuKo",
+   "by": "Haqzo",
    "desc": {
     "en": "34 matched platform models, option D for every member. PokeMMO environment mappings and in-game appearance remain unconfirmed.",
     "zh": "34 个对应地台模型，每个编号使用选项 D。PokeMMO 环境对应关系和游戏内显示效果尚未确认。",
@@ -2559,7 +2560,7 @@
     {
      "path": "a/0/1/1",
      "member": 4,
-     "file": "f932a18a11e6f6c1.nsbmd"
+     "file": "79e95662a7f1f209.nsbmd"
     },
     {
      "path": "a/0/1/1",
@@ -2716,7 +2717,7 @@
     "community/grounds-expanded/P01D.nsbmd",
     "community/grounds-expanded/P02D.nsbmd",
     "community/grounds-expanded/P03D.nsbmd",
-    "community/grounds-expanded/P04D.nsbmd",
+    "community/grounds-indoor/P04D.nsbmd",
     "community/grounds-expanded/P05D.nsbmd",
     "community/grounds-expanded/P06D.nsbmd",
     "community/grounds-expanded/P07D.nsbmd",
@@ -2756,7 +2757,7 @@
     "zh": "扩展像素地形 — 套装 E",
     "es": "Terreno pixelado ampliado — Set E"
    },
-   "by": "Haqzo & MaToRiuKo",
+   "by": "Haqzo",
    "desc": {
     "en": "34 matched platform models, option E for every member. PokeMMO environment mappings and in-game appearance remain unconfirmed.",
     "zh": "34 个对应地台模型，每个编号使用选项 E。PokeMMO 环境对应关系和游戏内显示效果尚未确认。",
@@ -2786,7 +2787,7 @@
     {
      "path": "a/0/1/1",
      "member": 4,
-     "file": "77f20c4c2fe5a091.nsbmd"
+     "file": "f91849a827c706d8.nsbmd"
     },
     {
      "path": "a/0/1/1",
@@ -2943,7 +2944,7 @@
     "community/grounds-expanded/P01E.nsbmd",
     "community/grounds-expanded/P02E.nsbmd",
     "community/grounds-expanded/P03E.nsbmd",
-    "community/grounds-expanded/P04E.nsbmd",
+    "community/grounds-indoor/P04E.nsbmd",
     "community/grounds-expanded/P05E.nsbmd",
     "community/grounds-expanded/P06E.nsbmd",
     "community/grounds-expanded/P07E.nsbmd",
@@ -2983,7 +2984,7 @@
     "zh": "扩展像素地形 — 套装 F",
     "es": "Terreno pixelado ampliado — Set F"
    },
-   "by": "Haqzo & MaToRiuKo",
+   "by": "Haqzo",
    "desc": {
     "en": "34 matched platform models, option F for every member. PokeMMO environment mappings and in-game appearance remain unconfirmed.",
     "zh": "34 个对应地台模型，每个编号使用选项 F。PokeMMO 环境对应关系和游戏内显示效果尚未确认。",
@@ -3013,7 +3014,7 @@
     {
      "path": "a/0/1/1",
      "member": 4,
-     "file": "31ff4cb7db064b8c.nsbmd"
+     "file": "28d75fb73b9ba701.nsbmd"
     },
     {
      "path": "a/0/1/1",
@@ -3170,7 +3171,7 @@
     "community/grounds-expanded/P01F.nsbmd",
     "community/grounds-expanded/P02F.nsbmd",
     "community/grounds-expanded/P03F.nsbmd",
-    "community/grounds-expanded/P04F.nsbmd",
+    "community/grounds-indoor/P04F.nsbmd",
     "community/grounds-expanded/P05F.nsbmd",
     "community/grounds-expanded/P06F.nsbmd",
     "community/grounds-expanded/P07F.nsbmd",
@@ -4348,6 +4349,7 @@
      "es": "Terreno pixelado · Paisajes (prueba)"
     },
     "by": "haqzo",
+    "extras": [],
     "assign": {
      "34": "gn6-05-grassland",
      "46": "gn6-07-grass-field-spring",
@@ -4366,8 +4368,7 @@
      "78": "bg-n-castle",
      "80": "bg-n-castle",
      "82": "bg-alder"
-    },
-    "extras": []
+    }
    }
   ]
  },
@@ -4375,6 +4376,7 @@
   "00684b18a8a56125.nsbmd": "13456:1B959D26",
   "014db79e87797e73.nsbca": "143696:B9577CF2",
   "016331fb20ad659d.nsbmd": "96304:6E1E1E5B",
+  "02a835d233455520.nsbmd": "4452:7FC6B9BE",
   "036284b17af5f015.nsbmd": "38960:3E9EDE42",
   "038a73ed488bfc04.nsbmd": "13456:538AA853",
   "03bdd00bce711694.nsbmd": "249260:39F049CF",
@@ -4384,10 +4386,13 @@
   "057d7a2cbcb6a44a.nsbmd": "42544:230A0968",
   "069ddc42f9471c2d.nsbmd": "132648:7668F8D1",
   "06b89906f86d0c1e.nsbmd": "1051492:5F271B6E",
+  "076295e7d7e3ea3b.nsbmd": "3616:D0D06A90",
   "07f3d947fd87be11.nsbmd": "27024:0542A0CB",
   "0809efb8c3b1d88e.nsbmd": "493648:649E8D7B",
   "08a89429e1ab03a2.nsbmd": "36400:4811AC77",
   "08ba3192054a26a7.nsbmd": "464592:9DE8A3E2",
+  "09cdd11df1d5dc0a.nsbmd": "19596:E0122AF9",
+  "0ba9c78f67b14119.nsbmd": "2248:0484E7BC",
   "0bee15d8de88dc65.nsbmd": "40912:DD8C0DF6",
   "0bf577d5fbf615c8.nsbmd": "37584:D3D6F534",
   "0cba9e4e168a72ff.nsbmd": "400880:70D3A083",
@@ -4406,11 +4411,14 @@
   "108fc927db365b09.nsbmd": "22128:8ADE6D51",
   "10eab5718fd1b865.nsbmd": "22128:19183F20",
   "112fe9e9fd46eb85.nsbmd": "1051492:837AF5E4",
+  "1162a3bce5c60e9a.nsbmd": "3788:D78B9E4C",
   "12608d3062277041.nsbmd": "30704:ADC53062",
+  "151e1a827cc4aae4.nsbmd": "2708:34FF0F86",
   "15499cfd32587f4e.nsbmd": "22128:4FE6AEA6",
   "170eeebe174d2b75.nsbmd": "22128:BCF4D047",
   "17de61a7a640a901.nsbmd": "34704:4EA7F3C1",
   "181c1e5721afce1c.nsbmd": "34000:C4033256",
+  "19052c222d0daea5.nsbmd": "7180:0F394DC7",
   "19a820d72a689fd6.nsbmd": "33296:71EE310C",
   "19cd41f98d807bc5.nsbmd": "31728:EDA953D3",
   "19ec28540771499b.nsbmd": "2408:B6AB85EA",
@@ -4418,6 +4426,7 @@
   "1a02cb797d738462.nsbmd": "177328:4EDA0DDA",
   "1a3716b8da89befc.nsbmd": "2248:5A7267E9",
   "1ae2ea9f23aa8724.nsbmd": "30384:C2DF1B08",
+  "1bdea643744b69c1.nsbmd": "2248:2FCAE498",
   "1c3259d16a417c93.nsbmd": "37104:AC68E630",
   "1c5b5ac6592d5125.nsbmd": "64016:6759CC26",
   "1ca9b0a176f93fe4.nsbmd": "34608:71B589EA",
@@ -4433,28 +4442,39 @@
   "2604682d3a2be931.nsbmd": "22128:507533CE",
   "2637e8ef44299c93.nsbmd": "22128:902948DB",
   "279e3e111b301345.nsbmd": "22128:5CF08A5A",
+  "28d75fb73b9ba701.nsbmd": "13936:8D2D11B5",
   "29048375b46a2a3d.nsbmd": "308400:83027BE2",
   "2981d8d222a55867.nsbmd": "372880:34E83E43",
   "29bbb2d048b55a61.nsbmd": "43536:E8516890",
   "29e024eabdcac61a.nsbmd": "36912:87DFE058",
   "2a2c9edf7a4318a4.nsbmd": "30704:9EE373F0",
   "2a6aabf3aa0dfff4.nsbmd": "27920:F1E679CC",
+  "2b07d011800ed97c.nsbmd": "7504:D8BC6026",
   "2b58e812b8f2b9b6.nsbmd": "59120:554B6B84",
   "2b61997cea3993d9.nsbmd": "2408:BE362EDD",
   "2cbeb1d202a4e25a.nsbmd": "34768:95997CF4",
+  "2d6f3bd77dc8e380.nsbmd": "8176:D3C8EC48",
+  "2dd87953af928739.nsbmd": "4452:358B49DA",
   "2e08f99cc66f0710.nsbmd": "813124:7DE1A82C",
   "2ea6aca3b8df2722.nsbmd": "33744:B3F4E02B",
   "2ec4ca7b3a94d6d2.nsbmd": "379760:3ED3F174",
+  "2f5b4ffa77b2f5db.nsbmd": "3488:0AEE71DD",
   "300da5cbcceea2d9.nsbmd": "33200:0BE38F79",
   "30816f4eaccb927e.nsbmd": "22128:994D02E7",
   "31ff4cb7db064b8c.nsbmd": "30416:65978C4F",
+  "321180a20455b87c.nsbmd": "19612:770712FD",
+  "3248eada7f053a82.nsbmd": "9260:BFC44BEC",
   "326edc80a797896c.nsbca": "46416:4023B3DF",
   "3353e3e79c7d311b.nsbmd": "40720:4B05BE6C",
   "3362b4e306c63202.nsbca": "39920:C1D4443A",
+  "35895ec2308159ce.nsbmd": "6528:1826057F",
   "3699af183fe773ba.nsbmd": "36400:0B219620",
+  "372fa76de5888d9e.nsbmd": "3616:6DCFBF50",
   "373ce6285af54aec.nsbmd": "848:5F93B3B0",
   "3807f9454c534fc2.nsbmd": "668496:261FFD48",
   "38616fce55920083.nsbmd": "61200:D89D42D0",
+  "39678d9a63ec8cbf.nsbmd": "8676:DC4F00EB",
+  "39916223d55c3e78.nsbmd": "19612:CC2F7676",
   "3b1c10c09ef85723.nsbmd": "2248:E53469C2",
   "3b289c458dcb9593.nsbmd": "48720:6A462EEA",
   "3bdd708eb61042af.nsbmd": "22128:991BFF1E",
@@ -4465,9 +4485,11 @@
   "4231284448a7b119.nsbmd": "33744:0808A37A",
   "4317f4619244a2be.nsbmd": "22128:3F77D101",
   "446fbfd77b47d860.nsbmd": "22128:52D50171",
+  "4499f942bb2b9fe2.nsbmd": "7108:BEEEAF32",
   "44cef627797da9e1.nsbmd": "22128:709490FB",
   "4504a05db77a42f5.nsbmd": "365264:7C36D13A",
   "450dbc8d8bb7c960.nsbmd": "34928:DDF20C3F",
+  "4534d0c87dba4886.nsbmd": "6724:BD5906E1",
   "454209de5aacc43a.nsbmd": "820052:A04174A8",
   "46ffe664911a0a82.nsbmd": "639408:9669BD42",
   "47753100b6e04273.nsbmd": "880:BA898BD2",
@@ -4485,18 +4507,22 @@
   "4c67d13fe009808b.nsbmd": "237524:CCD2F73E",
   "4fd5e8a51de8e6f8.nsbmd": "362400:E8949015",
   "507f1b5083559c16.nsbmd": "39088:BC8E1E4A",
+  "50ff580dcee12b5e.nsbmd": "7172:D81F8858",
   "510382443a9603f9.nsbmd": "32336:3C64FDF4",
   "51806ef60a767a56.nsbmd": "33488:238997E6",
   "51ad70197742ecaa.nsbmd": "34672:B74A2B1E",
   "520136cb81cf1e88.nsbmd": "22128:F56D644B",
   "52353b74ee301595.nsbmd": "41232:12BE3C74",
   "526a6091ddc59498.nsbmd": "1051492:EA14BCEC",
+  "532100065ba33017.nsbmd": "18096:AC7F3D2E",
   "5375b6498dee2ab0.nsbmd": "40336:7A4F637A",
   "54045d3c9473dbd8.nsbmd": "30544:0232F3E4",
   "54372d19e0318e56.nsbmd": "2248:53D148E3",
   "545cc8f181fba2bb.nsbmd": "2408:951D1CE0",
   "547a023ae20438f0.nsbmd": "22128:4635E455",
+  "5492fa0d5e28e5ed.nsbmd": "2836:09F2D227",
   "5504f3b529dc0d10.nsbmd": "29776:E7C63FFA",
+  "553bf3b140036788.nsbmd": "19612:38B82F6F",
   "55578d24ac15e914.nsbmd": "694096:0501FB16",
   "55faed7937b4b1c5.nsbmd": "9584:F53E74FA",
   "5708bedddac9ef5e.nsbmd": "30704:AF1A5BB5",
@@ -4507,11 +4533,17 @@
   "59df366a07b96b00.nsbca": "149360:55C34BE0",
   "5a898e24ae471a60.nsbmd": "25964:BDA7BD6B",
   "5b2501472d8fa4b3.nsbmd": "22128:A16E78D4",
+  "5b8eec0b0fe11921.nsbmd": "2708:27F9BD0F",
   "5bd5367c83b82623.nsbmd": "33520:11BC9B7F",
   "5de37d07945e7431.nsbmd": "34416:A51D055F",
+  "5e11d5c31c838202.nsbmd": "19596:A1A0FBF1",
   "5e4eada0f03c1179.nsbmd": "30768:2997F57F",
   "5e6a5928eb8f6294.nsbmd": "22128:6F6257CB",
+  "5f14c3f3aa0a648d.nsbmd": "18080:FE47AEF3",
+  "5f65ca02aefb29f9.nsbmd": "13936:C07D7F2E",
+  "5f890f77a463372d.nsbmd": "5252:02D416C4",
   "5fc642fe06f819f4.nsbmd": "22128:83E848FA",
+  "60014ac11445d59e.nsbmd": "8728:8E185BB4",
   "60dba8c87493841a.nsbmd": "2408:CADD9F0B",
   "60fa593c6d962adb.nsbmd": "43056:C7754C62",
   "61059ea7831bdb6e.nsbmd": "5576:4F42D13F",
@@ -4520,6 +4552,7 @@
   "622e36a5ab7335b2.nsbmd": "30768:4899D58D",
   "63af1bfb5a576fdf.nsbmd": "1051492:7D509513",
   "6410ec5aecfecda7.nsbca": "119312:28641B7A",
+  "6420db38957339e7.nsbmd": "22608:B5EEDE17",
   "64bbae95eb19ad2d.nsbmd": "38352:3AC6E320",
   "656fb60e5a4a3a89.nsbmd": "1051492:AE8C11C4",
   "65edd22d58c2885d.nsbmd": "412732:49A1968C",
@@ -4536,19 +4569,23 @@
   "6f653f71ce648b2d.nsbmd": "2408:E11FB535",
   "6fc1927b0a1c4e48.nsbmd": "40624:C1A5FDC3",
   "6fcd992b86529b28.nsbmd": "1051492:7A902F73",
+  "70c6211fda0dc938.nsbmd": "7036:EB5FAC45",
   "725ebc47ede9289e.nsbca": "324464:E4836107",
   "733633f07d5a2804.nsbca": "11152:175C10B0",
   "74164b73ab8db5c1.nsbmd": "36976:63EB223E",
+  "742b531179d8071a.nsbmd": "3584:925D5DCC",
   "75c3b14034ba33d8.nsbmd": "22128:F50082D3",
   "76284c65c411b562.nsbmd": "63568:4D053A1A",
   "769a54091fe14b89.nsbca": "269936:DBFF6844",
   "770c2d1a6460c53c.nsbmd": "26384:AAA2C2F8",
+  "770ef4bc1a79a979.nsbmd": "19628:D1E797D7",
   "77637b93cfced411.nsbmd": "38096:9B58ADCA",
   "77f20c4c2fe5a091.nsbmd": "35664:5B231207",
   "78b410dfcabe1dc5.nsbmd": "41008:19A4F437",
   "78dca3e9a9660b66.nsbmd": "34896:4653B747",
   "79aee12083c38216.nsbmd": "433216:8060964B",
   "79e6b09f7d1996dc.nsbmd": "28976:E560133C",
+  "79e95662a7f1f209.nsbmd": "22608:EF17E812",
   "7a1fc302d1d33e78.nsbmd": "388912:AEC0A54D",
   "7a6074e2e9f38473.nsbmd": "9584:1FD17416",
   "7a689756c1d47525.nsbmd": "22128:546CFF4B",
@@ -4557,7 +4594,9 @@
   "7c4ed2e6bb0f44cc.nsbmd": "22128:B10D06ED",
   "7ccc05d9ca8f6c99.nsbmd": "42512:A446520F",
   "7d77e922ac1b0fe0.nsbmd": "22128:E96D7E5A",
+  "7d7f113feab5bed0.nsbmd": "3480:6D0E9838",
   "7e855c4536acf31c.nsbmd": "63568:80A4D6FD",
+  "7ed965b9c39ee310.nsbmd": "3568:704B7FE0",
   "7ef1ef56113ad893.nsbmd": "29776:B94F9ECA",
   "7f2d643331f9d281.nsbmd": "32304:C33C497B",
   "80d51c9fc756228c.nsbmd": "45872:EFF92E14",
@@ -4589,8 +4628,9 @@
   "8c98b02e2aa236fa.nsbmd": "34704:3AABCC69",
   "8ce44c7d4ee959e7.nsbmd": "22128:08DB898B",
   "8d6178874652b1f1.nsbmd": "34544:ADE29103",
+  "8e3b9228bcceb5ae.nsbmd": "3480:46063A5F",
   "8eb276fb9b57eeee.nsbmd": "29648:109EFFDB",
-  "8f27b37634faff5b.nsbmd": "201232:5E92A87D",
+  "cb0f4a913ceb145f.nsbmd": "136064:3380AFF6",
   "8f7dbd17fdd63871.nsbmd": "64016:127AD14C",
   "8f99e4abe043176d.nsbmd": "2408:B1142F1A",
   "9102f96a222c2107.nsbmd": "22128:86F11076",
@@ -4601,10 +4641,12 @@
   "93af3db746ae1f75.nsbmd": "41136:72EF5878",
   "950c1e4b28ead7a3.nsbmd": "22128:E2AA1C38",
   "96aa38bb66df056e.nsbmd": "33008:281AB333",
+  "9746d337deea34dd.nsbmd": "6856:3E0B4848",
   "97982c8c00287548.nsbmd": "474352:DB499560",
   "97bd434fa4164af5.nsbmd": "45840:8F65DA9C",
   "98064e5baac87357.nsbmd": "36880:61C2A7D3",
   "980cd7eb406300d7.nsbmd": "45840:AA7DCAA1",
+  "981fb44771663e88.nsbmd": "2248:98E02B3A",
   "991f7776bbc4544e.nsbmd": "2408:D90CA9CC",
   "998fefadc3256d4e.nsbmd": "38352:B9BB8A37",
   "9a05709eeaaf4868.nsbmd": "2408:931FADF7",
@@ -4620,6 +4662,7 @@
   "9ef7886ed37259c0.nsbmd": "1051492:B79541A0",
   "9fdc32ed69ac464f.nsbmd": "45872:3DF24AA2",
   "9fe14bc591b46152.nsbmd": "2248:9690B991",
+  "a01b20ca184d3de5.nsbmd": "7188:8D6932B7",
   "a1f0d4879be3fda2.nsbmd": "34800:DFF6AF3C",
   "a2b882401ce94e0f.nsbmd": "30896:B0394A8D",
   "a31b3327f03000fe.nsbmd": "465328:27D16B94",
@@ -4628,14 +4671,17 @@
   "a622c45bf9c9b9a9.nsbmd": "40464:B6E50EDC",
   "a68a898bd90a4c97.nsbca": "18608:136BB0AD",
   "a6c20c1c45d3b7c6.nsbmd": "31568:FC224B42",
+  "a6cf62f389a05712.nsbmd": "19596:4C891785",
   "a8a03ad276439802.nsbmd": "9764:562E071A",
   "a9306785ca53888f.nsbmd": "369808:D8AFE51C",
   "a9c1da5ec48c73f1.nsbmd": "10592:FA0A8475",
+  "ab733d10f24be734.nsbmd": "22608:F74BAE96",
   "ac62361e109e5a8e.nsbmd": "37648:89871F4C",
   "ad4a81a4d3aa6ea2.nsbmd": "390796:AC6E6487",
   "ae9b0864e142846d.nsbmd": "22128:DBC8EB40",
   "af50568e9fc75184.nsbmd": "200336:8C2D721F",
   "af73896ba3652a86.nsbmd": "33680:0F823289",
+  "af82afc24004e04d.nsbmd": "10496:536CEEF9",
   "b08f032649a11b0c.nsbmd": "22128:1759838C",
   "b1324aaadc7d5151.nsbmd": "36304:76431CE2",
   "b1ce9d5934815056.nsbmd": "22128:D9FB7806",
@@ -4668,12 +4714,14 @@
   "c414d9c5e40fdcce.nsbmd": "30896:AD7BE617",
   "c48b25d1f5f8d276.nsbmd": "34864:DBA4319D",
   "c573bc5d65ef2087.nsbmd": "9584:800F8831",
+  "c7356a546f20e7f3.nsbmd": "2708:112F2757",
   "c7c401248fdf7bf8.nsbmd": "396752:FA0E2333",
   "c8bac178aee1170e.nsbmd": "22128:DCB58689",
   "c971e7d8e8504da9.nsbmd": "37776:1FBE7B70",
   "ca1e301b6a23b76a.nsbmd": "27024:B92F54BC",
   "ca875109b6f65ce8.nsbmd": "150548:B0178BD9",
   "cb2972f23de2d0b1.nsbmd": "37264:CB277CC2",
+  "cdc5d7ebf9e2514b.nsbmd": "6696:EA448FB1",
   "cdc5dae593cf8ac0.nsbmd": "9584:26B3B58D",
   "cec0478649f1a5c5.nsbmd": "22128:D3BFCD68",
   "cf3c99be41e819a4.nsbmd": "400880:66C9A2AF",
@@ -4685,15 +4733,19 @@
   "d0709cb09404903a.nsbmd": "2408:04CC0897",
   "d18394772e50f275.nsbmd": "22128:E4B68C2C",
   "d2e5e02ce9d2ee89.nsbmd": "22128:02309B34",
+  "d3fe004c83e327a6.nsbmd": "5308:6224AFAD",
+  "d605b037e32a55fd.nsbmd": "8056:626FD7E7",
   "d6cfbede14578093.nsbmd": "37328:469F05E9",
   "d793855554d30c84.nsbmd": "42512:2C59D758",
   "d7c4c1d6f96d3778.nsbmd": "2248:C90107E9",
   "d806fe057de2f1e6.nsbmd": "6992:C1E65578",
+  "d9839888323ab13d.nsbmd": "2952:13ED0F53",
   "d9d6fc5187c9720b.nsbmd": "473520:71710A59",
   "d9de0ae4452d3ef7.nsbmd": "22128:3EED7580",
   "dab5ed0f95090df6.nsbmd": "987076:88D12BE1",
   "dae8f83bbfc33065.nsbmd": "22128:B83873B8",
   "dee370dceaff893c.nsbmd": "40336:20AF7AAD",
+  "e03afb07f4903f3e.nsbmd": "5252:A8172469",
   "e05ff48ed483b6cc.nsbmd": "27024:23E2DDD8",
   "e06aef3b146ecdbe.nsbmd": "33296:7E84BD7F",
   "e116c3e0e9010d34.nsbmd": "33648:267F7CED",
@@ -4706,6 +4758,7 @@
   "e52bfaf218a47015.nsbmd": "32176:DFD78A38",
   "e58197c07570ebe3.nsbmd": "117328:655C04B2",
   "e5df28246112dc59.nsbmd": "32720:3104B2D2",
+  "e622097e7f178c41.nsbmd": "3472:9C5C8774",
   "e6d2213ad22e8585.nsbmd": "22128:9CF5BFD6",
   "e79f52f2aa7917da.nsbmd": "27088:E980853B",
   "e86720f58761a369.nsbmd": "433216:AEE504DD",
@@ -4717,7 +4770,9 @@
   "ea85ad5ef25580ea.nsbmd": "1051492:0991DD7D",
   "eb4684f333b359dc.nsbca": "107856:B28C874F",
   "ebd743212a1bf6c9.nsbmd": "2248:BBCB3CD2",
+  "ec0f17ade585b9f2.nsbmd": "10208:26506DBB",
   "ec229da5edd49a6c.nsbmd": "37232:6C1C56F3",
+  "ec366b27920ec83f.nsbmd": "4452:DA5E470A",
   "eca7d0c9afa7cf00.nsbmd": "13456:916FDDA2",
   "ed12e5327df1717b.nsbmd": "33328:5ABA41BB",
   "ee191768e5e40e4c.nsbmd": "33968:0187CFEE",
@@ -4736,11 +4791,14 @@
   "f22dd08423e8bf21.nsbmd": "234672:725B1736",
   "f23728d284c63407.nsbmd": "1051492:4C74BFF8",
   "f32b26d450d64e68.nsbmd": "59536:584A6A29",
+  "f35cd8b9017307c5.nsbmd": "2952:B6C6B2D0",
   "f4ba15bd529ceced.nsbmd": "37040:7696B7E2",
   "f4c6fa7c0cf1fbd6.nsbmd": "33712:A27A470A",
   "f625a738d7a7a881.nsbmd": "59120:0954E639",
+  "f682881e51dedf94.nsbmd": "19612:7A197106",
   "f717c4d618502438.nsbmd": "22128:17AE7A21",
   "f83df3eafa7018cd.nsbmd": "338176:309EEE05",
+  "f91849a827c706d8.nsbmd": "13936:9E30DBBA",
   "f932a18a11e6f6c1.nsbmd": "26704:96DDCC06",
   "f9a0d74b9442be6b.nsbmd": "1051492:75C2CAD8",
   "fa7c0e30bb657120.nsbmd": "2408:FAF27F33",
@@ -4813,6 +4871,63 @@
   "gn6-22-korrina-gym",
   "gn6-23-wallace-gym",
   "hm-pink-leaves",
+  "platform-bw2-pkwd00",
+  "platform-bw2-pkwd01",
+  "platform-bw2-stage01",
+  "platform-bw2-stage02a",
+  "platform-bw2-stage02b",
+  "platform-bw2-stage02c",
+  "platform-bw2-stage02d",
+  "platform-bw2-stage03",
+  "platform-bw2-stage04",
+  "platform-bw2-stage05d",
+  "platform-bw2-stage05f",
+  "platform-bw2-stage06d",
+  "platform-bw2-stage06f",
+  "platform-bw2-stage07d",
+  "platform-bw2-stage07f",
+  "platform-bw2-stage08",
+  "platform-bw2-stage09",
+  "platform-bw2-stage10",
+  "platform-bw2-stage11",
+  "platform-bw2-stage12",
+  "platform-bw2-stage13",
+  "platform-bw2-stage14",
+  "platform-bw2-stage15",
+  "platform-bw2-stage16",
+  "platform-bw2-stage17",
+  "platform-bw2-stage18",
+  "platform-bw2-stage19",
+  "platform-bw2-stage20",
+  "platform-bw2-stage21",
+  "platform-bw2-stage23ad",
+  "platform-bw2-stage23af",
+  "platform-bw2-stage23bd",
+  "platform-bw2-stage23bf",
+  "platform-bw2-stage23cd",
+  "platform-bw2-stage23cf",
+  "platform-bw2-stage23dd",
+  "platform-bw2-stage23df",
+  "platform-bw2-stage24d",
+  "platform-bw2-stage24f",
+  "platform-bw2-stage25d",
+  "platform-bw2-stage25f",
+  "platform-bw2-stage26",
+  "platform-bw2-stage27d",
+  "platform-bw2-stage27f",
+  "platform-bw2-stage28",
+  "platform-bw2-stage32",
+  "platform-bw2-stage33",
+  "platform-bw2-stage34",
+  "platform-bw2-stage35",
+  "platform-bw2-stage36d",
+  "platform-bw2-stage36f",
+  "platform-indoor-p04a",
+  "platform-indoor-p04b",
+  "platform-indoor-p04c",
+  "platform-indoor-p04d",
+  "platform-indoor-p04e",
+  "platform-indoor-p04f",
   "platform-pixel-autumn-grass",
   "platform-pixel-cave-pool",
   "platform-pixel-dirt-path",
@@ -5073,7 +5188,7 @@
   {
    "id": "bgt-floor",
    "by": "MaToRiuKo",
-   "file": "8f27b37634faff5b.nsbmd",
+   "file": "cb0f4a913ceb145f.nsbmd",
    "name": {
     "en": "Floor + backdrop",
     "zh": "有地板（地板 + 背景）",
@@ -5128,7 +5243,36 @@
    ]
   }
  ],
- "presets": [],
+ "presets": [
+  {
+   "id": "official-haqzo-wailmer",
+   "name": {
+    "en": "Haqzo’s Surf · Wailmer",
+    "es": "Surf de Haqzo · Wailmer",
+    "zh": "Haqzo 的冲浪 · 吼吼鲸"
+   },
+   "by": "Haqzo",
+   "featured": true,
+   "items": {
+    "surf": "surf-wailmer"
+   },
+   "battle": {}
+  },
+  {
+   "id": "official-matoriuko-transparent-surf",
+   "name": {
+    "en": "MaToRiuKo’s Surf · Transparent",
+    "es": "Surf de MaToRiuKo · Transparente",
+    "zh": "MaToRiuKo 的冲浪 · 透明模型"
+   },
+   "by": "MaToRiuKo",
+   "featured": true,
+   "items": {
+    "surf": "surf-transparent"
+   },
+   "battle": {}
+  }
+ ],
  "platforms": {
   "version": 1,
   "groups": {},
@@ -5399,7 +5543,7 @@
      "zh": "短草小路 · #00A",
      "es": "Sendero de hierba corta · #00A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "5bd5367c83b82623.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #00, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5414,7 +5558,7 @@
      "zh": "簇草小路 · #00B",
      "es": "Sendero con matas · #00B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "af73896ba3652a86.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #00, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5429,7 +5573,7 @@
      "zh": "林缘小路 · #00C",
      "es": "Sendero de borde de bosque · #00C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "825da5b228b5ab41.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #00, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5444,7 +5588,7 @@
      "zh": "混合地面 · 矮草与裸地斑块 · #00D",
      "es": "Terreno mixto · hierba baja y zonas de tierra · #00D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "69a8305ef3c536f5.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #00, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5459,7 +5603,7 @@
      "zh": "短草小路 · #01A",
      "es": "Sendero de hierba corta · #01A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "2ea6aca3b8df2722.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #01, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5474,7 +5618,7 @@
      "zh": "密集短草 · #01B",
      "es": "Hierba corta densa · #01B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ee191768e5e40e4c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #01, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5489,7 +5633,7 @@
      "zh": "森林小路 · #01C",
      "es": "Sendero forestal · #01C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "78b410dfcabe1dc5.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #01, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5504,7 +5648,7 @@
      "zh": "混合地面 · 矮草与裸地斑块 · #01D",
      "es": "Terreno mixto · hierba baja y zonas de tierra · #01D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "496a90803435bcc7.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #01, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5519,7 +5663,7 @@
      "zh": "短草小路 · #02A",
      "es": "Sendero de hierba corta · #02A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f4c6fa7c0cf1fbd6.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #02, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5534,7 +5678,7 @@
      "zh": "密集短草 · #02B",
      "es": "Hierba corta densa · #02B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e116c3e0e9010d34.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #02, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5549,7 +5693,7 @@
      "zh": "森林小路 · #02C",
      "es": "Sendero forestal · #02C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "0bee15d8de88dc65.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #02, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5564,7 +5708,7 @@
      "zh": "混合地面 · 矮草与裸地斑块 · #02D",
      "es": "Terreno mixto · hierba baja y zonas de tierra · #02D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "7f2d643331f9d281.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #02, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5579,7 +5723,7 @@
      "zh": "秋季小路 · #03A",
      "es": "Sendero otoñal · #03A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e06aef3b146ecdbe.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #03, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5594,7 +5738,7 @@
      "zh": "落叶遍布的小路 · #03B",
      "es": "Sendero cubierto de hojas · #03B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "19a820d72a689fd6.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #03, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5609,7 +5753,7 @@
      "zh": "秋季森林小路 · #03C",
      "es": "Sendero de bosque otoñal · #03C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "82e2a96ceee745bf.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #03, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5624,7 +5768,7 @@
      "zh": "混合地面 · 低矮季节植被 · #03D",
      "es": "Terreno mixto · cobertura estacional baja · #03D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "9dbdf64771e5fe46.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #03, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5633,63 +5777,123 @@
     }
    },
    {
+    "id": "platform-indoor-p04a",
+    "name": {
+     "en": "Square ceramic tiles · #04A",
+     "zh": "方形陶瓷地砖 · #04A",
+     "es": "Baldosas cerámicas cuadradas · #04A"
+    },
+    "by": "Haqzo",
+    "file": "ab733d10f24be734.nsbmd",
+    "desc": {
+     "en": "Pixel Terrain Expanded • Indoor-style option A for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+     "zh": "扩展像素地形 • 编号 #04 的室内风格选项 A。丰缘地区有室内使用报告，其他用途未确认。",
+     "es": "Terreno pixelado ampliado • Opción interior A para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
+    }
+   },
+   {
     "id": "platform-terrain-p04a",
     "name": {
-     "en": "Snow-lined path · #04A",
-     "zh": "积雪边缘小路 · #04A",
-     "es": "Sendero bordeado de nieve · #04A"
+     "en": "Snow-lined path",
+     "zh": "积雪边缘小路",
+     "es": "Sendero bordeado de nieve"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e05ff48ed483b6cc.nsbmd",
     "desc": {
-     "en": "Pixel Terrain Expanded • Suggested stock member #04, option A. PokeMMO mapping and in-game appearance unconfirmed.",
-     "zh": "扩展像素地形 • 建议原版编号 #04，选项 A。尚未在 PokeMMO 中确认对应关系及显示效果。",
-     "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción A. Correspondencia y aspecto en PokeMMO sin confirmar."
+     "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+     "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+     "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
+    }
+   },
+   {
+    "id": "platform-indoor-p04b",
+    "name": {
+     "en": "Staggered stone slabs · #04B",
+     "zh": "错缝石板 · #04B",
+     "es": "Losas de piedra escalonadas · #04B"
+    },
+    "by": "Haqzo",
+    "file": "5f65ca02aefb29f9.nsbmd",
+    "desc": {
+     "en": "Pixel Terrain Expanded • Indoor-style option B for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+     "zh": "扩展像素地形 • 编号 #04 的室内风格选项 B。丰缘地区有室内使用报告，其他用途未确认。",
+     "es": "Terreno pixelado ampliado • Opción interior B para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
     }
    },
    {
     "id": "platform-terrain-p04b",
     "name": {
-     "en": "Frosted grass path · #04B",
-     "zh": "霜覆草地小路 · #04B",
-     "es": "Sendero de hierba escarchada · #04B"
+     "en": "Frosted grass path",
+     "zh": "霜覆草地小路",
+     "es": "Sendero de hierba escarchada"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "51806ef60a767a56.nsbmd",
     "desc": {
-     "en": "Pixel Terrain Expanded • Suggested stock member #04, option B. PokeMMO mapping and in-game appearance unconfirmed.",
-     "zh": "扩展像素地形 • 建议原版编号 #04，选项 B。尚未在 PokeMMO 中确认对应关系及显示效果。",
-     "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción B. Correspondencia y aspecto en PokeMMO sin confirmar."
+     "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+     "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+     "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
+    }
+   },
+   {
+    "id": "platform-indoor-p04c",
+    "name": {
+     "en": "Weathered taupe boards · #04C",
+     "zh": "灰褐色木地板 · #04C",
+     "es": "Tablas de madera gris topo · #04C"
+    },
+    "by": "Haqzo",
+    "file": "6420db38957339e7.nsbmd",
+    "desc": {
+     "en": "Pixel Terrain Expanded • Indoor-style option C for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+     "zh": "扩展像素地形 • 编号 #04 的室内风格选项 C。丰缘地区有室内使用报告，其他用途未确认。",
+     "es": "Terreno pixelado ampliado • Opción interior C para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
     }
    },
    {
     "id": "platform-terrain-p04c",
     "name": {
-     "en": "Snowy forest path · #04C",
-     "zh": "积雪森林小路 · #04C",
-     "es": "Sendero forestal nevado · #04C"
+     "en": "Snowy forest path",
+     "zh": "积雪森林小路",
+     "es": "Sendero forestal nevado"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e4f9d54c5c75ac90.nsbmd",
     "desc": {
-     "en": "Pixel Terrain Expanded • Suggested stock member #04, option C. PokeMMO mapping and in-game appearance unconfirmed.",
-     "zh": "扩展像素地形 • 建议原版编号 #04，选项 C。尚未在 PokeMMO 中确认对应关系及显示效果。",
-     "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción C. Correspondencia y aspecto en PokeMMO sin confirmar."
+     "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+     "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+     "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
+    }
+   },
+   {
+    "id": "platform-indoor-p04d",
+    "name": {
+     "en": "Diagonal ceramic tiles · #04D",
+     "zh": "斜铺陶瓷地砖 · #04D",
+     "es": "Baldosas cerámicas diagonales · #04D"
+    },
+    "by": "Haqzo",
+    "file": "79e95662a7f1f209.nsbmd",
+    "desc": {
+     "en": "Pixel Terrain Expanded • Indoor-style option D for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+     "zh": "扩展像素地形 • 编号 #04 的室内风格选项 D。丰缘地区有室内使用报告，其他用途未确认。",
+     "es": "Terreno pixelado ampliado • Opción interior D para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
     }
    },
    {
     "id": "platform-terrain-p04d",
     "name": {
-     "en": "Mixed terrain • low seasonal cover · #04D",
-     "zh": "混合地面 · 低矮季节植被 · #04D",
-     "es": "Terreno mixto · cobertura estacional baja · #04D"
+     "en": "Mixed terrain • low seasonal cover",
+     "zh": "混合地面 · 低矮季节植被",
+     "es": "Terreno mixto · cobertura estacional baja"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f932a18a11e6f6c1.nsbmd",
     "desc": {
-     "en": "Pixel Terrain Expanded • Suggested stock member #04, option D. PokeMMO mapping and in-game appearance unconfirmed.",
-     "zh": "扩展像素地形 • 建议原版编号 #04，选项 D。尚未在 PokeMMO 中确认对应关系及显示效果。",
-     "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción D. Correspondencia y aspecto en PokeMMO sin confirmar."
+     "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+     "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+     "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
     }
    },
    {
@@ -5699,7 +5903,7 @@
      "zh": "洞穴岩石 · #05A",
      "es": "Rocas de cueva · #05A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "770c2d1a6460c53c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #05, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5714,7 +5918,7 @@
      "zh": "岩石洞穴 · #05B",
      "es": "Cueva rocosa · #05B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "a6c20c1c45d3b7c6.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #05, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5729,7 +5933,7 @@
      "zh": "苔藓洞穴 · #05C",
      "es": "Cueva musgosa · #05C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8521a1837c30f579.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #05, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5744,7 +5948,7 @@
      "zh": "深层洞穴岩面 · #05D",
      "es": "Piedra de cueva profunda · #05D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e52bfaf218a47015.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #05, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5759,7 +5963,7 @@
      "zh": "石铺路面 · #06A",
      "es": "Pavimento de piedra · #06A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "170eeebe174d2b75.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #06, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5774,7 +5978,7 @@
      "zh": "整洁地板 · #06B",
      "es": "Suelo limpio · #06B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b08f032649a11b0c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #06, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5789,7 +5993,7 @@
      "zh": "石板 · #06C",
      "es": "Paneles de piedra · #06C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "9102f96a222c2107.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #06, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5804,7 +6008,7 @@
      "zh": "暖色磨光石 · #06D",
      "es": "Piedra cálida pulida · #06D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "4317f4619244a2be.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #06, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5819,7 +6023,7 @@
      "zh": "洞穴水潭 · #07A",
      "es": "Charca de cueva · #07A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e3e62aeee434d530.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #07, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5834,7 +6038,7 @@
      "zh": "紫色洞穴岩面 · #07B",
      "es": "Piedra violeta de cueva · #07B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "2a2c9edf7a4318a4.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #07, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5849,7 +6053,7 @@
      "zh": "苔藓洞穴水潭 · #07C",
      "es": "Charca de cueva musgosa · #07C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8c98b02e2aa236fa.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #07, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5864,7 +6068,7 @@
      "zh": "洞穴深潭 · #07D",
      "es": "Charca profunda de cueva · #07D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "19cd41f98d807bc5.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #07, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5879,7 +6083,7 @@
      "zh": "短草坪 · #08A",
      "es": "Césped corto · #08A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "450dbc8d8bb7c960.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #08, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5894,7 +6098,7 @@
      "zh": "簇草草地 · #08B",
      "es": "Césped con matas · #08B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b6c3d27eb3995755.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #08, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5909,7 +6113,7 @@
      "zh": "浅色森林草地 · #08C",
      "es": "Hierba clara de bosque · #08C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "9b390f1f597f354c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #08, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5924,7 +6128,7 @@
      "zh": "混合地面 · 矮草与裸地斑块 · #08D",
      "es": "Terreno mixto · hierba baja y zonas de tierra · #08D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e5df28246112dc59.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #08, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5939,7 +6143,7 @@
      "zh": "短草坪 · #09A",
      "es": "Césped corto · #09A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "51ad70197742ecaa.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #09, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5954,7 +6158,7 @@
      "zh": "密集短草坪 · #09B",
      "es": "Césped corto denso · #09B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "2cbeb1d202a4e25a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #09, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5969,7 +6173,7 @@
      "zh": "圆形林间空地 · 低矮植被 · #09C",
      "es": "Claro circular de bosque · vegetación baja · #09C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "93af3db746ae1f75.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #09, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5984,7 +6188,7 @@
      "zh": "混合地面 · 矮草与裸地斑块 · #09D",
      "es": "Terreno mixto · hierba baja y zonas de tierra · #09D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "6a69f8cd67ef7d16.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #09, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -5999,7 +6203,7 @@
      "zh": "短草坪 · #10A",
      "es": "Césped corto · #10A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "84a293c916b479dc.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #10, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6014,7 +6218,7 @@
      "zh": "密集短草坪 · #10B",
      "es": "Césped corto denso · #10B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "17de61a7a640a901.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #10, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6029,7 +6233,7 @@
      "zh": "圆形林间空地 · 低矮植被 · #10C",
      "es": "Claro circular de bosque · vegetación baja · #10C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "52353b74ee301595.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #10, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6044,7 +6248,7 @@
      "zh": "混合地面 · 矮草与裸地斑块 · #10D",
      "es": "Terreno mixto · hierba baja y zonas de tierra · #10D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "057d7a2cbcb6a44a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #10, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6059,7 +6263,7 @@
      "zh": "秋季草地 · #11A",
      "es": "Césped otoñal · #11A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "78dca3e9a9660b66.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #11, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6074,7 +6278,7 @@
      "zh": "落叶 · #11B",
      "es": "Hojas caídas · #11B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "1ca9b0a176f93fe4.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #11, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6089,7 +6293,7 @@
      "zh": "圆形林间空地 · 低矮植被 · #11C",
      "es": "Claro circular de bosque · vegetación baja · #11C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "dee370dceaff893c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #11, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6104,7 +6308,7 @@
      "zh": "混合地面 · 低矮季节植被 · #11D",
      "es": "Terreno mixto · cobertura estacional baja · #11D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "036284b17af5f015.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #11, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6119,7 +6323,7 @@
      "zh": "积雪 · #12A",
      "es": "Nieve · #12A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ca1e301b6a23b76a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #12, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6134,7 +6338,7 @@
      "zh": "覆雪草地 · #12B",
      "es": "Hierba nevada · #12B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "181c1e5721afce1c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #12, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6149,7 +6353,7 @@
      "zh": "圆形林间空地 · 低矮植被 · #12C",
      "es": "Claro circular de bosque · vegetación baja · #12C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "4ab7b6dcc242c2af.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #12, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6164,7 +6368,7 @@
      "zh": "混合地面 · 低矮季节植被 · #12D",
      "es": "Terreno mixto · cobertura estacional baja · #12D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "c12f34a76c40be04.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #12, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6179,7 +6383,7 @@
      "zh": "夯实泥土 · #13A",
      "es": "Tierra compacta · #13A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8a513fe995cb5f0b.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #13, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6194,7 +6398,7 @@
      "zh": "卵石泥土 · #13B",
      "es": "Tierra con guijarros · #13B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "efb254f76d575938.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #13, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6209,7 +6413,7 @@
      "zh": "干燥灌丛土 · #13C",
      "es": "Tierra seca con matorral · #13C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "86c3ea1210932ae0.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #13, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6224,7 +6428,7 @@
      "zh": "岩石灌丛小路 · #13D",
      "es": "Sendero rocoso con matorral · #13D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8755c9adcfb2e4d1.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #13, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6239,7 +6443,7 @@
      "zh": "水面波纹 · #14A",
      "es": "Ondulaciones de agua · #14A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "520136cb81cf1e88.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #14, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6254,7 +6458,7 @@
      "zh": "平静水面 · #14B",
      "es": "Agua tranquila · #14B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "5fc642fe06f819f4.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #14, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6269,7 +6473,7 @@
      "zh": "浅水芦苇 · #14C",
      "es": "Juncos de aguas someras · #14C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "88a83358ce3a3baf.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #14, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6284,7 +6488,7 @@
      "zh": "沼泽水边 · #14D",
      "es": "Orilla de marisma · #14D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "a2b882401ce94e0f.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #14, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6299,7 +6503,7 @@
      "zh": "深水潭 · #15A",
      "es": "Charca profunda · #15A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ee42950607685d0a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #15, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6314,7 +6518,7 @@
      "zh": "洞穴水潭岩石 · #15B",
      "es": "Piedras de charca cavernosa · #15B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "98064e5baac87357.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #15, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6329,7 +6533,7 @@
      "zh": "暗色洞穴水潭 · #15C",
      "es": "Charca oscura de cueva · #15C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "79e6b09f7d1996dc.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #15, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6344,7 +6548,7 @@
      "zh": "岩环水潭 · #15D",
      "es": "Charca rodeada de rocas · #15D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "998fefadc3256d4e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #15, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6359,7 +6563,7 @@
      "zh": "细沙 · #16A",
      "es": "Arena fina · #16A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "279e3e111b301345.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #16, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6374,7 +6578,7 @@
      "zh": "波纹沙地 · #16B",
      "es": "Arena ondulada · #16B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "92089dd9f03c393e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #16, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6389,7 +6593,7 @@
      "zh": "风蚀沙地 · 混合沉积物 · #16C",
      "es": "Arena erosionada por el viento · sedimento mixto · #16C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "c0688dbd261978fc.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #16, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6404,7 +6608,7 @@
      "zh": "干燥灌丛沙地 · #16D",
      "es": "Arena seca con matorral · #16D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "5504f3b529dc0d10.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #16, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6419,7 +6623,7 @@
      "zh": "暖色沙地 · #17A",
      "es": "Arena cálida · #17A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "3bdd708eb61042af.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #17, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6434,7 +6638,7 @@
      "zh": "卵石沙地 · #17B",
      "es": "Arena con guijarros · #17B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "a477f42156578586.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #17, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6449,7 +6653,7 @@
      "zh": "风蚀沙地 · 混合沉积物 · #17C",
      "es": "Arena erosionada por el viento · sedimento mixto · #17C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "7ef1ef56113ad893.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #17, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6464,7 +6668,7 @@
      "zh": "暖色岩石沙地 · #17D",
      "es": "Arena cálida rocosa · #17D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "08a89429e1ab03a2.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #17, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6479,7 +6683,7 @@
      "zh": "浅水 · #18A",
      "es": "Agua poco profunda · #18A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "0eacec18b2c70c4e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #18, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6494,7 +6698,7 @@
      "zh": "芦苇水边 · #18B",
      "es": "Orilla con juncos · #18B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b994ce2b9a82bf5b.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #18, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6509,7 +6713,7 @@
      "zh": "沼泽边缘 · #18C",
      "es": "Borde de marisma · #18C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "1ae2ea9f23aa8724.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #18, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6524,7 +6728,7 @@
      "zh": "密集芦苇 · #18D",
      "es": "Juncos densos · #18D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "622e36a5ab7335b2.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #18, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6539,7 +6743,7 @@
      "zh": "纯净积雪 · #19A",
      "es": "Nieve pura · #19A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "07f3d947fd87be11.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #19, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6554,7 +6758,7 @@
      "zh": "雪堆 · #19B",
      "es": "Ventisqueros · #19B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b66a13e609d4bc84.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #19, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6569,7 +6773,7 @@
      "zh": "风吹雪地 · 散落霜斑 · #19C",
      "es": "Nieve barrida por el viento · zonas de escarcha · #19C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "04f89982a2beca49.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #19, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6584,7 +6788,7 @@
      "zh": "森林积雪 · #19D",
      "es": "Nieve de bosque · #19D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "9c54966bdaea059a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #19, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6599,7 +6803,7 @@
      "zh": "光滑地板 · #20A",
      "es": "Suelo liso · #20A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "10eab5718fd1b865.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #20, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6614,7 +6818,7 @@
      "zh": "石砖 · #20B",
      "es": "Baldosas de piedra · #20B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "fc9c7bb9bfc8af25.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #20, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6629,7 +6833,7 @@
      "zh": "拼板地板 · #20C",
      "es": "Suelo de paneles · #20C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "88992b0b98182609.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #20, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6644,7 +6848,7 @@
      "zh": "烟灰色磨光石 · #20D",
      "es": "Piedra ahumada pulida · #20D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8c6b2e345fa1d71f.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #20, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6659,7 +6863,7 @@
      "zh": "洞穴岩面 · #21A",
      "es": "Piedra de cueva · #21A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "0ef634d9ed0a592a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #21, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6674,7 +6878,7 @@
      "zh": "岩石洞穴 · #21B",
      "es": "Cueva rocosa · #21B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ed12e5327df1717b.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #21, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6689,7 +6893,7 @@
      "zh": "苔藓洞穴 · #21C",
      "es": "Cueva musgosa · #21C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "621246f2696b6a56.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #21, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6704,7 +6908,7 @@
      "zh": "卵石洞穴 · #21D",
      "es": "Cueva de guijarros · #21D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b6067a2aabb2e1e2.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #21, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6719,7 +6923,7 @@
      "zh": "霜覆冰面 · #22A",
      "es": "Hielo escarchado · #22A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "15499cfd32587f4e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #22, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6734,7 +6938,7 @@
      "zh": "碎裂冰面 · #22B",
      "es": "Hielo fracturado · #22B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8ce44c7d4ee959e7.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #22, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6749,7 +6953,7 @@
      "zh": "霜环冰面 · #22C",
      "es": "Hielo con anillo de escarcha · #22C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "2604682d3a2be931.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #22, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6764,7 +6968,7 @@
      "zh": "冰雪硬壳 · #22D",
      "es": "Costra de nieve helada · #22D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "84d4063097e609b9.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #22, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6779,7 +6983,7 @@
      "zh": "红色地板 · #23A",
      "es": "Suelo rojo · #23A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "cec0478649f1a5c5.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #23, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6794,7 +6998,7 @@
      "zh": "石边地板 · #23B",
      "es": "Suelo bordeado de piedra · #23B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "446fbfd77b47d860.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #23, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6809,7 +7013,7 @@
      "zh": "红色拼板地板 · #23C",
      "es": "Suelo de paneles rojos · #23C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "fdd2856540205148.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #23, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6824,7 +7028,7 @@
      "zh": "深红缎面竞技场 · #23D",
      "es": "Arena roja oscura satinada · #23D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ea6ba5783df2439c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #23, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6839,7 +7043,7 @@
      "zh": "奶油色地板 · #24A",
      "es": "Pavimento crema · #24A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "547a023ae20438f0.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #24, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6854,7 +7058,7 @@
      "zh": "木板式地板 · #24B",
      "es": "Pavimento tipo tablones · #24B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f717c4d618502438.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #24, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6869,7 +7073,7 @@
      "zh": "奶油色石板 · #24C",
      "es": "Paneles de piedra crema · #24C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "bbc17a32b9df3aa1.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #24, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6884,7 +7088,7 @@
      "zh": "暖象牙色缎面地板 · #24D",
      "es": "Suelo marfil cálido satinado · #24D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "dae8f83bbfc33065.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #24, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6899,7 +7103,7 @@
      "zh": "深蓝竞技场 · #25A",
      "es": "Arena azul marino · #25A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "7c4ed2e6bb0f44cc.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #25, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6914,7 +7118,7 @@
      "zh": "精细竞技场面板 · #25B",
      "es": "Paneles finos de arena · #25B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b1ce9d5934815056.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #25, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6929,7 +7133,7 @@
      "zh": "竞技场圆环 · #25C",
      "es": "Anillo de arena · #25C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "d9de0ae4452d3ef7.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #25, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6944,7 +7148,7 @@
      "zh": "钢蓝色竞技场饰面 · #25D",
      "es": "Acabado de arena azul acero · #25D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "7a689756c1d47525.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #25, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6959,7 +7163,7 @@
      "zh": "深蓝竞技场 · #26A",
      "es": "Arena azul marino · #26A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b819a23794929408.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #26, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6974,7 +7178,7 @@
      "zh": "精细竞技场面板 · #26B",
      "es": "Paneles finos de arena · #26B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "0f295b041895b4df.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #26, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -6989,7 +7193,7 @@
      "zh": "竞技场圆环 · #26C",
      "es": "Anillo de arena · #26C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "d18394772e50f275.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #26, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7004,7 +7208,7 @@
      "zh": "蓝绿色竞技场饰面 · #26D",
      "es": "Acabado de arena azul verdoso · #26D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "7d77e922ac1b0fe0.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #26, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7019,7 +7223,7 @@
      "zh": "卡其色小路 · #27A",
      "es": "Sendero caqui · #27A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "5e6a5928eb8f6294.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #27, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7034,7 +7238,7 @@
      "zh": "卵石小路 · #27B",
      "es": "Sendero de guijarros · #27B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "93214ef6ce40fa05.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #27, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7049,7 +7253,7 @@
      "zh": "风蚀沙地 · 混合沉积物 · #27C",
      "es": "Arena erosionada por el viento · sedimento mixto · #27C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "6c7d75ff95182239.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #27, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7064,7 +7268,7 @@
      "zh": "卡其色岩石小路 · #27D",
      "es": "Sendero caqui rocoso · #27D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "74164b73ab8db5c1.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #27, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7079,7 +7283,7 @@
      "zh": "短草坪 · #28A",
      "es": "Césped corto · #28A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "5de37d07945e7431.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #28, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7094,7 +7298,7 @@
      "zh": "密集短草坪 · #28B",
      "es": "Césped corto denso · #28B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "a1f0d4879be3fda2.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #28, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7109,7 +7313,7 @@
      "zh": "圆形林间空地 · 低矮植被 · #28C",
      "es": "Claro circular de bosque · vegetación baja · #28C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "865177096da27c27.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #28, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7124,7 +7328,7 @@
      "zh": "混合地面 · 矮草与裸地斑块 · #28D",
      "es": "Terreno mixto · hierba baja y zonas de tierra · #28D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "d793855554d30c84.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #28, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7139,7 +7343,7 @@
      "zh": "短草坪 · #29A",
      "es": "Césped corto · #29A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f17348c6b6612140.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #29, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7154,7 +7358,7 @@
      "zh": "密集短草坪 · #29B",
      "es": "Césped corto denso · #29B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "833fa9c790b3b215.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #29, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7169,7 +7373,7 @@
      "zh": "圆形林间空地 · 低矮植被 · #29C",
      "es": "Claro circular de bosque · vegetación baja · #29C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "6cab63a16eb9160b.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #29, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7184,7 +7388,7 @@
      "zh": "混合地面 · 矮草与裸地斑块 · #29D",
      "es": "Terreno mixto · hierba baja y zonas de tierra · #29D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "bdd526e3594cabe0.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #29, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7199,7 +7403,7 @@
      "zh": "秋季草地 · #30A",
      "es": "Césped otoñal · #30A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b56ebe0e98eb57a7.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #30, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7214,7 +7418,7 @@
      "zh": "落叶 · #30B",
      "es": "Hojas caídas · #30B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8d6178874652b1f1.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #30, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7229,7 +7433,7 @@
      "zh": "圆形林间空地 · 低矮植被 · #30C",
      "es": "Claro circular de bosque · vegetación baja · #30C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "a622c45bf9c9b9a9.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #30, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7244,7 +7448,7 @@
      "zh": "混合地面 · 低矮季节植被 · #30D",
      "es": "Terreno mixto · cobertura estacional baja · #30D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "507f1b5083559c16.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #30, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7259,7 +7463,7 @@
      "zh": "积雪 · #31A",
      "es": "Nieve · #31A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e79f52f2aa7917da.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #31, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7274,7 +7478,7 @@
      "zh": "覆雪草地 · #31B",
      "es": "Hierba nevada · #31B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "4b135e43738fa4c0.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #31, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7289,7 +7493,7 @@
      "zh": "圆形林间空地 · 低矮植被 · #31C",
      "es": "Claro circular de bosque · vegetación baja · #31C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "510382443a9603f9.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #31, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7304,7 +7508,7 @@
      "zh": "混合地面 · 低矮季节植被 · #31D",
      "es": "Terreno mixto · cobertura estacional baja · #31D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "2a6aabf3aa0dfff4.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #31, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7319,7 +7523,7 @@
      "zh": "短草坪 · #32A",
      "es": "Césped corto · #32A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "c48b25d1f5f8d276.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #32, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7334,7 +7538,7 @@
      "zh": "密集短草坪 · #32B",
      "es": "Césped corto denso · #32B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "9a3ac0d19ef5c29b.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #32, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7349,7 +7553,7 @@
      "zh": "圆形林间空地 · 低矮植被 · #32C",
      "es": "Claro circular de bosque · vegetación baja · #32C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "7ccc05d9ca8f6c99.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #32, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7364,7 +7568,7 @@
      "zh": "混合地面 · 矮草与裸地斑块 · #32D",
      "es": "Terreno mixto · hierba baja y zonas de tierra · #32D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "5375b6498dee2ab0.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #32, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7379,7 +7583,7 @@
      "zh": "灰色竞技场 · #33A",
      "es": "Arena gris · #33A"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "038a73ed488bfc04.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #33, option A. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7394,7 +7598,7 @@
      "zh": "精细竞技场面板 · #33B",
      "es": "Paneles finos de arena · #33B"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e198b0b43f7ec990.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #33, option B. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7409,7 +7613,7 @@
      "zh": "竞技场环形地板 · #33C",
      "es": "Suelo de arena circular · #33C"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "bd3fcdaa81ca6d4a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #33, option C. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7424,7 +7628,7 @@
      "zh": "烟银色竞技场饰面 · #33D",
      "es": "Acabado de arena plateado ahumado · #33D"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "c8bac178aee1170e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #33, option D. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7439,7 +7643,7 @@
      "zh": "矮草 · 散落小石 · #00E",
      "es": "Hierba corta · guijarros dispersos · #00E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ec229da5edd49a6c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #00, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7454,7 +7658,7 @@
      "zh": "自然小路 · 边缘石块 · #00F",
      "es": "Sendero natural · piedras en el borde · #00F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "cb2972f23de2d0b1.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #00, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7469,7 +7673,7 @@
      "zh": "草地 · 散落小石 · #01E",
      "es": "Hierba · guijarros pequeños dispersos · #01E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "29e024eabdcac61a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #01, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7484,7 +7688,7 @@
      "zh": "林地 · 多样苔藓边缘石块 · #01F",
      "es": "Bosque · piedras variadas con musgo en el borde · #01F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f4ba15bd529ceced.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #01, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7499,7 +7703,7 @@
      "zh": "草地 · 散落小石 · #02E",
      "es": "Hierba · guijarros pequeños dispersos · #02E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8b85e8135af50fe5.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #02, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7514,7 +7718,7 @@
      "zh": "林地 · 多样苔藓边缘石块 · #02F",
      "es": "Bosque · piedras variadas con musgo en el borde · #02F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "1ce436abcd270ffb.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #02, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7529,7 +7733,7 @@
      "zh": "秋季 · 落叶边缘小石 · #03E",
      "es": "Otoño · guijarros entre hojas · #03E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b1324aaadc7d5151.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #03, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7544,7 +7748,7 @@
      "zh": "秋季空地 · 落叶边缘石块 · #03F",
      "es": "Claro otoñal · piedras entre hojas · #03F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "60fa593c6d962adb.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #03, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7553,33 +7757,63 @@
     }
    },
    {
+    "id": "platform-indoor-p04e",
+    "name": {
+     "en": "Smooth grey panels · #04E",
+     "zh": "平滑灰色地板 · #04E",
+     "es": "Paneles grises lisos · #04E"
+    },
+    "by": "Haqzo",
+    "file": "f91849a827c706d8.nsbmd",
+    "desc": {
+     "en": "Pixel Terrain Expanded • Indoor-style option E for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+     "zh": "扩展像素地形 • 编号 #04 的室内风格选项 E。丰缘地区有室内使用报告，其他用途未确认。",
+     "es": "Terreno pixelado ampliado • Opción interior E para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
+    }
+   },
+   {
     "id": "platform-terrain-p04e",
     "name": {
-     "en": "Snow • buried pebbles · #04E",
-     "zh": "雪地 · 半埋小石 · #04E",
-     "es": "Nieve · guijarros semienterrados · #04E"
+     "en": "Snow • buried pebbles",
+     "zh": "雪地 · 半埋小石",
+     "es": "Nieve · guijarros semienterrados"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "77f20c4c2fe5a091.nsbmd",
     "desc": {
-     "en": "Pixel Terrain Expanded • Suggested stock member #04, option E. PokeMMO mapping and in-game appearance unconfirmed.",
-     "zh": "扩展像素地形 • 建议原版编号 #04，选项 E。尚未在 PokeMMO 中确认对应关系及显示效果。",
-     "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción E. Correspondencia y aspecto en PokeMMO sin confirmar."
+     "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+     "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+     "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
+    }
+   },
+   {
+    "id": "platform-indoor-p04f",
+    "name": {
+     "en": "Museum stone inlay · #04F",
+     "zh": "博物馆石材镶嵌 · #04F",
+     "es": "Incrustación de piedra de museo · #04F"
+    },
+    "by": "Haqzo",
+    "file": "28d75fb73b9ba701.nsbmd",
+    "desc": {
+     "en": "Pixel Terrain Expanded • Indoor-style option F for member #04. Indoor use reported in Hoenn; other uses unconfirmed.",
+     "zh": "扩展像素地形 • 编号 #04 的室内风格选项 F。丰缘地区有室内使用报告，其他用途未确认。",
+     "es": "Terreno pixelado ampliado • Opción interior F para el miembro #04. Uso interior observado en Hoenn; otros usos sin confirmar."
     }
    },
    {
     "id": "platform-terrain-p04f",
     "name": {
-     "en": "Natural snow • frost-covered stones · #04F",
-     "zh": "自然雪地 · 覆霜石块 · #04F",
-     "es": "Nieve natural · piedras escarchadas · #04F"
+     "en": "Natural snow • frost-covered stones",
+     "zh": "自然雪地 · 覆霜石块",
+     "es": "Nieve natural · piedras escarchadas"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "31ff4cb7db064b8c.nsbmd",
     "desc": {
-     "en": "Pixel Terrain Expanded • Suggested stock member #04, option F. PokeMMO mapping and in-game appearance unconfirmed.",
-     "zh": "扩展像素地形 • 建议原版编号 #04，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
-     "es": "Terreno pixelado ampliado • Miembro original sugerido #04, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
+     "en": "Optional legacy snow model. No recommended destination; PokeMMO mapping unconfirmed.",
+     "zh": "可选旧版雪地模型。不指定推荐编号；PokeMMO 对应关系未确认。",
+     "es": "Modelo de nieve anterior opcional. Sin destino recomendado; correspondencia en PokeMMO sin confirmar."
     }
    },
    {
@@ -7589,7 +7823,7 @@
      "zh": "洞穴 · 散落棱角小石 · #05E",
      "es": "Cueva · guijarros angulares dispersos · #05E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8eb276fb9b57eeee.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #05, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7604,7 +7838,7 @@
      "zh": "苔藓洞穴 · 多样石簇 · #05F",
      "es": "Cueva musgosa · grupos de piedras variadas · #05F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "4bab05cbdda9448a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #05, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7619,7 +7853,7 @@
      "zh": "石灰岩 · 缎面细纹 · #06E",
      "es": "Caliza · grano satinado · #06E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f0526721de91b223.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #06, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7634,7 +7868,7 @@
      "zh": "石灰岩 · 细致嵌饰 · #06F",
      "es": "Caliza · incrustación discreta · #06F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "950c1e4b28ead7a3.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #06, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7649,7 +7883,7 @@
      "zh": "清澈洞穴水 · 柔和波纹 · #07E",
      "es": "Agua clara de cueva · ondas suaves · #07E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f06b66c00b4fa4fd.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #07, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7664,7 +7898,7 @@
      "zh": "清澈洞穴水 · 自然倒影 · #07F",
      "es": "Agua clara de cueva · reflejos naturales · #07F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f07f7654804f96ac.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #07, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7679,7 +7913,7 @@
      "zh": "薄荷色草地 · 散落小石 · #08E",
      "es": "Césped verde menta · piedras pequeñas dispersas · #08E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "c024a65fd5114228.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #08, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7694,7 +7928,7 @@
      "zh": "林地 · 多样苔藓边缘石块 · #08F",
      "es": "Bosque · piedras variadas con musgo en el borde · #08F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ac62361e109e5a8e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #08, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7709,7 +7943,7 @@
      "zh": "草地 · 散落小石 · #09E",
      "es": "Hierba · guijarros pequeños dispersos · #09E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "491ae7bf91e2a18b.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #09, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7724,7 +7958,7 @@
      "zh": "茂密林地 · 自然空地 · #09F",
      "es": "Bosque denso · claro natural · #09F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8f7dbd17fdd63871.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #09, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7739,7 +7973,7 @@
      "zh": "茂密林地 · 连续苔藓地面 · #09G",
      "es": "Bosque denso · suelo continuo de musgo · #09G"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "1c5b5ac6592d5125.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #09, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7754,7 +7988,7 @@
      "zh": "草地 · 散落小石 · #10E",
      "es": "Hierba · guijarros pequeños dispersos · #10E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "0fc5723fcfb5934e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #10, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7769,7 +8003,7 @@
      "zh": "茂密林地 · 自然空地 · #10F",
      "es": "Bosque denso · claro natural · #10F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "76284c65c411b562.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #10, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7784,7 +8018,7 @@
      "zh": "茂密林地 · 连续苔藓地面 · #10G",
      "es": "Bosque denso · suelo continuo de musgo · #10G"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "7e855c4536acf31c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #10, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7799,7 +8033,7 @@
      "zh": "秋季 · 落叶边缘小石 · #11E",
      "es": "Otoño · guijarros entre hojas · #11E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "cf3da94db1abc0ec.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #11, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7814,7 +8048,7 @@
      "zh": "秋季林地 · 自然空地 · #11F",
      "es": "Bosque otoñal · claro natural · #11F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f32b26d450d64e68.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #11, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7829,7 +8063,7 @@
      "zh": "秋季林地 · 连续落叶地面 · #11G",
      "es": "Bosque otoñal · suelo de hojas continuo · #11G"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "fdff1aa71a297da0.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #11, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7844,7 +8078,7 @@
      "zh": "雪地 · 半埋小石 · #12E",
      "es": "Nieve · guijarros semienterrados · #12E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "3699af183fe773ba.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #12, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7859,7 +8093,7 @@
      "zh": "雪林 · 自然空地 · #12F",
      "es": "Bosque nevado · claro natural · #12F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "980cd7eb406300d7.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #12, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7874,7 +8108,7 @@
      "zh": "雪林 · 连续霜冻地面 · #12G",
      "es": "Bosque nevado · suelo escarchado continuo · #12G"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "97bd434fa4164af5.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #12, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7889,7 +8123,7 @@
      "zh": "泥土 · 散落小石 · #13E",
      "es": "Tierra · guijarros pequeños dispersos · #13E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "29bbb2d048b55a61.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #13, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7904,7 +8138,7 @@
      "zh": "磨损泥土 · 多样边缘石块 · #13F",
      "es": "Tierra desgastada · piedras variadas en el borde · #13F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "3353e3e79c7d311b.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #13, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7919,7 +8153,7 @@
      "zh": "平静蓝水 · 清晰波纹 · #14E",
      "es": "Agua azul tranquila · ondas suaves · #14E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "44cef627797da9e1.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #14, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7934,7 +8168,7 @@
      "zh": "沼泽 · 清澈蓝水 · #14F",
      "es": "Marisma · agua azul más clara · #14F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "c414d9c5e40fdcce.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #14, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7949,7 +8183,7 @@
      "zh": "清澈深水 · 柔和波纹 · #15E",
      "es": "Agua profunda clara · ondas suaves · #15E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "1fbb3097eca30e5a.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #15, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7964,7 +8198,7 @@
      "zh": "深水池 · 清澈水面 · #15F",
      "es": "Poza profunda · superficie más clara · #15F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "64bbae95eb19ad2d.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #15, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7979,7 +8213,7 @@
      "zh": "沙地 · 风磨小石 · #16E",
      "es": "Arena · guijarros erosionados por el viento · #16E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "5929251730d21134.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #16, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -7994,7 +8228,7 @@
      "zh": "自然沙地 · 多样边缘石块 · #16F",
      "es": "Arena natural · piedras variadas en el borde · #16F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "96aa38bb66df056e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #16, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8009,7 +8243,7 @@
      "zh": "沙地 · 风磨小石 · #17E",
      "es": "Arena · guijarros erosionados por el viento · #17E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "d045fa92236d382e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #17, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8024,7 +8258,7 @@
      "zh": "自然沙地 · 多样边缘石块 · #17F",
      "es": "Arena natural · piedras variadas en el borde · #17F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "0d23f1e56840c4c9.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #17, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8039,7 +8273,7 @@
      "zh": "清澈浅水 · 柔和波纹 · #18E",
      "es": "Agua somera clara · ondas suaves · #18E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8871e8728bab7d0e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #18, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8054,7 +8288,7 @@
      "zh": "芦苇浅滩 · 清澈碧水 · #18F",
      "es": "Bajíos con juncos · agua turquesa más clara · #18F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "5e4eada0f03c1179.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #18, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8069,7 +8303,7 @@
      "zh": "雪地 · 半埋小石 · #19E",
      "es": "Nieve · guijarros semienterrados · #19E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "86ac4e17e67dba96.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #19, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8084,7 +8318,7 @@
      "zh": "自然雪地 · 覆霜石块 · #19F",
      "es": "Nieve natural · piedras escarchadas · #19F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ff752fc162b0360c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #19, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8099,7 +8333,7 @@
      "zh": "板岩 · 缎面细纹 · #20E",
      "es": "Pizarra · grano satinado · #20E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "d2e5e02ce9d2ee89.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #20, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8114,7 +8348,7 @@
      "zh": "板岩 · 细致嵌饰 · #20F",
      "es": "Pizarra · incrustación discreta · #20F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "e6d2213ad22e8585.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #20, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8129,7 +8363,7 @@
      "zh": "洞穴 · 散落棱角小石 · #21E",
      "es": "Cueva · guijarros angulares dispersos · #21E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ff788cde860b280e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #21, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8144,7 +8378,7 @@
      "zh": "苔藓洞穴 · 多样石簇 · #21F",
      "es": "Cueva musgosa · grupos de piedras variadas · #21F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "d6cfbede14578093.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #21, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8159,7 +8393,7 @@
      "zh": "透明冰面 · 晶莹光泽 · #22E",
      "es": "Hielo claro · brillo cristalino · #22E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "30816f4eaccb927e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #22, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8174,7 +8408,7 @@
      "zh": "碎裂冰面 · 霜冻边缘 · #22F",
      "es": "Hielo agrietado · bordes escarchados · #22F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "3f9ca15ac5330d49.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #22, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8189,7 +8423,7 @@
      "zh": "红色场地 · 缎面细纹 · #23E",
      "es": "Cancha roja · grano satinado · #23E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "1f8fe526c98d448f.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #23, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8204,7 +8438,7 @@
      "zh": "红色场地 · 细致嵌饰 · #23F",
      "es": "Cancha roja · incrustación discreta · #23F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "108fc927db365b09.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #23, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8219,7 +8453,7 @@
      "zh": "奶油色地面 · 缎面细纹 · #24E",
      "es": "Suelo crema · grano satinado · #24E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "ae9b0864e142846d.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #24, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8234,7 +8468,7 @@
      "zh": "奶油色地面 · 细致嵌饰 · #24F",
      "es": "Suelo crema · incrustación discreta · #24F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "5b2501472d8fa4b3.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #24, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8249,7 +8483,7 @@
      "zh": "深蓝竞技场 · 缎面细纹 · #25E",
      "es": "Arena azul marino · grano satinado · #25E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "2263c8dbc2a1ad3b.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #25, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8264,7 +8498,7 @@
      "zh": "深蓝竞技场 · 细致嵌饰 · #25F",
      "es": "Arena azul marino · incrustación discreta · #25F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "23e90b0e1018fad9.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #25, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8279,7 +8513,7 @@
      "zh": "深蓝竞技场 · 缎面细纹 · #26E",
      "es": "Arena azul marino · grano satinado · #26E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "2637e8ef44299c93.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #26, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8294,7 +8528,7 @@
      "zh": "深蓝竞技场 · 细致嵌饰 · #26F",
      "es": "Arena azul marino · incrustación discreta · #26F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "75c3b14034ba33d8.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #26, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8309,7 +8543,7 @@
      "zh": "泥土 · 散落小石 · #27E",
      "es": "Tierra · guijarros pequeños dispersos · #27E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b8925cdbd8dd75d3.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #27, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8324,7 +8558,7 @@
      "zh": "磨损泥土 · 多样边缘石块 · #27F",
      "es": "Tierra desgastada · piedras variadas en el borde · #27F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "6fc1927b0a1c4e48.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #27, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8339,7 +8573,7 @@
      "zh": "草地 · 散落小石 · #28E",
      "es": "Hierba · guijarros pequeños dispersos · #28E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "77637b93cfced411.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #28, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8354,7 +8588,7 @@
      "zh": "茂密林地 · 自然空地 · #28F",
      "es": "Bosque denso · claro natural · #28F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "b77409fa2e621f39.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #28, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8369,7 +8603,7 @@
      "zh": "茂密林地 · 连续苔藓地面 · #28G",
      "es": "Bosque denso · suelo continuo de musgo · #28G"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "58dda9ba2c49377e.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #28, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8384,7 +8618,7 @@
      "zh": "草地 · 散落小石 · #29E",
      "es": "Hierba · guijarros pequeños dispersos · #29E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "c971e7d8e8504da9.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #29, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8399,7 +8633,7 @@
      "zh": "茂密林地 · 自然空地 · #29F",
      "es": "Bosque denso · claro natural · #29F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "cf88482bcd2e80f1.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #29, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8414,7 +8648,7 @@
      "zh": "茂密林地 · 连续苔藓地面 · #29G",
      "es": "Bosque denso · suelo continuo de musgo · #29G"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "38616fce55920083.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #29, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8429,7 +8663,7 @@
      "zh": "秋季 · 落叶边缘小石 · #30E",
      "es": "Otoño · guijarros entre hojas · #30E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "0bf577d5fbf615c8.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #30, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8444,7 +8678,7 @@
      "zh": "秋季林地 · 自然空地 · #30F",
      "es": "Bosque otoñal · claro natural · #30F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f625a738d7a7a881.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #30, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8459,7 +8693,7 @@
      "zh": "秋季林地 · 连续落叶地面 · #30G",
      "es": "Bosque otoñal · suelo de hojas continuo · #30G"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "2b58e812b8f2b9b6.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #30, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8474,7 +8708,7 @@
      "zh": "雪地 · 半埋小石 · #31E",
      "es": "Nieve · guijarros semienterrados · #31E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "f1dab7117975e5ce.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #31, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8489,7 +8723,7 @@
      "zh": "雪林 · 自然空地 · #31F",
      "es": "Bosque nevado · claro natural · #31F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "9fdc32ed69ac464f.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #31, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8504,7 +8738,7 @@
      "zh": "雪林 · 连续霜冻地面 · #31G",
      "es": "Bosque nevado · suelo escarchado continuo · #31G"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "80d51c9fc756228c.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #31, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8519,7 +8753,7 @@
      "zh": "草地 · 散落小石 · #32E",
      "es": "Hierba · guijarros pequeños dispersos · #32E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "1c3259d16a417c93.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #32, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8534,7 +8768,7 @@
      "zh": "茂密林地 · 自然空地 · #32F",
      "es": "Bosque denso · claro natural · #32F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "4c2b493a0e064f7b.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #32, option F. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8549,7 +8783,7 @@
      "zh": "茂密林地 · 连续苔藓地面 · #32G",
      "es": "Bosque denso · suelo continuo de musgo · #32G"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "8be1e7d0406c33c2.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #32, option G. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8564,7 +8798,7 @@
      "zh": "灰色竞技场 · 缎面细纹 · #33E",
      "es": "Arena gris · grano satinado · #33E"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "00684b18a8a56125.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #33, option E. PokeMMO mapping and in-game appearance unconfirmed.",
@@ -8579,14 +8813,836 @@
      "zh": "灰色竞技场 · 细致嵌饰 · #33F",
      "es": "Arena gris · incrustación discreta · #33F"
     },
-    "by": "Haqzo & MaToRiuKo",
+    "by": "Haqzo",
     "file": "eca7d0c9afa7cf00.nsbmd",
     "desc": {
      "en": "Pixel Terrain Expanded • Suggested stock member #33, option F. PokeMMO mapping and in-game appearance unconfirmed.",
      "zh": "扩展像素地形 • 建议原版编号 #33，选项 F。尚未在 PokeMMO 中确认对应关系及显示效果。",
      "es": "Terreno pixelado ampliado • Miembro original sugerido #33, opción F. Correspondencia y aspecto en PokeMMO sin confirmar."
     }
+   },
+   {
+    "id": "platform-bw2-stage01",
+    "name": {
+     "en": "BW2 disc · grass",
+     "zh": "黑白2 圆盘 · 草地",
+     "es": "Disco N2 · hierba"
+    },
+    "by": "MaToRiuKo",
+    "file": "2b07d011800ed97c.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage02a",
+    "name": {
+     "en": "BW2 disc · 02A",
+     "zh": "黑白2 圆盘 · 02A",
+     "es": "Disco N2 · 02A"
+    },
+    "by": "MaToRiuKo",
+    "file": "9746d337deea34dd.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage02b",
+    "name": {
+     "en": "BW2 disc · 02B",
+     "zh": "黑白2 圆盘 · 02B",
+     "es": "Disco N2 · 02B"
+    },
+    "by": "MaToRiuKo",
+    "file": "cdc5d7ebf9e2514b.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage02c",
+    "name": {
+     "en": "BW2 disc · 02C",
+     "zh": "黑白2 圆盘 · 02C",
+     "es": "Disco N2 · 02C"
+    },
+    "by": "MaToRiuKo",
+    "file": "70c6211fda0dc938.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage02d",
+    "name": {
+     "en": "BW2 disc · 02D",
+     "zh": "黑白2 圆盘 · 02D",
+     "es": "Disco N2 · 02D"
+    },
+    "by": "MaToRiuKo",
+    "file": "d605b037e32a55fd.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage03",
+    "name": {
+     "en": "BW2 disc · 03",
+     "zh": "黑白2 圆盘 · 03",
+     "es": "Disco N2 · 03"
+    },
+    "by": "MaToRiuKo",
+    "file": "8e3b9228bcceb5ae.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage04",
+    "name": {
+     "en": "BW2 disc · 04",
+     "zh": "黑白2 圆盘 · 04",
+     "es": "Disco N2 · 04"
+    },
+    "by": "MaToRiuKo",
+    "file": "7d7f113feab5bed0.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage05f",
+    "name": {
+     "en": "BW2 disc · 05_f",
+     "zh": "黑白2 圆盘 · 05_f",
+     "es": "Disco N2 · 05_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "35895ec2308159ce.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage05d",
+    "name": {
+     "en": "BW2 disc · 05_d",
+     "zh": "黑白2 圆盘 · 05_d",
+     "es": "Disco N2 · 05_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "d3fe004c83e327a6.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage06f",
+    "name": {
+     "en": "BW2 disc · 06_f",
+     "zh": "黑白2 圆盘 · 06_f",
+     "es": "Disco N2 · 06_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "3248eada7f053a82.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage06d",
+    "name": {
+     "en": "BW2 disc · 06_d",
+     "zh": "黑白2 圆盘 · 06_d",
+     "es": "Disco N2 · 06_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "60014ac11445d59e.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage07f",
+    "name": {
+     "en": "BW2 disc · 07_f",
+     "zh": "黑白2 圆盘 · 07_f",
+     "es": "Disco N2 · 07_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "2d6f3bd77dc8e380.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage07d",
+    "name": {
+     "en": "BW2 disc · 07_d",
+     "zh": "黑白2 圆盘 · 07_d",
+     "es": "Disco N2 · 07_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "4499f942bb2b9fe2.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage08",
+    "name": {
+     "en": "BW2 disc · 08",
+     "zh": "黑白2 圆盘 · 08",
+     "es": "Disco N2 · 08"
+    },
+    "by": "MaToRiuKo",
+    "file": "a01b20ca184d3de5.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage09",
+    "name": {
+     "en": "BW2 disc · 09",
+     "zh": "黑白2 圆盘 · 09",
+     "es": "Disco N2 · 09"
+    },
+    "by": "MaToRiuKo",
+    "file": "19052c222d0daea5.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage10",
+    "name": {
+     "en": "BW2 disc · 10",
+     "zh": "黑白2 圆盘 · 10",
+     "es": "Disco N2 · 10"
+    },
+    "by": "MaToRiuKo",
+    "file": "5f890f77a463372d.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage11",
+    "name": {
+     "en": "BW2 disc · 11",
+     "zh": "黑白2 圆盘 · 11",
+     "es": "Disco N2 · 11"
+    },
+    "by": "MaToRiuKo",
+    "file": "e03afb07f4903f3e.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage12",
+    "name": {
+     "en": "BW2 disc · 12",
+     "zh": "黑白2 圆盘 · 12",
+     "es": "Disco N2 · 12"
+    },
+    "by": "MaToRiuKo",
+    "file": "39678d9a63ec8cbf.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage13",
+    "name": {
+     "en": "BW2 disc · 13",
+     "zh": "黑白2 圆盘 · 13",
+     "es": "Disco N2 · 13"
+    },
+    "by": "MaToRiuKo",
+    "file": "02a835d233455520.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage14",
+    "name": {
+     "en": "BW2 disc · 14",
+     "zh": "黑白2 圆盘 · 14",
+     "es": "Disco N2 · 14"
+    },
+    "by": "MaToRiuKo",
+    "file": "1bdea643744b69c1.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage15",
+    "name": {
+     "en": "BW2 disc · 15",
+     "zh": "黑白2 圆盘 · 15",
+     "es": "Disco N2 · 15"
+    },
+    "by": "MaToRiuKo",
+    "file": "2f5b4ffa77b2f5db.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage16",
+    "name": {
+     "en": "BW2 disc · 16",
+     "zh": "黑白2 圆盘 · 16",
+     "es": "Disco N2 · 16"
+    },
+    "by": "MaToRiuKo",
+    "file": "7ed965b9c39ee310.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage17",
+    "name": {
+     "en": "BW2 disc · 17",
+     "zh": "黑白2 圆盘 · 17",
+     "es": "Disco N2 · 17"
+    },
+    "by": "MaToRiuKo",
+    "file": "e622097e7f178c41.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage18",
+    "name": {
+     "en": "BW2 disc · 18",
+     "zh": "黑白2 圆盘 · 18",
+     "es": "Disco N2 · 18"
+    },
+    "by": "MaToRiuKo",
+    "file": "742b531179d8071a.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage19",
+    "name": {
+     "en": "BW2 disc · 19",
+     "zh": "黑白2 圆盘 · 19",
+     "es": "Disco N2 · 19"
+    },
+    "by": "MaToRiuKo",
+    "file": "981fb44771663e88.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage20",
+    "name": {
+     "en": "BW2 disc · 20",
+     "zh": "黑白2 圆盘 · 20",
+     "es": "Disco N2 · 20"
+    },
+    "by": "MaToRiuKo",
+    "file": "0ba9c78f67b14119.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage21",
+    "name": {
+     "en": "BW2 disc · 21",
+     "zh": "黑白2 圆盘 · 21",
+     "es": "Disco N2 · 21"
+    },
+    "by": "MaToRiuKo",
+    "file": "1162a3bce5c60e9a.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage23af",
+    "name": {
+     "en": "BW2 disc · 23a_f",
+     "zh": "黑白2 圆盘 · 23a_f",
+     "es": "Disco N2 · 23a_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "f682881e51dedf94.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage23ad",
+    "name": {
+     "en": "BW2 disc · 23a_d",
+     "zh": "黑白2 圆盘 · 23a_d",
+     "es": "Disco N2 · 23a_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "770ef4bc1a79a979.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage23bf",
+    "name": {
+     "en": "BW2 disc · 23b_f",
+     "zh": "黑白2 圆盘 · 23b_f",
+     "es": "Disco N2 · 23b_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "a6cf62f389a05712.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage23bd",
+    "name": {
+     "en": "BW2 disc · 23b_d",
+     "zh": "黑白2 圆盘 · 23b_d",
+     "es": "Disco N2 · 23b_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "39916223d55c3e78.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage23cf",
+    "name": {
+     "en": "BW2 disc · 23c_f",
+     "zh": "黑白2 圆盘 · 23c_f",
+     "es": "Disco N2 · 23c_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "5e11d5c31c838202.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage23cd",
+    "name": {
+     "en": "BW2 disc · 23c_d",
+     "zh": "黑白2 圆盘 · 23c_d",
+     "es": "Disco N2 · 23c_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "553bf3b140036788.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage23df",
+    "name": {
+     "en": "BW2 disc · 23d_f",
+     "zh": "黑白2 圆盘 · 23d_f",
+     "es": "Disco N2 · 23d_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "5f14c3f3aa0a648d.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage23dd",
+    "name": {
+     "en": "BW2 disc · 23d_d",
+     "zh": "黑白2 圆盘 · 23d_d",
+     "es": "Disco N2 · 23d_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "532100065ba33017.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage24f",
+    "name": {
+     "en": "BW2 disc · 24_f",
+     "zh": "黑白2 圆盘 · 24_f",
+     "es": "Disco N2 · 24_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "09cdd11df1d5dc0a.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage24d",
+    "name": {
+     "en": "BW2 disc · 24_d",
+     "zh": "黑白2 圆盘 · 24_d",
+     "es": "Disco N2 · 24_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "321180a20455b87c.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage25f",
+    "name": {
+     "en": "BW2 disc · 25_f",
+     "zh": "黑白2 圆盘 · 25_f",
+     "es": "Disco N2 · 25_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "ec366b27920ec83f.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage25d",
+    "name": {
+     "en": "BW2 disc · 25_d",
+     "zh": "黑白2 圆盘 · 25_d",
+     "es": "Disco N2 · 25_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "2dd87953af928739.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage26",
+    "name": {
+     "en": "BW2 disc · 26",
+     "zh": "黑白2 圆盘 · 26",
+     "es": "Disco N2 · 26"
+    },
+    "by": "MaToRiuKo",
+    "file": "50ff580dcee12b5e.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage27f",
+    "name": {
+     "en": "BW2 disc · 27F",
+     "zh": "黑白2 圆盘 · 27F",
+     "es": "Disco N2 · 27F"
+    },
+    "by": "MaToRiuKo",
+    "file": "ec0f17ade585b9f2.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage27d",
+    "name": {
+     "en": "BW2 disc · 27D",
+     "zh": "黑白2 圆盘 · 27D",
+     "es": "Disco N2 · 27D"
+    },
+    "by": "MaToRiuKo",
+    "file": "af82afc24004e04d.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage28",
+    "name": {
+     "en": "BW2 disc · 28",
+     "zh": "黑白2 圆盘 · 28",
+     "es": "Disco N2 · 28"
+    },
+    "by": "MaToRiuKo",
+    "file": "4534d0c87dba4886.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage32",
+    "name": {
+     "en": "BW2 disc · 32",
+     "zh": "黑白2 圆盘 · 32",
+     "es": "Disco N2 · 32"
+    },
+    "by": "MaToRiuKo",
+    "file": "5492fa0d5e28e5ed.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage33",
+    "name": {
+     "en": "BW2 disc · 33",
+     "zh": "黑白2 圆盘 · 33",
+     "es": "Disco N2 · 33"
+    },
+    "by": "MaToRiuKo",
+    "file": "5b8eec0b0fe11921.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage34",
+    "name": {
+     "en": "BW2 disc · 34",
+     "zh": "黑白2 圆盘 · 34",
+     "es": "Disco N2 · 34"
+    },
+    "by": "MaToRiuKo",
+    "file": "c7356a546f20e7f3.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage35",
+    "name": {
+     "en": "BW2 disc · 35",
+     "zh": "黑白2 圆盘 · 35",
+     "es": "Disco N2 · 35"
+    },
+    "by": "MaToRiuKo",
+    "file": "151e1a827cc4aae4.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage36f",
+    "name": {
+     "en": "BW2 disc · 36_f",
+     "zh": "黑白2 圆盘 · 36_f",
+     "es": "Disco N2 · 36_f"
+    },
+    "by": "MaToRiuKo",
+    "file": "076295e7d7e3ea3b.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-stage36d",
+    "name": {
+     "en": "BW2 disc · 36_d",
+     "zh": "黑白2 圆盘 · 36_d",
+     "es": "Disco N2 · 36_d"
+    },
+    "by": "MaToRiuKo",
+    "file": "372fa76de5888d9e.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-pkwd00",
+    "name": {
+     "en": "BW2 dream world · PKWD 00",
+     "zh": "黑白2 梦世界 · PKWD 00",
+     "es": "Mundo onírico N2 · PKWD 00"
+    },
+    "by": "MaToRiuKo",
+    "file": "d9839888323ab13d.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
+   },
+   {
+    "id": "platform-bw2-pkwd01",
+    "name": {
+     "en": "BW2 dream world · PKWD 01",
+     "zh": "黑白2 梦世界 · PKWD 01",
+     "es": "Mundo onírico N2 · PKWD 01"
+    },
+    "by": "MaToRiuKo",
+    "file": "f35cd8b9017307c5.nsbmd",
+    "desc": {
+     "en": "Extracted from Pokémon Black 2.",
+     "zh": "来自黑白二提取。",
+     "es": "Extraído de Pokémon Negro 2."
+    }
    }
   ]
+ },
+ "experience": {
+  "version": 1,
+  "metadata": {
+   "surf-wailmer": {
+    "source": "team"
+   },
+   "surf-gyarados": {
+    "source": "team"
+   },
+   "surf-transparent": {
+    "source": "team"
+   },
+   "surf-starmie": {
+    "source": "team"
+   },
+   "surf-mantine": {
+    "source": "community"
+   },
+   "surf-mantine-shiny": {
+    "source": "community"
+   },
+   "disc-pixel-set": {
+    "source": "team",
+    "updated": "2026-11-30"
+   },
+   "disc-terrain-expanded-a": {
+    "source": "team",
+    "added": "2026-11-28",
+    "updated": "2026-11-30"
+   },
+   "disc-terrain-expanded-b": {
+    "source": "team",
+    "added": "2026-11-28",
+    "updated": "2026-11-30"
+   },
+   "disc-terrain-expanded-c": {
+    "source": "team",
+    "added": "2026-11-28",
+    "updated": "2026-11-30"
+   },
+   "disc-terrain-expanded-d": {
+    "source": "team",
+    "added": "2026-11-28",
+    "updated": "2026-11-30"
+   },
+   "disc-terrain-expanded-e": {
+    "source": "team",
+    "added": "2026-11-28",
+    "updated": "2026-11-30"
+   },
+   "disc-terrain-expanded-f": {
+    "source": "team",
+    "added": "2026-11-28",
+    "updated": "2026-11-30"
+   }
+  }
  }
 }
