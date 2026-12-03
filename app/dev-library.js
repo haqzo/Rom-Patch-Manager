@@ -37,6 +37,8 @@ export const token = {
   clear() { try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch { /* */ } },
 };
 export async function gh(path, { credential, ...opt } = {}) {
+  // Owner test must never write to the live repository from the browser.
+  if(!['GET','HEAD'].includes(String(opt.method||'GET').toUpperCase()))throw new Error('Publishing is disabled in this owner-test build.');
   const root = new URL(`https://api.github.com/repos/${REPO}/`);
   const url = path.startsWith('https://') ? new URL(path) : new URL(path || '.', root);
   if (url.origin !== root.origin || url.username || url.password ||

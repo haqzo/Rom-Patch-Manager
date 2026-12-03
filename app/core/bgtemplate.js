@@ -10,7 +10,7 @@ const u16 = (b, o) => b[o] | (b[o + 1] << 8);
 const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
 const w16 = (b, o, v) => { b[o] = v & 255; b[o + 1] = (v >>> 8) & 255; };
 const w32 = (b, o, v) => { b[o] = v & 255; b[o + 1] = (v >>> 8) & 255; b[o + 2] = (v >>> 16) & 255; b[o + 3] = (v >>> 24) & 255; };
-const FMT_DEPTH = { 3: 4, 4: 8 };
+const FMT_DEPTH = { 2: 2, 3: 4, 4: 8 };
 const ascii = (b, o, n) => { let s = ''; for (let i = 0; i < n && b[o + i]; i++) s += String.fromCharCode(b[o + i]); return s; };
 
 export function parseTemplate(data) {
@@ -37,7 +37,7 @@ export function parseTemplate(data) {
   for (let i = 0; i < amt; i++) {
     const r = doff + i * es, pa = u16(data, r + 2);
     const fmt = (pa >> 10) & 7;
-    textures.push({ name: ascii(data, noff + i * 16, 16), width: 8 << ((pa >> 4) & 7), height: 8 << ((pa >> 7) & 7), fmt, bpp: FMT_DEPTH[fmt] || 4, offset: u16(data, r) << 3 });
+    textures.push({ name: ascii(data, noff + i * 16, 16), width: 8 << ((pa >> 4) & 7), height: 8 << ((pa >> 7) & 7), fmt, bpp: FMT_DEPTH[fmt], transparent: !!(pa & 8192), offset: u16(data, r) << 3 });
     extras.push(data.slice(r + 4, r + es));
   }
   for (let i = 0; i < pamt; i++) palettes.push({ name: ascii(data, pnoff + i * 16, 16), offset: u16(data, pdo + i * pes) << 3 });
@@ -162,6 +162,8 @@ function encodePixels(idx, w, h, bpp) {
 export function buildFromTemplate(templateBytes, images = {}) {
   const T = parseTemplate(templateBytes);
   const data = T.data;
+  if(!Object.keys(images).length) return templateBytes.slice();
+  if(T.textures.some(x=>!x.bpp)) throw new Error('Unsupported template texture encoding');
   const texs = T.textures.map((x, i) => {
     const img = images[x.name];
     if (img) {
@@ -170,22 +172,22 @@ export function buildFromTemplate(templateBytes, images = {}) {
       const colors = img.colors || (x.bpp === 8 ? 256 : 16);
       const bpp = colors <= 16 ? 4 : 8;
       const q = indexImage(img, colors);
-      return { name: x.name, width: img.width, height: img.height, fmt: bpp === 4 ? 3 : 4, pixels: encodePixels(q.idx, img.width, img.height, bpp), pal: q.palette.map(rgb555), extra: T.extras[i] };
+      return { name: x.name, width: img.width, height: img.height, fmt: bpp === 4 ? 3 : 4, transparent: q.transparent > 0, pixels: encodePixels(q.idx, img.width, img.height, bpp), pal: q.palette.map(rgb555), extra: T.extras[i] };
     }
     const need = (x.width * x.height * x.bpp) >> 3;
     const pixels = data.slice(T.tda + x.offset, T.tda + x.offset + need);
     let pj = T.palettes.findIndex((p) => p.name === x.name || p.name === x.name + '_pl' || p.name.includes(x.name));
     if (pj < 0) pj = Math.min(i, T.palettes.length - 1);
     const po = T.pda + T.palettes[pj].offset;
-    const pal = Array.from({ length: x.bpp === 8 ? 256 : 16 }, (_, c) => u16(data, po + 2 * c));
-    return { name: x.name, width: x.width, height: x.height, fmt: x.fmt, pixels, pal, extra: T.extras[i] };
+    const pal = Array.from({ length: 1 << x.bpp }, (_, c) => u16(data, po + 2 * c));
+    return { name: x.name, width: x.width, height: x.height, fmt: x.fmt, transparent:x.transparent, pixels, pal, extra: T.extras[i] };
   });
 
   const parts = [];
   let len = 0;
   const push = (b) => { parts.push(b); len += b.length; };
   const pad8 = () => { if (len % 8) push(new Uint8Array(8 - (len % 8))); };
-  const name16 = (s) => { const b = new Uint8Array(16); for (let i = 0; i < Math.min(15, s.length); i++) b[i] = s.charCodeAt(i) & 255; return b; };
+  const name16 = (s) => { const b = new Uint8Array(16); for (let i = 0; i < Math.min(16, s.length); i++) b[i] = s.charCodeAt(i) & 255; return b; };
   push(T.hdr.slice());
   push(T.dictHdr.slice());
   const entriesAt = len; push(new Uint8Array(8 * texs.length));
@@ -205,12 +207,15 @@ export function buildFromTemplate(templateBytes, images = {}) {
   texs.forEach((x, i) => {
     const we = Math.round(Math.log2(x.width / 8)), he = Math.round(Math.log2(x.height / 8));
     w16(out, entriesAt + 8 * i, x.off >> 3);
-    w16(out, entriesAt + 8 * i + 2, (we << 4) | (he << 7) | (x.fmt << 10));
+    w16(out, entriesAt + 8 * i + 2, (we << 4) | (he << 7) | (x.fmt << 10) | (x.transparent ? 8192 : 0));
     out.set(x.extra.subarray(0, 4), entriesAt + 8 * i + 4);
     w16(out, palEntriesAt + 4 * i, x.palOff >> 3);
   });
   w32(out, 0x04, len);
-  w16(out, 0x0C, texSize >> 3);          // texture data size (Mato's version leaves this stale)
+  // The original 1024x1024 template encodes 1 MiB as zero in this 16-bit field.
+  // Retain that observed convention only for the existing full-picture template.
+  if (texSize > 0x7fff8 && !(texs.length===1 && texSize===1048576 && texs[0].name==='_11_png')) throw new Error('Texture block exceeds verified size range');
+  w16(out, 0x0C, texSize >> 3);
   w32(out, 0x14, tda);
   for (const o of [0x24, 0x28, 0x38]) w32(out, o, pda);
   w32(out, 0x30, palSize >> 3);          // palette data size (likewise)
