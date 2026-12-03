@@ -27,7 +27,7 @@ import { ModelViewer, loadModel } from './viewer.js';
 import { checkModel, isFlyModel } from './core/check.js';
 import { buildFromTemplate, legalSizes } from './core/bgtemplate.js';
 import { imageFit } from './core/image-fit.js';
-import { composeWind, verifyWind, hideWindTextures, reconstructSameLayout } from './core/nitro/texture-edit.js';
+import { composeWind, verifyWind, hideWindTextures, reconstructSameLayout, applyTextureBlock } from './core/nitro/texture-edit.js';
 import { platform } from './platform.js';
 import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115patch.js';
 
@@ -99,9 +99,25 @@ const S = {
 };
 
 // ---------------------------------------------------------------- library files
+let textureManifest;
+async function texturePackFor(name){
+  textureManifest??=fetch('appearance/manifest.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  const manifest=await textureManifest,p=manifest?.packs?.[name];
+  if(manifest?.version!==1||!p||!Object.hasOwn(manifest.packs,name))return null;
+  if(!/^[a-f0-9]{16}\.nsbmd$/.test(p.base)||manifest.packs[p.base]||!/^appearance\/[a-z0-9-]+\.tex0$/.test(p.asset))throw Error('Invalid texture variant manifest');
+  return S.lib?.files?.[name]===p.fingerprint && S.lib?.files?.[p.base] ? p:null;
+}
 async function loadFile(name) {
   if (S.files.has(name)) return S.files.get(name);
   if (name.startsWith('draft:') && S.dev) { const b = await S.dev.draftFile(name); S.files.set(name, b); return b; }
+  const pack=await texturePackFor(name);
+  if(pack){
+    const base=await loadFile(pack.base),r=await fetch(pack.asset);
+    if(!r.ok)throw Error('Missing texture variant '+name);
+    const data=applyTextureBlock(base,new Uint8Array(await r.arrayBuffer()));
+    if(rom.fingerprint(data)!==pack.fingerprint)throw Error('Texture variant fingerprint mismatch: '+name);
+    S.files.set(name,data);return data;
+  }
   const r = await fetch('library/files/' + name);
   if (!r.ok) throw new Error('Missing library file ' + name);
   const b = new Uint8Array(await r.arrayBuffer());

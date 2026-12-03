@@ -9,6 +9,7 @@
  */
 import { t } from './i18n.js';
 import { checkModel } from './core/check.js';
+import {inspectTextures,reconstructSameLayout,extractTextureBlock} from './core/nitro/texture-edit.js';
 import { MEMBERS, PLATFORM_PATH, validMember } from './core/platforms.js';
 import { platformName } from './battle-platforms.js';
 import { initLibraryDev, gh, token, REPO, requireMaintainer, assertPublishHead } from './dev-library.js';
@@ -115,9 +116,24 @@ export async function publishItem(it, form, onStep, lib, source, rom) {
   return { id, commit: c.sha };
 }
 
+function texturePanel(D,esc){
+ return `<details class="panel" ${D.texture.base?'open':''}><summary><h2>Texture inspector (owner-test)</h2></summary><p class="fine">Compare creator-owned NSBMD assets. Matching layout and geometry are required. No ROMs or publishing.</p><div class="row"><button class="secondary" id="txBase">Choose base NSBMD</button><button class="secondary" id="txVariant">Choose alternate NSBMD</button><button class="ghost" id="txClear">Clear</button></div>${D.texture.base?`<p>${esc(D.texture.base.name)}</p><ul>${D.texture.base.info.textures.map(t=>`<li>${esc(t.name)} · ${t.width}×${t.height} · format ${t.format}</li>`).join('')}</ul>`:''}${D.texture.variant?`<p>Alternate: ${esc(D.texture.variant.name)}</p>`:''}${D.texture.result?`<p class="${D.texture.result.ok?'ok':'warn'}">${esc(D.texture.result.message)}</p>`:''}<div class="row"><button class="primary" id="txCompare" ${D.texture.base&&D.texture.variant?'':'disabled'}>Compare texture variant</button><button class="ghost" id="txPreview" ${D.texture.result?.ok?'':'disabled'}>Preview result</button><button class="ghost" id="txSave" ${D.texture.result?.ok?'':'disabled'}>Export texture block</button></div></details>`;
+}
+function wireTexturePanel(D,C,platform,renderPanel,toast,$){
+ const take=async key=>{
+   const [f]=await platform.pickFiles({accept:'.nsbmd'});if(!f)return;
+   try{if(f.size>2*1024*1024)throw Error('Model exceeds 2 MiB.');const bytes=new Uint8Array(await f.arrayBuffer());D.texture[key]={name:f.name,bytes,info:inspectTextures(bytes)};D.texture.result=null;renderPanel();}catch(e){toast(e.message,'bad');}
+ };
+ $('txBase').onclick=()=>take('base');
+ $('txVariant').onclick=()=>take('variant');
+ $('txClear').onclick=()=>{D.texture={base:null,variant:null,result:null};renderPanel();};
+ $('txCompare').onclick=()=>{try{const bytes=reconstructSameLayout(D.texture.base.bytes,D.texture.variant.bytes),block=extractTextureBlock(D.texture.base.bytes,bytes);D.texture.result={ok:true,bytes,block,message:`Exact reconstruction: geometry and texture layout unchanged. Texture block ${block.length} bytes.`};}catch(e){D.texture.result={ok:false,message:'Separate model or unsupported layout: '+e.message};}renderPanel();};
+ $('txPreview').onclick=()=>{if(D.texture.result?.ok)C.openViewer({title:D.texture.variant.name,model:D.texture.result.bytes,anim:null,kind:'object',original:{model:D.texture.base.bytes,anim:null},fileBase:'texture-variant'});};
+ $('txSave').onclick=async()=>{if(D.texture.result?.ok)await C.saveBytes('rpm-texture-variant.tex0',D.texture.result.block,'tex0');};
+}
 export function initDev(C) {
   const { S, esc, icon, toast, renderPanel, refreshChanges, platform, rom, mb, dropTarget, readDropped } = C;
-  const D = { items: [], sel: new Set(), plat: { files: [], map: {} }, pub: null, pubMsg: '' };
+  const D = { items: [], sel: new Set(), plat: { files: [], map: {} }, pub: null, pubMsg: '', texture:{base:null,variant:null,result:null} };
   const LD = initLibraryDev(C);
   const load = async () => { D.items = (await allItems()).sort((a, b) => b.created - a.created); };
 
@@ -168,7 +184,7 @@ export function initDev(C) {
     head.innerHTML = `<div><h2>Dev tools <span class="pill info">DEV</span></h2><p>Manage the library, categories and presets, then publish. Drafts stay in this browser until you publish. Close the tools from About.</p></div>`;
     const sizeOf = (it) => it.writes.reduce((a, w) => a + w.data.byteLength, 0);
     const pf = D.plat.files, used = platWrites();
-    body.innerHTML = `<div class="dev">${LD.sections()}
+    body.innerHTML = `<div class="dev">${LD.sections()}${texturePanel(D,esc)}
       <details class="panel"><summary><h2>My items &amp; packs</h2></summary>
         <div class="row"><button class="primary" id="dvSave" ${S.changes.length ? '' : 'disabled'}>Save current changes as an item</button>
           <button class="secondary" id="dvImport">Import .rpmpack</button>
@@ -197,6 +213,7 @@ export function initDev(C) {
     for (const summary of body.querySelectorAll('.dev > details > summary'))
       if (openPanels.has(summary.textContent.trim())) summary.parentElement.open = true;
     LD.wire(body);
+    wireTexturePanel(D,C,platform,renderPanel,toast,$);
     $('dvSave').onclick = saveChanges;
     $('dvImport').onclick = async () => { const [f] = await platform.pickFiles({ accept: '.rpmpack,application/json' }); if (f) importPack(f); };
     $('dvExport').onclick = () => exportPack(D.items.filter((x) => D.sel.has(x.id)));

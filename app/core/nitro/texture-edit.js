@@ -111,3 +111,6 @@ export function verifyWind(changes,readMember) {
   for(const c of changes.filter(c=>c.key==='effect:hide-wind')) for(const w of c.expected)
     requireThat(equal(w.data,readMember(w.path,w.member)),'Wind export mismatch at member '+w.member);
 }
+
+export function extractTextureBlock(base,variant){reconstructSameLayout(base,variant);const p=inspectTextures(variant);return variant.slice(p.t,p.texEnd);}
+export function applyTextureBlock(base,block){const p=inspectTextures(base);requireThat(block instanceof Uint8Array&&block.length===p.texEnd-p.t,'Texture block length mismatch');const candidate=base.slice();candidate.set(block,p.t);return reconstructSameLayout(base,candidate);}
