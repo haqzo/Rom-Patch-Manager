@@ -4,7 +4,7 @@
  * content hash): cache first, and all of them are cached in the background after install.
  */
 const VERSION = 'rpm-owner-test-layout-1';
-const SHELL = ['./', 'index.html', 'styles.css', 'workspace-layout.css', 'workspace-layout.js', 'app.js', 'i18n.js', 'platform.js', 'battle-platforms.js', 'battle-cards.js', 'core/platforms.js', 'viewer.js', 'dev.js', 'dev-library.js', 'core/rom.js', 'core/plan.js', 'core/check.js', 'core/bgtemplate.js', 'core/image-fit.js', 'core/edits.js', 'core/a115patch.js', 'tpl_a115_25.nsbmd',
+const SHELL = ['./', 'index.html', 'styles.css', 'workspace-layout.css', 'workspace-layout.js', 'catalog-discovery.js', 'app.js', 'i18n.js', 'platform.js', 'battle-platforms.js', 'battle-cards.js', 'core/platforms.js', 'viewer.js', 'dev.js', 'dev-library.js', 'core/rom.js', 'core/plan.js', 'core/check.js', 'core/bgtemplate.js', 'core/image-fit.js', 'core/edits.js', 'core/a115patch.js', 'tpl_a115_25.nsbmd',
   'core/nitro/index.js', 'core/nitro/reader.js', 'core/nitro/sniff.js', 'core/nitro/tex0.js', 'core/nitro/texture-edit.js', 'core/appearance-groups.js', 'core/nitro/bmd0.js', 'core/nitro/bca0.js',
   'core/nitro/pose.js', 'core/nitro/mesh.js', 'core/nitro/dsRender.js', 'core/nitro/references.js',
   'library/library.json', 'appearance/manifest.json', 'appearance/mantine-shiny.tex0', 'data/mapnames.json', 'icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',

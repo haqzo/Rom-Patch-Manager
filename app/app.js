@@ -1,6 +1,7 @@
 import { submissionHandoff } from './community-handoff.js';
 import { categoryButtons } from './category-nav.js';
 import { initWorkspaceLayout } from './workspace-layout.js';
+import { labels as discoveryLabels, usage, recordExports, recentDate, densityControl, initDensity, badges, overviewHtml } from './catalog-discovery.js';
 import { effectiveAssetIds } from './core/handoffs.js';
 import { createRomWorkspace } from './core/workspace.js';
 import { creatorKinds, makeCreatorSubmission } from './core/creator-submission.js';
@@ -424,7 +425,7 @@ const visiblePresets = () => (S.lib.presets || []).filter((p) => !p.hidden || S.
 function renderTabs() {
   const used = new Set([...Object.keys(S.picks.items), ...(S.picks.effects?.hideWind ? ['fly'] : []), ...(Object.keys(S.picks.battle).length ? ['battle'] : []),
     ...(Object.keys(S.picks.platforms).length ? ['platforms'] : []), ...(S.picks.custom.length ? ['import'] : [])]);
-  const tabs = [{ id:'presets', label:ft('presetsLoadouts'), icon:'star' },
+  const tabs = [{id:'overview',label:L(discoveryLabels.overview),icon:'box'}, { id:'presets', label:ft('presetsLoadouts'), icon:'star' },
     ...visibleCats().map(c => ({ id:c.id, label:L(c.name), icon:c.icon, used:used.has(c.id) }))];
   if (S.dev) tabs.push({ id:'dev', label:'Dev', icon:'box' });
   tabs.push({ id:'import', label:t('yourFiles'), icon:'upload', used:used.has('import') });
@@ -453,6 +454,16 @@ function renderAnnouncements() {
   host.hidden = !host.childElementCount;
 }
 
+function renderOverview(head,body){
+ head.innerHTML='<div><h2>'+esc(L(discoveryLabels.overview))+'</h2><p>'+esc(L(discoveryLabels.overviewHint))+'</p></div>';
+ const cats=visibleCats().map(c=>({id:c.id,name:L(c.name),hint:L(c.hint),icon:c.icon,
+ count:c.id==='battle'?S.lib.battle.scenes.filter(shown).length:c.id==='platforms'?(S.lib.platforms?.models||[]).filter(shown).length:S.lib.items.filter(i=>i.cat===c.id&&shown(i)).length}));
+ cats.push({id:'presets',name:ft('presetsLoadouts'),icon:'star'},{id:'import',name:t('yourFiles'),icon:'upload'});
+ if(S.dev)cats.push({id:'dev',name:'Dev',icon:'box'});
+ body.innerHTML=overviewHtml(cats,L,esc,icon)+'<p class="fine">'+esc(L(discoveryLabels.info))+'</p>';
+ for(const b of body.querySelectorAll('[data-overview-tab]'))b.onclick=()=>document.querySelector('[data-tab="'+CSS.escape(b.dataset.overviewTab)+'"]')?.click();
+}
+
 function renderPanel() {
   renderAnnouncements();
   platformPhotoObserver?.disconnect();
@@ -460,6 +471,7 @@ function renderPanel() {
   renderTabs();
   const head = $('catHead'), body = $('panel');
   body.scrollTop = 0;
+  if(S.tab==='overview'){renderOverview(head,body);return;}
   if (S.tab === 'import') { renderImport(head, body); return; }
   if (S.tab === 'dev') { if (S.dev) S.dev.render(head, body); else { S.tab = 'surf'; renderPanel(); } return; }
   if (S.tab === 'presets') {
@@ -537,6 +549,7 @@ document.addEventListener('error', (e) => {
 const filterKey = (x) => [x.name?.en, x.name?.zh, x.name?.es, x.by, x.desc?.en].filter(Boolean).join(' ').toLowerCase();
 function filterBar(list) {
   const controls = new Set(S.lib.experience?.filters?.[S.tab] ?? catalogFilterKeys(S.tab));
+  for(const key of ['activity','verification',...(S.tab==='surf'?['appearance']:[])])controls.add(key);
   for (const key of Object.keys(S.filter)) if (key !== 'q' && !controls.has(key)) delete S.filter[key];
   const people = [...new Set(list.map(x => x.by).filter(Boolean))].sort();
   if (S.filter.by && !people.includes(S.filter.by)) S.filter.by = '';
@@ -552,7 +565,11 @@ function filterBar(list) {
   return `<div class="filter-bar"><input type="search" id="fq" placeholder="${esc(t('search'))}" value="${esc(S.filter.q)}" aria-label="${esc(t('search'))}">
     ${select('by', t('by'), [['', t('everyone')], ...people.map(p => [p, authorName(p)])])}
     ${select('source', xt('source'), [all, ...['team','community','unknown'].map(key => [key, xt(key)])])}
-    ${select('order', xt('order'), [['',xt('defaultOrder')],['name',xt('nameOrder')],['added',xt('recentAdded')],['updated',xt('recentUpdated')]])}
+    ${select('order', xt('order'), [['',xt('defaultOrder')],['name',xt('nameOrder')],['added',xt('recentAdded')],['updated',xt('recentUpdated')],['usage',L(discoveryLabels.most)]])}
+    ${select('activity',L(discoveryLabels.discovery),[all,['new',L(discoveryLabels.recent)],['used',L(discoveryLabels.used)]])}
+    ${select('verification',L(discoveryLabels.verification),[all,['certified',L(discoveryLabels.certified)],['unverified',L(discoveryLabels.unverified)]])}
+    ${S.tab==='surf'?select('appearance',L(discoveryLabels.appearance),[all,['variants',L(discoveryLabels.variants)]]):''}
+    ${densityControl(L,esc)}
     ${check('selectedOnly')}
     ${S.tab === 'platforms' ? select('kind',xt('kind'),[all,...['individual','complete','partial'].map(key => [key,xt(key)])]) + select('number',xt('modelNumber'),[all,...modelNumbers.map(n => [String(n),String(n).padStart(2,'0')])]) +
       select('variant',xt('variant'),[all,...variants.map(v => [v,v])]) + check('compatibleOnly', !S.selPlatforms.size) : ''}
@@ -582,12 +599,15 @@ function attribution(id) {
 function applyFilter(body) {
   const f = S.filter, q = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let shown = 0, total = 0;
+  const cardId=c=>c.dataset.id||c.dataset.platformModel||c.dataset.platformSet;
   const grids = new Set();
   for (const c of body.querySelectorAll('.card[data-f]')) {
     if (!c.dataset.catalogOrder) c.dataset.catalogOrder = String(total);
     grids.add(c.parentElement);
     total++;
-    c.hidden = !((!f.by || c.dataset.by === f.by) &&
+    const id=cardId(c),meta=catalogMetadata(id);
+    const host=c.querySelector('.meta');if(host){let b=host.querySelector('.discovery-meta');if(!b){b=document.createElement('div');b.className='discovery-meta';host.append(b);}b.innerHTML=badges(id,meta,L,esc);b.hidden=!b.innerHTML;}
+    c.hidden = !((!f.activity||(f.activity==='new'?recentDate(meta?.added):usage(id)>0)) && (!f.verification||(f.verification==='certified'?S.certified?.has(id):!S.certified?.has(id))) && (!f.appearance||!!groupFor(S.lib,id)) && (!f.by || c.dataset.by === f.by) &&
       (!f.source || (catalogMetadata(c.dataset.id || c.dataset.platformModel || c.dataset.platformSet)?.source || 'unknown') === f.source) &&
       (!f.selectedOnly || c.classList.contains('sel')) && (!f.compatibleOnly || c.dataset.compatible === 'true') &&
       (!f.kind || c.dataset.kind === f.kind) && (!f.number || c.dataset.number === f.number) && (!f.variant || c.dataset.variant === f.variant) &&
@@ -598,6 +618,7 @@ function applyFilter(body) {
     const cards = [...grid.children].filter(card => card.dataset.catalogOrder !== undefined);
     const dateFor = card => catalogMetadata(card.dataset.id || card.dataset.platformModel || card.dataset.platformSet)?.[f.order] || '';
     const sorted = cards.slice().sort((a, b) => {
+      if(f.order==='usage')return usage(cardId(b))-usage(cardId(a))||Number(a.dataset.catalogOrder)-Number(b.dataset.catalogOrder);
       if (f.order === 'name') return a.querySelector('.name').textContent.trim()
         .localeCompare(b.querySelector('.name').textContent.trim(), document.documentElement.lang);
       const dates = ['added', 'updated'].includes(f.order) ? dateFor(b).localeCompare(dateFor(a)) : 0;
@@ -1808,7 +1829,9 @@ let loadouts;
 let exportingBW = false;
 let sendLocalHandoff;
 function reportHandoff(format, result, assetsFor) {
-  if (true /* owner-test branch: no production telemetry */ || !sendLocalHandoff || !result || (!result.name && !result.downloaded) || S.dev?.previewing?.()) return;
+  if (!result || (!result.name && !result.downloaded) || S.dev?.previewing?.()) return;
+  try { recordExports(assetsFor()); } catch { /* local optional count must not affect export */ }
+  return; // owner test: do not send production telemetry
   // Reporting never changes the result of a verified export.
   try { void sendLocalHandoff({ id: crypto.randomUUID(), format, channel: result.name ? 'file' : 'download', assets: assetsFor() }).catch(() => {}); }
   catch { /* Optional local statistics are unavailable. */ }
@@ -2301,6 +2324,7 @@ async function boot() {
   regional.render();
   $('lang').onchange = (e) => { setLang(e.target.value); $('reviewExport').textContent = xt('review'); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
   $('reviewExport').textContent = xt('review');
+  initDensity();
   const workspaceLayout = initWorkspaceLayout({getLang});
   $('reviewExport').onclick = () => {
     workspaceLayout.open();

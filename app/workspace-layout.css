@@ -142,3 +142,30 @@ body{font-size:14px;line-height:1.45}
  .filter-bar input[type=search],.filter-bar select,.regional-content #rSearch{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Adjustable catalog density, shared between NDS and regional cards. */
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.overview-card{display:flex;align-items:flex-start;gap:12px;padding:14px;text-align:start;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);color:var(--text);min-width:0}
+.overview-card:hover{border-color:var(--cyan);background:var(--raised)}
+.overview-card>svg{width:24px;height:24px;color:var(--cyan);margin-top:3px}
+.overview-card>span:nth-child(2){flex:1;min-width:0}.overview-card b,.overview-card small{display:block;overflow-wrap:anywhere}
+.overview-card small{color:var(--muted);margin-top:4px}.overview-card .overview-count{color:var(--cyan)}
+.discovery-meta{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;color:var(--muted)}
+.discovery-badge{background:var(--cyan-soft);color:var(--cyan);border-radius:5px;padding:2px 6px}
+.discovery-count{overflow-wrap:anywhere}.density-control select{min-width:62px}
+body[data-catalog-density="1"]{--catalog-cols:1}
+body[data-catalog-density="2"]{--catalog-cols:2}
+body[data-catalog-density="3"]{--catalog-cols:3}
+body[data-catalog-density="4"]{--catalog-cols:4}
+body[data-catalog-density="5"]{--catalog-cols:5}
+body[data-catalog-density="6"]{--catalog-cols:6}
+body:not([data-catalog-density="auto"])[data-catalog-density] :is(#panel,#regionalBody) .grid{grid-template-columns:repeat(var(--catalog-cols),minmax(0,1fr))}
+@media(max-width:900px),(max-height:540px) and (orientation:landscape){
+ body[data-catalog-density="auto"] :is(#panel,#regionalBody) .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr))}
+ body:is([data-catalog-density="5"],[data-catalog-density="6"]){--catalog-cols:4}
+}
+@media(max-width:540px){body[data-catalog-density="auto"] :is(#panel,#regionalBody) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body:is([data-catalog-density="4"],[data-catalog-density="5"],[data-catalog-density="6"]){--catalog-cols:3}
+ .card .note{font-size:11px}.card .meta{padding:7px;gap:3px}.card .seg button{padding:4px 6px}.overview-grid{grid-template-columns:1fr}
+}
+@media(max-width:350px){body:is([data-catalog-density="3"],[data-catalog-density="4"],[data-catalog-density="5"],[data-catalog-density="6"]){--catalog-cols:2}}

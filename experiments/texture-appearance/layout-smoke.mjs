@@ -33,6 +33,11 @@ try {
    await page.locator('#romSidebar').waitFor({state:'hidden'});
    assert.equal(await page.locator('.app>.content').evaluate(el=>el.inert),false);
   }
+  await page.locator('[data-tab="overview"]').click();
+  await page.locator('[data-overview-tab="surf"]').click();
+  await page.locator('[data-grid-density]').selectOption('2');
+  assert.equal(await page.locator('#panel .grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
+  await page.locator('[data-grid-density]').selectOption('auto');
   await page.locator('[data-tab="battle"]').click();
   await page.locator('#panel').waitFor({state:'visible'});await checkLayout();
   await page.screenshot({path:screenshots+'/'+width+'x'+height+'-battle.png'});
