@@ -27,6 +27,7 @@ import { ModelViewer, loadModel } from './viewer.js';
 import { checkModel, isFlyModel } from './core/check.js';
 import { buildFromTemplate, legalSizes } from './core/bgtemplate.js';
 import { imageFit } from './core/image-fit.js';
+import { groupFor, textureBase, groupedSurfItems } from './core/appearance-groups.js';
 import { composeWind, verifyWind, hideWindTextures, reconstructSameLayout, applyTextureBlock } from './core/nitro/texture-edit.js';
 import { platform } from './platform.js';
 import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115patch.js';
@@ -41,9 +42,7 @@ const appearanceLabel = key => L({
   shiny:{en:'Shiny',es:'Variocolor',zh:'异色'},
   previewWind:{en:'Preview wind removal',es:'Vista previa sin viento',zh:'预览隐藏风效'}
 }[key]);
-const MANTINE_NORMAL='surf-mantine', MANTINE_SHINY='surf-mantine-shiny';
-const hasMantinePair = lib => [MANTINE_NORMAL,MANTINE_SHINY].every(id=>lib.items.some(x=>x.id===id&&!x.archived&&x.writes.length===1&&x.writes[0].path==='a/0/7/5'&&x.writes[0].member===49));
-let mantineDraft = MANTINE_NORMAL;
+let appearanceDraft = Object.create(null);
 const xt = key => experienceText(getLang(), key);
 const tick = () => new Promise((r) => setTimeout(r, 30));
 const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
@@ -132,7 +131,7 @@ function filesOfPicks(picks, lib) {
   for (const a of platformAssignments(picks, lib).values()) if (a.file) need.add(a.file);
   for (const a of Object.values(picks.battle)) { const s = lib.battle.scenes.find((x) => x.id === a.scene); if (s) { need.add(s.model); if (s.anim) need.add(s.anim); } }
   for (const id of picks.extras) lib.battle.sets.find((x) => x.id === id)?.extras.forEach((w) => need.add(w.file));
-  if(picks.items.surf===MANTINE_SHINY && hasMantinePair(lib)) need.add(lib.items.find(x=>x.id===MANTINE_NORMAL).writes[0].file);
+  const base=textureBase(lib,picks.items.surf);if(base)need.add(base.writes[0].file);
   return [...need];
 }
 let planRevision = 0;
@@ -143,11 +142,8 @@ async function makePlan(picks, lib, context, source) {
   const fly = await regional?.flyChange(picks, source);
   if (fly) changes.push(fly);
   regional?.assertFly(changes);
-  if(picks.items.surf===MANTINE_SHINY && hasMantinePair(lib)) {
-    const base=lib.items.find(x=>x.id===MANTINE_NORMAL);
-    const change=changes.find(c=>c.item?.id===MANTINE_SHINY);
-    if(change) change.writes=change.writes.map(w=>({...w,data:reconstructSameLayout(getFile(base.writes[0].file),w.data)}));
-  }
+  const base=textureBase(lib,picks.items.surf);
+  if(base){const change=changes.find(c=>c.item?.id===picks.items.surf);if(change)change.writes=change.writes.map(w=>({...w,data:reconstructSameLayout(getFile(base.writes[0].file),w.data)}));}
   return picks.effects?.hideWind ? composeWind(changes,source ? (path,member)=>rom.readMember(source.bytes,source.R,path,member) : null) : changes;
 }
 async function refreshChanges({ remember = true } = {}) {
@@ -290,7 +286,7 @@ async function loadWorkspaceFile(file, existing, previous) {
   if (entry.queue) {
     const { picks, tab, slots, platforms, donor } = entry.queue;
     S.picks = picks;
-    mantineDraft = picks.items.surf===MANTINE_SHINY ? MANTINE_SHINY : MANTINE_NORMAL;
+    appearanceDraft=Object.create(null);
     // External donors already retain only copied models. The source CRC is
     // checked above before restoring its verified donor and selections.
     if (donor) S.stockPlatforms = donor;
@@ -495,9 +491,7 @@ function renderPanel() {
   }
   if (cat.id === 'battle') { renderBattle(body); S.dev?.decorate('battle', head, body); return; }
   let items = S.lib.items.filter((x) => x.cat === cat.id && shown(x));
-  if(cat.id==='surf' && hasMantinePair(S.lib) && !S.dev) {
-    items=items.filter(x=>x.id!==MANTINE_SHINY).map(x=>x.id===MANTINE_NORMAL ? items.find(y=>y.id===mantineDraft)||x : x);
-  }
+  if(cat.id==='surf'&&!S.dev)items=groupedSurfItems(S.lib,items,S.picks.items.surf,appearanceDraft);
   if (cat.id === 'fly' && regional) items.push(regional.flyItem());
   const isHm = cat.id === 'hmbg';
   body.innerHTML = `${filterBar(items)}${cat.id==='fly' ? `<section class="panel"><label><input id="hideWind" type="checkbox" ${S.picks.effects?.hideWind?'checked':''}> ${esc(appearanceLabel('wind'))}</label><p class="fine">${esc(appearanceLabel('windHint'))}</p><button id="previewWind" class="ghost small" ${!S.rom||!S.picks.effects?.hideWind?'disabled':''}>${esc(appearanceLabel('previewWind'))}</button></section>`:''}<div class="grid">${items.map((it) => itemCard(it, cat)).join('')}</div><p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>${isHm ? a115Html() : ''}`;
@@ -511,14 +505,16 @@ function renderPanel() {
     c.onkeydown = event => {
       if (event.target === c && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); c.click(); }
     };
-    c.onclick = (e) => { if (e.target.closest('.peek,[data-mantine-form]')) return; toggleItem(cat.id, c.dataset.id); };
+    c.onclick = (e) => { if (e.target.closest('.peek,[data-appearance-form]')) return; toggleItem(cat.id, c.dataset.id); };
     c.querySelector('.peek')?.addEventListener('click', (e) => { e.stopPropagation(); previewItem(c.dataset.id); });
   }
-  for(const button of body.querySelectorAll('[data-mantine-form]')) button.onclick=e=>{e.stopPropagation();mantineDraft=button.dataset.mantineForm;
-    // Choosing an appearance does not queue a model until its card is clicked.
-    // If a different appearance was already applied, clear that queued selection.
-    if([MANTINE_NORMAL,MANTINE_SHINY].includes(S.picks.items.surf)&&S.picks.items.surf!==mantineDraft){delete S.picks.items.surf;void refreshChanges();}
-    const scroll=$('panel').scrollTop;renderPanel();$('panel').scrollTop=scroll;};
+  for(const button of body.querySelectorAll('[data-appearance-form]'))button.onclick=e=>{
+    e.stopPropagation();const id=button.dataset.appearanceForm,g=groupFor(S.lib,id);if(!g)return;
+    appearanceDraft[g.base]=id;
+    const selected=S.picks.items.surf;
+    if(selected!==id&&(selected===g.base||g.variants.some(v=>v.id===selected))){delete S.picks.items.surf;void refreshChanges();}
+    const scroll=$('panel').scrollTop;renderPanel();$('panel').scrollTop=scroll;
+  };
   S.dev?.decorate(cat.id, head, body);
   body.querySelector('[data-id="fly-no-effects"] .dev-pen')?.remove();
   if (cat.id === 'fly') regional?.renderFlyThumb(body);
@@ -641,6 +637,12 @@ function wireFilter(body) {
   applyFilter(body);
 }
 
+function appearanceControls(it){
+ if(S.dev||it.cat!=='surf')return '';
+ const g=groupFor(S.lib,it.id);if(!g)return '';
+ const forms=[{id:g.base,name:{en:'Normal',es:'Normal',zh:'普通'}},...g.variants];
+ return `<div class="seg" aria-label="${esc(L({en:'Appearance',es:'Apariencia',zh:'外观'}))}">${forms.map(v=>`<button type="button" class="${it.id===v.id?'on':''}" aria-pressed="${it.id===v.id}" data-appearance-form="${esc(v.id)}">${esc(L(v.name))}</button>`).join('')}</div>`;
+}
 function itemCard(it, cat) {
   const sel = S.picks.items[cat.id] === it.id;
   const inRom = it.id === 'fly-no-effects' ? regional?.flyInstalled() : S.scan?.items[cat.id] === it.id;
@@ -650,13 +652,13 @@ function itemCard(it, cat) {
       ${it.view ? `<button class="peek" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}">${icon('eye')}</button>` : ''}</div>
     <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(it.by))}${attribution(it.id)}</div>
       ${it.desc ? `<div class="note">${esc(L(it.desc))}</div>` : ''}
-      ${it.linked ? `<div class="note">${icon('box')} ${esc(L(it.linked))}</div>` : ''}${!S.dev && hasMantinePair(S.lib) && [MANTINE_NORMAL,MANTINE_SHINY].includes(it.id) ? `<div class="seg" aria-label="${esc(appearanceLabel('normal'))} / ${esc(appearanceLabel('shiny'))}">${[MANTINE_NORMAL,MANTINE_SHINY].map(id=>`<button type="button" class="${it.id===id?'on':''}" aria-pressed="${it.id===id}" data-mantine-form="${id}">${esc(appearanceLabel(id===MANTINE_NORMAL?'normal':'shiny'))}</button>`).join('')}</div>`:''}</div></div>`;
+      ${it.linked ? `<div class="note">${icon('box')} ${esc(L(it.linked))}</div>` : ''}${appearanceControls(it)}</div></div>`;
 }
 
 async function toggleItem(cat, id) {
   const scroll = $('panel').scrollTop;
   const focused = document.activeElement?.dataset.id === id;
-  if (S.picks.items[cat] === id) delete S.picks.items[cat]; else { S.picks.items[cat] = id; if(id==='fly-no-effects') delete S.picks.effects; if([MANTINE_NORMAL,MANTINE_SHINY].includes(id))mantineDraft=id; }
+  if (S.picks.items[cat] === id) delete S.picks.items[cat]; else { S.picks.items[cat] = id; if(id==='fly-no-effects') delete S.picks.effects; const group=groupFor(S.lib,id);if(group)appearanceDraft[group.base]=id; }
   renderPanel();
   $('panel').scrollTop = scroll;
   if (focused) $('panel').querySelector(`[data-id="${CSS.escape(id)}"]:not([hidden])`)?.focus({ preventScroll: true });
@@ -1065,7 +1067,7 @@ async function applyPreset(id) {
     S.picks.platforms = cleanPlatformPicks(p.platforms, S.lib);
   }
   for (const [cat, iid] of Object.entries(p.items || {})) if (S.lib.items.some((x) => x.id === iid)) S.picks.items[cat] = iid;
-  if(S.picks.items.surf===MANTINE_SHINY)mantineDraft=MANTINE_SHINY;else if(S.picks.items.surf===MANTINE_NORMAL)mantineDraft=MANTINE_NORMAL;
+
   for (const [m, a] of Object.entries(p.battle || {})) {
     if (skip && PROTECTED_SLOTS.includes(+m)) continue;
     if (sceneById(a.scene)) S.picks.battle[m] = { scene: a.scene, mode: a.mode || 'both' };
@@ -1192,7 +1194,7 @@ async function prepareLoadout(record, mode) {
     checkCurrent();
     ++planRevision;
     S.picks = picks;
-    mantineDraft=picks.items.surf===MANTINE_SHINY?MANTINE_SHINY:MANTINE_NORMAL;
+    appearanceDraft=Object.create(null);
     S.changes = changes;
     S.planError = null;
     S.selPlatforms.clear();
@@ -1588,7 +1590,7 @@ async function previewItem(id) {
   const v = it.view || (() => { const w = it.writes.find((x) => x.file.endsWith('.nsbmd')); return w ? { model: w.file, kind: 'object' } : null; })();
   if (!v) { toast(t('noPreview')); return; }
   let model = await loadFile(v.model); const anim = v.anim ? await loadFile(v.anim) : null;
-  if(it.id===MANTINE_SHINY && hasMantinePair(S.lib)) model=reconstructSameLayout(await loadFile(S.lib.items.find(x=>x.id===MANTINE_NORMAL).writes[0].file),model);
+  const base=textureBase(S.lib,it.id);if(base)model=reconstructSameLayout(await loadFile(base.writes[0].file),model);
   if(it.cat==='fly' && S.picks.effects?.hideWind){try{model=hideWindTextures(model).out;}catch(e){toast(e.message,'bad');return;}}
   let original = null;
   if (S.rom) {
@@ -2284,7 +2286,7 @@ async function boot() {
     closeWorkspace: () => { clearTimeout(romThumbTimer); closeViewer(); const entry = workspace.current(); if (entry) workspace.remove(entry.id); },
     romChanged: () => xt('romChanged'), flyFingerprints: [[58,"27600:F4509272"],[66,"28132:E5D5ABFB"],[103,"27600:E3688F8E"],[107,"27600:31657620"],[111,"28132:1E089EAC"],[60,"4848:6E2F4B52"],[61,"428:FEAA94FE"],[62,"708:A4A0789A"],[67,"4692:2DAE35AF"],[68,"392:1ACF815A"],[69,"684:7063E058"],[104,"4848:A116CB5C"],[105,"428:23C16D0F"],[106,"708:D59B334B"],[108,"4848:C68A0B5B"],[109,"428:5AF8A3E0"],[110,"708:5E1E83E3"],[112,"4692:D4432F3E"],[113,"392:2E92EEBB"],[114,"684:A851148A"]],
     clearBW: () => { ++planRevision; S.rom=null; S.scan=null; S.stockPlatforms=null; S.romThumbs=new Map();
-      S.picks={items:{},battle:{},platforms:{},extras:[],custom:[]}; S.changes=[]; S.planError=null;
+      S.picks={items:{},battle:{},platforms:{},extras:[],custom:[]}; appearanceDraft=Object.create(null); S.changes=[]; S.planError=null;
       S.selPlatforms.clear(); S.selSlots.clear(); S.tab='surf'; S.filters=Object.create(null); S.filter=S.filters.surf={q:'',by:''};
       S.imp={target:'surf',files:[],slot:'sel',path:'a/0/7/5',member:49,archive:null,mapItem:62}; },
     renderBW: () => { renderRom(); renderPanel(); renderChanges(); renderWorkspacePanels(); }
