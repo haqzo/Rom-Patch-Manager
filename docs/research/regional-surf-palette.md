@@ -107,6 +107,16 @@ not, and export used to stop there.
 - 人物图里的纯红参考线（252,5,5）**原样保留**，用来看格子边界；只有 alpha=0 被跳过。
   若人物图完全没有透明通道（整张不透明），则启用「纯白当背景」兜底（三通道>250 跳过），避免白块糊住坐骑；带 alpha 的图不启用这条，防止误伤白色高光。
 
+### 冲浪列表的人物叠加
+
+- 「冲浪」标签的筛选栏里有同一个 `显示人物预览` 勾选，勾上后每张卡片的六格缩略图都叠一层
+  `app/regional/rider-only.png`（64×96、六格同序、透明底、无红线）。
+- 卡片是 `<img>` 叠 `<img>`：两层同尺寸、同 `object-fit:contain`、同 4px padding，绝对定位对齐，
+  像素化渲染，不重新生成图片，也不写进导出的 ROM。
+- 点眼睛开的放大预览同样会叠（走 canvas 的 `overlayRider`），预览与卡片始终一致。
+- 勾选状态存在 `localStorage['rpm.regional.riderOnly']`，刷新、换库后保持；隐私模式下退化为当次会话有效。
+- 「实验性」标签只留给原版 `拉普拉斯 · 无骑手`；其余模型已进游戏实测，不再标注。
+
 ## 预置冲浪模型（models.json）
 
 - `app/regional/models.json` 列出可选的 64×96 精灵：`{id, sprite, by, name:{en,es,zh}}`，`sprite` 相对 regional 目录。
