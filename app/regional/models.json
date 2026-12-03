@@ -40,6 +40,16 @@
         "es": "Mantine",
         "zh": "巨翅飞鱼"
       }
+    },
+    {
+      "id": "surf-starmie-2d",
+      "sprite": "models/surf-starmie-2d.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Starmie",
+        "es": "Starmie",
+        "zh": "宝石海星"
+      }
     }
   ]
 }
