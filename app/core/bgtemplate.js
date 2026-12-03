@@ -214,7 +214,7 @@ export function buildFromTemplate(templateBytes, images = {}) {
   w32(out, 0x04, len);
   // The original 1024x1024 template encodes 1 MiB as zero in this 16-bit field.
   // Retain that observed convention only for the existing full-picture template.
-  if (texSize > 0x7fff8 && !(texs.length===1 && texSize===1048576 && texs[0].name==='_11_png')) throw new Error('Texture block exceeds verified size range');
+  if (texSize > 0x7fff8 && !(texs.length===1 && [524288,1048576].includes(texSize) && texs[0].name==='_11_png')) throw new Error('Texture block exceeds verified size range');
   w16(out, 0x0C, texSize >> 3);
   w32(out, 0x14, tda);
   for (const o of [0x24, 0x28, 0x38]) w32(out, o, pda);

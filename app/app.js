@@ -26,6 +26,7 @@ import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatib
 import { ModelViewer, loadModel } from './viewer.js';
 import { checkModel, isFlyModel } from './core/check.js';
 import { buildFromTemplate, legalSizes } from './core/bgtemplate.js';
+import { imageFit } from './core/image-fit.js';
 import { composeWind, verifyWind, hideWindTextures, reconstructSameLayout } from './core/nitro/texture-edit.js';
 import { platform } from './platform.js';
 import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115patch.js';
@@ -94,7 +95,7 @@ const S = {
   changes: [],
   filter: { q: '', by: '' }, filters: Object.create(null),
   staticOnly: false,
-  bgt: { tpl: null, imgs: {}, colors: {}, open: false },
+  bgt: { tpl: null, imgs: {}, colors: {}, open: false, gallery: [] },
 };
 
 // ---------------------------------------------------------------- library files
@@ -1249,12 +1250,34 @@ async function applySet(id) {
 
 // ---- make your own background from pictures (MaToRiuKo's template swap)
 const bgtTpl = () => { const T = S.lib.templates || []; return T.find((x) => x.id === S.bgt.tpl) || T[0]; };
+function bgLabel(key) {return L({
+ gallery:{en:'Local image gallery (this session)',es:'Galería local (esta sesión)',zh:'本地图片库（本次会话）'},
+ galleryHint:{en:'Recent uploads stay on this device. Choose an image for any slot.',es:'Las imágenes permanecen en este dispositivo. Elige una para cualquier ranura.',zh:'上传图片保留在此设备。可用于任意纹理槽。'},
+ cover:{en:'Crop to fill',es:'Recortar para llenar',zh:'裁剪填充'},
+ contain:{en:'Fit inside',es:'Ajustar dentro',zh:'完整适应'},
+ stretch:{en:'Stretch',es:'Estirar',zh:'拉伸'},
+ resolution:{en:'Resolution',es:'Resolución',zh:'分辨率'},
+ mode:{en:'Fit mode',es:'Ajuste',zh:'适应模式'},
+ zoom:{en:'Zoom',es:'Zoom',zh:'缩放'},
+ x:{en:'Horizontal',es:'Horizontal',zh:'水平'},
+ y:{en:'Vertical',es:'Vertical',zh:'垂直'},
+ flip:{en:'Flip horizontally',es:'Voltear horizontalmente',zh:'水平翻转'},
+ clear:{en:'Clear gallery',es:'Vaciar galería',zh:'清空图片库'}
+ }[key]);}
+function bgtOptionsHtml(sl,im){
+ const gallery=S.bgt.gallery;
+ const sel=gallery.length?`<label class="field"><span>${esc(bgLabel('gallery'))}</span><select data-gallery-slot="${esc(sl.tex)}"><option value="">—</option>${gallery.map((f,i)=>`<option value="${i}">${esc(f.name)}</option>`).join('')}</select></label>`:'';
+ if(!im)return sel;
+ const attrs=`data-tex="${esc(sl.tex)}"`;
+ return `${sel}<div class="row"><label class="field"><span>${esc(bgLabel('resolution'))}</span><select data-bgt-opt="width" ${attrs}>${legalSizes(sl.width,sl.height).map(z=>`<option value="${z.width}" ${z.width===im.width?'selected':''}>${z.width}×${z.height}</option>`).join('')}</select></label><label class="field"><span>${esc(bgLabel('mode'))}</span><select data-bgt-opt="mode" ${attrs}>${['cover','contain','stretch'].map(v=>`<option value="${v}" ${im.options.mode===v?'selected':''}>${esc(bgLabel(v))}</option>`).join('')}</select></label></div><div class="row">${[['zoom',1,3,.1],['x',0,1,.05],['y',0,1,.05]].map(([k,min,max,step])=>`<label class="field"><span>${esc(bgLabel(k))}</span><input type="range" data-bgt-opt="${k}" ${attrs} min="${min}" max="${max}" step="${step}" value="${im.options[k]}" ${im.options.mode==='stretch'?'disabled':''}></label>`).join('')}<label><input type="checkbox" data-bgt-opt="flip" ${attrs} ${im.options.flip?'checked':''}> ${esc(bgLabel('flip'))}</label></div>`;
+}
 function bgtHtml() {
   const T = S.lib.templates || [];
   if (!T.length) return '';
   const tp = bgtTpl(), B = S.bgt;
   return `<details class="bgt panel" id="bgt" ${B.open ? 'open' : ''}><summary><b>${esc(t('bgtTitle'))}</b> <span class="muted">— ${esc(t('by'))} ${esc(authorName(tp.by))}</span></summary>
     <p class="muted" style="margin:6px 0 10px">${esc(t('bgtHint'))}</p>    <div class="row"><label class="field"><span>${esc(t('bgtTemplate'))}</span><select id="bgtTpl">${T.map((x) => `<option value="${esc(x.id)}" ${x.id === tp.id ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label></div>
+    <div class="row"><b>${esc(bgLabel('gallery'))}</b><button type="button" class="ghost small" id="bgtClearGallery" ${B.gallery.length?'':'disabled'}>${esc(bgLabel('clear'))}</button></div><p class="fine">${esc(bgLabel('galleryHint'))}</p>
     <div class="bgt-slots">${tp.slots.map((sl) => { const im = B.imgs[sl.tex]; const sizes = legalSizes(sl.width, sl.height).map((z) => `${z.width}×${z.height}`).join(', ');
       return `<div class="bgt-slot"><div class="bgt-pic">${im ? `<img src="${im.url}" alt="">` : `<span class="muted">${esc(t('bgtKeep'))}</span>`}</div>
         <div><b>${esc(L(sl.name))}</b> <span class="muted">${sl.width}×${sl.height}</span>
@@ -1262,40 +1285,66 @@ function bgtHtml() {
           ${im ? `<div class="small">${esc(im.name)} · ${im.width}×${im.height}${im.resized ? ` <span class="warn">(${esc(t('bgtResized').replace('{a}', im.resized))})</span>` : ''}</div>` : ''}
           <div class="row"><button class="secondary small" data-pic="${esc(sl.tex)}">${esc(t('bgtChoose'))}</button>
             ${im ? `<button class="ghost small" data-unpic="${esc(sl.tex)}">${esc(t('remove'))}</button>` : ''}
-            <label class="field inline"><span>${esc(t('bgtColors'))}</span><select data-col="${esc(sl.tex)}">${[16, 256].map((n) => `<option value="${n}" ${(B.colors[sl.tex] || sl.colors) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div></div></div>`; }).join('')}</div>
+            <label class="field inline"><span>${esc(t('bgtColors'))}</span><select data-col="${esc(sl.tex)}">${[16, 256].map((n) => `<option value="${n}" ${(B.colors[sl.tex] || sl.colors) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>${bgtOptionsHtml(sl,im)}</div></div>`; }).join('')}</div>
     <div class="row"><button class="ghost" id="bgtPrev" ${Object.keys(B.imgs).length ? '' : 'disabled'}>${icon('eye')}${esc(t('preview'))}</button>
       <button class="primary" id="bgtUse" ${Object.keys(B.imgs).length && S.selSlots.size ? '' : 'disabled'}>${esc(t('bgtUse'))} (${S.selSlots.size})</button>
       ${!S.selSlots.size ? `<span class="muted small">${esc(t('pickSlotsFirst'))}</span>` : ''}</div></details>`;
 }
-async function readPicture(file, sl) {
-  const bmp = await createImageBitmap(file);
-  let w = bmp.width, h = bmp.height, resized = '';
-  const legal = legalSizes(sl.width, sl.height);
-  if (!legal.some((z) => z.width === w && z.height === h)) {
-    const fit = legal.find((z) => z.width <= w && z.height <= h) || legal[legal.length - 1];
-    resized = `${w}×${h}`; w = fit.width; h = fit.height;
-  }
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, w, h);
-  return { name: file.name, width: w, height: h, rgba: g.getImageData(0, 0, w, h).data, url: c.toDataURL('image/png'), resized };
+async function readPicture(file,sl,options={}) {
+ if(!file || file.size>16*1024*1024 || !/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Choose a PNG, JPEG or WebP under 16 MiB.');
+ const bmp=await createImageBitmap(file);
+ try {
+   if(!bmp.width||!bmp.height||bmp.width*bmp.height>24000000)throw Error('Image exceeds 24 megapixels.');
+   const legal=legalSizes(sl.width,sl.height);
+   const target=legal.find(z=>z.width===Number(options.width))||legal.find(z=>z.width<=bmp.width&&z.height<=bmp.height)||legal[legal.length-1];
+   const {width:w,height:h}=target;
+   const opts={mode:'cover',zoom:1,x:.5,y:.5,flip:false,...options,width:w};
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const g=c.getContext('2d');g.imageSmoothingQuality='high';
+   if(opts.mode==='contain'){g.fillStyle='#000';g.fillRect(0,0,w,h);}
+   const rect=imageFit(bmp.width,bmp.height,w,h,opts);
+   if(opts.flip){g.translate(w,0);g.scale(-1,1);}
+   g.drawImage(bmp,rect.x,rect.y,rect.w,rect.h);
+   g.setTransform(1,0,0,1,0,0);
+   return {name:file.name,width:w,height:h,rgba:g.getImageData(0,0,w,h).data,url:c.toDataURL('image/png'),resized:w!==bmp.width||h!==bmp.height?`${bmp.width}×${bmp.height}`:'',source:file,options:opts};
+ }finally{bmp.close();}
 }
 async function bgtModel() {
   const tp = bgtTpl(), tpl = await loadFile(tp.file), imgs = {};
   for (const [tex, im] of Object.entries(S.bgt.imgs)) imgs[tex] = { ...im, colors: S.bgt.colors[tex] || tp.slots.find((x) => x.tex === tex).colors };
   return buildFromTemplate(tpl, imgs);
 }
+let pictureRevision=0;
+function wirePictureInputs(d,B,tp){
+ const setPic=async(tex,file,opts={},remember=false)=>{
+   const revision=++pictureRevision;
+   try {
+     const im=await readPicture(file,tp.slots.find(x=>x.tex===tex),opts);
+     if(revision!==pictureRevision||bgtTpl()?.id!==tp.id)return;
+     B.imgs[tex]=im;
+     if(remember)B.gallery=[file,...B.gallery.filter(f=>f!==file)].slice(0,12);
+   }catch(e){if(revision===pictureRevision)toast(e.message,'bad');}
+   if(revision===pictureRevision&&S.tab==='battle')renderPanel();
+ };
+ d.querySelector('#bgtClearGallery').onclick=()=>{B.gallery=[];renderPanel();};
+ for(const b of d.querySelectorAll('[data-pic]'))b.onclick=async()=>{
+   const [f]=await platform.pickFiles({accept:'image/png,image/jpeg,image/webp'});
+   if(f&&bgtTpl()?.id===tp.id)await setPic(b.dataset.pic,f,{},true);
+ };
+ for(const s of d.querySelectorAll('[data-gallery-slot]'))s.onchange=()=>{if(s.value!=='')void setPic(s.dataset.gallerySlot,B.gallery[Number(s.value)]);};
+ for(const input of d.querySelectorAll('[data-bgt-opt]'))input.onchange=()=>{
+   const tex=input.dataset.tex,im=B.imgs[tex];if(!im)return;
+   const key=input.dataset.bgtOpt,v=input.type==='checkbox'?input.checked:key==='mode'?input.value:Number(input.value);
+   void setPic(tex,im.source,{...im.options,[key]:v});
+ };
+}
 function wireBgt() {
   const d = $('bgt'); if (!d) return;
   const B = S.bgt, tp = bgtTpl();
   d.ontoggle = () => { B.open = d.open; };
-  $('bgtTpl').onchange = (e) => { B.tpl = e.target.value; B.imgs = {}; B.colors = {}; renderPanel(); };
-  for (const b of d.querySelectorAll('[data-pic]')) b.onclick = async () => {
-    const [f] = await platform.pickFiles({ accept: 'image/png,image/jpeg,image/webp,image/gif,image/bmp' });
-    if (!f) return;
-    try { B.imgs[b.dataset.pic] = await readPicture(f, tp.slots.find((x) => x.tex === b.dataset.pic)); } catch (e) { toast(`${t('error')}: ${e.message || e}`, 'bad'); }
-    renderPanel();
-  };
-  for (const b of d.querySelectorAll('[data-unpic]')) b.onclick = () => { delete B.imgs[b.dataset.unpic]; renderPanel(); };
+  $('bgtTpl').onchange = (e) => { ++pictureRevision; B.tpl = e.target.value; B.imgs = {}; B.colors = {}; renderPanel(); };
+  wirePictureInputs(d,B,tp);
+  for (const b of d.querySelectorAll('[data-unpic]')) b.onclick = () => { ++pictureRevision; delete B.imgs[b.dataset.unpic]; renderPanel(); };
   for (const s of d.querySelectorAll('[data-col]')) s.onchange = () => { B.colors[s.dataset.col] = +s.value; };
   $('bgtPrev').onclick = async () => {
     busy(t('building')); await tick();
@@ -1740,7 +1789,7 @@ let loadouts;
 let exportingBW = false;
 let sendLocalHandoff;
 function reportHandoff(format, result, assetsFor) {
-  if (!sendLocalHandoff || !result || (!result.name && !result.downloaded) || S.dev?.previewing?.()) return;
+  if (true /* owner-test branch: no production telemetry */ || !sendLocalHandoff || !result || (!result.name && !result.downloaded) || S.dev?.previewing?.()) return;
   // Reporting never changes the result of a verified export.
   try { void sendLocalHandoff({ id: crypto.randomUUID(), format, channel: result.name ? 'file' : 'download', assets: assetsFor() }).catch(() => {}); }
   catch { /* Optional local statistics are unavailable. */ }
