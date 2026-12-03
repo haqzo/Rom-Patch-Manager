@@ -5,19 +5,41 @@
       "id": "surf-anorith",
       "sprite": "models/surf-anorith.png",
       "by": "MaToRiuKo",
-      "name": { "en": "Anorith", "es": "Anorith", "zh": "太古羽虫" }
+      "name": {
+        "en": "Anorith",
+        "es": "Anorith",
+        "zh": "太古羽虫"
+      }
     },
     {
       "id": "surf-latias",
       "sprite": "models/surf-latias.png",
       "by": "MaToRiuKo",
-      "name": { "en": "Latias", "es": "Latias", "zh": "拉帝亚斯" }
+      "name": {
+        "en": "Latias",
+        "es": "Latias",
+        "zh": "拉帝亚斯"
+      }
     },
     {
       "id": "surf-latios",
       "sprite": "models/surf-latios.png",
       "by": "MaToRiuKo",
-      "name": { "en": "Latios", "es": "Latios", "zh": "拉帝欧斯" }
+      "name": {
+        "en": "Latios",
+        "es": "Latios",
+        "zh": "拉帝欧斯"
+      }
+    },
+    {
+      "id": "surf-mantine",
+      "sprite": "models/surf-mantine.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Mantine",
+        "es": "Mantine",
+        "zh": "巨翅飞鱼"
+      }
     }
   ]
 }
