@@ -77,17 +77,19 @@ Under 40 is marked fatal: that is the "cut in half" look.
 
 `tests/regional-surf-palette.test.mjs` covers these with `ROM_FIRERED=…`.
 
-### Non-stock palette: warn, then allow on request
+### Non-stock palette is overwritten
 
-A clean ROM can still fail the palette check — the tester's dump was `BPRE · en · rev 0`, and
-the baseline here was captured from rev 1, so the sprite block matches while the sixteen
-colours do not. Instead of blocking those users outright:
+Surf is a single sprite: swapping the model always swaps its colours, so a palette that no
+longer matches the baseline is not an error. The tester's dump was `BPRE · en · rev 0` while
+the baseline here was captured from rev 1 — the sprite block matched, the sixteen colours did
+not, and export used to stop there.
 
-- `inspectGba` still reports `paletteStock: false`, and the export panel shows the mismatch.
+- `inspectGba` still reports `paletteStock` for diagnostics.
 - `paletteTargets(src, spec, {allowCustom: true})` adopts the ROM's *own* palette as the
-  reference, so the mirror copies are still located and kept in sync — only the baseline
-  comes from the ROM instead of the profile.
-- The export asks once (`paletteOverride`) and writes only after the user accepts.
+  reference, so the twin copies are still located and rewritten together.
+- The regional UI always passes `allowCustom: true` when the dedicated palette is on: no
+  prompt, straight overwrite. Stock-colour mode (checkbox off) still leaves the slot alone.
+- Everything outside the sprite block and the palette copies stays byte-identical.
 
 ## Not covered yet
 

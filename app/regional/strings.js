@@ -185,16 +185,6 @@ const rows = {
     "Desmarca para conservar los dieciséis colores originales y aproximar.",
     "取消勾选则保留原版十六色，按近似色映射。"
   ],
-  "paletteCustom": [
-    "This ROM's Surf palette differs from the stock baseline (already modified, or another revision). Exporting will overwrite it.",
-    "La paleta de Surf de este ROM difiere de la original (ya modificada u otra revisión). Al exportar se sobrescribirá.",
-    "这份 ROM 的冲浪色板与基准不一致（可能已被改过，或不是同一版本），导出会覆盖它。"
-  ],
-  "paletteOverride": [
-    "This ROM's Surf palette is not stock. Continuing will overwrite the colours currently there. Continue?",
-    "La paleta de Surf de este ROM no es original. Continuar sobrescribirá los colores actuales. ¿Continuar?",
-    "这份 ROM 的冲浪色板不是原版。继续会覆盖现有配色，确定继续？"
-  ],
   "waterWarn": [
     "These colours sit too close to the field water and will look cut out in game:",
     "Estos colores se acercan demasiado al agua y parecerán recortados:",
