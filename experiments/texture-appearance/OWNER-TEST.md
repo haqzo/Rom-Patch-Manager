@@ -4,7 +4,7 @@
 
 Both Haqzo and MaToRiuKo should test the same Git commit. The branch-only workflow
 "RPM texture owner-test (no deploy)" runs the existing npm tests plus the texture
-experiments, and packages the app only if those steps succeed. There is no Pages
+experiments, generates the community catalog, verifies previews, runs a browser smoke test, and packages the app only if those steps succeed. There is no Pages
 deployment and the workflow has read-only repository permissions.
 
 ## Launch
@@ -24,7 +24,7 @@ Do not use the production "Publish website" workflow on this branch.
 
 ## Available in this checkpoint
 
-- Mantine grouped Normal/Shiny card; Shiny asset is reconstructed using a 263,928-byte
+- Data-driven Surf appearance groups, with Mantine Normal/Shiny and Kyogre Normal/Big (separate geometry); local draft group editing. Mantine grouped Normal/Shiny card; Shiny asset is reconstructed using a 263,928-byte
   TEX0 block, matching the existing 433,216-byte full model. Existing IDs and
   full binary are retained for compatibility during the experiment.
 - Independent Hide Wind Effect toggle, planned after model replacements, with
@@ -57,7 +57,7 @@ Do not use the production "Publish website" workflow on this branch.
 ## Known limitations
 
 No full browser or PokeMMO gameplay validation yet; no live beta hosting.
-New Lapras and other Shiny art, general Extra Forms management, public image
+New Lapras and other Shiny art, richer Extra Forms authoring, public image
 gallery, direct PNG-to-model skin import, full Dev Mode catalog publishing and
 public effect presets are not yet implemented. Korean and unverified regional
 ROMs remain out of scope. Use clean ROM copies, not your only working copy.

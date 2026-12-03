@@ -491,7 +491,7 @@ function renderPanel() {
   }
   if (cat.id === 'battle') { renderBattle(body); S.dev?.decorate('battle', head, body); return; }
   let items = S.lib.items.filter((x) => x.cat === cat.id && shown(x));
-  if(cat.id==='surf'&&!S.dev)items=groupedSurfItems(S.lib,items,S.picks.items.surf,appearanceDraft);
+  if(cat.id==='surf')items=groupedSurfItems(S.lib,items,S.picks.items.surf,appearanceDraft);
   if (cat.id === 'fly' && regional) items.push(regional.flyItem());
   const isHm = cat.id === 'hmbg';
   body.innerHTML = `${filterBar(items)}${cat.id==='fly' ? `<section class="panel"><label><input id="hideWind" type="checkbox" ${S.picks.effects?.hideWind?'checked':''}> ${esc(appearanceLabel('wind'))}</label><p class="fine">${esc(appearanceLabel('windHint'))}</p><button id="previewWind" class="ghost small" ${!S.rom||!S.picks.effects?.hideWind?'disabled':''}>${esc(appearanceLabel('previewWind'))}</button></section>`:''}<div class="grid">${items.map((it) => itemCard(it, cat)).join('')}</div><p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>${isHm ? a115Html() : ''}`;
@@ -638,7 +638,7 @@ function wireFilter(body) {
 }
 
 function appearanceControls(it){
- if(S.dev||it.cat!=='surf')return '';
+ if(it.cat!=='surf')return '';
  const g=groupFor(S.lib,it.id);if(!g)return '';
  const forms=[{id:g.base,name:{en:'Normal',es:'Normal',zh:'普通'}},...g.variants];
  return `<div class="seg" aria-label="${esc(L({en:'Appearance',es:'Apariencia',zh:'外观'}))}">${forms.map(v=>`<button type="button" class="${it.id===v.id?'on':''}" aria-pressed="${it.id===v.id}" data-appearance-form="${esc(v.id)}">${esc(L(v.name))}</button>`).join('')}</div>`;
@@ -1309,7 +1309,7 @@ function bgtHtml() {
       ${!S.selSlots.size ? `<span class="muted small">${esc(t('pickSlotsFirst'))}</span>` : ''}</div></details>`;
 }
 async function readPicture(file,sl,options={}) {
- if(!file || file.size>16*1024*1024 || !/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Choose a PNG, JPEG or WebP under 16 MiB.');
+ if(!file || file.size>16*1024*1024 || !/^image\/(png|jpeg|webp|gif|bmp|x-ms-bmp)$/.test(file.type))throw Error('Choose a PNG, JPEG, WebP, GIF or BMP under 16 MiB.');
  const bmp=await createImageBitmap(file);
  try {
    if(!bmp.width||!bmp.height||bmp.width*bmp.height>24000000)throw Error('Image exceeds 24 megapixels.');
@@ -1346,7 +1346,7 @@ function wirePictureInputs(d,B,tp){
  };
  d.querySelector('#bgtClearGallery').onclick=()=>{B.gallery=[];renderPanel();};
  for(const b of d.querySelectorAll('[data-pic]'))b.onclick=async()=>{
-   const [f]=await platform.pickFiles({accept:'image/png,image/jpeg,image/webp'});
+   const [f]=await platform.pickFiles({accept:'image/png,image/jpeg,image/webp,image/gif,image/bmp'});
    if(f&&bgtTpl()?.id===tp.id)await setPic(b.dataset.pic,f,{},true);
  };
  for(const s of d.querySelectorAll('[data-gallery-slot]'))s.onchange=()=>{if(s.value!=='')void setPic(s.dataset.gallerySlot,B.gallery[Number(s.value)]);};

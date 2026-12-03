@@ -20,10 +20,24 @@ jobs:
           node-version: '22'
       - name: Record pinned checkout
         run: git rev-parse HEAD
+      - name: Generate the catalog from creator sources (same as production build)
+        run: node scripts/add-community.mjs
       - name: Run existing and new tests
         run: npm test
       - name: Audit creator assets
         run: node experiments/texture-appearance/audit.mjs
+      - name: Install Chromium test tools
+        run: |
+          npm install --no-save --package-lock=false playwright@1
+          npx playwright install --with-deps chromium
+      - name: Verify missing previews and smoke-test the owner UI
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/owner-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/app/ >/dev/null && break; sleep 1; done
+          node scripts/render-previews.mjs --missing --strict
+          node experiments/texture-appearance/ui-smoke.mjs
       - name: Package exact checkout for both owners
         run: |
           mkdir -p owner-build
