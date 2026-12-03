@@ -12,6 +12,12 @@
       "sprite": "models/surf-latias.png",
       "by": "MaToRiuKo",
       "name": { "en": "Latias", "es": "Latias", "zh": "拉帝亚斯" }
+    },
+    {
+      "id": "surf-latios",
+      "sprite": "models/surf-latios.png",
+      "by": "MaToRiuKo",
+      "name": { "en": "Latios", "es": "Latios", "zh": "拉帝欧斯" }
     }
   ]
 }
