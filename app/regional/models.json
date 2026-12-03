@@ -50,6 +50,16 @@
         "es": "Starmie",
         "zh": "宝石海星"
       }
+    },
+    {
+      "id": "surf-buizel-2d",
+      "sprite": "models/surf-buizel-2d.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Buizel",
+        "es": "Buizel",
+        "zh": "泳圈鼬"
+      }
     }
   ]
 }
