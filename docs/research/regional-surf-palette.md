@@ -122,3 +122,14 @@ not, and export used to stop there.
 - `app/regional/models.json` 列出可选的 64×96 精灵：`{id, sprite, by, name:{en,es,zh}}`，`sprite` 相对 regional 目录。
 - 载入时按 `buildPaletteLossy()` 现算色板（不存色板数据），选中即在导出时写专属色板，色板地址仍来自 profiles.json。
 - 作者字段存原始 id（`MaToRiuKo`），中文界面经 `authorName()` 显示为 `白糖MaToRiuKo`。
+
+### 闪光：同一索引图 + 第二块色板
+
+- 每条模型可选 `shiny.map`：`[[[r,g,b],[r,g,b]], …]`，按「普通色 → 闪光色」成对列出，只列真正要变的色。
+- 导出时索引图一个字不改，只把写进 ROM 的 15 色板换掉：3,072 B 的精灵块完全不动，色板仍是原来的 30 B 位置。
+- 卡片上的「闪光」按钮是两态，状态存 `localStorage['rpm.regional.shiny']`（形如 `{"surf-latias":1}`），刷新、换库保持；
+  隐私模式退化为当次会话。
+- 缩略图、放大预览、导入页实时预览、导出四条路径共用同一个 `applyShinyMap()`，所以卡片上看到的就是导出的。
+- 拉帝亚斯的闪光板读自闪光跟随图（6509-1 / 6509-2）：红阶四级换金阶四级，另有一个暖色点缀并入亮金，共 5 个槽位；
+  其余 10 个（黑描边、灰阶、白胸、蓝点）两套字节级相同。
+- 空 map 或非法条目直接抛错，不会静默发出半套色板（见 `tests/shiny-palette.test.mjs`）。

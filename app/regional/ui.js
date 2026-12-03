@@ -4,9 +4,13 @@ import * as C from './core.js';
 import * as rom from '../core/rom.js';
 import {tr,localized} from './strings.js';
 import {authorName} from '../i18n.js';
-import {buildPaletteLossy,waterReport,paletteCss} from './palette.js';
+import {buildPaletteLossy,waterReport,paletteCss,applyShinyMap} from './palette.js';
 const META_URL=new URL('./profiles.json',import.meta.url),LAPRAS_URL=new URL('./lapras-riderless.png',import.meta.url),RIDER_URL=new URL('./rider-preview.png',import.meta.url),RIDER_ONLY_URL=new URL('./rider-only.png',import.meta.url),MODELS_URL=new URL('./models.json',import.meta.url);
 const RIDER_ONLY_ID='rpm.regional.riderOnly';
+const SHINY_ID='rpm.regional.shiny';
+const shinyState=()=>{try{const raw=localStorage.getItem(SHINY_ID);const parsed=raw?JSON.parse(raw):null;return parsed&&typeof parsed==='object'?parsed:{};}catch{return {};}};
+const shinyOn=id=>!!shinyState()[id];
+const setShiny=(id,on)=>{try{const state=shinyState();if(on)state[id]=1;else delete state[id];localStorage.setItem(SHINY_ID,JSON.stringify(state));}catch{/* Private mode: the choice simply stays per-session. */}};
 const readFlag=key=>{try{return localStorage.getItem(key)==='1';}catch{return false;}};
 const writeFlag=(key,on)=>{try{if(on)localStorage.setItem(key,'1');else localStorage.removeItem(key);}catch{/* Private mode: the toggle simply stays per-session. */}};
 const LABEL_KEYS={bw:'libBw',platinum:'libPlatinum',hgss:'libHgss',firered:'libFirered',emerald:'libEmerald'};
@@ -37,10 +41,27 @@ export function initRegional(ctx){
   const laprasItem = () => ({ id: 'lapras-2d', name: localized('lapras'), by: 'Haqzo', image: LAPRAS_URL.href });
   const activeFR=()=>C.libraryMode(family)==='experimental';
   const flyPictures=new WeakMap();
+  // Shiny is a palette swap, so a card only needs its own index map plus the swapped 15 colours.
+  const sheetCache=new Map();
+  const sheetFor=item=>{let pending=sheetCache.get(item.id);if(!pending){pending=readPng(item.source).then(rgba=>buildPaletteLossy(rgba)).catch(error=>{sheetCache.delete(item.id);throw error;});sheetCache.set(item.id,pending);}return pending;};
+  const shinyPalette=(palette,item)=>applyShinyMap(palette,(item&&item.shiny)||[]);
+  async function paintShinyThumbs(entries){
+    for(const card of pane.querySelectorAll('.regional-card[data-shiny="1"]')){
+      const item=entries.find(x=>x.id===card.dataset.id),img=card.querySelector('.thumb img.sprite');
+      if(!item?.shiny||!img)continue;
+      try{
+        const sheet=await sheetFor(item);
+        if(!card.isConnected)continue;
+        const canvas=document.createElement('canvas');
+        drawSprite(canvas,sheet.indices,shinyPalette(sheet.palette,item));
+        img.src=canvas.toDataURL('image/png');
+      }catch{/* Fall back to the stock colours rather than blocking the list. */}
+    }
+  }
   const meta=()=>metaPromise??=(fetch(META_URL).then(r=>{if(!r.ok)throw Error('Missing regional profiles');return r.json();}).catch(e=>{metaPromise=null;throw e;}));
   const lapras=()=>rgbaPromise??=readPng(LAPRAS_URL).catch(error=>{rgbaPromise=null;throw error;});
   const models=()=>catalogPromise??=fetch(MODELS_URL).then(r=>{if(!r.ok)throw Error('Missing regional models');return r.json();}).then(json=>{
-    catalog=(json.models||[]).map(m=>{const url=new URL('./'+m.sprite,MODELS_URL);return {id:m.id,name:m.name,by:m.by||'MaToRiuKo',image:url.href,source:url};});
+    catalog=(json.models||[]).map(m=>{const url=new URL('./'+m.sprite,MODELS_URL);return {id:m.id,name:m.name,by:m.by||'MaToRiuKo',image:url.href,source:url,shiny:Array.isArray(m.shiny?.map)?m.shiny.map:null};});
     return catalog;
   }).catch(()=>{catalog=[];return catalog;});
   const rider=()=>riderRgba?Promise.resolve(riderRgba):fetch(RIDER_URL).then(r=>{if(!r.ok)throw Error('Missing rider preview');return r.blob();}).then(blob=>createImageBitmap(blob)).then(image=>{try{const canvas=document.createElement('canvas');canvas.width=64;canvas.height=96;const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0);riderRgba=context.getImageData(0,0,64,96).data;riderKeyWhite=!riderRgba.some((v,i)=>i%4===3&&!v);return riderRgba;}finally{image.close();}});
@@ -89,6 +110,7 @@ export function initRegional(ctx){
     const sel=selection,custom=sel.writePalette!==false;
     let indices=sel.sheet.indices,palette=sel.sheet.palette;
     if(!custom){const spec=(await meta()).gba.firered;palette=spec.palette;indices=C.spriteIndices(sel.rgba||await lapras(),palette);}
+    else if(sel.item?.shiny&&shinyOn(sel.item.id))palette=shinyPalette(palette,sel.item);
     if(selection!==sel||!cv.isConnected)return;
     drawSprite(cv,indices,palette);
     if(showRider){await rider();if(selection===sel&&cv.isConnected)overlayRider(cv,riderRgba,riderKeyWhite);}
@@ -126,14 +148,15 @@ export function initRegional(ctx){
       return;
     }
     const creators=[...new Set(entries.map(i=>i.by))];if(creator&&!creators.includes(creator))creator='';
-    const cards=entries.map(i=>{const sel=selection?.id===i.id;return `<div class="card regional-card ${sel?'sel':''}" data-id="${esc(i.id)}" data-by="${esc(i.by)}" data-search="${esc([L(i.name),...Object.values(i.name||{}),i.by].join(' ').toLowerCase())}" role="button" tabindex="0" aria-pressed="${sel}" aria-disabled="${locked}"><div class="thumb"><img class="sprite" src="${esc(i.image)}" alt="${esc(L(i.name))}">${showRider?`<img class="rider" src="${esc(RIDER_ONLY_URL.href)}" alt="">`:''}<div class="flag">${sel?`<span class="pill sel">✓ ${esc(t('chosen'))}</span>`:''}</div><button type="button" class="peek rPreview" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}" ${locked?'disabled':''}>${ctx.icon('eye')}</button></div><div class="meta"><div class="name">${esc(L(i.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(i.by))}</div>${i.id==='lapras-2d'?`<span class="regional-experimental">${esc(t('experimental'))}</span>`:''}</div></div>`;}).join('');
+    const cards=entries.map(i=>{const sel=selection?.id===i.id;const shiny=i.shiny?shinyOn(i.id):false;return `<div class="card regional-card ${sel?'sel':''}" data-id="${esc(i.id)}" data-by="${esc(i.by)}" data-shiny="${shiny?'1':'0'}" data-search="${esc([L(i.name),...Object.values(i.name||{}),i.by].join(' ').toLowerCase())}" role="button" tabindex="0" aria-pressed="${sel}" aria-disabled="${locked}"><div class="thumb"><img class="sprite" src="${esc(i.image)}" alt="${esc(L(i.name))}">${showRider?`<img class="rider" src="${esc(RIDER_ONLY_URL.href)}" alt="">`:''}<div class="flag">${sel?`<span class="pill sel">✓ ${esc(t('chosen'))}</span>`:''}</div><button type="button" class="peek rPreview" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}" ${locked?'disabled':''}>${ctx.icon('eye')}</button></div><div class="meta"><div class="name">${esc(L(i.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(i.by))}</div>${i.shiny?`<button type="button" class="shiny-chip${shiny?' on':''}" data-shiny-for="${esc(i.id)}" title="${esc(t('shinyHint'))}" aria-pressed="${shiny?'true':'false'}" ${locked?'disabled':''}>${esc(t('shiny'))}</button>`:''}${i.id==='lapras-2d'?`<span class="regional-experimental">${esc(t('experimental'))}</span>`:''}</div></div>`;}).join('');
     const browse=`<div class="filter-bar"><input type="search" id="rSearch" aria-label="${esc(t('search'))}" placeholder="${esc(t('search'))}" value="${esc(query)}"><div class="seg" id="rCreators"><button data-by="" class="${creator?'':'on'}">${esc(t('everyone'))}</button>${creators.map(c=>`<button data-by="${esc(c)}" class="${creator===c?'on':''}">${esc(authorName(c))}</button>`).join('')}</div><label class="regional-toggle rider-toggle"><input type="checkbox" id="rRiderSurf" ${showRider?'checked':''} ${locked?'disabled':''}> <span>${esc(t('riderToggle'))}</span></label><span class="muted" id="rCount"></span></div><div class="grid regional-grid">${cards}</div><p class="muted" id="rEmpty" hidden>${esc(t('noMatch'))}</p>`;
     pane.innerHTML=basePanel+`<section class="panel"><h2>${esc(t('chosen'))}</h2><p>${esc(active||'—')}</p><button class="ghost small" id="rSelectedPreview" ${!selection||locked?'disabled':''}>${esc(t('preview'))}</button> <button class="ghost small" id="rClear" ${!selection||locked?'disabled':''}>${esc(t('clear'))}</button></section><section class="panel export"><button class="primary big" id="rSave" ${patchable?'':'disabled'}>${esc(t('saveRom'))}</button><button class="secondary" id="rBps" ${patchable?'':'disabled'}>${esc(t('saveBps'))}</button><p class="fine">${esc(t('warning'))}</p></section></aside><main class="regional-content">${nav([{ id:'surf', label:t('surf'), icon:'wave' }, { id:'import', label:t('importTab'), icon:'upload' }])}<div class="cat-head"><div><h2>${esc(tab==='loadouts'?ctx.loadoutLabel():t('info'))}</h2>${tab==='loadouts'?'':`<p>${esc(t('frObserved'))}</p><p class="muted small">${esc(t('palette'))}</p>`}</div></div><div class="panel-body" id="regionalBody">${tab==='surf'?browse:tab==='loadouts'?'':importPanel()}</div></main>`;
     ctx.renderWorkspace(pane.querySelector('#regionalWorkspace'));
     pane.querySelector('#rPick').onclick=pick;pane.querySelector('#rSelectedPreview').onclick=()=>selection&&preview({...selection,name:active});pane.querySelector('#rClear').onclick=()=>{if(locked)return;selection=null;ctx.recordSession();render();};pane.querySelector('#rSave').onclick=()=>exportRegional(false);pane.querySelector('#rBps').onclick=()=>exportRegional(true);
     for(const b of pane.querySelectorAll('[data-r-tab]'))b.onclick=()=>{if(locked)return;tab=b.dataset.rTab;render();pane.querySelector(`[data-r-tab=${tab}]`)?.focus({ preventScroll:true });};
     const search=pane.querySelector('#rSearch');if(search){const filter=()=>{let visible=0;const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);for(const card of pane.querySelectorAll('.regional-card')){card.hidden=!( (!creator||card.dataset.by===creator)&&words.every(w=>card.dataset.search.includes(w)));if(!card.hidden)visible++;}pane.querySelector('#rEmpty').hidden=visible>0;pane.querySelector('#rCount').textContent=visible===entries.length?'':`${visible} / ${entries.length}`;};search.oninput=()=>{query=search.value;filter();};for(const b of pane.querySelectorAll('#rCreators button'))b.onclick=()=>{creator=b.dataset.by;for(const x of pane.querySelectorAll('#rCreators button'))x.classList.toggle('on',x===b);filter();};filter();}
-    for(const card of pane.querySelectorAll('.regional-card')){const item=entries.find(x=>x.id===card.dataset.id);const choose=()=>{if(locked||!activeFR())return;if(selection?.id===item.id){selection=null;ctx.recordSession();render();return;}if(item.source){loadModel(item);return;}selection={id:item.id,name:L(item.name),item};ctx.recordSession();render();};card.onclick=e=>{if(!e.target.closest('.peek'))choose();};card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose();}};card.querySelector('.rPreview').onclick=e=>{e.stopPropagation();preview({id:item.id,name:L(item.name),item});};}
+    for(const card of pane.querySelectorAll('.regional-card')){const item=entries.find(x=>x.id===card.dataset.id);const choose=()=>{if(locked||!activeFR())return;if(selection?.id===item.id){selection=null;ctx.recordSession();render();return;}if(item.source){loadModel(item);return;}selection={id:item.id,name:L(item.name),item};ctx.recordSession();render();};card.onclick=e=>{if(e.target.closest('.peek')||e.target.closest('.shiny-chip'))return;choose();};card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose();}};card.querySelector('.rPreview').onclick=e=>{e.stopPropagation();preview({id:item.id,name:L(item.name),item});};const shinyChip=card.querySelector('.shiny-chip');if(shinyChip)shinyChip.onclick=e=>{e.stopPropagation();if(locked||!activeFR())return;setShiny(item.id,!shinyOn(item.id));render();};}
+    paintShinyThumbs(entries).catch(()=>{});
     if (tab === 'loadouts') ctx.renderLoadouts(pane.querySelector('#regionalBody'), family);
     const input=pane.querySelector('#rImport');if(input)input.onchange=()=>importAsset(input.files[0]);
     const toggle=pane.querySelector('#rWritePalette');if(toggle)toggle.onchange=()=>{if(locked||!selection)return;selection.writePalette=toggle.checked;ctx.recordSession();paintLive().catch(()=>{});};
@@ -183,7 +206,7 @@ export function initRegional(ctx){
   async function rgbaFor(sel){return sel.rgba||(sel.item?.source?readPng(sel.item.source):await lapras());}
   async function importAsset(file){if(!file||!activeFR())return;await withLock(async()=>{C.requireThat(activeFR(),'FireRed only');C.requireThat(file.type==='image/png'||/\.png$/i.test(file.name),'PNG required');const rgba=await readPng(file);const sheet=buildPaletteLossy(rgba);const warnings=waterReport(sheet.palette);selection={id:'custom',name:file.name,rgba,sheet,warnings,writePalette:true};ctx.recordSession();toast(t('chosen'),'ok');});}
   async function loadModel(item){await withLock(async()=>{const rgba=await readPng(item.source);const sheet=buildPaletteLossy(rgba);selection={id:item.id,name:L(item.name),item,rgba,sheet,warnings:waterReport(sheet.palette),writePalette:true};ctx.recordSession();});}
-  async function preview(sel){if(!activeFR())return;await withLock(async()=>{const m=await meta(),spec=m.gba.firered;const custom=sel.sheet&&sel.writePalette!==false?sel.sheet:null;const palette=custom?custom.palette:spec.palette;const rgba=await rgbaFor(sel);const idx=custom?custom.indices:C.spriteIndices(rgba,palette);const d=document.createElement('dialog');d.className='regional-preview';const title=document.createElement('h3');title.textContent=sel.name;d.append(title);const cv=document.createElement('canvas');drawSprite(cv,idx,palette);if(showRider){await rider();overlayRider(cv,riderRgba,riderKeyWhite);}d.append(cv);const p=document.createElement('p');p.textContent=t('palette');d.append(p);const b=document.createElement('button');b.textContent=t('closePreview');b.onclick=()=>d.close();d.append(b);d.onclose=()=>d.remove();document.body.append(d);d.showModal();});}
+  async function preview(sel){if(!activeFR())return;await withLock(async()=>{const m=await meta(),spec=m.gba.firered;const custom=sel.sheet&&sel.writePalette!==false?sel.sheet:null;const wantShiny=!!sel.item?.shiny&&shinyOn(sel.item.id);const palette=custom?custom.palette:spec.palette;const rgba=await rgbaFor(sel);let idx=custom?custom.indices:C.spriteIndices(rgba,palette);let swatched=palette;if(wantShiny){if(custom){swatched=shinyPalette(custom.palette,sel.item);}else{const sheet=buildPaletteLossy(rgba);idx=sheet.indices;swatched=shinyPalette(sheet.palette,sel.item);}}const d=document.createElement('dialog');d.className='regional-preview';const title=document.createElement('h3');title.textContent=wantShiny?`${sel.name} · ${t('shiny')}`:sel.name;d.append(title);const cv=document.createElement('canvas');drawSprite(cv,idx,swatched);if(showRider){await rider();overlayRider(cv,riderRgba,riderKeyWhite);}d.append(cv);const p=document.createElement('p');p.textContent=t('palette');d.append(p);const b=document.createElement('button');b.textContent=t('closePreview');b.onclick=()=>d.close();d.append(b);d.onclose=()=>d.remove();document.body.append(d);d.showModal();});}
   async function exportRegional(asPatch) {
     if (!activeFR() || !src || !info || failure || !selection) return;
     const job = { source: src, info, selection, operation, name: sourceName };
@@ -199,7 +222,8 @@ export function initRegional(ctx){
       C.requireFireRed(job.source, job.info);
       const custom = job.selection.sheet && job.selection.writePalette !== false ? job.selection.sheet : null;
       const indices = custom ? custom.indices : C.spriteIndices(await rgbaFor(job.selection), job.info.spec.palette);
-      const out = await C.buildGba(job.source, job.info, indices, custom ? { palette: custom.palette, allowCustom: true } : {});
+      const palette = custom && job.selection.item?.shiny && shinyOn(job.selection.item.id) ? shinyPalette(custom.palette, job.selection.item) : custom?.palette;
+      const out = await C.buildGba(job.source, job.info, indices, custom ? { palette, allowCustom: true } : {});
       let result;
       if (asPatch) {
         const bps = rom.makeBps(job.source, out, 'RPM FireRed Surf experimental');

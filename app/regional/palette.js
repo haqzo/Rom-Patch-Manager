@@ -126,6 +126,31 @@ export function buildPaletteLossy(rgba, limit = 15) {
   return { palette, indices, colors: colors.length, merged: true };
 }
 
+/* Shiny is a palette swap only: the index map of the normal sheet is reused verbatim,
+   so the exported sprite block stays byte-identical and just the 30-byte palette moves.
+   `map` is a list of [fromRgb, toRgb] pairs taken from the shiny artwork dump. */
+export function applyShinyMap(palette, map) {
+  if (!Array.isArray(palette) || palette.length !== 16) throw new Error('Invalid palette');
+  const pairs = map || [];
+  if (!Array.isArray(pairs)) throw new Error('Invalid shiny map');
+  const lookup = new Map();
+  for (const pair of pairs) {
+    if (!Array.isArray(pair) || pair.length !== 2) throw new Error('Invalid shiny map entry');
+    const [from, to] = pair;
+    if (![from, to].every(c => Array.isArray(c) && c.length === 3 && c.every(v => Number.isInteger(v) && v >= 0 && v <= 255))) {
+      throw new Error('Invalid shiny colour');
+    }
+    lookup.set(from.join(','), to);
+  }
+  const out = [[0, 0, 0]];
+  for (let k = 1; k < 16; k++) {
+    const rgb = palette[k] || [0, 0, 0];
+    const hit = lookup.get(rgb.join(','));
+    out.push(hit ? [...hit] : [...rgb]);
+  }
+  return out;
+}
+
 /* Distance to the field water colour. Anything under WATER_WARN will read as a
    hole in-game, so we offer a darker stand-in that keeps the hue. */
 export function waterReport(palette) {

@@ -215,6 +215,16 @@ const rows = {
     "Mostrar jinete",
     "显示人物预览图"
   ],
+  "shiny": [
+    "Shiny",
+    "Variocolor",
+    "闪光"
+  ],
+  "shinyHint": [
+    "Palette swap only: the same 6-frame index map, a second 15-colour palette. Adds 30 bytes to the export; the 3,072-byte sprite block never changes.",
+    "Solo cambio de paleta: el mismo mapa de índices de 6 fotogramas, una segunda paleta de 15 colores. Añade 30 bytes; el bloque de 3.072 bytes no cambia.",
+    "只换色板：沿用同一套 6 帧索引图，换另一块 15 色板。导出只多 30 字节，3,072 字节的精灵块完全不变。"
+  ],
   "riderHint": [
     "Composite preview only — never written into the GBA. The red guide lines mark the 32 × 32 frame bounds; anything beyond them is clipped on import.",
     "Solo vista previa: nunca se escribe en el GBA. Las líneas rojas marcan el marco de 32 × 32; lo que quede fuera se recorta al importar.",
