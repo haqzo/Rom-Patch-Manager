@@ -92,3 +92,9 @@ Under 40 is marked fatal: that is the "cut in half" look.
   叠加只发生在画布上，不进入 `buildGba`，导出结果与是否勾选无关。
 - 人物图里的纯红参考线（252,5,5）**原样保留**，用来看格子边界；只有 alpha=0 被跳过。
   若人物图完全没有透明通道（整张不透明），则启用「纯白当背景」兜底（三通道>250 跳过），避免白块糊住坐骑；带 alpha 的图不启用这条，防止误伤白色高光。
+
+## 预置冲浪模型（models.json）
+
+- `app/regional/models.json` 列出可选的 64×96 精灵：`{id, sprite, by, name:{en,es,zh}}`，`sprite` 相对 regional 目录。
+- 载入时按 `buildPaletteLossy()` 现算色板（不存色板数据），选中即在导出时写专属色板，色板地址仍来自 profiles.json。
+- 作者字段存原始 id（`MaToRiuKo`），中文界面经 `authorName()` 显示为 `白糖MaToRiuKo`。

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "surf-anorith",
+      "sprite": "models/surf-anorith.png",
+      "by": "MaToRiuKo",
+      "name": { "en": "Anorith", "es": "Anorith", "zh": "太古羽虫" }
+    },
+    {
+      "id": "surf-latias",
+      "sprite": "models/surf-latias.png",
+      "by": "MaToRiuKo",
+      "name": { "en": "Latias", "es": "Latias", "zh": "拉帝亚斯" }
+    }
+  ]
+}

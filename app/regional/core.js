@@ -7,7 +7,7 @@ const PREFIX={IRB:['bw','Black'],IRA:['bw','White'],CPU:['platinum','Platinum'],
 // PokeMMO compatibility policy, separate from native ROM research.
 export function libraryMode(family){return family==='bw'?'full':family==='firered'?'experimental':'inspection';}
 export function canPatchFamily(family){return ['full','experimental'].includes(libraryMode(family));}
-export function regionalSurfEntries(family,lapras){return family==='firered'?[lapras]:[];}
+export function regionalSurfEntries(family,lapras,extra=[]){return family==='firered'?[lapras,...extra]:[];}
 export function requireFireRed(src,info){
   const id=classify(src);requireThat(id?.family==='firered'&&id.supportedLanguage&&(!info||info.id?.family==='firered'&&info.id.code===id.code&&info.id.revision===id.revision),'Only FireRed regional Surf export is enabled for PokeMMO');return id;
 }
