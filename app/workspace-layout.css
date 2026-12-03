@@ -1,0 +1,144 @@
+/* Owner-test visual refresh. Preserve RPM's cyan accent, original previews and
+   workflows. Loaded AFTER both legacy stylesheets to unify the layout rules. */
+:root {
+  color-scheme: dark;
+  --ink:#10141c; --panel:#191f2a; --raised:#222b38; --hover:#2b3747;
+  --line:#344052; --text:#edf1f7; --muted:#a4b0c1; --cyan:#56c7e5;
+  --cyan-soft:rgba(86,199,229,.13); --amber:#f2bc64; --green:#64d99b;
+  --r-lg:12px; --r-md:9px; --r-sm:6px;
+  --stage:radial-gradient(ellipse at 50% 100%,#26364b,#171e29 63%,#111722);
+}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{font-size:14px;line-height:1.45}
+.app,.rpm-regional .app {
+  display:grid;grid-template-columns:clamp(270px,23vw,330px) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;min-height:0;
+  padding:0;position:relative;overflow:hidden;
+}
+.app>.top{grid-row:1;grid-column:1/-1;min-width:0;min-height:60px;height:auto;
+  padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));
+  background:#161c26;position:relative;z-index:16;gap:8px 16px}
+.top .brand{flex:0 1 auto;min-width:0}.brand-name{font-size:17px;line-height:1.25}
+.brand-sub{font-size:12px}.logo{width:34px;height:34px}
+.top-right{gap:6px;min-width:0;justify-content:flex-end}
+.top :is(button,select,a.ghost){min-height:36px}
+.regional-top{min-width:0;gap:5px}.regional-top select{max-width:min(220px,32vw)}
+.app>.side{grid-row:2;grid-column:1;min-width:0;min-height:0}
+.app>.content{grid-row:2;grid-column:2;min-width:0;min-height:0;overflow:hidden}
+.app>.regional-pane{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:clamp(270px,23vw,330px) minmax(0,1fr);height:auto;min-height:0;overflow:hidden}
+.regional-side{grid-column:1;grid-row:1}.regional-content{grid-column:2;grid-row:1;overflow:hidden;min-height:0}
+.side,.regional-side{background:#151b25;padding:12px;gap:10px;overflow:auto;overscroll-behavior:contain}
+.panel{padding:12px;border-color:var(--line);box-shadow:0 1px 2px #0002}
+.panel-head h2,.regional-side h2{font-size:14px;font-weight:650}
+.export{gap:8px}.side .export,.regional-side .export{flex:none}
+.rom-file{max-width:100%;overflow-wrap:anywhere}
+.panel-body,.regional-content .panel-body{flex:1;min-width:0;min-height:0;overflow:auto;
+  overscroll-behavior:contain;padding:12px 18px 24px;scrollbar-width:thin}
+.cat-head{padding:12px 18px 4px;align-items:center;gap:12px}
+.cat-head h2{font-size:19px;line-height:1.2;font-weight:700}
+.cat-head p{font-size:12.5px}.cat-head .tech{color:var(--muted)}
+.tabs.category-nav,#tabs.tabs.category-nav{gap:5px;flex-wrap:wrap;padding:9px 14px;
+  background:#151b25;border-bottom:1px solid var(--line);align-items:center}
+.category-nav .tab{border:1px solid transparent;border-radius:8px;min-height:36px;padding:7px 10px;
+  font-size:13px;font-weight:600;white-space:nowrap;color:var(--muted)}
+.category-nav .tab:hover{background:var(--raised);color:var(--text)}
+.category-nav .tab[aria-current=page]{background:var(--cyan-soft);border-color:#3e798c;color:var(--cyan)}
+.category-nav .tab svg{width:16px;height:16px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.card{border-radius:11px;min-width:0}.card .thumb{width:100%;min-width:0}
+.card .meta{width:100%;padding:10px 12px 12px;gap:4px;min-width:0;overflow-wrap:anywhere}
+.card .name{font-size:14px}.card .by,.card .note{font-size:12px}
+.card .seg{flex-wrap:wrap;width:fit-content;max-width:100%;margin-top:5px}
+.card .seg button{padding:5px 9px;min-height:30px}
+.peek{opacity:1;background:#111722dc;border:1px solid #ffffff20}
+.flag .pill,.motion-tag{backdrop-filter:none}
+.motion-tag.anim svg{animation:none}
+.filter-bar{gap:8px;padding:8px;margin:0 0 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.filter-bar input[type=search]{max-width:none;min-width:0;background:var(--ink);min-height:36px}
+.filter-bar select,.catalog-filter select{min-width:0;max-width:100%}
+.catalog-filter{gap:5px}.catalog-group>summary{padding:8px 10px}
+.group-previews{gap:5px}.catalog-group>.grid{margin-top:8px}
+.bgt-slot,.bgt-slot>div,.bgt-slot .field,.bgt-slot select,.row>*{min-width:0}
+.bgt-slot .row,.viewer-tools,.battle-bar{flex-wrap:wrap}
+.bgt-slot input[type=range]{max-width:100%;width:100%}
+.viewer-card{width:min(1180px,96vw);height:min(820px,94dvh);min-height:0}
+.viewer-stage{min-width:0;min-height:0;overflow:hidden}
+.viewer-head,.viewer-foot{flex-wrap:wrap;gap:6px}
+.viewer-tools{min-width:0}.modal-card:not(.viewer-card){max-height:calc(100dvh - 16px);overflow:auto}
+.feature-dialog,.regional-preview{max-height:calc(100dvh - 16px);overflow:auto}
+.regional-preview canvas{max-height:50dvh;width:auto;max-width:100%;object-fit:contain}
+.regional-import .import-grid{gap:16px;flex-wrap:wrap}
+.regional-import .import-main{flex:1 1 270px}.regional-import .import-live{width:auto;max-width:100%}
+#workspaceToggle,#workspaceShade{display:none}
+#workspaceCount{font-size:11px;background:var(--cyan-soft);color:var(--cyan);border-radius:5px;padding:2px 5px}
+#reviewExport{display:none}
+/* A single breakpoint policy shared by all ROM families. No implicit grid rows. */
+@media(max-width:900px),(max-height:540px) and (orientation:landscape){
+ .app,.rpm-regional .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0}
+ .app>.top{grid-row:1;grid-column:1;min-height:48px;padding:5px max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));flex-wrap:wrap;gap:5px 8px}
+ .top .brand{min-width:0;flex:0 1 auto}.brand-name{font-size:14px}.brand-name .pill{font-size:9px;padding:2px 5px}
+ .brand-sub{display:none}.logo{width:28px;height:28px}
+ .top-right{justify-content:flex-end;flex:1 1 auto;gap:5px}
+ .top :is(button,select,a.ghost){min-height:36px;padding:5px 8px}
+ .regional-top{flex-wrap:nowrap;gap:4px}.regional-top label span{display:none}
+ .regional-top select{max-width:145px}.regional-top #regionalOpen{display:inline-flex}
+ .regional-top #regionalClose{font-size:11px}
+ #workspaceToggle{display:inline-flex;white-space:nowrap}
+ .app>.content,.app>.regional-pane{grid-row:2;grid-column:1;min-height:0;min-width:0;overflow:hidden}
+ .app>.regional-pane{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:auto}
+ .regional-content{grid-row:1;grid-column:1;min-height:0;overflow:hidden}
+ .app>.side,.regional-side{display:none;grid-row:2;grid-column:1;min-height:0;width:min(360px,92vw);max-width:100%;
+   z-index:14;position:relative;overflow:auto;box-shadow:8px 0 25px #0006;padding:10px 10px max(14px,env(safe-area-inset-bottom))}
+ .regional-side{grid-row:1;grid-column:1}
+ body.rpm-workspace-open:not(.rpm-regional) .app>.side,body.rpm-workspace-open.rpm-regional .regional-side{display:flex}
+ body.rpm-workspace-open #workspaceShade:not([hidden]){display:block;grid-row:2;grid-column:1;position:relative;z-index:13;
+   background:#05080db3;border:0;border-radius:0;width:100%;height:100%;padding:0}
+ .tabs.category-nav,#tabs.tabs.category-nav{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;align-items:center;gap:4px;
+   padding:6px 8px;scrollbar-width:thin;overscroll-behavior-inline:contain;touch-action:pan-x}
+ .category-nav .tab{flex:none;min-height:36px;padding:6px 9px;white-space:nowrap}
+ .cat-head{padding:8px 10px 3px;gap:8px;flex-wrap:wrap}
+ .cat-head h2{font-size:17px}.cat-head p{font-size:12px}
+ .panel-body,.regional-content .panel-body{overflow:auto;min-height:0;padding:8px max(10px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .grid,.regional-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr));gap:9px}
+ .filter-bar{gap:6px;padding:7px;margin-bottom:9px}
+ .filter-bar input[type=search]{flex:1 1 150px}
+ .slots{grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr))}
+ .viewer-card{height:calc(100dvh - 12px);width:calc(100vw - 12px)}
+ .viewer-head{padding:6px 8px}.viewer-foot{padding:6px 8px}
+ #reviewExport:not([hidden]){display:block;position:absolute;grid-row:2;grid-column:1;align-self:end;justify-self:end;z-index:8;
+   margin:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom));padding:8px 12px;font-size:12px}
+ body.rpm-workspace-open #reviewExport{display:none}
+ body:not(.rpm-regional):has(#reviewExport:not([hidden])) #panel{padding-bottom:64px}
+ .app:has(.regional-pane:not([hidden])) #reviewExport{display:none}
+}
+@media(max-width:540px) and (orientation:portrait){
+ .app>.top{align-items:center}
+ .top-right{flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap}
+ .regional-top{flex:1 1 auto}.regional-top select{max-width:130px}
+ .top-right #aboutBtn{margin-inline-start:auto}
+ .card .meta{padding:8px}.card .name{font-size:13px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .app>.top{min-height:43px;flex-wrap:nowrap;gap:5px}
+ .top .brand-name{font-size:13px;white-space:nowrap}.top .brand-name .pill{display:none}
+ .top-right{flex-wrap:nowrap;gap:4px}.top .logo{width:25px;height:25px}
+ .top :is(button,select,a.ghost){min-height:34px;padding:4px 7px;font-size:12px}
+ .regional-top select{max-width:115px}.regional-top #regionalOpen,.regional-top #regionalClose{font-size:11px}
+ .tabs.category-nav,#tabs.tabs.category-nav{padding:4px 8px}
+ .category-nav .tab{min-height:34px}
+ .cat-head{padding:5px 10px 3px;gap:5px;align-items:center}
+ .cat-head h2{font-size:16px}.cat-head p{font-size:11px;line-height:1.2}
+ .cat-head .tech{display:none}
+ .grid,.regional-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr))}
+ .side,.regional-side{padding:8px}
+ .viewer-head h3{font-size:13px}
+}
+@media(max-width:710px) and (max-height:540px) and (orientation:landscape){
+ .top .brand-name{font-size:0}.top .brand-name .pill{display:none}
+ .top .brand{gap:0}.top-right{justify-content:flex-end;flex-wrap:wrap}
+}
+@media(pointer:coarse){
+ .peek{width:40px;height:40px}.card .seg button{min-height:36px}
+ .filter-bar input[type=search],.filter-bar select,.regional-content #rSearch{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

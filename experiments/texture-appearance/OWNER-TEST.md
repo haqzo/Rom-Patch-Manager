@@ -63,3 +63,7 @@ public effect presets are not yet implemented. Korean and unverified regional
 ROMs remain out of scope. Use clean ROM copies, not your only working copy.
 The source audit is in experiments/texture-appearance; initial test reports are
 structural evidence only.
+
+## Visual refresh
+
+The new charcoal/navy palette keeps RPM's cyan accent, models and categories. Desktop retains its ROM sidebar. On compact screens the ROM workspace is a drawer, and the catalog takes the entire width. Both Black/White and regional libraries share the same grid policy. Category navigation is a single horizontally scrollable strip on compact screens; there is no separate page selector. Existing selection and export semantics remain unchanged. The owner artifact includes browser screenshots for desktop, portrait, and landscape sizes. This is inspired by the documented PokeManager 10.0.0 navigation and card workflows, not copied assets or an integration. Exact 10.0.0 visual screenshots were inaccessible during this pass. Native Android validation and final theme approval remain pending.

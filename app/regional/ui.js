@@ -122,7 +122,7 @@ export function initRegional(ctx){
     const patchable=activeFR()&&!!src&&!!info&&!failure&&!!selection&&!locked;
     const entries=C.regionalSurfEntries(family,laprasItem(),catalog);
     const status=src?(failure?t('blocked'):activeFR()?t('spriteCheck'):t('inspectionHeader')):t('browse');
-    const basePanel=`<aside class="regional-side"><section class="panel"><h2>${esc(label(family))}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section><section class="panel" id="regionalWorkspace" hidden></section>`;
+    const basePanel=`<aside class="regional-side" id="regionalSidebar" aria-label="ROM workspace"><section class="panel"><h2>${esc(label(family))}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section><section class="panel" id="regionalWorkspace" hidden></section>`;
     const nav = choices => `<nav class="tabs category-nav" aria-label="${esc(ctx.loadoutLabel())}">${categoryButtons([
       { id:'loadouts', label:ctx.loadoutLabel(), icon:'star', controlId:activeFR() ? '' : 'rLoadouts' }, ...choices
     ], tab, { esc, icon:ctx.icon, regional:true })}</nav>`;

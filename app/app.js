@@ -1,5 +1,6 @@
 import { submissionHandoff } from './community-handoff.js';
 import { categoryButtons } from './category-nav.js';
+import { initWorkspaceLayout } from './workspace-layout.js';
 import { effectiveAssetIds } from './core/handoffs.js';
 import { createRomWorkspace } from './core/workspace.js';
 import { creatorKinds, makeCreatorSubmission } from './core/creator-submission.js';
@@ -2300,7 +2301,9 @@ async function boot() {
   regional.render();
   $('lang').onchange = (e) => { setLang(e.target.value); $('reviewExport').textContent = xt('review'); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
   $('reviewExport').textContent = xt('review');
+  const workspaceLayout = initWorkspaceLayout({getLang});
   $('reviewExport').onclick = () => {
+    workspaceLayout.open();
     $('changeList').parentElement.scrollIntoView({ block: 'start' });
     ($('saveNds').disabled ? $('changeList') : $('saveNds')).focus({ preventScroll: true });
   };

@@ -38,10 +38,12 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/app/ >/dev/null && break; sleep 1; done
           node scripts/render-previews.mjs --missing --strict
           node experiments/texture-appearance/ui-smoke.mjs
+          node experiments/texture-appearance/layout-smoke.mjs
       - name: Package exact checkout for both owners
         run: |
           mkdir -p owner-build
           cp -a app owner-build/
+          cp -a owner-layout-screenshots owner-build/
           cp experiments/texture-appearance/OWNER-TEST.md owner-build/README.md
           cp experiments/texture-appearance/start-owner-test.py owner-build/
           git rev-parse HEAD > owner-build/COMMIT.txt
