@@ -36,12 +36,23 @@ function sheet() {
 test('surf palette profile locates one primary slot and byte-identical mirrors', { skip }, async () => {
   const info = await C.inspectGba(FIRERED, META);
   assert.ok(info.paletteStock, 'stock palette detected');
-  assert.equal(info.paletteOffsets[0], META.gba.firered.paletteOffset);
+  assert.equal(info.paletteOffsets[0], C.paletteBase(META.gba.firered, info.offset));
   assert.ok(info.paletteOffsets.length >= 2, 'mirror copy adopted');
   for (const base of info.paletteOffsets) {
     const stock = paletteBytes(META.gba.firered.palette);
     assert.ok(rom.bytesEqual(FIRERED.subarray(base + 2, base + 32), stock), 'slot starts as the stock palette');
   }
+});
+
+test('palette offset follows the located sprite block across FireRed revisions', () => {
+  const spec = META.gba.firered;
+  // Same block as the baseline (FireRed 1.1): the absolute offset is used unchanged.
+  assert.equal(C.paletteBase(spec, spec.blockOffset), spec.paletteOffset);
+  // FireRed 1.0 sits 0x70 bytes earlier; the palette has to move with it, otherwise the
+  // scan lands in zero padding and every zero run becomes a "mirror".
+  assert.equal(C.paletteBase(spec, spec.blockOffset - 0x70), spec.paletteOffset - 0x70);
+  // No block information at all: fall back to the profile address.
+  assert.equal(C.paletteBase(spec, undefined), spec.paletteOffset);
 });
 
 test('BGR555 round trip stays inside five bits per channel', () => {
@@ -100,7 +111,7 @@ test('a patched ROM cannot be patched twice', { skip }, async () => {
 
 test('a non-stock palette blocks by default and is overwritten only on request', { skip }, async () => {
   const info = await C.inspectGba(FIRERED, META);
-  const base = META.gba.firered.paletteOffset;
+  const base = C.paletteBase(META.gba.firered, info.offset);
   // Simulate a ROM whose Surf palette already differs from the baseline: every copy is
   // shifted by one 5-bit step, exactly what a foreign colour edit would look like.
   const foreign = new Uint8Array(FIRERED);
@@ -114,7 +125,7 @@ test('a non-stock palette blocks by default and is overwritten only on request',
   }
   const meta = await C.inspectGba(foreign, META);
   assert.equal(meta.paletteStock, false, 'non-stock palette reported, sprite still stock');
-  const slots = C.paletteTargets(foreign, META.gba.firered, { allowCustom: true });
+  const slots = C.paletteTargets(foreign, META.gba.firered, { allowCustom: true, blockStart: info.offset });
   assert.equal(slots[0], base);
   assert.ok(slots.length >= 2, 'mirrors adopted from the ROM itself, not the baseline');
 
