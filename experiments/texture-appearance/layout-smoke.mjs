@@ -38,6 +38,9 @@ try {
   await page.locator('[data-grid-density]').selectOption('2');
   assert.equal(await page.locator('#panel .grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
   await page.locator('[data-grid-density]').selectOption('auto');
+  await page.locator('.advanced-filters summary').click();
+  await page.locator('[data-filter="activity"]').waitFor({state:'visible'});
+  await page.locator('.advanced-filters summary').click();
   await page.locator('[data-tab="battle"]').click();
   await page.locator('#panel').waitFor({state:'visible'});await checkLayout();
   await page.screenshot({path:screenshots+'/'+width+'x'+height+'-battle.png'});

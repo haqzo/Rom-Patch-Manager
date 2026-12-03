@@ -237,7 +237,7 @@ export function initRegional(ctx){
       } else {
         result = await saveBytes(named.name, out, extension, named.validPickerName);
       }
-      ctx.reportHandoff(extension, result, () => job.selection.id === 'lapras-2d' && !rom.bytesEqual(job.source, out) ? ['lapras-2d'] : []);
+      ctx.reportHandoff(extension, result, () => job.selection.item?.id === job.selection.id && !rom.bytesEqual(job.source, out) ? [job.selection.id] : []);
     });
     pane.querySelector(asPatch ? '#rBps' : '#rSave')?.focus({ preventScroll: true });
   }

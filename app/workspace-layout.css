@@ -169,3 +169,14 @@ body:not([data-catalog-density="auto"])[data-catalog-density] :is(#panel,#region
  .card .note{font-size:11px}.card .meta{padding:7px;gap:3px}.card .seg button{padding:4px 6px}.overview-grid{grid-template-columns:1fr}
 }
 @media(max-width:350px){body:is([data-catalog-density="3"],[data-catalog-density="4"],[data-catalog-density="5"],[data-catalog-density="6"]){--catalog-cols:2}}
+
+.advanced-filters{flex:1 1 100%;min-width:0}
+.advanced-filters>summary{cursor:pointer;color:var(--text);padding:5px 8px;background:var(--raised);border-radius:var(--r-sm);font-weight:600;list-style-position:inside}
+.advanced-filter-options{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px}
+.discovery-explainer{margin:0;flex-basis:100%;font-size:11px}
+@media(max-width:900px),(max-height:540px) and (orientation:landscape){
+ body.rpm-regional:not(.rpm-workspace-open) .regional-side{display:none}
+ body.rpm-regional.rpm-workspace-open .regional-side{display:flex}
+ .filter-bar .discovery-explainer{display:none}
+ .filter-bar:has(.advanced-filters[open]) .discovery-explainer{display:block}
+}

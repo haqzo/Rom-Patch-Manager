@@ -2,6 +2,7 @@
 export const labels={
  overview:{en:'Overview',es:'Resumen',zh:'概览'},
  overviewHint:{en:'Everything available for this ROM library. Open a category to customize it.',es:'Todo lo disponible para esta biblioteca de ROM.',zh:'此 ROM 库的全部可用功能。'},
+ filters:{en:'Filters & sort',es:'Filtros y orden',zh:'筛选与排序'},
  grid:{en:'Columns',es:'Columnas',zh:'列数'}, auto:{en:'Auto',es:'Automático',zh:'自动'},
  assets:{en:'catalog entries',es:'elementos del catálogo',zh:'目录项目'},
  new:{en:'New',es:'Nuevo',zh:'新增'}, updated:{en:'Recently updated',es:'Actualizado recientemente',zh:'最近更新'},

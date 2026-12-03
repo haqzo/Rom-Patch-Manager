@@ -563,21 +563,21 @@ function filterBar(list) {
   const variants = [...new Set(list.map(platformModelVariant).filter(Boolean))].sort();
   if (!S.selPlatforms.size) S.filter.compatibleOnly = false;
   return `<div class="filter-bar"><input type="search" id="fq" placeholder="${esc(t('search'))}" value="${esc(S.filter.q)}" aria-label="${esc(t('search'))}">
+    ${densityControl(L,esc)}<span class="muted" id="fcount" role="status"></span>
+    <details class="advanced-filters"${Object.entries(S.filter).some(([k,v])=>k!=='q'&&v)?' open':''}><summary>${esc(L(discoveryLabels.filters))}</summary><div class="advanced-filter-options">
     ${select('by', t('by'), [['', t('everyone')], ...people.map(p => [p, authorName(p)])])}
     ${select('source', xt('source'), [all, ...['team','community','unknown'].map(key => [key, xt(key)])])}
     ${select('order', xt('order'), [['',xt('defaultOrder')],['name',xt('nameOrder')],['added',xt('recentAdded')],['updated',xt('recentUpdated')],['usage',L(discoveryLabels.most)]])}
     ${select('activity',L(discoveryLabels.discovery),[all,['new',L(discoveryLabels.recent)],['used',L(discoveryLabels.used)]])}
     ${select('verification',L(discoveryLabels.verification),[all,['certified',L(discoveryLabels.certified)],['unverified',L(discoveryLabels.unverified)]])}
     ${S.tab==='surf'?select('appearance',L(discoveryLabels.appearance),[all,['variants',L(discoveryLabels.variants)]]):''}
-    ${densityControl(L,esc)}
     ${check('selectedOnly')}
     ${S.tab === 'platforms' ? select('kind',xt('kind'),[all,...['individual','complete','partial'].map(key => [key,xt(key)])]) + select('number',xt('modelNumber'),[all,...modelNumbers.map(n => [String(n),String(n).padStart(2,'0')])]) +
       select('variant',xt('variant'),[all,...variants.map(v => [v,v])]) + check('compatibleOnly', !S.selPlatforms.size) : ''}
     ${S.tab === 'battle' ? select('motion',xt('motion'),[all,['static',xt('static')],['animated',xt('animated')]]) : ''}
     <button class="ghost small" id="freset" type="button">${esc(xt('reset'))}</button>
-    <span class="muted" id="fcount" role="status"></span>
     ${['battle','platforms'].includes(S.tab) ? `<button class="ghost small" data-group-bulk="expand">${esc(xt('expandAll'))}</button>
-      <button class="ghost small" data-group-bulk="collapse">${esc(xt('collapseAll'))}</button><button class="ghost small" data-group-bulk="reset">${esc(xt('resetGroups'))}</button>` : ''}</div>`;
+      <button class="ghost small" data-group-bulk="collapse">${esc(xt('collapseAll'))}</button><button class="ghost small" data-group-bulk="reset">${esc(xt('resetGroups'))}</button>` : ''}</div></details><p class="fine discovery-explainer">${esc(L(discoveryLabels.info))}</p></div>`;
 }
 function catalogMetadata(id) { return S.lib.experience?.metadata?.[id]; }
 function attribution(id) {
