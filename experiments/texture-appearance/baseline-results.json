@@ -1,0 +1,132 @@
+{
+  "fly": [
+    {
+      "label": "Charizard take-off",
+      "pass": true,
+      "changed": 548,
+      "targets": [
+        {
+          "name": "fly_effect_1_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        },
+        {
+          "name": "fly_effect_2_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        }
+      ]
+    },
+    {
+      "label": "Charizard landing",
+      "pass": true,
+      "changed": 548,
+      "targets": [
+        {
+          "name": "fly_effect_1_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        },
+        {
+          "name": "fly_effect_2_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        }
+      ]
+    },
+    {
+      "label": "Rayquaza take-off",
+      "pass": true,
+      "changed": 548,
+      "targets": [
+        {
+          "name": "fly_effect_1_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        },
+        {
+          "name": "fly_effect_2_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        }
+      ]
+    },
+    {
+      "label": "Rayquaza landing",
+      "pass": true,
+      "changed": 548,
+      "targets": [
+        {
+          "name": "fly_effect_1_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        },
+        {
+          "name": "fly_effect_2_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        }
+      ]
+    },
+    {
+      "label": "Rayquaza extra",
+      "pass": true,
+      "changed": 548,
+      "targets": [
+        {
+          "name": "fly_effect_1_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        },
+        {
+          "name": "fly_effect_2_png",
+          "width": 32,
+          "height": 64,
+          "format": 6
+        }
+      ]
+    },
+    {
+      "label": "Flying Sword",
+      "pass": false,
+      "expectedBlock": true,
+      "reason": "Shared texture ranges: [[\"fly_effect_1_png\",\"fly_effect_2_png\"],[\"fly_effect_2_png\",\"fly_effect_1_png\"],[\"fly_effect_2_png\",\"fly_hero_1_png\"]]"
+    }
+  ],
+  "mantine": "exact byte-for-byte reconstruction",
+  "templates": {
+    "floor": [
+      {
+        "name": "_024_png",
+        "width": 512,
+        "height": 256,
+        "format": 3,
+        "offset": 0,
+        "bytes": 65536,
+        "color0Transparent": false
+      },
+      {
+        "name": "cs1_png",
+        "width": 512,
+        "height": 512,
+        "format": 2,
+        "offset": 65536,
+        "bytes": 65536,
+        "color0Transparent": false
+      }
+    ],
+    "screen": {
+      "declared": 0,
+      "physical": 1048576
+    }
+  }
+}
