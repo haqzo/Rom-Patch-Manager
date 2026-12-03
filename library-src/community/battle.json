@@ -741,6 +741,17 @@
       "model": "mato-bg/Simple_Winter_Model.nsbmd",
       "modelOnly": true,
       "preview": "bg-simple-winter.jpg"
+    },
+    {
+      "id": "bg-grid-grass",
+      "name": {
+        "en": "Checker Grass",
+        "zh": "方格草地",
+        "es": "Hierba de cuadros"
+      },
+      "by": "YOKA",
+      "model": "mato-bg/Grid_Grass_BW2_Model.nsbmd",
+      "modelOnly": true
     }
   ],
   "sets": [
