@@ -98,6 +98,48 @@ test('a patched ROM cannot be patched twice', { skip }, async () => {
   await assert.rejects(() => C.inspectGba(out, META), /stock Surf sprite block/);
 });
 
+test('a non-stock palette blocks by default and is overwritten only on request', { skip }, async () => {
+  const info = await C.inspectGba(FIRERED, META);
+  const base = META.gba.firered.paletteOffset;
+  // Simulate a ROM whose Surf palette already differs from the baseline: every copy is
+  // shifted by one 5-bit step, exactly what a foreign colour edit would look like.
+  const foreign = new Uint8Array(FIRERED);
+  for (const slot of info.paletteOffsets) {
+    for (let i = slot + 2; i < slot + 32; i += 2) {
+      const value = foreign[i] | (foreign[i + 1] << 8);
+      const shifted = value + 0x0421;
+      foreign[i] = shifted & 0xff;
+      foreign[i + 1] = (shifted >> 8) & 0xff;
+    }
+  }
+  const meta = await C.inspectGba(foreign, META);
+  assert.equal(meta.paletteStock, false, 'non-stock palette reported, sprite still stock');
+  const slots = C.paletteTargets(foreign, META.gba.firered, { allowCustom: true });
+  assert.equal(slots[0], base);
+  assert.ok(slots.length >= 2, 'mirrors adopted from the ROM itself, not the baseline');
+
+  const built = buildPaletteLossy(sheet());
+  const indices = C.spriteIndices(sheet(), built.palette);
+  await assert.rejects(() => C.buildGba(foreign, meta, indices, { palette: built.palette }),
+    /no longer stock/, 'export refuses to clobber without an explicit override');
+
+  const out = await C.buildGba(foreign, meta, indices, { palette: built.palette, allowCustom: true });
+  const expected = paletteBytes(built.palette);
+  for (const slot of slots) {
+    assert.ok(rom.bytesEqual(out.subarray(slot + 2, slot + 32), expected), `overridden slot 0x${slot.toString(16)}`);
+  }
+  const ranges = [[meta.offset, meta.offset + 3072], ...slots.map(b => [b + 2, b + 32])]
+    .sort((a, b) => a[0] - b[0]);
+  let cursor = 0, changed = 0;
+  for (const [start, end] of ranges) {
+    for (let i = cursor; i < start; i++) if (out[i] !== foreign[i]) changed++;
+    cursor = end;
+  }
+  for (let i = cursor; i < foreign.length; i++) if (out[i] !== foreign[i]) changed++;
+  assert.equal(changed, 0, 'override touched nothing outside the Surf writes');
+  assert.equal(out[0xbd], foreign[0xbd], 'header checksum untouched');
+});
+
 test('water-coloured fills are reported before export', () => {
   const palette = [[0, 0, 0], [71, 119, 222], [71, 119, 232], [32, 48, 80], ...Array(11).fill([0, 0, 0])];
   const report = waterReport(palette);

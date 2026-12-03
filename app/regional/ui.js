@@ -95,6 +95,7 @@ export function initRegional(ctx){
     const priorScroll=pane.querySelector('#regionalBody')?.scrollTop||0;
     const active=selection?.item?L(selection.item.name):selection?.name||'';
     const patchable=activeFR()&&!!src&&!!info&&!failure&&!!selection&&!locked;
+    const palOverride=patchable&&info.paletteStock===false&&selection.writePalette!==false;
     const entries=C.regionalSurfEntries(family,laprasItem(),catalog);
     const status=src?(failure?t('blocked'):activeFR()?t('spriteCheck'):t('inspectionHeader')):t('browse');
     const basePanel=`<aside class="regional-side"><section class="panel"><h2>${esc(label(family))}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section><section class="panel" id="regionalWorkspace" hidden></section>`;
@@ -125,7 +126,7 @@ export function initRegional(ctx){
     const creators=[...new Set(entries.map(i=>i.by))];if(creator&&!creators.includes(creator))creator='';
     const cards=entries.map(i=>{const sel=selection?.id===i.id;return `<div class="card regional-card ${sel?'sel':''}" data-id="${esc(i.id)}" data-by="${esc(i.by)}" data-search="${esc([L(i.name),...Object.values(i.name||{}),i.by].join(' ').toLowerCase())}" role="button" tabindex="0" aria-pressed="${sel}" aria-disabled="${locked}"><div class="thumb"><img class="sprite" src="${esc(i.image)}" alt="${esc(L(i.name))}"><div class="flag">${sel?`<span class="pill sel">✓ ${esc(t('chosen'))}</span>`:''}</div><button type="button" class="peek rPreview" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}" ${locked?'disabled':''}>${ctx.icon('eye')}</button></div><div class="meta"><div class="name">${esc(L(i.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(i.by))}</div><span class="regional-experimental">${esc(t('experimental'))}</span></div></div>`;}).join('');
     const browse=`<div class="filter-bar"><input type="search" id="rSearch" aria-label="${esc(t('search'))}" placeholder="${esc(t('search'))}" value="${esc(query)}"><div class="seg" id="rCreators"><button data-by="" class="${creator?'':'on'}">${esc(t('everyone'))}</button>${creators.map(c=>`<button data-by="${esc(c)}" class="${creator===c?'on':''}">${esc(authorName(c))}</button>`).join('')}</div><span class="muted" id="rCount"></span></div><div class="grid regional-grid">${cards}</div><p class="muted" id="rEmpty" hidden>${esc(t('noMatch'))}</p>`;
-    pane.innerHTML=basePanel+`<section class="panel"><h2>${esc(t('chosen'))}</h2><p>${esc(active||'—')}</p><button class="ghost small" id="rSelectedPreview" ${!selection||locked?'disabled':''}>${esc(t('preview'))}</button> <button class="ghost small" id="rClear" ${!selection||locked?'disabled':''}>${esc(t('clear'))}</button></section><section class="panel export"><button class="primary big" id="rSave" ${patchable?'':'disabled'}>${esc(t('saveRom'))}</button><button class="secondary" id="rBps" ${patchable?'':'disabled'}>${esc(t('saveBps'))}</button><p class="fine">${esc(t('warning'))}</p></section></aside><main class="regional-content">${nav([{ id:'surf', label:t('surf'), icon:'wave' }, { id:'import', label:t('importTab'), icon:'upload' }])}<div class="cat-head"><div><h2>${esc(tab==='loadouts'?ctx.loadoutLabel():t('info'))}</h2>${tab==='loadouts'?'':`<p>${esc(t('frObserved'))}</p><p class="muted small">${esc(t('palette'))}</p>`}</div></div><div class="panel-body" id="regionalBody">${tab==='surf'?browse:tab==='loadouts'?'':importPanel()}</div></main>`;
+    pane.innerHTML=basePanel+`<section class="panel"><h2>${esc(t('chosen'))}</h2><p>${esc(active||'—')}</p><button class="ghost small" id="rSelectedPreview" ${!selection||locked?'disabled':''}>${esc(t('preview'))}</button> <button class="ghost small" id="rClear" ${!selection||locked?'disabled':''}>${esc(t('clear'))}</button></section><section class="panel export">${palOverride?`<p class="warn small">${esc(t('paletteCustom'))}</p>`:''}<button class="primary big" id="rSave" ${patchable?'':'disabled'}>${esc(t('saveRom'))}</button><button class="secondary" id="rBps" ${patchable?'':'disabled'}>${esc(t('saveBps'))}</button><p class="fine">${esc(t('warning'))}</p></section></aside><main class="regional-content">${nav([{ id:'surf', label:t('surf'), icon:'wave' }, { id:'import', label:t('importTab'), icon:'upload' }])}<div class="cat-head"><div><h2>${esc(tab==='loadouts'?ctx.loadoutLabel():t('info'))}</h2>${tab==='loadouts'?'':`<p>${esc(t('frObserved'))}</p><p class="muted small">${esc(t('palette'))}</p>`}</div></div><div class="panel-body" id="regionalBody">${tab==='surf'?browse:tab==='loadouts'?'':importPanel()}</div></main>`;
     ctx.renderWorkspace(pane.querySelector('#regionalWorkspace'));
     pane.querySelector('#rPick').onclick=pick;pane.querySelector('#rSelectedPreview').onclick=()=>selection&&preview({...selection,name:active});pane.querySelector('#rClear').onclick=()=>{if(locked)return;selection=null;ctx.recordSession();render();};pane.querySelector('#rSave').onclick=()=>exportRegional(false);pane.querySelector('#rBps').onclick=()=>exportRegional(true);
     for(const b of pane.querySelectorAll('[data-r-tab]'))b.onclick=()=>{if(locked)return;tab=b.dataset.rTab;render();pane.querySelector(`[data-r-tab=${tab}]`)?.focus({ preventScroll:true });};
@@ -185,6 +186,10 @@ export function initRegional(ctx){
     const job = { source: src, info, selection, operation, name: sourceName };
     const extension = asPatch ? 'bps' : 'gba';
     await withLock(async () => {
+      // The palette slot may legitimately differ (already patched, or another revision).
+      // Ask once, then write over it instead of blocking the export outright.
+      const override = job.selection.sheet && job.selection.writePalette !== false && job.info.paletteStock === false;
+      if (override && !window.confirm(t('paletteOverride'))) return;
       const named = await chooseExportName({ lang: getLang(), family: 'firered', source: job.name, extension,
         suggestion: ctx.exportSuggestion?.('firered') });
       if (!named) return;
@@ -192,7 +197,7 @@ export function initRegional(ctx){
       C.requireFireRed(job.source, job.info);
       const custom = job.selection.sheet && job.selection.writePalette !== false ? job.selection.sheet : null;
       const indices = custom ? custom.indices : C.spriteIndices(await rgbaFor(job.selection), job.info.spec.palette);
-      const out = await C.buildGba(job.source, job.info, indices, custom ? { palette: custom.palette } : {});
+      const out = await C.buildGba(job.source, job.info, indices, custom ? { palette: custom.palette, allowCustom: override } : {});
       let result;
       if (asPatch) {
         const bps = rom.makeBps(job.source, out, 'RPM FireRed Surf experimental');

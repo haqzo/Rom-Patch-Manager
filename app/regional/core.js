@@ -55,14 +55,18 @@ export async function inspectGba(src,meta){
 /* Surf palettes live next to the sprite data and are only referenced by this sprite.
    We locate the primary slot from the profile, then adopt byte-identical mirrors so
    every copy the game may reload stays in sync. */
-export function paletteTargets(src,spec){
+export function paletteTargets(src,spec,{allowCustom=false}={}){
   requireThat(Number.isInteger(spec.paletteOffset)&&spec.paletteOffset>=0x200&&spec.paletteOffset+32<=src.length,'Missing Surf palette profile');
-  const base=spec.paletteOffset,stock=paletteBytes(spec.palette);
-  requireThat(rom.bytesEqual(src.subarray(base+2,base+32),stock),'Surf palette is no longer stock; open a clean ROM');
+  const base=spec.paletteOffset,stock=paletteBytes(spec.palette),current=src.subarray(base+2,base+32);
+  const stockOk=rom.bytesEqual(current,stock);
+  // A ROM that is already patched (or a revision whose baseline differs) keeps its own
+  // copies in sync, so mirrors are matched against whatever the primary slot holds.
+  requireThat(stockOk||allowCustom,'Surf palette is no longer stock; open a clean ROM');
+  const ref=stockOk?stock:current;
   const span=Number.isInteger(spec.paletteWindow)?spec.paletteWindow:64,mirrors=[];
   for(let p=Math.max(0,base-span);p<=Math.min(base+span,src.length-32);p++){
     if(p===base)continue;
-    if(rom.bytesEqual(src.subarray(p+2,p+32),stock))mirrors.push(p);
+    if(rom.bytesEqual(src.subarray(p+2,p+32),ref))mirrors.push(p);
   }
   requireThat(mirrors.length<=4,'Too many Surf palette copies; refusing to guess');
   return [base,...mirrors];
@@ -98,7 +102,7 @@ export async function buildGba(src,info,indices,options={}){
   if(options.palette){
     requireThat(Array.isArray(options.palette)&&options.palette.length===16&&options.palette.every(c=>Array.isArray(c)&&c.length===3),'Invalid custom palette');
     const bytes=paletteBytes(options.palette);
-    for(const target of paletteTargets(src,spec))writes.push({offset:target+2,bytes});
+    for(const target of paletteTargets(src,spec,{allowCustom:options.allowCustom===true}))writes.push({offset:target+2,bytes});
   }
   const out=new Uint8Array(src);
   for(const w of writes)out.set(w.bytes,w.offset);

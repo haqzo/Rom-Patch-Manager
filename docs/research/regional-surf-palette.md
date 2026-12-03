@@ -77,6 +77,18 @@ Under 40 is marked fatal: that is the "cut in half" look.
 
 `tests/regional-surf-palette.test.mjs` covers these with `ROM_FIRERED=…`.
 
+### Non-stock palette: warn, then allow on request
+
+A clean ROM can still fail the palette check — the tester's dump was `BPRE · en · rev 0`, and
+the baseline here was captured from rev 1, so the sprite block matches while the sixteen
+colours do not. Instead of blocking those users outright:
+
+- `inspectGba` still reports `paletteStock: false`, and the export panel shows the mismatch.
+- `paletteTargets(src, spec, {allowCustom: true})` adopts the ROM's *own* palette as the
+  reference, so the mirror copies are still located and kept in sync — only the baseline
+  comes from the ROM instead of the profile.
+- The export asks once (`paletteOverride`) and writes only after the user accepts.
+
 ## Not covered yet
 
 - Emerald keeps its own profile (`1536 B`, 3 frames, different palette, export disabled).
