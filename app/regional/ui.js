@@ -3,8 +3,9 @@ import { chooseExportName } from '../export-name.js';
 import * as C from './core.js';
 import * as rom from '../core/rom.js';
 import {tr,localized} from './strings.js';
-const META_URL=new URL('./profiles.json',import.meta.url),LAPRAS_URL=new URL('./lapras-riderless.png',import.meta.url);
-const LABELS={bw:'Black / White · Unova',platinum:'Platinum · Sinnoh',hgss:'HeartGold / SoulSilver · Johto',firered:'FireRed · Kanto',emerald:'Emerald · Hoenn'};
+import {buildPaletteLossy,waterReport,paletteCss} from './palette.js';
+const META_URL=new URL('./profiles.json',import.meta.url),LAPRAS_URL=new URL('./lapras-riderless.png',import.meta.url),RIDER_URL=new URL('./rider-preview.png',import.meta.url);
+const LABEL_KEYS={bw:'libBw',platinum:'libPlatinum',hgss:'libHgss',firered:'libFirered',emerald:'libEmerald'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FLY_ID='fly-no-effects';
 const flyItem=()=>({id:FLY_ID,cat:'fly',name:localized('fly'),desc:localized('flyDesc'),by:'Haqzo & MaToRiuKo',view:{kind:'object'},writes:[]});
@@ -24,14 +25,17 @@ async function readPng(source) {
   } finally { image.close(); }
 }
 function drawSprite(canvas,indices,palette){canvas.width=64;canvas.height=96;const ctx=canvas.getContext('2d'),im=ctx.createImageData(64,96);for(let i=0;i<indices.length;i++)if(indices[i]){im.data.set([...palette[indices[i]],255],i*4);}ctx.putImageData(im,0,0);}
+// Rider sheet is a composition aid only. Alpha 0 is skipped; red guide lines are kept on purpose so cell edges stay visible.
+function overlayRider(canvas,rgba,keyWhite){if(!rgba)return;const ctx=canvas.getContext('2d',{willReadFrequently:true}),im=ctx.getImageData(0,0,64,96),d=im.data;for(let i=0;i<d.length;i+=4){const a=rgba[i+3];if(!a)continue;const r=rgba[i],g=rgba[i+1],b=rgba[i+2];if(keyWhite&&r>250&&g>250&&b>250)continue;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;}ctx.putImageData(im,0,0);}
 export function initRegional(ctx){
   const {S,getLang,L,renderBW,clearBW,openFile,loadFile,saveBytes,openViewer,toast,checkModel}=ctx;
-  const t=k=>tr(k,getLang());let family='bw',src=null,info=null,sourceName='',failure='',selection=null,tab='surf',query='',creator='',locked=false,operation=0,metaPromise=null,rgbaPromise=null;
+  const t=k=>tr(k,getLang()),label=f=>tr(LABEL_KEYS[f]||f,getLang());let family='bw',src=null,info=null,sourceName='',failure='',selection=null,tab='surf',query='',creator='',locked=false,operation=0,metaPromise=null,rgbaPromise=null,riderRgba=null,riderKeyWhite=false,showRider=false;
   const laprasItem = () => ({ id: 'lapras-2d', name: localized('lapras'), by: 'Haqzo', image: LAPRAS_URL.href });
   const activeFR=()=>C.libraryMode(family)==='experimental';
   const flyPictures=new WeakMap();
   const meta=()=>metaPromise??=(fetch(META_URL).then(r=>{if(!r.ok)throw Error('Missing regional profiles');return r.json();}).catch(e=>{metaPromise=null;throw e;}));
   const lapras=()=>rgbaPromise??=readPng(LAPRAS_URL).catch(error=>{rgbaPromise=null;throw error;});
+  const rider=()=>riderRgba?Promise.resolve(riderRgba):fetch(RIDER_URL).then(r=>{if(!r.ok)throw Error('Missing rider preview');return r.blob();}).then(blob=>createImageBitmap(blob)).then(image=>{try{const canvas=document.createElement('canvas');canvas.width=64;canvas.height=96;const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0);riderRgba=context.getImageData(0,0,64,96).data;riderKeyWhite=!riderRgba.some((v,i)=>i%4===3&&!v);return riderRgba;}finally{image.close();}});
   const top=document.createElement('div');top.className='regional-top';
   const bar=document.querySelector('.top-right');bar.prepend(top);
   const pane=document.createElement('section');pane.id='regionalPane';pane.className='regional-pane';pane.hidden=true;document.querySelector('.app').append(pane);
@@ -42,9 +46,44 @@ export function initRegional(ctx){
   async function pick(){if(locked)return;const [file]=await ctx.pickFiles({accept:'.nds,.gba'});if(file)await openFile(file);}
   function switchFamily(f){if(locked||loaded()||!C.FAMILIES.includes(f)||f===family)return;if(!confirmDiscard()){render();return;}release();family=f;renderBW();render();}
   function renderTop(){
-    top.innerHTML=`<label><span>${esc(t('library'))}</span><select id="regionalLibrary" aria-label="${esc(t('library'))}" ${loaded()||locked?'disabled':''}>${C.FAMILIES.map(f=>`<option value="${f}" ${f===family?'selected':''}>${LABELS[f]}</option>`).join('')}</select></label><button class="ghost small" id="regionalOpen" ${locked?'disabled':''}>${esc(loaded()?t('add'):t('open'))}</button>${loaded()?`<button class="ghost small" id="regionalClose" ${locked?'disabled':''}>${esc(t('close'))}</button>`:''}`;
+    top.innerHTML=`<label><span>${esc(t('library'))}</span><select id="regionalLibrary" aria-label="${esc(t('library'))}" ${loaded()||locked?'disabled':''}>${C.FAMILIES.map(f=>`<option value="${f}" ${f===family?'selected':''}>${esc(label(f))}</option>`).join('')}</select></label><button class="ghost small" id="regionalOpen" ${locked?'disabled':''}>${esc(loaded()?t('add'):t('open'))}</button>${loaded()?`<button class="ghost small" id="regionalClose" ${locked?'disabled':''}>${esc(t('close'))}</button>`:''}`;
     top.querySelector('select').onchange=e=>switchFamily(e.target.value);top.querySelector('#regionalOpen').onclick=pick;
     const close=top.querySelector('#regionalClose');if(close)close.onclick=()=>{if(locked||!confirmDiscard())return;ctx.closeWorkspace();release();renderBW();render();};
+  }
+  function swatches(palette,report,used){
+    const risk=new Map((report||[]).map(w=>[w.index,w]));
+    let html='<div class="swatches">';
+    for(let k=1;k<=Math.min(used||15,15);k++){
+      const rgb=palette[k]||[0,0,0],flag=risk.get(k);
+      html+=`<span class="swatch${flag?' risk':''}" title="index ${k} · rgb(${rgb.join(',')})${flag?` · Δ${flag.distance}`:''}"><i style="background:${paletteCss(rgb)}"></i><b>${k}</b></span>`;
+    }
+    return `${html}</div>`;
+  }
+  function importPanel(){
+    const sheet=selection?.sheet,report=selection?.warnings||[];
+    const picker=`<input type="file" id="rImport" accept=".png" ${locked?'disabled':''}>`;
+    const live=`<div class="import-live"><h4>${esc(t('liveTitle'))}</h4>${sheet?`<div class="live-frame"><canvas id="rLive" width="64" height="96" aria-label="${esc(t('liveTitle'))}"></canvas></div><p class="fine">${esc(t('liveHint'))}</p>`:`<p class="fine">${esc(t('liveEmpty'))}</p>`}</div>`;
+    if(!sheet)return `<section class="panel regional-import"><h3>${esc(t('import'))} · ${esc(t('experimental'))}</h3><div class="import-grid"><div class="import-main"><p>${esc(t('import2d'))}</p>${picker}</div>${live}</div></section>`;
+    const risks=report.map(w=>`<p class="warn small">index ${w.index} · rgb(${w.rgb.join(',')}) · Δ${w.distance}${w.suggestion?` → rgb(${w.suggestion.join(',')})`:''}</p>`).join('');
+    return `<section class="panel regional-import"><h3>${esc(t('import'))} · ${esc(t('experimental'))}</h3><div class="import-grid"><div class="import-main">
+      <p>${esc(t('import2d'))}</p>${picker}
+      <h4>${esc(t('paletteSheet'))} · ${sheet.colors}${sheet.merged?' → 15':''}</h4>
+      ${swatches(sheet.palette,report,sheet.colors)}
+      <label class="regional-toggle"><input type="checkbox" id="rWritePalette" ${selection.writePalette!==false?'checked':''} ${locked?'disabled':''}> <span>${esc(t('writePalette'))}</span></label>
+      <p class="fine">${esc(t('writePaletteHint'))}</p>
+      <label class="regional-toggle"><input type="checkbox" id="rRider" ${showRider?'checked':''} ${locked?'disabled':''}> <span>${esc(t('riderToggle'))}</span></label>
+      <p class="fine">${esc(t('riderHint'))}</p>
+      ${report.length?`<p class="warn small">${esc(t('waterWarn'))}</p>${risks}`:`<p class="ok small">${esc(t('waterSafe'))}</p>`}
+    </div>${live}</div></section>`;
+  }
+  async function paintLive(){
+    const cv=pane.querySelector('#rLive');if(!cv||!selection?.sheet)return;
+    const sel=selection,custom=sel.writePalette!==false;
+    let indices=sel.sheet.indices,palette=sel.sheet.palette;
+    if(!custom){const spec=(await meta()).gba.firered;palette=spec.palette;indices=C.spriteIndices(sel.rgba||await lapras(),palette);}
+    if(selection!==sel||!cv.isConnected)return;
+    drawSprite(cv,indices,palette);
+    if(showRider){await rider();if(selection===sel&&cv.isConnected)overlayRider(cv,riderRgba,riderKeyWhite);}
   }
   function render(){
     renderTop();const regional=family!=='bw';document.body.classList.toggle('rpm-regional',regional);pane.hidden=!regional;if(!regional)return;
@@ -53,7 +92,7 @@ export function initRegional(ctx){
     const patchable=activeFR()&&!!src&&!!info&&!failure&&!!selection&&!locked;
     const entries=C.regionalSurfEntries(family,laprasItem());
     const status=src?(failure?t('blocked'):activeFR()?t('spriteCheck'):t('inspectionHeader')):t('browse');
-    const basePanel=`<aside class="regional-side"><section class="panel"><h2>${esc(LABELS[family])}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section><section class="panel" id="regionalWorkspace" hidden></section>`;
+    const basePanel=`<aside class="regional-side"><section class="panel"><h2>${esc(label(family))}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section><section class="panel" id="regionalWorkspace" hidden></section>`;
     const nav = choices => `<nav class="tabs category-nav" aria-label="${esc(ctx.loadoutLabel())}">${categoryButtons([
       { id:'loadouts', label:ctx.loadoutLabel(), icon:'star', controlId:activeFR() ? '' : 'rLoadouts' }, ...choices
     ], tab, { esc, icon:ctx.icon, regional:true })}</nav>`;
@@ -63,7 +102,7 @@ export function initRegional(ctx){
       pane.innerHTML = basePanel + `</aside><main class="regional-content">
         ${nav([{ id:'surf', label:t('inspectionTitle'), icon:'eye', controlId:'rInspection' }])}
         <div class="cat-head"><div><h2>${esc(manage ? ctx.loadoutLabel() : t('inspectionTitle'))}</h2>${manage ? '' : `<p>${esc(t('inspectionDesc'))}</p>`}</div></div>
-        <div class="panel-body" id="regionalBody">${manage ? '' : `<section class="panel regional-notice"><h3>${esc(LABELS[family])}</h3>
+        <div class="panel-body" id="regionalBody">${manage ? '' : `<section class="panel regional-notice"><h3>${esc(label(family))}</h3>
         <p>${esc(t(family === 'emerald' ? 'emUnavailable' : 'gen4Unavailable'))}</p><p class="muted">${esc(t('shared'))}</p>
         <button id="rReturnBW" class="primary" ${locked ? 'disabled' : ''}>${esc(t('bwLibrary'))}</button></section>`}</div></main>`;
       ctx.renderWorkspace(pane.querySelector('#regionalWorkspace'));
@@ -81,14 +120,17 @@ export function initRegional(ctx){
     const creators=[...new Set(entries.map(i=>i.by))];if(creator&&!creators.includes(creator))creator='';
     const cards=entries.map(i=>{const sel=selection?.id===i.id;return `<div class="card regional-card ${sel?'sel':''}" data-id="${esc(i.id)}" data-by="${esc(i.by)}" data-search="${esc([L(i.name),...Object.values(i.name||{}),i.by].join(' ').toLowerCase())}" role="button" tabindex="0" aria-pressed="${sel}" aria-disabled="${locked}"><div class="thumb"><img class="sprite" src="${esc(i.image)}" alt="${esc(L(i.name))}"><div class="flag">${sel?`<span class="pill sel">✓ ${esc(t('chosen'))}</span>`:''}</div><button type="button" class="peek rPreview" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}" ${locked?'disabled':''}>${ctx.icon('eye')}</button></div><div class="meta"><div class="name">${esc(L(i.name))}</div><div class="by">${esc(t('by'))} ${esc(i.by)}</div><span class="regional-experimental">${esc(t('experimental'))}</span></div></div>`;}).join('');
     const browse=`<div class="filter-bar"><input type="search" id="rSearch" aria-label="${esc(t('search'))}" placeholder="${esc(t('search'))}" value="${esc(query)}"><div class="seg" id="rCreators"><button data-by="" class="${creator?'':'on'}">${esc(t('everyone'))}</button>${creators.map(c=>`<button data-by="${esc(c)}" class="${creator===c?'on':''}">${esc(c)}</button>`).join('')}</div><span class="muted" id="rCount"></span></div><div class="grid regional-grid">${cards}</div><p class="muted" id="rEmpty" hidden>${esc(t('noMatch'))}</p>`;
-    pane.innerHTML=basePanel+`<section class="panel"><h2>${esc(t('chosen'))}</h2><p>${esc(active||'—')}</p><button class="ghost small" id="rSelectedPreview" ${!selection||locked?'disabled':''}>${esc(t('preview'))}</button> <button class="ghost small" id="rClear" ${!selection||locked?'disabled':''}>${esc(t('clear'))}</button></section><section class="panel export"><button class="primary big" id="rSave" ${patchable?'':'disabled'}>${esc(t('saveRom'))}</button><button class="secondary" id="rBps" ${patchable?'':'disabled'}>${esc(t('saveBps'))}</button><p class="fine">${esc(t('warning'))}</p></section></aside><main class="regional-content">${nav([{ id:'surf', label:t('surf'), icon:'wave' }, { id:'import', label:t('import'), icon:'upload' }])}<div class="cat-head"><div><h2>${esc(tab==='loadouts'?ctx.loadoutLabel():t('info'))}</h2>${tab==='loadouts'?'':`<p>${esc(t('frObserved'))}</p><p class="muted small">${esc(t('palette'))}</p>`}</div></div><div class="panel-body" id="regionalBody">${tab==='surf'?browse:tab==='loadouts'?'':`<section class="panel regional-import"><h3>${esc(t('import'))} · ${esc(t('experimental'))}</h3><p>${esc(t('import2d'))}</p><input type="file" id="rImport" accept=".png" ${locked?'disabled':''}></section>`}</div></main>`;
+    pane.innerHTML=basePanel+`<section class="panel"><h2>${esc(t('chosen'))}</h2><p>${esc(active||'—')}</p><button class="ghost small" id="rSelectedPreview" ${!selection||locked?'disabled':''}>${esc(t('preview'))}</button> <button class="ghost small" id="rClear" ${!selection||locked?'disabled':''}>${esc(t('clear'))}</button></section><section class="panel export"><button class="primary big" id="rSave" ${patchable?'':'disabled'}>${esc(t('saveRom'))}</button><button class="secondary" id="rBps" ${patchable?'':'disabled'}>${esc(t('saveBps'))}</button><p class="fine">${esc(t('warning'))}</p></section></aside><main class="regional-content">${nav([{ id:'surf', label:t('surf'), icon:'wave' }, { id:'import', label:t('importTab'), icon:'upload' }])}<div class="cat-head"><div><h2>${esc(tab==='loadouts'?ctx.loadoutLabel():t('info'))}</h2>${tab==='loadouts'?'':`<p>${esc(t('frObserved'))}</p><p class="muted small">${esc(t('palette'))}</p>`}</div></div><div class="panel-body" id="regionalBody">${tab==='surf'?browse:tab==='loadouts'?'':importPanel()}</div></main>`;
     ctx.renderWorkspace(pane.querySelector('#regionalWorkspace'));
     pane.querySelector('#rPick').onclick=pick;pane.querySelector('#rSelectedPreview').onclick=()=>selection&&preview({...selection,name:active});pane.querySelector('#rClear').onclick=()=>{if(locked)return;selection=null;ctx.recordSession();render();};pane.querySelector('#rSave').onclick=()=>exportRegional(false);pane.querySelector('#rBps').onclick=()=>exportRegional(true);
     for(const b of pane.querySelectorAll('[data-r-tab]'))b.onclick=()=>{if(locked)return;tab=b.dataset.rTab;render();pane.querySelector(`[data-r-tab=${tab}]`)?.focus({ preventScroll:true });};
     const search=pane.querySelector('#rSearch');if(search){const filter=()=>{let visible=0;const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);for(const card of pane.querySelectorAll('.regional-card')){card.hidden=!( (!creator||card.dataset.by===creator)&&words.every(w=>card.dataset.search.includes(w)));if(!card.hidden)visible++;}pane.querySelector('#rEmpty').hidden=visible>0;pane.querySelector('#rCount').textContent=visible===entries.length?'':`${visible} / ${entries.length}`;};search.oninput=()=>{query=search.value;filter();};for(const b of pane.querySelectorAll('#rCreators button'))b.onclick=()=>{creator=b.dataset.by;for(const x of pane.querySelectorAll('#rCreators button'))x.classList.toggle('on',x===b);filter();};filter();}
     for(const card of pane.querySelectorAll('.regional-card')){const item=entries.find(x=>x.id===card.dataset.id);const choose=()=>{if(locked||!activeFR())return;selection=selection?.id===item.id?null:{id:item.id,name:L(item.name),item};ctx.recordSession();render();};card.onclick=e=>{if(!e.target.closest('.peek'))choose();};card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose();}};card.querySelector('.rPreview').onclick=e=>{e.stopPropagation();preview({id:item.id,name:L(item.name),item});};}
     if (tab === 'loadouts') ctx.renderLoadouts(pane.querySelector('#regionalBody'), family);
-    const input=pane.querySelector('#rImport');if(input)input.onchange=()=>importAsset(input.files[0]);pane.querySelector('#regionalBody').scrollTop=priorScroll;
+    const input=pane.querySelector('#rImport');if(input)input.onchange=()=>importAsset(input.files[0]);
+    const toggle=pane.querySelector('#rWritePalette');if(toggle)toggle.onchange=()=>{if(locked||!selection)return;selection.writePalette=toggle.checked;ctx.recordSession();paintLive().catch(()=>{});};
+    const riderBox=pane.querySelector('#rRider');if(riderBox)riderBox.onchange=()=>{if(locked)return;showRider=riderBox.checked;paintLive().catch(()=>{});};
+    if(selection?.sheet)paintLive().catch(()=>{});pane.querySelector('#regionalBody').scrollTop=priorScroll;
   }
   async function handleOpen(file, { existing, onHeader }) {
     locked = true;
@@ -130,8 +172,8 @@ export function initRegional(ctx){
   }
   async function withLock(fn){if(locked)return;locked=true;render();try{await fn();}catch(e){toast(e.message,'bad');}finally{locked=false;render();}}
   async function rgbaFor(sel){return sel.rgba||await lapras();}
-  async function importAsset(file){if(!file||!activeFR())return;await withLock(async()=>{C.requireThat(activeFR(),'FireRed only');C.requireThat(file.type==='image/png'||/\.png$/i.test(file.name),'PNG required');const rgba=await readPng(file);const m=await meta();C.spriteIndices(rgba,m.gba.firered.palette);selection={id:'custom',name:file.name,rgba};ctx.recordSession();toast(t('chosen'),'ok');});}
-  async function preview(sel){if(!activeFR())return;await withLock(async()=>{const m=await meta(),spec=m.gba.firered,rgba=await rgbaFor(sel),idx=C.spriteIndices(rgba,spec.palette);const d=document.createElement('dialog');d.className='regional-preview';const title=document.createElement('h3');title.textContent=sel.name;d.append(title);const cv=document.createElement('canvas');drawSprite(cv,idx,spec.palette);d.append(cv);const p=document.createElement('p');p.textContent=t('palette');d.append(p);const b=document.createElement('button');b.textContent=t('close');b.onclick=()=>d.close();d.append(b);d.onclose=()=>d.remove();document.body.append(d);d.showModal();});}
+  async function importAsset(file){if(!file||!activeFR())return;await withLock(async()=>{C.requireThat(activeFR(),'FireRed only');C.requireThat(file.type==='image/png'||/\.png$/i.test(file.name),'PNG required');const rgba=await readPng(file);const sheet=buildPaletteLossy(rgba);const warnings=waterReport(sheet.palette);selection={id:'custom',name:file.name,rgba,sheet,warnings,writePalette:true};ctx.recordSession();toast(t('chosen'),'ok');});}
+  async function preview(sel){if(!activeFR())return;await withLock(async()=>{const m=await meta(),spec=m.gba.firered;const custom=sel.sheet&&sel.writePalette!==false?sel.sheet:null;const palette=custom?custom.palette:spec.palette;const rgba=await rgbaFor(sel);const idx=custom?custom.indices:C.spriteIndices(rgba,palette);const d=document.createElement('dialog');d.className='regional-preview';const title=document.createElement('h3');title.textContent=sel.name;d.append(title);const cv=document.createElement('canvas');drawSprite(cv,idx,palette);if(showRider){await rider();overlayRider(cv,riderRgba,riderKeyWhite);}d.append(cv);const p=document.createElement('p');p.textContent=t('palette');d.append(p);const b=document.createElement('button');b.textContent=t('closePreview');b.onclick=()=>d.close();d.append(b);d.onclose=()=>d.remove();document.body.append(d);d.showModal();});}
   async function exportRegional(asPatch) {
     if (!activeFR() || !src || !info || failure || !selection) return;
     const job = { source: src, info, selection, operation, name: sourceName };
@@ -142,8 +184,9 @@ export function initRegional(ctx){
       if (!named) return;
       C.requireThat(job.operation === operation && job.source === src && job.selection === selection, 'Cancelled');
       C.requireFireRed(job.source, job.info);
-      const indices = C.spriteIndices(await rgbaFor(job.selection), job.info.spec.palette);
-      const out = await C.buildGba(job.source, job.info, indices);
+      const custom = job.selection.sheet && job.selection.writePalette !== false ? job.selection.sheet : null;
+      const indices = custom ? custom.indices : C.spriteIndices(await rgbaFor(job.selection), job.info.spec.palette);
+      const out = await C.buildGba(job.source, job.info, indices, custom ? { palette: custom.palette } : {});
       let result;
       if (asPatch) {
         const bps = rom.makeBps(job.source, out, 'RPM FireRed Surf experimental');
@@ -186,3 +229,4 @@ export function initRegional(ctx){
   const showFireRedLoadouts = () => { switchFamily('firered'); if (family === 'firered') { tab = 'loadouts'; render(); } };
   return {render,handleOpen,detachWorkspaceSource: release,captureWorkspaceQueue,restoreWorkspaceQueue,showFireRedLoadouts,renderFlyThumb,loadoutState,isLocked:()=>locked,finishBW:()=>{locked=false;render();},canBWExport:()=>!locked&&family==='bw'&&!!S.rom,flyChange,previewFly,flyItem,FLY_ID,assertFly:C.assertNoFlyConflict,verifyFlyExport:async(src,out,changes)=>{if(changes.some(c=>c.item?.id===FLY_ID||c.key==='item:'+FLY_ID))await C.verifyFlyExport(src,out,changes,await meta());},flyInstalled:()=>{if(!S.rom)return false;try{return ctx.flyFingerprints.every(([member,fp])=>rom.fingerprint(rom.readMember(S.rom.bytes,S.rom.R,'a/1/1/5',member))===fp);}catch{return false;}},family:()=>family};
 }
+

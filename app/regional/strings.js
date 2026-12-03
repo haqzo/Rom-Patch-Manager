@@ -15,6 +15,11 @@ const rows = {
     "Cerrar ROM",
     "关闭 ROM"
   ],
+  "closePreview": [
+    "Close",
+    "Cerrar",
+    "关闭"
+  ],
   "add": ["Add ROM", "Añadir ROM", "添加 ROM"],
   "change": [
     "Change ROM",
@@ -36,10 +41,39 @@ const rows = {
     "Surf",
     "冲浪"
   ],
-  "import": [
+  "libBw": [
+    "Black / White · Unova",
+    "Negro / Blanco · Teselia",
+    "黑白 · 合众"
+  ],
+  "libPlatinum": [
+    "Platinum · Sinnoh",
+    "Platino · Sinnoh",
+    "白金 · 神奥"
+  ],
+  "libHgss": [
+    "HeartGold / SoulSilver · Johto",
+    "Oro HeartGold / Plata SoulSilver · Johto",
+    "心金 / 魂银 · 城都"
+  ],
+  "libFirered": [
+    "FireRed · Kanto",
+    "Rojo Fuego · Kanto",
+    "火红 · 关都"
+  ],
+  "libEmerald": [
+    "Emerald · Hoenn",
+    "Esmeralda · Hoenn",
+    "绿宝石 · 丰缘"
+  ],  "import": [
     "Your files",
     "Tus archivos",
     "你的文件"
+  ],
+  "importTab": [
+    "Custom Surf",
+    "Surf personalizado",
+    "自定义冲浪"
   ],
   "info": [
     "Regional Surf · experimental",
@@ -122,9 +156,9 @@ const rows = {
     "导入 CTRMap 导出的 NSBMD 模型。仅替换冲浪模型。"
   ],
   "import2d": [
-    "Import a transparent 64 × 96 PNG: two 32 × 32 frames per direction, south/north/west, ≤15 visible colours. No rider.",
-    "Importa un PNG transparente de 64 × 96: dos cuadros de 32 × 32 por dirección, sur/norte/oeste, ≤15 colores. Sin jinete.",
-    "导入透明 64 × 96 PNG：南/北/西各两个 32 × 32 帧，最多15种可见颜色，不含骑手。"
+    "Import a transparent 64 × 96 PNG: two 32 × 32 frames per direction, south/north/west, ≤15 visible colours. A dedicated palette is built automatically.",
+    "Importa un PNG transparente de 64 × 96: dos cuadros de 32 × 32 por dirección, sur/norte/oeste, ≤15 colores. La paleta dedicada se genera sola.",
+    "导入透明 64 × 96 PNG：南/北/西各两个 32 × 32 帧，最多 15 种可见颜色，自动生成专属色板。"
   ],
   "lapras": [
     "Lapras · riderless",
@@ -132,9 +166,59 @@ const rows = {
     "拉普拉斯 · 无骑手"
   ],
   "palette": [
-    "Native palette approximation; no shared palette changes.",
-    "Aproximación a la paleta original; sin cambiar la paleta compartida.",
-    "近似原版调色板，不修改共享调色板。"
+    "Dedicated Surf palette: written beside the sprite, ignored by every other sprite.",
+    "Paleta dedicada de Surf: se escribe junto al sprite, ningún otro sprite la usa.",
+    "冲浪专属色板：写在精灵旁，其他精灵不使用。"
+  ],
+  "paletteSheet": [
+    "Sheet palette",
+    "Paleta de la hoja",
+    "本图色板"
+  ],
+  "writePalette": [
+    "Write dedicated Surf palette",
+    "Escribir paleta dedicada de Surf",
+    "写入冲浪专属色板"
+  ],
+  "writePaletteHint": [
+    "Uncheck to keep the stock sixteen colours and approximate instead.",
+    "Desmarca para conservar los dieciséis colores originales y aproximar.",
+    "取消勾选则保留原版十六色，按近似色映射。"
+  ],
+  "waterWarn": [
+    "These colours sit too close to the field water and will look cut out in game:",
+    "Estos colores se acercan demasiado al agua y parecerán recortados:",
+    "以下颜色与海面太接近，游戏里会像被切掉一样："
+  ],
+  "waterSafe": [
+    "Every colour stands clear of the water.",
+    "Todos los colores se distinguen del agua.",
+    "所有颜色都与海面有足够反差。"
+  ],
+  "liveTitle": [
+    "Live preview",
+    "Vista previa",
+    "实时预览"
+  ],
+  "liveHint": [
+    "Rendered with the exact palette and indices written to the ROM. Rows: front, back, left. Right is a horizontal mirror of left and is not shown.",
+    "Renderizado con la paleta e índices exactos escritos en la ROM. Filas: frente, espalda, izquierda. La derecha es el espejo horizontal de la izquierda y no se muestra.",
+    "按实际写入 ROM 的色板与索引渲染，三行依次为正方向、背方向、左方向。右方向为左镜像，不在图中显示。"
+  ],
+  "liveEmpty": [
+    "Import a PNG to preview it here.",
+    "Importa un PNG para previsualizarlo aquí.",
+    "导入 PNG 后在这里预览。"
+  ],
+  "riderToggle": [
+    "Show rider preview",
+    "Mostrar jinete",
+    "显示人物预览图"
+  ],
+  "riderHint": [
+    "Composite preview only — never written into the GBA. The red guide lines mark the 32 × 32 frame bounds; anything beyond them is clipped on import.",
+    "Solo vista previa: nunca se escribe en el GBA. Las líneas rojas marcan el marco de 32 × 32; lo que quede fuera se recorta al importar.",
+    "仅做叠加预览，不会写进 GBA；红色参考线为 32 × 32 的范围框，导入图片越界会被裁剪。"
   ],
   "dependencies": [
     "Models with additional splash replacements are not enabled here yet.",

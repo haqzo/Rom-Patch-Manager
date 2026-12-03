@@ -691,6 +691,8 @@
         ]
       ],
       "frames": 6,
+  "paletteOffset": 3520984,
+  "paletteWindow": 64,
       "referenceBlob": "82aa7a09c4eaabf58a165a7a881f8fb11cffc6e9",
       "sourcePath": "graphics/object_events/pics/misc/surf_blob.png"
     },

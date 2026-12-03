@@ -1,5 +1,6 @@
 /* Experimental regional routing. No ROM assets bundled. */
 import * as rom from '../core/rom.js';
+import { paletteBytes } from './palette.js';
 export const FAMILIES = Object.freeze(['bw','platinum','hgss','firered','emerald']);
 const LANG={O:'en',E:'en',P:'en',D:'de',F:'fr',S:'es',I:'it',J:'ja'};
 const PREFIX={IRB:['bw','Black'],IRA:['bw','White'],CPU:['platinum','Platinum'],IPK:['hgss','HeartGold'],IPG:['hgss','SoulSilver'],BPR:['firered','FireRed'],BPE:['emerald','Emerald']};
@@ -47,7 +48,24 @@ export async function inspectGba(src,meta){
   const anchor=Uint8Array.from(spec.anchor),matches=[];let pos=-1;
   while((pos=src.indexOf(anchor[0],pos+1))>=0){if(pos+anchor.length>src.length)break;let same=true;for(let i=1;i<anchor.length;i++)if(src[pos+i]!==anchor[i]){same=false;break;}if(!same)continue;const start=pos-spec.anchorOffset;if(start<0||start+spec.size>src.length||start%4)continue;if(await sha256(src.subarray(start,start+spec.size))===spec.stockSha256)matches.push(start);}
   requireThat(matches.length===1,`Expected exactly one stock Surf sprite block, found ${matches.length}. No changes made.`);
-  return {id,spec,offset:matches[0]};
+  const offset=matches[0];let paletteOffsets=[],paletteStock=false;
+  try{paletteOffsets=paletteTargets(src,spec);paletteStock=true;}catch{/* Palette already custom; export stays blocked until a stock palette is present. */}
+  return {id,spec,offset,paletteOffsets,paletteStock};
+}
+/* Surf palettes live next to the sprite data and are only referenced by this sprite.
+   We locate the primary slot from the profile, then adopt byte-identical mirrors so
+   every copy the game may reload stays in sync. */
+export function paletteTargets(src,spec){
+  requireThat(Number.isInteger(spec.paletteOffset)&&spec.paletteOffset>=0x200&&spec.paletteOffset+32<=src.length,'Missing Surf palette profile');
+  const base=spec.paletteOffset,stock=paletteBytes(spec.palette);
+  requireThat(rom.bytesEqual(src.subarray(base+2,base+32),stock),'Surf palette is no longer stock; open a clean ROM');
+  const span=Number.isInteger(spec.paletteWindow)?spec.paletteWindow:64,mirrors=[];
+  for(let p=Math.max(0,base-span);p<=Math.min(base+span,src.length-32);p++){
+    if(p===base)continue;
+    if(rom.bytesEqual(src.subarray(p+2,p+32),stock))mirrors.push(p);
+  }
+  requireThat(mirrors.length<=4,'Too many Surf palette copies; refusing to guess');
+  return [base,...mirrors];
 }
 export function checkSpritePngHeader(bytes) {
   const signature = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -71,11 +89,30 @@ export function encodeSprite(indices,frames){
   for(let d=0;d<3;d++)for(let f=0;f<(frames===6?2:1);f++)for(let ty=0;ty<32;ty+=8)for(let tx=0;tx<32;tx+=8)for(let y=0;y<8;y++)for(let x=0;x<8;x+=2){const p=(d*32+ty+y)*64+f*32+tx+x;out[o++]=indices[p]|(indices[p+1]<<4);}
   return out;
 }
-export async function buildGba(src,info,indices){
+export async function buildGba(src,info,indices,options={}){
   requireFireRed(src,info);
   requireThat(src.length===16*1024*1024&&src[0xb2]===0x96,'Unexpected FireRed ROM size or fixed header byte');
   let check=0;for(let i=0xa0;i<=0xbc;i++)check=(check-src[i])&255;requireThat(((check-0x19)&255)===src[0xbd],'Invalid GBA header checksum');
-  const {offset,spec}=info;requireThat(spec.frames===6&&spec.size===3072&&Number.isInteger(offset)&&offset%4===0&&offset>=0x200&&offset+spec.size<=src.length,'Expected FireRed sprite profile');requireThat(await sha256(src.subarray(offset,offset+spec.size))===spec.stockSha256,'Stock sprite block changed');const sprite=encodeSprite(indices,spec.frames);requireThat(sprite.length===spec.size,'Unexpected sprite data size');const out=new Uint8Array(src);out.set(sprite,offset);requireThat(rom.bytesEqual(out.subarray(0,offset),src.subarray(0,offset))&&rom.bytesEqual(out.subarray(offset+spec.size),src.subarray(offset+spec.size))&&rom.bytesEqual(out.subarray(offset,offset+spec.size),sprite),'GBA preservation check failed');return out;
+  const {offset,spec}=info;requireThat(spec.frames===6&&spec.size===3072&&Number.isInteger(offset)&&offset%4===0&&offset>=0x200&&offset+spec.size<=src.length,'Expected FireRed sprite profile');requireThat(await sha256(src.subarray(offset,offset+spec.size))===spec.stockSha256,'Stock sprite block changed');const sprite=encodeSprite(indices,spec.frames);requireThat(sprite.length===spec.size,'Unexpected sprite data size');
+  const writes=[{offset,bytes:sprite}];
+  if(options.palette){
+    requireThat(Array.isArray(options.palette)&&options.palette.length===16&&options.palette.every(c=>Array.isArray(c)&&c.length===3),'Invalid custom palette');
+    const bytes=paletteBytes(options.palette);
+    for(const target of paletteTargets(src,spec))writes.push({offset:target+2,bytes});
+  }
+  const out=new Uint8Array(src);
+  for(const w of writes)out.set(w.bytes,w.offset);
+  // Everything outside the reported writes must stay byte-identical.
+  const ranges=writes.map(w=>[w.offset,w.offset+w.bytes.length]).sort((a,b)=>a[0]-b[0]);
+  let cursor=0;
+  for(const [start,end] of ranges){
+    requireThat(start>=cursor,'Overlapping Surf export writes');
+    requireThat(rom.bytesEqual(out.subarray(cursor,start),src.subarray(cursor,start)),'GBA preservation check failed');
+    cursor=end;
+  }
+  requireThat(rom.bytesEqual(out.subarray(cursor),src.subarray(cursor)),'GBA preservation check failed');
+  for(const w of writes)requireThat(rom.bytesEqual(out.subarray(w.offset,w.offset+w.bytes.length),w.bytes),'GBA write verification failed');
+  return out;
 }
 export async function flyWithoutEffects(src,meta){
   const id=classify(src);requireThat(id?.family==='bw'&&id.supportedLanguage,'No Fly Effects supports non-Korean Black/White only');const R=rom.parseRom(src);requireThat(R.headerOk,'Invalid DS header CRC');const path='a/1/1/5',A=rom.parseNarc(rom.readFile(src,R,path));requireThat(A?.members.length===183,'Unexpected Fly archive');

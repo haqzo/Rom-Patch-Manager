@@ -1,0 +1,94 @@
+# FireRed Surf · dedicated palette (regional, experimental)
+
+Status: implementation notes for the "upload a 64 × 96 sheet, get a custom Surf" feature.
+Everything below was measured on `BPRE` (FireRed, rev 1, 16 MiB, `rom[0xb2] = 0x96`).
+
+## Why a palette step exists at all
+
+`regional` originally only *mapped* the uploaded sheet onto the sixteen stock colours
+(`spriteIndices(rgba, profile.palette)`). That keeps the ROM untouched outside the sprite
+block, but it also forces every custom Surf into the stock brown/blue ramp, and it cannot
+fix the failure we hit in testing: a fill whose colour is close to the field water
+(`#4777DE`) disappears into the surface and the sprite reads as torn.
+
+So export now has two modes:
+
+- **stock colours** (old behaviour): map to the profile palette, write the sprite block only.
+- **dedicated palette** (new default): build a palette from the sheet, write it next to the
+  sprite, write the block, and leave everything else byte-identical.
+
+## Addresses
+
+| What | Value |
+| --- | --- |
+| Sprite block | `0x396B78`, 3072 B (6 frames × 512 B) |
+| Frame table (untouched) | `0x3A556C`, six pointers of `0x200` |
+| Palette slot | `0x35B9D8`, 16 × BGR555 (`index 0` is a placeholder, `1..15` are the colours) |
+| Palette mirror | `0x35B9F8`, byte-identical copy, written together with the slot |
+| Header checksum | `rom[0xBD] = -(sum(rom[0xA0..0xBC]) + 0x19) & 0xFF` (untouched: the block sits outside the header) |
+
+`index k` lives at `0x35B9DA + (k - 1) * 2`, which is what the earlier probe found by
+painting four blocks.
+
+Only two pointers into the `0x35B000` palette bank refer to the Surf palette, and there are
+exactly two byte-identical copies, so writing both copies stays inside the Surf sprite.
+Two *further* identical palettes exist at `0x3EF2EC` and `0x3EF30C`; they are **not** touched
+because the mirror search is limited to `paletteWindow` (64 bytes) around the profile slot
+instead of scanning the whole ROM.
+
+## Sheet contract
+
+- native `64 × 96`, six `32 × 32` cells: three directions × two frames (`d / f / ty / tx / y / x`)
+- alpha must be `0` or `255`
+- at most 15 visible colours; over-limit sheets are reduced by weighted median cut and the
+  UI reports `n → 15`
+- no rider: the player is a separate object drawn above the Surf sprite
+
+## Palette build
+
+1. Count opaque colours, sort by luminance (dark → light) so the same colours always receive
+   the same indices.
+2. More than 15 → weighted median cut (weights `2 / 4 / 3` on `r / g / b`, same weights as
+   `spriteIndices`) until 15 remain, then map each source colour to its nearest entry.
+3. Write `index 1..15` as BGR555 at the slot and the mirror; `index 0` is left as-is.
+
+## Water guard
+
+Distance is plain RGB Euclidean distance to `#4777DE`. Measured in game:
+
+| colour | distance | result |
+| --- | --- | --- |
+| `#6BA5E7` | 7.3 | invisible |
+| `#4284C6` | 27.7 | invisible |
+| `#4E8AC4` | above 40 | visible |
+| `#7B4141` | 62.3 | visible |
+
+Anything under 32 is flagged in the import panel, with a darker stand-in that keeps the hue.
+Under 40 is marked fatal: that is the "cut in half" look.
+
+## Export checks (all automated)
+
+- exactly one stock block by anchor + `stockSha256`
+- stock palette present at the slot before writing (a second patch of an already patched ROM
+  is refused)
+- every write verified byte-for-byte after the fact
+- every byte outside the reported writes compared against the source: zero tolerance
+- BPS round trip when exporting a patch
+
+`tests/regional-surf-palette.test.mjs` covers these with `ROM_FIRERED=…`.
+
+## Not covered yet
+
+- Emerald keeps its own profile (`1536 B`, 3 frames, different palette, export disabled).
+  Reusing one 64 × 96 sheet is fine — Emerald reads the left column of each direction — but a
+  dedicated palette there needs that ROM's slot address first.
+- Own-character Surf, direction order and Hoenn rendering are still unverified in game.
+
+## 导入面板：实时预览与人物叠加
+
+- 右侧 `实时预览` 画布按"实际写进 ROM 的色板 + 索引"渲染（不是原图），3× 放大、棋盘底、32px 网格线。
+  取消 `写入冲浪专属色板` 时改用原版 16 色 `spriteIndices` 映射，画布同步重绘。
+- `显示人物预览图` 勾选后把 `app/regional/rider-preview.png`（64×96，六格与冲浪同序）逐格叠加。
+  叠加只发生在画布上，不进入 `buildGba`，导出结果与是否勾选无关。
+- 人物图里的纯红参考线（252,5,5）**原样保留**，用来看格子边界；只有 alpha=0 被跳过。
+  若人物图完全没有透明通道（整张不透明），则启用「纯白当背景」兜底（三通道>250 跳过），避免白块糊住坐骑；带 alpha 的图不启用这条，防止误伤白色高光。
