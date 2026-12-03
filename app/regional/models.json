@@ -9,6 +9,14 @@
         "en": "Anorith",
         "es": "Anorith",
         "zh": "太古羽虫"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6476-3: body green ramp → sand / amber ramp, the 11 shared reds, greys and whites stay put.",
+        "map": [
+          [[74, 115, 57], [132, 107, 49]],
+          [[115, 156, 115], [198, 165, 99]],
+          [[132, 173, 123], [255, 214, 156]]
+        ]
       }
     },
     {
@@ -39,6 +47,17 @@
         "en": "Latios",
         "es": "Latios",
         "zh": "拉帝欧斯"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6510-4: five-step blue body ramp → five-step green ramp, red eye gem → amber, greys and whites untouched.",
+        "map": [
+          [[8, 57, 90], [24, 107, 74]],
+          [[33, 115, 173], [57, 140, 99]],
+          [[49, 132, 198], [90, 173, 123]],
+          [[66, 156, 222], [123, 206, 156]],
+          [[90, 198, 255], [156, 231, 181]],
+          [[165, 33, 33], [198, 140, 33]]
+        ]
       }
     },
     {
@@ -49,6 +68,18 @@
         "en": "Mantine",
         "es": "Mantine",
         "zh": "巨翅飞鱼"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6355-4: four-step blue ramp → brighter cyan ramp, grey belly ramp folded onto the single shiny belly tone plus the shared white.",
+        "map": [
+          [[16, 66, 107], [16, 49, 99]],
+          [[49, 90, 148], [49, 99, 148]],
+          [[82, 123, 189], [82, 165, 206]],
+          [[123, 165, 222], [123, 206, 239]],
+          [[148, 140, 156], [181, 198, 189]],
+          [[181, 173, 189], [181, 198, 189]],
+          [[222, 214, 231], [214, 239, 255]]
+        ]
       }
     },
     {
@@ -59,6 +90,20 @@
         "en": "Starmie",
         "es": "Starmie",
         "zh": "宝石海星"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6218-3 pairs pixel for pixel with frame 2 of the sheet (identical silhouette, 343 opaque pixels): violet body → blue, red core → deep blue, gold trim → pink.",
+        "map": [
+          [[57, 49, 16], [82, 33, 66]],
+          [[107, 24, 24], [33, 82, 115]],
+          [[66, 66, 115], [74, 107, 189]],
+          [[189, 41, 41], [57, 123, 181]],
+          [[181, 148, 24], [181, 107, 148]],
+          [[90, 90, 198], [82, 148, 247]],
+          [[247, 90, 74], [82, 173, 247]],
+          [[239, 181, 33], [239, 165, 181]],
+          [[140, 115, 239], [123, 189, 231]]
+        ]
       }
     },
     {
@@ -69,6 +114,21 @@
         "en": "Buizel",
         "es": "Buizel",
         "zh": "泳圈鼬"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6555-4: orange body → pale yellow ramp, dark outline → olive, greys kept neutral.",
+        "map": [
+          [[90, 57, 49], [74, 66, 24]],
+          [[165, 99, 41], [99, 99, 66]],
+          [[206, 107, 33], [181, 148, 57]],
+          [[247, 132, 16], [239, 198, 90]],
+          [[206, 148, 0], [181, 148, 57]],
+          [[222, 189, 74], [247, 214, 99]],
+          [[255, 198, 33], [247, 214, 99]],
+          [[247, 231, 132], [255, 247, 189]],
+          [[115, 115, 115], [156, 156, 156]],
+          [[181, 198, 214], [173, 189, 206]]
+        ]
       }
     }
   ]
