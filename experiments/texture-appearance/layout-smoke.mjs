@@ -22,8 +22,8 @@ try {
    if(compact)assert.ok(metrics.content.w>=width*.95,JSON.stringify(metrics));
    console.log('layout',width,height,regional?'regional':'BW',JSON.stringify(metrics));
   }
-  await checkLayout();
   await page.screenshot({path:screenshots+'/'+width+'x'+height+'-surf.png'});
+  await checkLayout();
   if(compact){
    await page.locator('#workspaceToggle').click();
    await page.locator('#romSidebar').waitFor({state:'visible'});

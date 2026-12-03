@@ -74,7 +74,7 @@ body{font-size:14px;line-height:1.45}
 #reviewExport{display:none}
 /* A single breakpoint policy shared by all ROM families. No implicit grid rows. */
 @media(max-width:900px),(max-height:540px) and (orientation:landscape){
- .app,.rpm-regional .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0}
+ body:not(.rpm-regional) .app,body.rpm-regional .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0;height:100dvh}
  .app>.top{grid-row:1;grid-column:1;min-height:48px;padding:5px max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));flex-wrap:wrap;gap:5px 8px}
  .top .brand{min-width:0;flex:0 1 auto}.brand-name{font-size:14px}.brand-name .pill{font-size:9px;padding:2px 5px}
  .brand-sub{display:none}.logo{width:28px;height:28px}
@@ -85,7 +85,7 @@ body{font-size:14px;line-height:1.45}
  .regional-top #regionalClose{font-size:11px}
  #workspaceToggle{display:inline-flex;white-space:nowrap}
  .app>.content,.app>.regional-pane{grid-row:2;grid-column:1;min-height:0;min-width:0;overflow:hidden}
- .app>.regional-pane{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:auto}
+ body.rpm-regional .app>.regional-pane{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:auto}
  .regional-content{grid-row:1;grid-column:1;min-height:0;overflow:hidden}
  .app>.side,.regional-side{display:none;grid-row:2;grid-column:1;min-height:0;width:min(360px,92vw);max-width:100%;
    z-index:14;position:relative;overflow:auto;box-shadow:8px 0 25px #0006;padding:10px 10px max(14px,env(safe-area-inset-bottom))}

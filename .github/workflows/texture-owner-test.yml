@@ -39,6 +39,14 @@ jobs:
           node scripts/render-previews.mjs --missing --strict
           node experiments/texture-appearance/ui-smoke.mjs
           node experiments/texture-appearance/layout-smoke.mjs
+      - name: Upload visual previews (including diagnostic screenshots on failure)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RPM-Visual-Previews-${{ github.sha }}
+          path: owner-layout-screenshots
+          if-no-files-found: warn
+          retention-days: 14
       - name: Package exact checkout for both owners
         run: |
           mkdir -p owner-build
