@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' data: blob: https://api.github.com; worker-src 'self' blob:">
 <title>Rom Patch Manager</title>
 <link rel="icon" href="icon.png">
@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="regional/style.css">
+<link rel="stylesheet" href="workspace-layout.css">
 </head>
 <body>
 <div class="app">
@@ -18,11 +19,12 @@
     <div class="brand">
       <img class="logo" src="icon.png" alt="">
       <div>
-        <div class="brand-name">Rom Patch Manager</div>
+        <div class="brand-name">Rom Patch Manager <span class="pill warn">OWNER TEST</span></div>
         <div class="brand-sub" data-t="tagline"></div>
       </div>
     </div>
     <div class="top-right">
+      <button type="button" class="secondary small" id="workspaceToggle" aria-expanded="false" aria-controls="romSidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span id="workspaceLabel"></span><span id="workspaceCount" hidden></span></button>
       <label class="lang"><span class="sr" data-t="langName"></span><select id="lang"></select></label>
       <button class="primary small" id="installBtn" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-t="installApp"></span></button>
       <a class="ghost small" id="devExplorer" href="research/explorer.html" hidden>Asset Explorer</a>
@@ -30,7 +32,7 @@
     </div>
   </header>
 
-  <aside class="side">
+  <aside class="side" id="romSidebar" aria-label="ROM workspace">
     <section class="panel rom" id="romCard"></section>
     <section class="panel" id="romWorkspace" hidden></section>
     <section class="panel changes">
@@ -55,6 +57,7 @@
     <div class="cat-head" id="catHead"></div>
     <div class="panel-body" id="panel"></div>
   </main>
+  <button type="button" id="workspaceShade" aria-label="Close ROM workspace" hidden></button>
   <button type="button" class="primary" id="reviewExport" hidden></button>
 </div>
 

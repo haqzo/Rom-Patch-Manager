@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "start": "python3 serve.py",
-    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs && node scripts/audit-catalog.mjs --skip-previews",
     "library": "node scripts/build-library.mjs",
     "previews": "node scripts/render-previews.mjs",
     "nitro": "tsc -p tsconfig.vendor.json"

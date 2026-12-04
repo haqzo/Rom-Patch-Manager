@@ -15,6 +15,7 @@ import { assertPresetRevisions, parsePresetSubmission, presetRevision, certifica
 import { GROUPS, MEMBERS, SLOT, modelFile, modelHeader, platformAssignments } from './core/platforms.js';
 import { platformName } from './battle-platforms.js';
 import { fingerprint } from './core/rom.js';
+import { DEFAULT_APPEARANCES } from './core/appearance-groups.js';
 
 export const REPO = 'haqzo/Rom-Patch-Manager';
 const BRANCH = 'main', COMMUNITY = 'library-src/community', EDITS = `${COMMUNITY}/edits.json`;
@@ -37,6 +38,8 @@ export const token = {
   clear() { try { sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch { /* */ } },
 };
 export async function gh(path, { credential, ...opt } = {}) {
+  // Owner test must never write to the live repository from the browser.
+  if(!['GET','HEAD'].includes(String(opt.method||'GET').toUpperCase()))throw new Error('Publishing is disabled in this owner-test build.');
   const root = new URL(`https://api.github.com/repos/${REPO}/`);
   const url = path.startsWith('https://') ? new URL(path) : new URL(path || '.', root);
   if (url.origin !== root.origin || url.username || url.password ||
@@ -901,6 +904,7 @@ export function initLibraryDev(C) {
     const tag = (x) => `${ed[x.id]?.new ? '<span class="pill info">new</span>' : ed[x.id] ? '<span class="pill">edited</span>' : ''}${x.archived ? '<span class="pill">archived</span>' : ''}`;
     return `
     ${hasChanges() ? `<div class="callout dev-draft">${icon('warn')}<span><b>You have unpublished changes (${summary.length}).</b> ${X.preview ? 'This browser shows the draft.' : 'This browser shows the published library.'} Review and publish them under <b>Publish</b>.</span></div>` : ''}
+    <details class="panel"><summary><h2>Surf appearance groups</h2></summary><p class="fine">Group existing model IDs. Texture groups must reconstruct exactly; use model for different geometry. All changes remain in the local draft.</p><textarea id="dxAppearances" rows="10" spellcheck="false">${esc(JSON.stringify(E().appearanceGroups??DEFAULT_APPEARANCES,null,2))}</textarea><button class="secondary small" id="dxAppearanceSave">Validate and preview groups</button></details>
     <details class="panel"><summary><h2>Website and community</h2></summary>
       <p class="muted small">Edit versioned catalog configuration. Changes preview here and stay in the local draft until you publish or submit them for review.</p>
       <label class="field"><span>Navigation groups, provenance, announcements and reviewed presets</span>
@@ -1003,6 +1007,7 @@ export function initLibraryDev(C) {
       }
       catch (error) { report(error); }
     });
+    on('dxAppearanceSave',async()=>{try{const groups=JSON.parse($('dxAppearances').value);await commitDraft({...E(),appearanceGroups:groups});toast('Appearance groups saved locally.','ok');}catch(e){report(e);}});
     on('dxUndo', () => restoreDraftStep(true).catch(report));
     on('dxRedo', () => restoreDraftStep(false).catch(report));
     on('dxBackup', () => C.saveBytes('rpm-experience-config.json',
@@ -1021,7 +1026,7 @@ export function initLibraryDev(C) {
         if (file.size > MAX_BACKUP_BYTES) throw new Error('Draft backup is too large.');
         const incoming = await parseDraftBackup(await file.text());
         const merged = mergeEdits(incoming.base, incoming.edits, E());
-        const allowed = new Set([...Object.keys(EMPTY_EDITS()), 'experience']);
+        const allowed = new Set([...Object.keys(EMPTY_EDITS()), 'experience', 'appearanceGroups']);
         if (Object.keys(merged).some(key => !allowed.has(key))) throw new Error('Unknown draft configuration fields.');
         await assertPresetRevisions(merged.experience);
         const certificates = changedCertifications(E().experience, merged.experience);

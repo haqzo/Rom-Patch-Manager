@@ -163,6 +163,12 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .seg { display: inline-flex; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-md); padding: 3px; }
 .seg button { border: 0; background: none; padding: 5px 11px; border-radius: 7px; color: var(--muted); font-weight: 600; font-size: 13px; }
 .seg button.on { background: var(--hover); color: var(--text); }
+/* Scene forms are one letter each; nine of them must still fit on one line. */
+.card .seg.forms { flex-wrap: wrap; gap: 1px; }
+.card .seg.forms button { padding: 3px 3px; min-width: 16px; font-size: 11px; letter-spacing: 0; }
+/* Small amber advisory text: group header hint and background-builder baseline note. */
+.group-title .group-note { color: var(--amber); font-size: 12px; font-weight: 500; margin-left: 8px; }
+.bgt-note { color: var(--amber); font-size: 12.5px; margin: 0 0 10px; }
 .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .slot { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0; overflow: hidden; text-align: left; display: flex; flex-direction: column; }
 .slot .mini { aspect-ratio: 16 / 9; background: var(--stage); display: grid; place-items: center; color: #4a6390; font-size: 12px; }
