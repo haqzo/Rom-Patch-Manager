@@ -591,7 +591,7 @@ function renderPanel() {
       if (event.target === c && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); c.click(); }
     };
     c.onclick = (e) => { if (e.target.closest('.peek,[data-appearance-form]')) return; toggleItem(cat.id, c.dataset.id); };
-    c.querySelector('.peek')?.addEventListener('click', (e) => { e.stopPropagation(); previewItem(c.dataset.id); });
+    c.querySelector('.peek')?.addEventListener('click', (e) => { e.stopPropagation(); previewItem(previewFormId(c.dataset.id)); });
   }
   for(const button of body.querySelectorAll('[data-appearance-form]'))button.onclick=e=>{
     e.stopPropagation();const id=button.dataset.appearanceForm,g=groupFor(S.lib,id);if(!g)return;
@@ -938,7 +938,7 @@ function renderBattle(body) {
       e.stopPropagation();
       void assignSceneForm(c.dataset.id, form.dataset.bgForm);
     };
-    c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
+    c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(previewFormId(c.dataset.id)); });
   }
 }
 
@@ -1693,6 +1693,16 @@ async function previewPlatform(action, setMember, referenceSet) {
 // ---------------------------------------------------------------- previews
 function romMember(path, m) {
   try { return rom.readMember(S.rom.bytes, S.rom.R, path, m); } catch { return null; }
+}
+/* The eye button on a library card must preview the form that the card is
+ * currently showing. Cards keep the base id in data-id, so resolve the picked
+ * texture variant first; otherwise a shiny pick still previews stock colours. */
+function previewFormId(baseId) {
+  const base = S.lib?.items?.find((x) => x.id === baseId);
+  if (base) return S.picks.items[base.cat] || baseId;
+  const shinyId = shinyByBase.get(baseId);
+  if (!shinyId) return baseId;
+  return Object.values(S.picks.battle).some((a) => a.scene === shinyId) ? shinyId : baseId;
 }
 async function previewItem(id) {
   if (id === 'fly-no-effects' && regional) return regional.previewFly();
