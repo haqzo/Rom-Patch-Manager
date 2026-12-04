@@ -38,6 +38,7 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/app/ >/dev/null && break; sleep 1; done
           node scripts/render-previews.mjs --missing --strict
           node experiments/texture-appearance/ui-smoke.mjs
+          node experiments/texture-appearance/png-pack-smoke.mjs
           node experiments/texture-appearance/layout-smoke.mjs
       - name: Upload visual previews (including diagnostic screenshots on failure)
         if: always()

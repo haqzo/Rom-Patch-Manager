@@ -53,7 +53,13 @@ function planTargets(layout,pack){
     requireThat(pal,"Texture "+entry.name+" has no palette");
     requireThat(!layout.textures.some(x=>x.format===5),"Compressed texture layout requires separate validation");
     requireThat(layout.palData+pal.offset+512<=layout.texEnd,"Palette outside TEX0");
-    requireThat(!layout.palettes.some(p=>p!==pal&&p.offset<pal.offset+512&&pal.offset<p.offset+512),"Shared palette allocation: "+pal.name);
+    // Palette allocations use the texture's actual depth, not 512 bytes for
+    // every palette. Unresolved names retain the conservative maximum.
+    const palBytes=p=>{
+      const peer=layout.textures.find(x=>x.name===p.name);
+      return peer?([0,64,8,32,512,0,16,0][peer.format]||512):512;
+    };
+    requireThat(!layout.palettes.some(p=>p!==pal&&p.offset<pal.offset+512&&pal.offset<p.offset+palBytes(p)),"Shared palette allocation: "+pal.name);
     requireThat(t.color0Transparent||!entry.rgba.some((v,i)=>i%4===3&&v<128),"Transparent PNG requires a transparent index-zero slot: "+t.name);
     targets.push({t,pal,entry});
   }

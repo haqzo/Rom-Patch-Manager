@@ -198,7 +198,7 @@ async function loadFile(name) {
   const packed=/^pack:([a-z0-9-]+)@(.+)$/.exec(name);
   if(packed){
     const data=await applyPack(await loadFile(packed[2]),packed[1]);
-    S.files.set(name,data);return data;
+    S.files.set(name,data);S.fps?.set(name,rom.fingerprint(data));return data;
   }
   const pack=await texturePackFor(name);
   if(pack){
@@ -907,7 +907,7 @@ function battleGuidanceLabel(scene) {
 }
 function renderBattle(body) {
   const B = S.lib.battle;
-  const allScenes = B.scenes.filter(s=>!s.virtualOf&&shown(s)).map(s=>{const chosen=appearanceDraft[s.id];return chosen&&shinyByBase.get(s.id)===chosen?sceneById(chosen):s;}).filter((s) => !S.staticOnly || !isAnimated(s));
+  const allScenes = B.scenes.filter(s=>!s.virtualOf&&shown(s)).map(s=>{const shiny=shinyByBase.get(s.id);const chosen=appearanceDraft[s.id]??(Object.values(S.picks.battle).some(x=>x.scene===shiny)?shiny:s.id);return chosen&&shiny===chosen?sceneById(chosen):s;}).filter((s) => !S.staticOnly || !isAnimated(s));
   const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
   const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
   const groupFor = sc => sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
