@@ -959,7 +959,7 @@ function renderBattle(body) {
   }).filter((s) => !S.staticOnly || !isAnimated(s));
   const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
   const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
-  const groupFor = sc => sc.group === 'pkwd' ? { id: 'bg-group:pkwd', title: L({ en: 'Pokéwood stages', zh: '宝可梦好莱坞', es: 'Escenarios de Pokéwood' }) }
+  const groupFor = sc => sc.group === 'pkwd' ? { id: 'bg-group:pkwd', title: L({ en: 'Pokéwood stages', zh: '宝可梦好莱坞', es: 'Escenarios de Pokéwood' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) }
     : sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
     : { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' };
   const selWarn = [...S.selSlots].some((m) => B.slots.find((s) => s.model === m)?.warn);
@@ -1054,7 +1054,7 @@ function sceneCard(s) {
     badge: `<span class="motion-tag ${animated ? 'anim' : 'static'}">${icon(animated ? 'spark' : 'box')}${esc(t(animated ? 'badgeAnim' : 'badgeStatic'))}</span>`,
     flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${s.archived ? '<span class="pill">Archived</span>' : ''}`,
     preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
-    meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
+    meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${s.group === 'pkwd' ? esc(L({en:'Exported from Black 2',zh:'黑白二导出',es:'Exportado de Negro 2'})) + ' · ' : esc(t('by')) + ' '}${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
       ${native.length ? `<div class="note">${esc(battleGuidanceLabel(s))}: ${esc(native.join(', '))}</div><button type="button" class="ghost small" data-suggest-slots>${esc(L({en:'Select these destinations',zh:'选择这些场景',es:'Seleccionar estos destinos'}))}</button>` : ''}
       ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}${formControls}`,
   });
@@ -1467,7 +1467,8 @@ function bgtHtml() {
   if (!T.length) return '';
   const tp = bgtTpl(), B = S.bgt;
   return `<details class="bgt panel" id="bgt" ${B.open ? 'open' : ''}><summary><b>${esc(t('bgtTitle'))}</b> <span class="muted">— ${esc(t('by'))} ${esc(authorName(tp.by))}</span></summary>
-    <p class="muted" style="margin:6px 0 10px">${esc(t('bgtHint'))}</p>    <div class="row"><label class="field"><span>${esc(t('bgtTemplate'))}</span><select id="bgtTpl">${T.map((x) => `<option value="${esc(x.id)}" ${x.id === tp.id ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label></div>
+    <p class="muted" style="margin:6px 0 4px">${esc(t('bgtHint'))}</p>
+    <p class="bgt-note">${esc(L({en:'Generated against battle view 50. If the picture is not fully visible, raise the battle view.',zh:'以50战斗视野为基准生成。假如图片显示不完全，请调高战斗视野。',es:'Generado con vista de combate 50. Si la imagen no se ve completa, sube la vista de combate.'}))}</p>    <div class="row"><label class="field"><span>${esc(t('bgtTemplate'))}</span><select id="bgtTpl">${T.map((x) => `<option value="${esc(x.id)}" ${x.id === tp.id ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label></div>
     <div class="row"><b>${esc(bgLabel('gallery'))}</b><button type="button" class="ghost small" id="bgtClearGallery" ${B.gallery.length?'':'disabled'}>${esc(bgLabel('clear'))}</button></div><p class="fine">${esc(bgLabel('galleryHint'))}</p>
     <div class="bgt-slots">${tp.slots.map((sl) => { const im = B.imgs[sl.tex]; const sizes = legalSizes(sl.width, sl.height).map((z) => `${z.width}×${z.height}`).join(', ');
       return `<div class="bgt-slot"><div class="bgt-pic">${im ? `<img src="${im.url}" alt="">` : `<span class="muted">${esc(t('bgtKeep'))}</span>`}</div>
