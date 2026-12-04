@@ -763,6 +763,1246 @@
       "by": "YOKA",
       "model": "mato-bg/Grid_Grey_Arena_BW2_Model.nsbmd",
       "modelOnly": true
+    },
+    {
+      "id": "bg-pkwd-field00",
+      "name": {
+        "en": "Pokéwood stage 00",
+        "zh": "梦世界训练场",
+        "es": "Pokéwood stage 00"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field00.nsbmd"
+    },
+    {
+      "id": "bg-pkwd-field01",
+      "name": {
+        "en": "Big Monster",
+        "zh": "都市战场",
+        "es": "Big Monster"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field01.nsbmd",
+      "anim": "pkwd/bg-pkwd-field01.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field01-b",
+      "name": {
+        "en": "Big Monster",
+        "zh": "都市战场",
+        "es": "Big Monster"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field01-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field01-b.nsbca",
+      "virtualOf": "bg-pkwd-field01"
+    },
+    {
+      "id": "bg-pkwd-field01-c",
+      "name": {
+        "en": "Big Monster",
+        "zh": "都市战场",
+        "es": "Big Monster"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field01-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field01-c.nsbca",
+      "virtualOf": "bg-pkwd-field01"
+    },
+    {
+      "id": "bg-pkwd-field01-d",
+      "name": {
+        "en": "Big Monster",
+        "zh": "都市战场",
+        "es": "Big Monster"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field01-d.nsbmd",
+      "anim": "pkwd/bg-pkwd-field01-d.nsbca",
+      "virtualOf": "bg-pkwd-field01"
+    },
+    {
+      "id": "bg-pkwd-field01-e",
+      "name": {
+        "en": "Big Monster",
+        "zh": "都市战场",
+        "es": "Big Monster"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field01-e.nsbmd",
+      "anim": "pkwd/bg-pkwd-field01-e.nsbca",
+      "virtualOf": "bg-pkwd-field01"
+    },
+    {
+      "id": "bg-pkwd-field02",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间游乐园",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field02.nsbmd",
+      "anim": "pkwd/bg-pkwd-field02.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field02-b",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间游乐园",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field02-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field02-b.nsbca",
+      "virtualOf": "bg-pkwd-field02"
+    },
+    {
+      "id": "bg-pkwd-field02-c",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间游乐园",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field02-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field02-c.nsbca",
+      "virtualOf": "bg-pkwd-field02"
+    },
+    {
+      "id": "bg-pkwd-field02-d",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间游乐园",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field02-d.nsbmd",
+      "anim": "pkwd/bg-pkwd-field02-d.nsbca",
+      "virtualOf": "bg-pkwd-field02"
+    },
+    {
+      "id": "bg-pkwd-field02-e",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间游乐园",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field02-e.nsbmd",
+      "anim": "pkwd/bg-pkwd-field02-e.nsbca",
+      "virtualOf": "bg-pkwd-field02"
+    },
+    {
+      "id": "bg-pkwd-field02-f",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间游乐园",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field02-f.nsbmd",
+      "anim": "pkwd/bg-pkwd-field02-f.nsbca",
+      "virtualOf": "bg-pkwd-field02"
+    },
+    {
+      "id": "bg-pkwd-field02-g",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间游乐园",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field02-g.nsbmd",
+      "anim": "pkwd/bg-pkwd-field02-g.nsbca",
+      "virtualOf": "bg-pkwd-field02"
+    },
+    {
+      "id": "bg-pkwd-field02-h",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间游乐园",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field02-h.nsbmd",
+      "anim": "pkwd/bg-pkwd-field02-h.nsbca",
+      "virtualOf": "bg-pkwd-field02"
+    },
+    {
+      "id": "bg-pkwd-field02-i",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间游乐园",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field02-i.nsbmd",
+      "anim": "pkwd/bg-pkwd-field02-i.nsbca",
+      "virtualOf": "bg-pkwd-field02"
+    },
+    {
+      "id": "bg-pkwd-field03",
+      "name": {
+        "en": "Love And Battles",
+        "zh": "城市路口",
+        "es": "Love And Battles"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field03.nsbmd",
+      "anim": "pkwd/bg-pkwd-field03.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field03-b",
+      "name": {
+        "en": "Love And Battles",
+        "zh": "城市路口",
+        "es": "Love And Battles"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field03-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field03-b.nsbca",
+      "virtualOf": "bg-pkwd-field03"
+    },
+    {
+      "id": "bg-pkwd-field03-c",
+      "name": {
+        "en": "Love And Battles",
+        "zh": "城市路口",
+        "es": "Love And Battles"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field03-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field03-c.nsbca",
+      "virtualOf": "bg-pkwd-field03"
+    },
+    {
+      "id": "bg-pkwd-field03-d",
+      "name": {
+        "en": "Love And Battles",
+        "zh": "城市路口",
+        "es": "Love And Battles"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field03-d.nsbmd",
+      "anim": "pkwd/bg-pkwd-field03-d.nsbca",
+      "virtualOf": "bg-pkwd-field03"
+    },
+    {
+      "id": "bg-pkwd-field03-e",
+      "name": {
+        "en": "Love And Battles",
+        "zh": "城市路口",
+        "es": "Love And Battles"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field03-e.nsbmd",
+      "anim": "pkwd/bg-pkwd-field03-e.nsbca",
+      "virtualOf": "bg-pkwd-field03"
+    },
+    {
+      "id": "bg-pkwd-field03-f",
+      "name": {
+        "en": "Love And Battles",
+        "zh": "城市路口",
+        "es": "Love And Battles"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field03-f.nsbmd",
+      "anim": "pkwd/bg-pkwd-field03-f.nsbca",
+      "virtualOf": "bg-pkwd-field03"
+    },
+    {
+      "id": "bg-pkwd-field03-g",
+      "name": {
+        "en": "Love And Battles",
+        "zh": "城市路口",
+        "es": "Love And Battles"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field03-g.nsbmd",
+      "anim": "pkwd/bg-pkwd-field03-g.nsbca",
+      "virtualOf": "bg-pkwd-field03"
+    },
+    {
+      "id": "bg-pkwd-field03-h",
+      "name": {
+        "en": "Love And Battles",
+        "zh": "城市路口",
+        "es": "Love And Battles"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field03-h.nsbmd",
+      "anim": "pkwd/bg-pkwd-field03-h.nsbca",
+      "virtualOf": "bg-pkwd-field03"
+    },
+    {
+      "id": "bg-pkwd-field04",
+      "name": {
+        "en": "Timegate Traveler",
+        "zh": "未来都市",
+        "es": "Timegate Traveler"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field04.nsbmd",
+      "anim": "pkwd/bg-pkwd-field04.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field04-b",
+      "name": {
+        "en": "Timegate Traveler",
+        "zh": "未来都市",
+        "es": "Timegate Traveler"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field04-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field04-b.nsbca",
+      "virtualOf": "bg-pkwd-field04"
+    },
+    {
+      "id": "bg-pkwd-field05",
+      "name": {
+        "en": "Big Monster",
+        "zh": "海滨沙滩",
+        "es": "Big Monster"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field05.nsbmd",
+      "anim": "pkwd/bg-pkwd-field05.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field05-b",
+      "name": {
+        "en": "Big Monster",
+        "zh": "海滨沙滩",
+        "es": "Big Monster"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field05-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field05-b.nsbca",
+      "virtualOf": "bg-pkwd-field05"
+    },
+    {
+      "id": "bg-pkwd-field05-c",
+      "name": {
+        "en": "Big Monster",
+        "zh": "海滨沙滩",
+        "es": "Big Monster"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field05-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field05-c.nsbca",
+      "virtualOf": "bg-pkwd-field05"
+    },
+    {
+      "id": "bg-pkwd-field05-d",
+      "name": {
+        "en": "Big Monster",
+        "zh": "海滨沙滩",
+        "es": "Big Monster"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field05-d.nsbmd",
+      "anim": "pkwd/bg-pkwd-field05-d.nsbca",
+      "virtualOf": "bg-pkwd-field05"
+    },
+    {
+      "id": "bg-pkwd-field06",
+      "name": {
+        "en": "Brycen Man",
+        "zh": "夜间码头",
+        "es": "Brycen Man"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field06.nsbmd",
+      "anim": "pkwd/bg-pkwd-field06.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field06-b",
+      "name": {
+        "en": "Brycen Man",
+        "zh": "夜间码头",
+        "es": "Brycen Man"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field06-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field06-b.nsbca",
+      "virtualOf": "bg-pkwd-field06"
+    },
+    {
+      "id": "bg-pkwd-field06-c",
+      "name": {
+        "en": "Brycen Man",
+        "zh": "夜间码头",
+        "es": "Brycen Man"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field06-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field06-c.nsbca",
+      "virtualOf": "bg-pkwd-field06"
+    },
+    {
+      "id": "bg-pkwd-field06-d",
+      "name": {
+        "en": "Brycen Man",
+        "zh": "夜间码头",
+        "es": "Brycen Man"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field06-d.nsbmd",
+      "anim": "pkwd/bg-pkwd-field06-d.nsbca",
+      "virtualOf": "bg-pkwd-field06"
+    },
+    {
+      "id": "bg-pkwd-field08",
+      "name": {
+        "en": "Mystery Doors",
+        "zh": "魔法牢笼",
+        "es": "Mystery Doors"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field08.nsbmd",
+      "anim": "pkwd/bg-pkwd-field08.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field08-b",
+      "name": {
+        "en": "Mystery Doors",
+        "zh": "魔法牢笼",
+        "es": "Mystery Doors"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field08-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field08-b.nsbca",
+      "virtualOf": "bg-pkwd-field08"
+    },
+    {
+      "id": "bg-pkwd-field08-c",
+      "name": {
+        "en": "Mystery Doors",
+        "zh": "魔法牢笼",
+        "es": "Mystery Doors"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field08-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field08-c.nsbca",
+      "virtualOf": "bg-pkwd-field08"
+    },
+    {
+      "id": "bg-pkwd-field08-d",
+      "name": {
+        "en": "Mystery Doors",
+        "zh": "魔法牢笼",
+        "es": "Mystery Doors"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field08-d.nsbmd",
+      "anim": "pkwd/bg-pkwd-field08-d.nsbca",
+      "virtualOf": "bg-pkwd-field08"
+    },
+    {
+      "id": "bg-pkwd-field09",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间墓地",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field09.nsbmd",
+      "anim": "pkwd/bg-pkwd-field09.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field09-b",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间墓地",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field09-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field09-b.nsbca",
+      "virtualOf": "bg-pkwd-field09"
+    },
+    {
+      "id": "bg-pkwd-field09-c",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间墓地",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field09-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field09-c.nsbca",
+      "virtualOf": "bg-pkwd-field09"
+    },
+    {
+      "id": "bg-pkwd-field09-d",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间墓地",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field09-d.nsbmd",
+      "anim": "pkwd/bg-pkwd-field09-d.nsbca",
+      "virtualOf": "bg-pkwd-field09"
+    },
+    {
+      "id": "bg-pkwd-field09-e",
+      "name": {
+        "en": "Red Fog Of Terror",
+        "zh": "夜间墓地",
+        "es": "Red Fog Of Terror"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field09-e.nsbmd",
+      "anim": "pkwd/bg-pkwd-field09-e.nsbca",
+      "virtualOf": "bg-pkwd-field09"
+    },
+    {
+      "id": "bg-pkwd-field10b",
+      "name": {
+        "en": "Giant Woman",
+        "zh": "城市楼群",
+        "es": "Giant Woman"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field10b.nsbmd"
+    },
+    {
+      "id": "bg-pkwd-field10",
+      "name": {
+        "en": "Full Metal Cop",
+        "zh": "科幻指挥室",
+        "es": "Full Metal Cop"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field10.nsbmd",
+      "anim": "pkwd/bg-pkwd-field10.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field10-b",
+      "name": {
+        "en": "Full Metal Cop",
+        "zh": "科幻指挥室",
+        "es": "Full Metal Cop"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field10-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field10-b.nsbca",
+      "virtualOf": "bg-pkwd-field10"
+    },
+    {
+      "id": "bg-pkwd-field10-c",
+      "name": {
+        "en": "Full Metal Cop",
+        "zh": "科幻指挥室",
+        "es": "Full Metal Cop"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field10-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field10-c.nsbca",
+      "virtualOf": "bg-pkwd-field10"
+    },
+    {
+      "id": "bg-pkwd-field10-d",
+      "name": {
+        "en": "Full Metal Cop",
+        "zh": "科幻指挥室",
+        "es": "Full Metal Cop"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field10-d.nsbmd",
+      "anim": "pkwd/bg-pkwd-field10-d.nsbca",
+      "virtualOf": "bg-pkwd-field10"
+    },
+    {
+      "id": "bg-pkwd-field10-e",
+      "name": {
+        "en": "Full Metal Cop",
+        "zh": "科幻指挥室",
+        "es": "Full Metal Cop"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field10-e.nsbmd",
+      "anim": "pkwd/bg-pkwd-field10-e.nsbca",
+      "virtualOf": "bg-pkwd-field10"
+    },
+    {
+      "id": "bg-pkwd-field11",
+      "name": {
+        "en": "Everlasting Memories",
+        "zh": "室内客厅",
+        "es": "Everlasting Memories"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field11.nsbmd",
+      "anim": "pkwd/bg-pkwd-field11.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field11-b",
+      "name": {
+        "en": "Everlasting Memories",
+        "zh": "室内客厅",
+        "es": "Everlasting Memories"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field11-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field11-b.nsbca",
+      "virtualOf": "bg-pkwd-field11"
+    },
+    {
+      "id": "bg-pkwd-field11-c",
+      "name": {
+        "en": "Everlasting Memories",
+        "zh": "室内客厅",
+        "es": "Everlasting Memories"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field11-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field11-c.nsbca",
+      "virtualOf": "bg-pkwd-field11"
+    },
+    {
+      "id": "bg-pkwd-field11-d",
+      "name": {
+        "en": "Everlasting Memories",
+        "zh": "室内客厅",
+        "es": "Everlasting Memories"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field11-d.nsbmd",
+      "anim": "pkwd/bg-pkwd-field11-d.nsbca",
+      "virtualOf": "bg-pkwd-field11"
+    },
+    {
+      "id": "bg-pkwd-field11-e",
+      "name": {
+        "en": "Everlasting Memories",
+        "zh": "室内客厅",
+        "es": "Everlasting Memories"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field11-e.nsbmd",
+      "anim": "pkwd/bg-pkwd-field11-e.nsbca",
+      "virtualOf": "bg-pkwd-field11"
+    },
+    {
+      "id": "bg-pkwd-field13",
+      "name": {
+        "en": "Invaders",
+        "zh": "宇宙星空",
+        "es": "Invaders"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field13.nsbmd",
+      "anim": "pkwd/bg-pkwd-field13.nsbca"
+    },
+    {
+      "id": "bg-pkwd-field13-b",
+      "name": {
+        "en": "Invaders",
+        "zh": "宇宙星空",
+        "es": "Invaders"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field13-b.nsbmd",
+      "anim": "pkwd/bg-pkwd-field13-b.nsbca",
+      "virtualOf": "bg-pkwd-field13"
+    },
+    {
+      "id": "bg-pkwd-field13-c",
+      "name": {
+        "en": "Invaders",
+        "zh": "宇宙星空",
+        "es": "Invaders"
+      },
+      "by": "MaToRiuKo",
+      "group": "pkwd",
+      "model": "pkwd/bg-pkwd-field13-c.nsbmd",
+      "anim": "pkwd/bg-pkwd-field13-c.nsbca",
+      "virtualOf": "bg-pkwd-field13"
+    },
+    {
+      "id": "bg-bw2base-bg01",
+      "name": {
+        "en": "Battle field 01",
+        "zh": "战斗场地 01",
+        "es": "Campo de batalla 01"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg01)",
+        "zh": "碧空绿野",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg01.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg02",
+      "name": {
+        "en": "Battle field 02",
+        "zh": "战斗场地 02",
+        "es": "Campo de batalla 02"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg02.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg02-b",
+      "name": {
+        "en": "B",
+        "zh": "黄绿草地",
+        "es": "B"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg02-b.nsbmd",
+      "virtualOf": "bg-bw2base-bg02"
+    },
+    {
+      "id": "bg-bw2base-bg02-c",
+      "name": {
+        "en": "C",
+        "zh": "枯黄草地",
+        "es": "C"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg02-c.nsbmd",
+      "virtualOf": "bg-bw2base-bg02"
+    },
+    {
+      "id": "bg-bw2base-bg02-d",
+      "name": {
+        "en": "D",
+        "zh": "灰白地面",
+        "es": "D"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg02-d.nsbmd",
+      "virtualOf": "bg-bw2base-bg02"
+    },
+    {
+      "id": "bg-bw2base-bg03",
+      "name": {
+        "en": "Battle field 03",
+        "zh": "战斗场地 03",
+        "es": "Campo de batalla 03"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg03)",
+        "zh": "晴空白地",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg03.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg04",
+      "name": {
+        "en": "Battle field 04",
+        "zh": "战斗场地 04",
+        "es": "Campo de batalla 04"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg04.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg04-b",
+      "name": {
+        "en": "B",
+        "zh": "阴天灰地",
+        "es": "B"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg04-b.nsbmd",
+      "virtualOf": "bg-bw2base-bg04"
+    },
+    {
+      "id": "bg-bw2base-bg04-c",
+      "name": {
+        "en": "C",
+        "zh": "土黄地面",
+        "es": "C"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg04-c.nsbmd",
+      "virtualOf": "bg-bw2base-bg04"
+    },
+    {
+      "id": "bg-bw2base-bg04-d",
+      "name": {
+        "en": "D",
+        "zh": "雪白地面",
+        "es": "D"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg04-d.nsbmd",
+      "virtualOf": "bg-bw2base-bg04"
+    },
+    {
+      "id": "bg-bw2base-bg05",
+      "name": {
+        "en": "Battle field 05",
+        "zh": "战斗场地 05",
+        "es": "Campo de batalla 05"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg05)",
+        "zh": "深夜场地",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg05.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg06",
+      "name": {
+        "en": "Battle field 06",
+        "zh": "战斗场地 06",
+        "es": "Campo de batalla 06"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg06)",
+        "zh": "更深夜色",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg06.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg07",
+      "name": {
+        "en": "Battle field 07",
+        "zh": "战斗场地 07",
+        "es": "Campo de batalla 07"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg07)",
+        "zh": "青绿化地",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg07.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg08",
+      "name": {
+        "en": "Battle field 08",
+        "zh": "战斗场地 08",
+        "es": "Campo de batalla 08"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg08)",
+        "zh": "灰黄地面",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg08.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg09",
+      "name": {
+        "en": "Battle field 09",
+        "zh": "战斗场地 09",
+        "es": "Campo de batalla 09"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg09)",
+        "zh": "深蓝夜色",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg09.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg10",
+      "name": {
+        "en": "Battle field 10",
+        "zh": "战斗场地 10",
+        "es": "Campo de batalla 10"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg10)",
+        "zh": "橙红地面",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg10.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg11",
+      "name": {
+        "en": "Battle field 11",
+        "zh": "战斗场地 11",
+        "es": "Campo de batalla 11"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg11)",
+        "zh": "橙黄地面",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg11.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg14",
+      "name": {
+        "en": "Battle field 14",
+        "zh": "战斗场地 14",
+        "es": "Campo de batalla 14"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg14)",
+        "zh": "灰白雾场",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg14.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg14.nsbca"
+    },
+    {
+      "id": "bg-bw2base-bg15",
+      "name": {
+        "en": "Battle field 15",
+        "zh": "战斗场地 15",
+        "es": "Campo de batalla 15"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg15)",
+        "zh": "紫夜场地",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg15.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg15.nsbca"
+    },
+    {
+      "id": "bg-bw2base-bg16",
+      "name": {
+        "en": "Battle field 16",
+        "zh": "战斗场地 16",
+        "es": "Campo de batalla 16"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg16)",
+        "zh": "黄绿地平",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg16.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg16.nsbca"
+    },
+    {
+      "id": "bg-bw2base-bg17",
+      "name": {
+        "en": "Battle field 17",
+        "zh": "战斗场地 17",
+        "es": "Campo de batalla 17"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg17)",
+        "zh": "紫红夜色",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg17.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg17.nsbca"
+    },
+    {
+      "id": "bg-bw2base-bg18",
+      "name": {
+        "en": "Battle field 18",
+        "zh": "战斗场地 18",
+        "es": "Campo de batalla 18"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg18)",
+        "zh": "黑白雾地",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg18.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg18.nsbca"
+    },
+    {
+      "id": "bg-bw2base-bg20",
+      "name": {
+        "en": "Battle field 20",
+        "zh": "战斗场地 20",
+        "es": "Campo de batalla 20"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg20)",
+        "zh": "灰雾漩涡",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg20.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg20.nsbca"
+    },
+    {
+      "id": "bg-bw2base-bg21",
+      "name": {
+        "en": "Battle field 21",
+        "zh": "战斗场地 21",
+        "es": "Campo de batalla 21"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg21)",
+        "zh": "蓝光雨幕",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg21.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg21.nsbca"
+    },
+    {
+      "id": "bg-bw2base-bg22",
+      "name": {
+        "en": "Battle field 22",
+        "zh": "战斗场地 22",
+        "es": "Campo de batalla 22"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg22)",
+        "zh": "幽暗场地",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg22.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg22.nsbca"
+    },
+    {
+      "id": "bg-bw2base-bg23",
+      "name": {
+        "en": "Battle field 23",
+        "zh": "战斗场地 23",
+        "es": "Campo de batalla 23"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg23)",
+        "zh": "绿光地平",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg23.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg24",
+      "name": {
+        "en": "Battle field 24",
+        "zh": "战斗场地 24",
+        "es": "Campo de batalla 24"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg24)",
+        "zh": "暗绿地平",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg24.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg25",
+      "name": {
+        "en": "Battle field 25",
+        "zh": "战斗场地 25",
+        "es": "Campo de batalla 25"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg25)",
+        "zh": "紫绿地平",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg25.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg26",
+      "name": {
+        "en": "Battle field 26",
+        "zh": "战斗场地 26",
+        "es": "Campo de batalla 26"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg26)",
+        "zh": "暗红地平",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg26.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg27",
+      "name": {
+        "en": "Battle field 27",
+        "zh": "战斗场地 27",
+        "es": "Campo de batalla 27"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg27)",
+        "zh": "青蓝夜色",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg27.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg28",
+      "name": {
+        "en": "Battle field 28",
+        "zh": "战斗场地 28",
+        "es": "Campo de batalla 28"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg28)",
+        "zh": "幽绿地平",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg28.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg29",
+      "name": {
+        "en": "Battle field 29",
+        "zh": "战斗场地 29",
+        "es": "Campo de batalla 29"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg29)",
+        "zh": "黄绿地平",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg29.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg30",
+      "name": {
+        "en": "Battle field 30",
+        "zh": "战斗场地 30",
+        "es": "Campo de batalla 30"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "Retail Black 2 field (batt_bg30)",
+        "zh": "赤红地平",
+        "es": "Campo original de Negro 2"
+      },
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg30.nsbmd"
+    },
+    {
+      "id": "bg-bw2base-bg31",
+      "name": {
+        "en": "Battle field 31",
+        "zh": "战斗场地 31",
+        "es": "Campo de batalla 31"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg31.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg31.nsbca"
+    },
+    {
+      "id": "bg-bw2base-bg31-b",
+      "name": {
+        "en": "B",
+        "zh": "光效地平",
+        "es": "B"
+      },
+      "by": "MaToRiuKo",
+      "group": "bw2base",
+      "model": "bw2base/bg-bw2base-bg31-b.nsbmd",
+      "anim": "bw2base/bg-bw2base-bg31-b.nsbca",
+      "virtualOf": "bg-bw2base-bg31"
     }
   ],
   "sets": [
@@ -805,6 +2045,551 @@
         "82": "bg-alder"
       },
       "extras": []
+    }
+  ],
+  "sceneGroups": [
+    {
+      "base": "bg-pkwd-field01",
+      "label": {
+        "en": "A",
+        "zh": "白昼晴空基底",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field01-b",
+          "name": {
+            "en": "B",
+            "zh": "白昼烟尘残块",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field01-c",
+          "name": {
+            "en": "C",
+            "zh": "黄昏燃烧赤红",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-pkwd-field01-d",
+          "name": {
+            "en": "D",
+            "zh": "暗红重破坏",
+            "es": "D"
+          }
+        },
+        {
+          "id": "bg-pkwd-field01-e",
+          "name": {
+            "en": "E",
+            "zh": "白昼晴空完整层",
+            "es": "E"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field02",
+      "label": {
+        "en": "A",
+        "zh": "夜园基底",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field02-b",
+          "name": {
+            "en": "B",
+            "zh": "灯光层",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field02-c",
+          "name": {
+            "en": "C",
+            "zh": "人群层",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-pkwd-field02-d",
+          "name": {
+            "en": "D",
+            "zh": "对战者花瓣",
+            "es": "D"
+          }
+        },
+        {
+          "id": "bg-pkwd-field02-e",
+          "name": {
+            "en": "E",
+            "zh": "对战者赤红光球",
+            "es": "E"
+          }
+        },
+        {
+          "id": "bg-pkwd-field02-f",
+          "name": {
+            "en": "F",
+            "zh": "花带叠加",
+            "es": "F"
+          }
+        },
+        {
+          "id": "bg-pkwd-field02-g",
+          "name": {
+            "en": "G",
+            "zh": "围栏人影层",
+            "es": "G"
+          }
+        },
+        {
+          "id": "bg-pkwd-field02-h",
+          "name": {
+            "en": "H",
+            "zh": "赤雾暗化",
+            "es": "H"
+          }
+        },
+        {
+          "id": "bg-pkwd-field02-i",
+          "name": {
+            "en": "I",
+            "zh": "暗地围栏道具层",
+            "es": "I"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field03",
+      "label": {
+        "en": "A",
+        "zh": "白昼公交",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field03-b",
+          "name": {
+            "en": "B",
+            "zh": "白昼行人",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field03-c",
+          "name": {
+            "en": "C",
+            "zh": "白昼路牌",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-pkwd-field03-d",
+          "name": {
+            "en": "D",
+            "zh": "白昼路口",
+            "es": "D"
+          }
+        },
+        {
+          "id": "bg-pkwd-field03-e",
+          "name": {
+            "en": "E",
+            "zh": "白昼远景低层",
+            "es": "E"
+          }
+        },
+        {
+          "id": "bg-pkwd-field03-f",
+          "name": {
+            "en": "F",
+            "zh": "夜晚开灯公交",
+            "es": "F"
+          }
+        },
+        {
+          "id": "bg-pkwd-field03-g",
+          "name": {
+            "en": "G",
+            "zh": "夜晚路口",
+            "es": "G"
+          }
+        },
+        {
+          "id": "bg-pkwd-field03-h",
+          "name": {
+            "en": "H",
+            "zh": "夜晚对战者聚集",
+            "es": "H"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field04",
+      "label": {
+        "en": "A",
+        "zh": "浮空城基底",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field04-b",
+          "name": {
+            "en": "B",
+            "zh": "浮空城细节层",
+            "es": "B"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field05",
+      "label": {
+        "en": "A",
+        "zh": "月夜基底",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field05-b",
+          "name": {
+            "en": "B",
+            "zh": "月夜光点花瓣",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field05-c",
+          "name": {
+            "en": "C",
+            "zh": "黄昏日落",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-pkwd-field05-d",
+          "name": {
+            "en": "D",
+            "zh": "塔光柱道具层",
+            "es": "D"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field06",
+      "label": {
+        "en": "A",
+        "zh": "邮轮栈桥",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field06-b",
+          "name": {
+            "en": "B",
+            "zh": "栈桥无邮轮",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field06-c",
+          "name": {
+            "en": "C",
+            "zh": "邮轮栈桥灯光层",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-pkwd-field06-d",
+          "name": {
+            "en": "D",
+            "zh": "暗红漩涡特效层",
+            "es": "D"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field08",
+      "label": {
+        "en": "A",
+        "zh": "紫粉极光基底",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field08-b",
+          "name": {
+            "en": "B",
+            "zh": "锁链裂痕",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field08-c",
+          "name": {
+            "en": "C",
+            "zh": "绿色极光换色",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-pkwd-field08-d",
+          "name": {
+            "en": "D",
+            "zh": "暗色地面道具层",
+            "es": "D"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field09",
+      "label": {
+        "en": "A",
+        "zh": "星空夜墓基底",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field09-b",
+          "name": {
+            "en": "B",
+            "zh": "黎明黄昏地平线",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field09-c",
+          "name": {
+            "en": "C",
+            "zh": "星空绿火光",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-pkwd-field09-d",
+          "name": {
+            "en": "D",
+            "zh": "极光彩色覆盖",
+            "es": "D"
+          }
+        },
+        {
+          "id": "bg-pkwd-field09-e",
+          "name": {
+            "en": "E",
+            "zh": "红墙石碑近景",
+            "es": "E"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field10",
+      "label": {
+        "en": "A",
+        "zh": "完好基底",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field10-b",
+          "name": {
+            "en": "B",
+            "zh": "破损残骸",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field10-c",
+          "name": {
+            "en": "C",
+            "zh": "黑洞漩涡",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-pkwd-field10-d",
+          "name": {
+            "en": "D",
+            "zh": "夜间熄屏",
+            "es": "D"
+          }
+        },
+        {
+          "id": "bg-pkwd-field10-e",
+          "name": {
+            "en": "E",
+            "zh": "拆解分离视图",
+            "es": "E"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field11",
+      "label": {
+        "en": "A",
+        "zh": "暖光基底",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field11-b",
+          "name": {
+            "en": "B",
+            "zh": "暖光对战散落物",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field11-c",
+          "name": {
+            "en": "C",
+            "zh": "冷色红能量波纹",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-pkwd-field11-d",
+          "name": {
+            "en": "D",
+            "zh": "冷蓝夜晚",
+            "es": "D"
+          }
+        },
+        {
+          "id": "bg-pkwd-field11-e",
+          "name": {
+            "en": "E",
+            "zh": "暗蓝近景",
+            "es": "E"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-pkwd-field13",
+      "label": {
+        "en": "A",
+        "zh": "冰原星球地平线",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-pkwd-field13-b",
+          "name": {
+            "en": "B",
+            "zh": "行星群星云",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-pkwd-field13-c",
+          "name": {
+            "en": "C",
+            "zh": "银河漩涡",
+            "es": "C"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-bw2base-bg02",
+      "group": "bw2base",
+      "label": {
+        "en": "A",
+        "zh": "晴空草地",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-bw2base-bg02-b",
+          "name": {
+            "en": "B",
+            "zh": "黄绿草地",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-bw2base-bg02-c",
+          "name": {
+            "en": "C",
+            "zh": "枯黄草地",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-bw2base-bg02-d",
+          "name": {
+            "en": "D",
+            "zh": "灰白地面",
+            "es": "D"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-bw2base-bg04",
+      "group": "bw2base",
+      "label": {
+        "en": "A",
+        "zh": "晴空灰地",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-bw2base-bg04-b",
+          "name": {
+            "en": "B",
+            "zh": "阴天灰地",
+            "es": "B"
+          }
+        },
+        {
+          "id": "bg-bw2base-bg04-c",
+          "name": {
+            "en": "C",
+            "zh": "土黄地面",
+            "es": "C"
+          }
+        },
+        {
+          "id": "bg-bw2base-bg04-d",
+          "name": {
+            "en": "D",
+            "zh": "雪白地面",
+            "es": "D"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-bw2base-bg31",
+      "group": "bw2base",
+      "label": {
+        "en": "A",
+        "zh": "青白地平",
+        "es": "A"
+      },
+      "variants": [
+        {
+          "id": "bg-bw2base-bg31-b",
+          "name": {
+            "en": "B",
+            "zh": "光效地平",
+            "es": "B"
+          }
+        }
+      ]
     }
   ]
 }
