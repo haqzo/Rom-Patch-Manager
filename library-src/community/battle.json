@@ -763,6 +763,22 @@
       "by": "YOKA",
       "model": "mato-bg/Grid_Grey_Arena_BW2_Model.nsbmd",
       "modelOnly": true
+    },
+    {
+      "id": "bg-pvz-lawn",
+      "name": {
+        "en": "Plants vs. Zombies lawn",
+        "zh": "植物大战僵尸草地",
+        "es": "Césped de Plantas contra Zombis"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "From Plants vs. Zombies. Picture provided by 冬凛.",
+        "zh": "来自植物大战僵尸，图片由冬凛提供。",
+        "es": "De Plantas contra Zombis. Imagen proporcionada por 冬凛."
+      },
+      "model": "mato-bg/PvZ_Lawn.nsbmd",
+      "modelOnly": true
     }
   ],
   "sets": [
