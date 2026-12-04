@@ -196,6 +196,19 @@ function expandLibrary(lib,reg){
   return {...lib,items,battle:{...lib.battle,scenes},appearanceGroups:groups};
 }
 
+/* Battle scenes can ship several finished builds of the same stage (the Pokéwood
+ * fields come as a/b/c/d/e). Those are separate models, so every variant carries
+ * its own model and animation; picking one only changes which scene is used. */
+function sceneFormGroup(lib,id){
+  const groups=lib?.battle?.sceneGroups;
+  if(!Array.isArray(groups))return null;
+  for(const g of groups){
+    const forms=[{id:g.base,label:g.label},...(g.variants||[]).map(v=>({id:v.id,label:v.label||v.name}))];
+    if(g.base===id||forms.some(f=>f.id===id))return {base:g.base,forms,label:g.label};
+  }
+  return null;
+}
+
 /* Drop the pack-backed variants so the registry can be re-expanded from scratch.
  * Everything the registry adds carries virtualOf, so this is reversible. */
 function rawLibrary(lib){
@@ -937,10 +950,17 @@ function battleGuidanceLabel(scene) {
 }
 function renderBattle(body) {
   const B = S.lib.battle;
-  const allScenes = B.scenes.filter(s=>!s.virtualOf&&shown(s)).map(s=>{const shiny=shinyByBase.get(s.id);const chosen=appearanceDraft[s.id]??(Object.values(S.picks.battle).some(x=>x.scene===shiny)?shiny:s.id);return chosen&&shiny===chosen?sceneById(chosen):s;}).filter((s) => !S.staticOnly || !isAnimated(s));
+  const allScenes = B.scenes.filter(s=>!s.virtualOf&&shown(s)).map(s=>{
+    const form=sceneFormGroup(S.lib,s.id);
+    const members=form?form.forms.map(f=>f.id):(shinyByBase.has(s.id)?[s.id,shinyByBase.get(s.id)]:[s.id]);
+    const picked=Object.values(S.picks.battle).map(x=>x.scene).find(id=>members.includes(id));
+    const chosen=appearanceDraft[s.id]??picked??s.id;
+    return sceneById(chosen)||s;
+  }).filter((s) => !S.staticOnly || !isAnimated(s));
   const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
   const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
-  const groupFor = sc => sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
+  const groupFor = sc => sc.group === 'pkwd' ? { id: 'bg-group:pkwd', title: L({ en: 'Pokéwood stages', zh: '宝可梦好莱坞', es: 'Escenarios de Pokéwood' }) }
+    : sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
     : { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' };
   const selWarn = [...S.selSlots].some((m) => B.slots.find((s) => s.model === m)?.warn);
   body.innerHTML = `
@@ -989,7 +1009,7 @@ function renderBattle(body) {
     };
     const suggest = c.querySelector('[data-suggest-slots]');
     if (suggest) suggest.onclick = e => { e.stopPropagation(); const scroll = body.scrollTop; S.selSlots = new Set(sceneDestinations(sceneById(c.dataset.id))); S.battleRecommended = false; renderPanel(); body.scrollTop = scroll; };
-    for(const button of c.querySelectorAll('[data-bg-form]'))button.onclick=e=>{e.stopPropagation();const scroll=body.scrollTop;appearanceDraft[button.dataset.bgBase]=button.dataset.bgForm;renderPanel();body.scrollTop=scroll;};
+    for(const button of c.querySelectorAll('[data-bg-form]'))button.onclick=e=>{e.stopPropagation();const scroll=body.scrollTop;const base=button.dataset.bgBase,form=button.dataset.bgForm;appearanceDraft[base]=form;const group=sceneFormGroup(S.lib,base);const members=(group?group.forms.map(f=>f.id):[base,shinyByBase.get(base)]).filter(Boolean);let touched=false;for(const [slot,a] of Object.entries(S.picks.battle))if(members.includes(a.scene)){S.picks.battle[slot]={...a,scene:form};touched=true;}renderPanel();body.scrollTop=scroll;if(touched)void refreshChanges();};
     c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
   }
 }
@@ -1016,7 +1036,13 @@ function slotTile(s) {
 
 function sceneCard(s) {
   const baseId=s.virtualOf||s.id,shinyId=shinyByBase.get(baseId);
-  const formControls=shinyId?`<div class="seg">${[baseId,shinyId].map(id=>`<button type="button" class="${s.id===id?'on':''}" aria-pressed="${s.id===id}" data-bg-base="${esc(baseId)}" data-bg-form="${esc(id)}">${esc(id===baseId?appearanceLabel('normal'):L(shinyLabelByBase.get(baseId)))}</button>`).join('')}</div>`:'';
+  const form=sceneFormGroup(S.lib,baseId);
+  const segs=form
+    ?form.forms.map((f,i)=>({id:f.id,text:String.fromCharCode(65+i),title:L(f.label)||String.fromCharCode(65+i)}))
+    :shinyId?[{id:baseId,text:appearanceLabel('normal'),title:appearanceLabel('normal')},{id:shinyId,text:L(shinyLabelByBase.get(baseId)),title:L(shinyLabelByBase.get(baseId))}]:null;
+  const current=segs?.find(x=>x.id===s.id);
+  const formControls=segs?`<div class="seg${form?' forms':''}">${segs.map(x=>`<button type="button" class="${s.id===x.id?'on':''}" aria-pressed="${s.id===x.id}" title="${esc(x.title)}" data-bg-base="${esc(baseId)}" data-bg-form="${esc(x.id)}">${esc(x.text)}</button>`).join('')}</div>
+    ${form?`<div class="note" data-form-label>${esc(current?current.title:'')}</div>`:''}`:'';
   const used = Object.values(S.picks.battle).filter((a) => a.scene === s.id).length;
   const destinations = sceneDestinations(s);
   const native = destinations.map(m => `#${m} ${slotName(m)}`).filter(Boolean);

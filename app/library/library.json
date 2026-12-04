@@ -4312,6 +4312,758 @@
     "sources": [
      "community/mato-bg/Simple_Winter_Model.nsbmd"
     ]
+   },
+   {
+    "id": "bg-pkwd-field04-d",
+    "name": {
+     "en": "Timegate Traveler",
+     "zh": "未来都市",
+     "es": "Timegate Traveler"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "25f0931d070041de.nsbmd",
+    "anim": "e0ea4508f7f3c073.nsbca",
+    "virtualOf": "bg-pkwd-field04"
+   },
+   {
+    "id": "bg-pkwd-field13-d",
+    "name": {
+     "en": "Invaders",
+     "zh": "宇宙星空",
+     "es": "Invaders"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "af45565e74f086e7.nsbmd",
+    "anim": "c20b6a5ff7305d9b.nsbca",
+    "virtualOf": "bg-pkwd-field13"
+   },
+   {
+    "id": "bg-pkwd-field13-d",
+    "name": {
+     "en": "Invaders",
+     "zh": "宇宙星空",
+     "es": "Invaders"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "abc927424bc8e3e2.nsbmd",
+    "anim": "5bd2668cb1bff0ca.nsbca",
+    "virtualOf": "bg-pkwd-field13"
+   },
+   {
+    "id": "bg-pkwd-field00",
+    "name": {
+     "en": "Pokéwood stage 00",
+     "zh": "梦世界训练场",
+     "es": "Pokéwood stage 00"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "6b6e7cbd41a2a200.nsbmd"
+   },
+   {
+    "id": "bg-pkwd-field01",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "5f2216d872c68bfb.nsbmd",
+    "anim": "00f7c4473829c36f.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field01-b",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "c94895cf78c5e3df.nsbmd",
+    "anim": "fe4d4df1d3efb27c.nsbca",
+    "virtualOf": "bg-pkwd-field01"
+   },
+   {
+    "id": "bg-pkwd-field01-c",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "2e83f70be2ed6f8b.nsbmd",
+    "anim": "6b9357eb29a59194.nsbca",
+    "virtualOf": "bg-pkwd-field01"
+   },
+   {
+    "id": "bg-pkwd-field01-d",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "85a562dd14a1e1af.nsbmd",
+    "anim": "5c89bd6bde502b59.nsbca",
+    "virtualOf": "bg-pkwd-field01"
+   },
+   {
+    "id": "bg-pkwd-field01-e",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "5b695b209d45a154.nsbmd",
+    "anim": "4ca0f50d690dbebf.nsbca",
+    "virtualOf": "bg-pkwd-field01"
+   },
+   {
+    "id": "bg-pkwd-field02",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "b44debf3295477f4.nsbmd",
+    "anim": "ce0582957d99019b.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field02-b",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "f17375348e620968.nsbmd",
+    "anim": "ba074139e04e4578.nsbca",
+    "virtualOf": "bg-pkwd-field02"
+   },
+   {
+    "id": "bg-pkwd-field02-c",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "997dc3d8c9b24186.nsbmd",
+    "anim": "b28a853ab164b198.nsbca",
+    "virtualOf": "bg-pkwd-field02"
+   },
+   {
+    "id": "bg-pkwd-field02-d",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "00f83f0505fd83bb.nsbmd",
+    "anim": "1ca20f95b4d17a44.nsbca",
+    "virtualOf": "bg-pkwd-field02"
+   },
+   {
+    "id": "bg-pkwd-field02-e",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "e1b76d93eb340f59.nsbmd",
+    "anim": "5ff04978e9d98f49.nsbca",
+    "virtualOf": "bg-pkwd-field02"
+   },
+   {
+    "id": "bg-pkwd-field02-f",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "082aed53cccea89a.nsbmd",
+    "anim": "583f5bfc814afe51.nsbca",
+    "virtualOf": "bg-pkwd-field02"
+   },
+   {
+    "id": "bg-pkwd-field02-g",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "5c29e946073e0418.nsbmd",
+    "anim": "a783958d2ecd4325.nsbca",
+    "virtualOf": "bg-pkwd-field02"
+   },
+   {
+    "id": "bg-pkwd-field02-h",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "35d73562e4a28488.nsbmd",
+    "anim": "c676fcd22fd6f789.nsbca",
+    "virtualOf": "bg-pkwd-field02"
+   },
+   {
+    "id": "bg-pkwd-field02-i",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "01d914a9565ab6da.nsbmd",
+    "anim": "466c4c528941baf6.nsbca",
+    "virtualOf": "bg-pkwd-field02"
+   },
+   {
+    "id": "bg-pkwd-field03",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "ebf85240996d4475.nsbmd",
+    "anim": "ff8968473e10ed0d.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field03-b",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "5254fe73d243e4ce.nsbmd",
+    "anim": "cd0ef53dec22c517.nsbca",
+    "virtualOf": "bg-pkwd-field03"
+   },
+   {
+    "id": "bg-pkwd-field03-c",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "4f4f1ca99341626b.nsbmd",
+    "anim": "92285ea10f0ad682.nsbca",
+    "virtualOf": "bg-pkwd-field03"
+   },
+   {
+    "id": "bg-pkwd-field03-d",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "58e57d512238c6fe.nsbmd",
+    "anim": "55b8d4ebefa8e9af.nsbca",
+    "virtualOf": "bg-pkwd-field03"
+   },
+   {
+    "id": "bg-pkwd-field03-e",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "bcb19a95b2d0835a.nsbmd",
+    "anim": "c795160b6206f429.nsbca",
+    "virtualOf": "bg-pkwd-field03"
+   },
+   {
+    "id": "bg-pkwd-field03-f",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "94d569c955e238b6.nsbmd",
+    "anim": "3147ac90a4d1a0a6.nsbca",
+    "virtualOf": "bg-pkwd-field03"
+   },
+   {
+    "id": "bg-pkwd-field03-g",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "537bdcb02954d9ac.nsbmd",
+    "anim": "b2170fd92c194828.nsbca",
+    "virtualOf": "bg-pkwd-field03"
+   },
+   {
+    "id": "bg-pkwd-field03-h",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "c139c5981ad842ea.nsbmd",
+    "anim": "f0b0e50e949b6b23.nsbca",
+    "virtualOf": "bg-pkwd-field03"
+   },
+   {
+    "id": "bg-pkwd-field04",
+    "name": {
+     "en": "Timegate Traveler",
+     "zh": "未来都市",
+     "es": "Timegate Traveler"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "a20b210aa5390a3a.nsbmd",
+    "anim": "7ab458b0b62389b3.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field04-b",
+    "name": {
+     "en": "Timegate Traveler",
+     "zh": "未来都市",
+     "es": "Timegate Traveler"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "25f0931d070041de.nsbmd",
+    "anim": "e0ea4508f7f3c073.nsbca",
+    "virtualOf": "bg-pkwd-field04"
+   },
+   {
+    "id": "bg-pkwd-field05",
+    "name": {
+     "en": "Big Monster",
+     "zh": "海滨沙滩",
+     "es": "Big Monster"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "42550dc9ae587976.nsbmd",
+    "anim": "0f24454444ce7836.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field05-b",
+    "name": {
+     "en": "Big Monster",
+     "zh": "海滨沙滩",
+     "es": "Big Monster"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "779d4ee0f99eac40.nsbmd",
+    "anim": "ad8a523aadfbf372.nsbca",
+    "virtualOf": "bg-pkwd-field05"
+   },
+   {
+    "id": "bg-pkwd-field05-c",
+    "name": {
+     "en": "Big Monster",
+     "zh": "海滨沙滩",
+     "es": "Big Monster"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "3f93f2ed7e9664ee.nsbmd",
+    "anim": "05cc3ea47865da4f.nsbca",
+    "virtualOf": "bg-pkwd-field05"
+   },
+   {
+    "id": "bg-pkwd-field05-d",
+    "name": {
+     "en": "Big Monster",
+     "zh": "海滨沙滩",
+     "es": "Big Monster"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "ee5b1057a48c64cf.nsbmd",
+    "anim": "fa2373b6aebddecc.nsbca",
+    "virtualOf": "bg-pkwd-field05"
+   },
+   {
+    "id": "bg-pkwd-field06",
+    "name": {
+     "en": "Brycen Man",
+     "zh": "夜间码头",
+     "es": "Brycen Man"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "9f70c0c5da1ba2b6.nsbmd",
+    "anim": "02fef5b961f1707b.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field06-b",
+    "name": {
+     "en": "Brycen Man",
+     "zh": "夜间码头",
+     "es": "Brycen Man"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "b850164667960c38.nsbmd",
+    "anim": "d180de9c4cd0723b.nsbca",
+    "virtualOf": "bg-pkwd-field06"
+   },
+   {
+    "id": "bg-pkwd-field06-c",
+    "name": {
+     "en": "Brycen Man",
+     "zh": "夜间码头",
+     "es": "Brycen Man"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "1aa9ca24073d553d.nsbmd",
+    "anim": "25d295bf592e1b24.nsbca",
+    "virtualOf": "bg-pkwd-field06"
+   },
+   {
+    "id": "bg-pkwd-field06-d",
+    "name": {
+     "en": "Brycen Man",
+     "zh": "夜间码头",
+     "es": "Brycen Man"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "f33c01676041dec7.nsbmd",
+    "anim": "3ac0729abe4bb007.nsbca",
+    "virtualOf": "bg-pkwd-field06"
+   },
+   {
+    "id": "bg-pkwd-field08",
+    "name": {
+     "en": "Mystery Doors",
+     "zh": "魔法牢笼",
+     "es": "Mystery Doors"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "0820691895e08cf3.nsbmd",
+    "anim": "e9aff542c423b51e.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field08-b",
+    "name": {
+     "en": "Mystery Doors",
+     "zh": "魔法牢笼",
+     "es": "Mystery Doors"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "91b8a0a9afddef99.nsbmd",
+    "anim": "5381dd7ec73305ba.nsbca",
+    "virtualOf": "bg-pkwd-field08"
+   },
+   {
+    "id": "bg-pkwd-field08-c",
+    "name": {
+     "en": "Mystery Doors",
+     "zh": "魔法牢笼",
+     "es": "Mystery Doors"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "a89c95edd1932c90.nsbmd",
+    "anim": "8bd632881d9c5626.nsbca",
+    "virtualOf": "bg-pkwd-field08"
+   },
+   {
+    "id": "bg-pkwd-field08-d",
+    "name": {
+     "en": "Mystery Doors",
+     "zh": "魔法牢笼",
+     "es": "Mystery Doors"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "377e5643b0c05332.nsbmd",
+    "anim": "9d4ca9681d5b7a6d.nsbca",
+    "virtualOf": "bg-pkwd-field08"
+   },
+   {
+    "id": "bg-pkwd-field09",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "96c1c3f9aea06e03.nsbmd",
+    "anim": "71760a59f4cfd20a.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field09-b",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "9360eec9fd3d3ad5.nsbmd",
+    "anim": "8bcd3f7b269a1b49.nsbca",
+    "virtualOf": "bg-pkwd-field09"
+   },
+   {
+    "id": "bg-pkwd-field09-c",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "1ea3a8489805c3d9.nsbmd",
+    "anim": "0cc33fb48047128d.nsbca",
+    "virtualOf": "bg-pkwd-field09"
+   },
+   {
+    "id": "bg-pkwd-field09-d",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "c8400e95a03f98ea.nsbmd",
+    "anim": "e2dd13c0693ce11b.nsbca",
+    "virtualOf": "bg-pkwd-field09"
+   },
+   {
+    "id": "bg-pkwd-field09-e",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "eb88f996149c1554.nsbmd",
+    "anim": "dad02c69041f9556.nsbca",
+    "virtualOf": "bg-pkwd-field09"
+   },
+   {
+    "id": "bg-pkwd-field10b",
+    "name": {
+     "en": "Giant Woman",
+     "zh": "城市楼群",
+     "es": "Giant Woman"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "b942952c37c0eeb9.nsbmd"
+   },
+   {
+    "id": "bg-pkwd-field10",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "c8938575baf94aea.nsbmd",
+    "anim": "0d223e1cf06bca8b.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field10-b",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "75ad433f427c459b.nsbmd",
+    "anim": "64cd9fd75d3ee561.nsbca",
+    "virtualOf": "bg-pkwd-field10"
+   },
+   {
+    "id": "bg-pkwd-field10-c",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "1e4ab6b6e638508f.nsbmd",
+    "anim": "e7632427d2edaff8.nsbca",
+    "virtualOf": "bg-pkwd-field10"
+   },
+   {
+    "id": "bg-pkwd-field10-d",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "32c7e37151de4036.nsbmd",
+    "anim": "408c012d3aa7c28e.nsbca",
+    "virtualOf": "bg-pkwd-field10"
+   },
+   {
+    "id": "bg-pkwd-field10-e",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "39bbd71635480048.nsbmd",
+    "anim": "60e581952d5006e4.nsbca",
+    "virtualOf": "bg-pkwd-field10"
+   },
+   {
+    "id": "bg-pkwd-field11",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "ddcd445253d65016.nsbmd",
+    "anim": "c9ddb356a583f88d.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field11-b",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "b7d4ab5ae0d4f2c3.nsbmd",
+    "anim": "a3e88b0c3b8d5d58.nsbca",
+    "virtualOf": "bg-pkwd-field11"
+   },
+   {
+    "id": "bg-pkwd-field11-c",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "1962761e394a7bee.nsbmd",
+    "anim": "2622f89d221986ac.nsbca",
+    "virtualOf": "bg-pkwd-field11"
+   },
+   {
+    "id": "bg-pkwd-field11-d",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "5390ce5bb3d42b32.nsbmd",
+    "anim": "db19521060d1faff.nsbca",
+    "virtualOf": "bg-pkwd-field11"
+   },
+   {
+    "id": "bg-pkwd-field11-e",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "91709d02d6300ecf.nsbmd",
+    "anim": "d599f172c6772c2d.nsbca",
+    "virtualOf": "bg-pkwd-field11"
+   },
+   {
+    "id": "bg-pkwd-field13",
+    "name": {
+     "en": "Invaders",
+     "zh": "宇宙星空",
+     "es": "Invaders"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "571f7ee0358dc677.nsbmd",
+    "anim": "35b30d9e8eb85e6c.nsbca"
+   },
+   {
+    "id": "bg-pkwd-field13-b",
+    "name": {
+     "en": "Invaders",
+     "zh": "宇宙星空",
+     "es": "Invaders"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "af45565e74f086e7.nsbmd",
+    "anim": "c20b6a5ff7305d9b.nsbca",
+    "virtualOf": "bg-pkwd-field13"
+   },
+   {
+    "id": "bg-pkwd-field13-c",
+    "name": {
+     "en": "Invaders",
+     "zh": "宇宙星空",
+     "es": "Invaders"
+    },
+    "by": "Official",
+    "group": "pkwd",
+    "model": "abc927424bc8e3e2.nsbmd",
+    "anim": "5bd2668cb1bff0ca.nsbca",
+    "virtualOf": "bg-pkwd-field13"
    }
   ],
   "sets": [
@@ -4369,6 +5121,462 @@
      "80": "bg-n-castle",
      "82": "bg-alder"
     }
+   }
+  ],
+  "sceneGroups": [
+   {
+    "base": "bg-pkwd-field01",
+    "label": {
+     "en": "A",
+     "zh": "白昼晴空基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field01-b",
+      "name": {
+       "en": "B",
+       "zh": "白昼烟尘残块",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field01-c",
+      "name": {
+       "en": "C",
+       "zh": "黄昏燃烧赤红",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field01-d",
+      "name": {
+       "en": "D",
+       "zh": "暗红重破坏",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field01-e",
+      "name": {
+       "en": "E",
+       "zh": "白昼晴空完整层",
+       "es": "E"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field02",
+    "label": {
+     "en": "A",
+     "zh": "夜园基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field02-b",
+      "name": {
+       "en": "B",
+       "zh": "灯光层",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-c",
+      "name": {
+       "en": "C",
+       "zh": "人群层",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-d",
+      "name": {
+       "en": "D",
+       "zh": "对战者花瓣",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-e",
+      "name": {
+       "en": "E",
+       "zh": "对战者赤红光球",
+       "es": "E"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-f",
+      "name": {
+       "en": "F",
+       "zh": "花带叠加",
+       "es": "F"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-g",
+      "name": {
+       "en": "G",
+       "zh": "围栏人影层",
+       "es": "G"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-h",
+      "name": {
+       "en": "H",
+       "zh": "赤雾暗化",
+       "es": "H"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-i",
+      "name": {
+       "en": "I",
+       "zh": "暗地围栏道具层",
+       "es": "I"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field03",
+    "label": {
+     "en": "A",
+     "zh": "白昼公交",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field03-b",
+      "name": {
+       "en": "B",
+       "zh": "白昼行人",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-c",
+      "name": {
+       "en": "C",
+       "zh": "白昼路牌",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-d",
+      "name": {
+       "en": "D",
+       "zh": "白昼路口",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-e",
+      "name": {
+       "en": "E",
+       "zh": "白昼远景低层",
+       "es": "E"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-f",
+      "name": {
+       "en": "F",
+       "zh": "夜晚开灯公交",
+       "es": "F"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-g",
+      "name": {
+       "en": "G",
+       "zh": "夜晚路口",
+       "es": "G"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-h",
+      "name": {
+       "en": "H",
+       "zh": "夜晚对战者聚集",
+       "es": "H"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field04",
+    "label": {
+     "en": "A",
+     "zh": "浮空城基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field04-b",
+      "name": {
+       "en": "B",
+       "zh": "浮空城细节层",
+       "es": "B"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field05",
+    "label": {
+     "en": "A",
+     "zh": "月夜基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field05-b",
+      "name": {
+       "en": "B",
+       "zh": "月夜光点花瓣",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field05-c",
+      "name": {
+       "en": "C",
+       "zh": "黄昏日落",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field05-d",
+      "name": {
+       "en": "D",
+       "zh": "塔光柱道具层",
+       "es": "D"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field06",
+    "label": {
+     "en": "A",
+     "zh": "邮轮栈桥",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field06-b",
+      "name": {
+       "en": "B",
+       "zh": "栈桥无邮轮",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field06-c",
+      "name": {
+       "en": "C",
+       "zh": "邮轮栈桥灯光层",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field06-d",
+      "name": {
+       "en": "D",
+       "zh": "暗红漩涡特效层",
+       "es": "D"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field08",
+    "label": {
+     "en": "A",
+     "zh": "紫粉极光基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field08-b",
+      "name": {
+       "en": "B",
+       "zh": "锁链裂痕",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field08-c",
+      "name": {
+       "en": "C",
+       "zh": "绿色极光换色",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field08-d",
+      "name": {
+       "en": "D",
+       "zh": "暗色地面道具层",
+       "es": "D"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field09",
+    "label": {
+     "en": "A",
+     "zh": "星空夜墓基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field09-b",
+      "name": {
+       "en": "B",
+       "zh": "黎明黄昏地平线",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field09-c",
+      "name": {
+       "en": "C",
+       "zh": "星空绿火光",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field09-d",
+      "name": {
+       "en": "D",
+       "zh": "极光彩色覆盖",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field09-e",
+      "name": {
+       "en": "E",
+       "zh": "红墙石碑近景",
+       "es": "E"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field10",
+    "label": {
+     "en": "A",
+     "zh": "完好基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field10-b",
+      "name": {
+       "en": "B",
+       "zh": "破损残骸",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field10-c",
+      "name": {
+       "en": "C",
+       "zh": "黑洞漩涡",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field10-d",
+      "name": {
+       "en": "D",
+       "zh": "夜间熄屏",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field10-e",
+      "name": {
+       "en": "E",
+       "zh": "拆解分离视图",
+       "es": "E"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field11",
+    "label": {
+     "en": "A",
+     "zh": "暖光基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field11-b",
+      "name": {
+       "en": "B",
+       "zh": "暖光对战散落物",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field11-c",
+      "name": {
+       "en": "C",
+       "zh": "冷色红能量波纹",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field11-d",
+      "name": {
+       "en": "D",
+       "zh": "冷蓝夜晚",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field11-e",
+      "name": {
+       "en": "E",
+       "zh": "暗蓝近景",
+       "es": "E"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field13",
+    "label": {
+     "en": "A",
+     "zh": "冰原星球地平线",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field13-b",
+      "name": {
+       "en": "B",
+       "zh": "行星群星云",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field13-c",
+      "name": {
+       "en": "C",
+       "zh": "银河漩涡",
+       "es": "C"
+      }
+     }
+    ]
    }
   ]
  },
@@ -4824,11 +6032,70 @@
   "bg-e4-ghost",
   "bg-e4-psychic",
   "bg-forest-celebi-mew",
+  "bg-grid-grey-arena",
   "bg-groudon-lava",
   "bg-lugia-temple",
   "bg-n-castle",
   "bg-n-room",
   "bg-paldea-field",
+  "bg-pkwd-field00",
+  "bg-pkwd-field01",
+  "bg-pkwd-field01-b",
+  "bg-pkwd-field01-c",
+  "bg-pkwd-field01-d",
+  "bg-pkwd-field01-e",
+  "bg-pkwd-field02",
+  "bg-pkwd-field02-b",
+  "bg-pkwd-field02-c",
+  "bg-pkwd-field02-d",
+  "bg-pkwd-field02-e",
+  "bg-pkwd-field02-f",
+  "bg-pkwd-field02-g",
+  "bg-pkwd-field02-h",
+  "bg-pkwd-field02-i",
+  "bg-pkwd-field03",
+  "bg-pkwd-field03-b",
+  "bg-pkwd-field03-c",
+  "bg-pkwd-field03-d",
+  "bg-pkwd-field03-e",
+  "bg-pkwd-field03-f",
+  "bg-pkwd-field03-g",
+  "bg-pkwd-field03-h",
+  "bg-pkwd-field04",
+  "bg-pkwd-field04-b",
+  "bg-pkwd-field04-d",
+  "bg-pkwd-field05",
+  "bg-pkwd-field05-b",
+  "bg-pkwd-field05-c",
+  "bg-pkwd-field05-d",
+  "bg-pkwd-field06",
+  "bg-pkwd-field06-b",
+  "bg-pkwd-field06-c",
+  "bg-pkwd-field06-d",
+  "bg-pkwd-field08",
+  "bg-pkwd-field08-b",
+  "bg-pkwd-field08-c",
+  "bg-pkwd-field08-d",
+  "bg-pkwd-field09",
+  "bg-pkwd-field09-b",
+  "bg-pkwd-field09-c",
+  "bg-pkwd-field09-d",
+  "bg-pkwd-field09-e",
+  "bg-pkwd-field10",
+  "bg-pkwd-field10-b",
+  "bg-pkwd-field10-c",
+  "bg-pkwd-field10-d",
+  "bg-pkwd-field10-e",
+  "bg-pkwd-field10b",
+  "bg-pkwd-field11",
+  "bg-pkwd-field11-b",
+  "bg-pkwd-field11-c",
+  "bg-pkwd-field11-d",
+  "bg-pkwd-field11-e",
+  "bg-pkwd-field13",
+  "bg-pkwd-field13-b",
+  "bg-pkwd-field13-c",
+  "bg-pkwd-field13-d",
   "bg-pwt",
   "bg-radiant-chamber",
   "bg-red-battle-room",
