@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "surf-anorith",
+      "sprite": "models/surf-anorith.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Anorith",
+        "es": "Anorith",
+        "zh": "太古羽虫"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6476-3: body green ramp → sand / amber ramp, the 11 shared reds, greys and whites stay put.",
+        "map": [
+          [[74, 115, 57], [132, 107, 49]],
+          [[115, 156, 115], [198, 165, 99]],
+          [[132, 173, 123], [255, 214, 156]]
+        ]
+      }
+    },
+    {
+      "id": "surf-latias",
+      "sprite": "models/surf-latias.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Latias",
+        "es": "Latias",
+        "zh": "拉帝亚斯"
+      },
+      "shiny": {
+        "note": "Read from the shiny follower dump (6509-1 / 6509-2): body ramp red → gold, neutrals untouched.",
+        "map": [
+          [[99, 24, 16], [115, 66, 16]],
+          [[148, 41, 41], [189, 115, 0]],
+          [[198, 66, 66], [231, 173, 16]],
+          [[239, 90, 90], [231, 198, 41]],
+          [[239, 173, 0], [231, 173, 16]]
+        ]
+      }
+    },
+    {
+      "id": "surf-latios",
+      "sprite": "models/surf-latios.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Latios",
+        "es": "Latios",
+        "zh": "拉帝欧斯"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6510-4: five-step blue body ramp → five-step green ramp, red eye gem → amber, greys and whites untouched.",
+        "map": [
+          [[8, 57, 90], [24, 107, 74]],
+          [[33, 115, 173], [57, 140, 99]],
+          [[49, 132, 198], [90, 173, 123]],
+          [[66, 156, 222], [123, 206, 156]],
+          [[90, 198, 255], [156, 231, 181]],
+          [[165, 33, 33], [198, 140, 33]]
+        ]
+      }
+    },
+    {
+      "id": "surf-mantine",
+      "sprite": "models/surf-mantine.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Mantine",
+        "es": "Mantine",
+        "zh": "巨翅飞鱼"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6355-4: four-step blue ramp → brighter cyan ramp, grey belly ramp folded onto the single shiny belly tone plus the shared white.",
+        "map": [
+          [[16, 66, 107], [16, 49, 99]],
+          [[49, 90, 148], [49, 99, 148]],
+          [[82, 123, 189], [82, 165, 206]],
+          [[123, 165, 222], [123, 206, 239]],
+          [[148, 140, 156], [181, 198, 189]],
+          [[181, 173, 189], [181, 198, 189]],
+          [[222, 214, 231], [214, 239, 255]]
+        ]
+      }
+    },
+    {
+      "id": "surf-starmie-2d",
+      "sprite": "models/surf-starmie-2d.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Starmie",
+        "es": "Starmie",
+        "zh": "宝石海星"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6218-3 pairs pixel for pixel with frame 2 of the sheet (identical silhouette, 343 opaque pixels): violet body → blue, red core → deep blue, gold trim → pink.",
+        "map": [
+          [[57, 49, 16], [82, 33, 66]],
+          [[107, 24, 24], [33, 82, 115]],
+          [[66, 66, 115], [74, 107, 189]],
+          [[189, 41, 41], [57, 123, 181]],
+          [[181, 148, 24], [181, 107, 148]],
+          [[90, 90, 198], [82, 148, 247]],
+          [[247, 90, 74], [82, 173, 247]],
+          [[239, 181, 33], [239, 165, 181]],
+          [[140, 115, 239], [123, 189, 231]]
+        ]
+      }
+    },
+    {
+      "id": "surf-buizel-2d",
+      "sprite": "models/surf-buizel-2d.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Buizel",
+        "es": "Buizel",
+        "zh": "泳圈鼬"
+      },
+      "shiny": {
+        "note": "Shiny follower dump 6555-4: orange body → pale yellow ramp, dark outline → olive, greys kept neutral.",
+        "map": [
+          [[90, 57, 49], [74, 66, 24]],
+          [[165, 99, 41], [99, 99, 66]],
+          [[206, 107, 33], [181, 148, 57]],
+          [[247, 132, 16], [239, 198, 90]],
+          [[206, 148, 0], [181, 148, 57]],
+          [[222, 189, 74], [247, 214, 99]],
+          [[255, 198, 33], [247, 214, 99]],
+          [[247, 231, 132], [255, 247, 189]],
+          [[115, 115, 115], [156, 156, 156]],
+          [[181, 198, 214], [173, 189, 206]]
+        ]
+      }
+    },
+    {
+      "id": "surf-haunter",
+      "sprite": "models/surf-haunter.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Haunter",
+        "es": "Haunter",
+        "zh": "鬼斯通"
+      },
+      "shiny": {
+        "note": "Shiny reference 4190s: purple body ramp folded onto the three shiny body tones, mouth goes blue (shiny Haunter's blue tongue).",
+        "map": [
+          [[66, 16, 57], [57, 66, 165]],
+          [[99, 33, 90], [57, 115, 214]],
+          [[99, 74, 107], [99, 66, 90]],
+          [[132, 99, 132], [132, 90, 123]],
+          [[165, 140, 165], [156, 123, 148]]
+        ]
+      }
+    },
+    {
+      "id": "surf-kingler",
+      "sprite": "models/surf-kingler.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Kingler",
+        "es": "Kingler",
+        "zh": "巨钳蟹"
+      },
+      "shiny": {
+        "note": "Shiny reference 4196s, silhouettes line up to the pixel: orange shell ramp → olive green, cream belly untouched.",
+        "map": [
+          [[66, 41, 41], [74, 82, 33]],
+          [[173, 66, 57], [115, 132, 57]],
+          [[222, 107, 49], [165, 181, 115]],
+          [[165, 132, 82], [173, 165, 82]],
+          [[181, 156, 107], [198, 189, 123]],
+          [[231, 198, 156], [214, 206, 173]]
+        ]
+      }
+    },
+    {
+      "id": "surf-tangela",
+      "sprite": "models/surf-tangela.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Tangela",
+        "es": "Tangela",
+        "zh": "蔓藤怪"
+      },
+      "shiny": {
+        "note": "Shiny reference 4211s: the three teal vine tones go green, black eyes, red boots and the light rim stay identical.",
+        "map": [
+          [[90, 115, 115], [82, 99, 82]],
+          [[74, 140, 148], [57, 140, 57]],
+          [[107, 165, 173], [99, 189, 107]]
+        ]
+      }
+    },
+    {
+      "id": "surf-lanturn",
+      "sprite": "models/surf-lanturn.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Lanturn",
+        "es": "Lanturn",
+        "zh": "电灯怪"
+      },
+      "shiny": {
+        "note": "Shiny reference 4269s: navy body ramp → violet ramp, gold lure and antennae stay gold, darker gold trim shifted one step.",
+        "map": [
+          [[16, 33, 90], [49, 8, 74]],
+          [[66, 99, 173], [107, 90, 165]],
+          [[231, 165, 16], [214, 189, 16]],
+          [[99, 140, 231], [132, 107, 231]],
+          [[115, 181, 247], [148, 140, 247]],
+          [[255, 214, 99], [222, 231, 148]],
+          [[189, 206, 222], [173, 189, 214]],
+          [[165, 214, 247], [181, 181, 255]]
+        ]
+      }
+    },
+    {
+      "id": "surf-suicune",
+      "sprite": "models/surf-suicune.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Suicune",
+        "es": "Suicune",
+        "zh": "水君"
+      },
+      "shiny": {
+        "note": "Shiny reference 4374s: violet body and mane go blue, teal crest goes cyan, greys and the shared white untouched.",
+        "map": [
+          [[24, 57, 90], [24, 99, 156]],
+          [[66, 33, 99], [0, 41, 66]],
+          [[49, 99, 140], [49, 115, 181]],
+          [[115, 57, 140], [8, 90, 156]],
+          [[49, 156, 140], [57, 206, 181]],
+          [[165, 99, 181], [99, 165, 222]],
+          [[99, 206, 198], [123, 231, 222]]
+        ]
+      }
+    },
+    {
+      "id": "surf-lotad",
+      "sprite": "models/surf-lotad.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Lotad",
+        "es": "Lotad",
+        "zh": "莲叶童子"
+      },
+      "shiny": {
+        "note": "Shiny reference 4399s: lily pad and body swap to slate blue and violet, the yellow bill stays yellow.",
+        "map": [
+          [[33, 57, 16], [33, 57, 74]],
+          [[24, 49, 90], [82, 49, 90]],
+          [[41, 99, 66], [41, 99, 90]],
+          [[82, 132, 24], [66, 107, 115]],
+          [[41, 99, 140], [132, 82, 148]],
+          [[148, 214, 16], [148, 214, 198]],
+          [[82, 148, 198], [181, 115, 198]]
+        ]
+      }
+    },
+    {
+      "id": "surf-surskit",
+      "sprite": "models/surf-surskit.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Surskit",
+        "es": "Surskit",
+        "zh": "溜溜糖球"
+      },
+      "shiny": {
+        "note": "Shiny reference 4412s: light blue body ramp → deep navy ramp, the red highlights fold into the two darkest navy tones, gold crown untouched.",
+        "map": [
+          [[148, 41, 41], [49, 66, 132]],
+          [[41, 74, 99], [49, 66, 132]],
+          [[198, 57, 57], [57, 74, 140]],
+          [[74, 107, 140], [57, 74, 140]],
+          [[99, 148, 189], [74, 90, 140]],
+          [[123, 181, 231], [107, 123, 156]]
+        ]
+      }
+    },
+    {
+      "id": "surf-metagross",
+      "sprite": "models/surf-metagross.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Metagross",
+        "es": "Metagross",
+        "zh": "巨金怪"
+      },
+      "shiny": {
+        "note": "Shiny reference 4505s, silhouettes line up to the pixel: teal plating → silver greys, cross and claws → gold.",
+        "map": [
+          [[33, 66, 82], [57, 57, 57]],
+          [[66, 66, 66], [57, 57, 57]],
+          [[66, 99, 123], [115, 115, 115]],
+          [[90, 132, 173], [173, 173, 173]],
+          [[148, 148, 165], [198, 140, 0]],
+          [[107, 148, 214], [198, 198, 198]],
+          [[156, 156, 165], [132, 90, 0]],
+          [[148, 198, 239], [222, 222, 222]],
+          [[198, 198, 198], [239, 206, 0]],
+          [[156, 222, 247], [222, 222, 222]]
+        ]
+      }
+    },
+    {
+      "id": "surf-kyogre",
+      "sprite": "models/surf-kyogre.png",
+      "by": "MaToRiuKo",
+      "name": {
+        "en": "Kyogre",
+        "es": "Kyogre",
+        "zh": "盖欧卡"
+      },
+      "shiny": {
+        "note": "Shiny reference 4511s: five-step blue body ramp → five-step violet ramp, red markings and white spots untouched.",
+        "map": [
+          [[24, 57, 90], [99, 57, 107]],
+          [[41, 99, 156], [123, 82, 140]],
+          [[66, 132, 198], [156, 99, 173]],
+          [[99, 165, 198], [181, 115, 206]],
+          [[132, 189, 222], [214, 132, 239]]
+        ]
+      }
+    }
+  ]
+}

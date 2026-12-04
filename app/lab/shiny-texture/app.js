@@ -1,0 +1,2579 @@
+import { submissionHandoff } from './community-handoff.js';
+import { categoryButtons } from './category-nav.js';
+import { effectiveAssetIds } from './core/handoffs.js';
+import { createRomWorkspace } from './core/workspace.js';
+import { creatorKinds, makeCreatorSubmission } from './core/creator-submission.js';
+import { connectLocalService } from './local-service.js';
+import { parsePresetSubmission, checkPortablePreset, assertPresetRevisions, currentCertifications, catalogFilterKeys } from './core/experience.js';
+import { experienceText } from './experience-text.js';
+import { emptyPicks, mergePicks, makeLoadout } from './core/loadouts.js';
+import { initLoadouts } from './loadout-ui.js';
+import { featureText } from './feature-strings.js';
+import { chooseExportName } from './export-name.js';
+import { initRegional } from './regional/ui.js';
+let regional = null;
+/*
+ * Rom Patch Manager — UI.
+ * Open ROM → pick complete visual features (or import raw files) → preview → export .nds / .bps.
+ */
+import { t, L, setLang, getLang, LANGS, authorName } from './i18n.js';
+import * as rom from './core/rom.js';
+import { changesFor, overlaps, sizeGrowth, scanInstalled } from './core/plan.js';
+import { battleSlotCard, battleLibraryCard, battleLibraryGroups, representativeThumbs, updateBattleGroups, wireBattleGroups } from './battle-cards.js';
+import { platformModelMember, platformModelVariant, platformPicker, platformName, memberRanges, assignmentState } from './battle-platforms.js';
+import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatible, modelFile,
+  platformAssignments, cleanPlatformPicks, platformProblems } from './core/platforms.js';
+import { ModelViewer, loadModel } from './viewer.js';
+import { checkModel, isFlyModel } from './core/check.js';
+import { buildFromTemplate, legalSizes } from './core/bgtemplate.js';
+import { imageFit } from './core/image-fit.js';
+import { groupFor, textureBase, groupedSurfItems, DEFAULT_APPEARANCES } from './core/appearance-groups.js';
+import { composeWind, verifyWind, hideWindTextures, reconstructSameLayout, applyTextureBlock, inspectTextures } from './core/nitro/texture-edit.js';
+import { applyTexturePack } from './core/nitro/texture-pack.js';
+import { platform } from './platform.js';
+import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115patch.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ft = key => featureText(getLang(), key);
+const appearanceLabel = key => L({
+  wind:{en:'Hide Wind Effect (experimental)',es:'Ocultar viento (experimental)',zh:'隐藏飞行风效（实验性）'},
+  windHint:{en:'Keep the chosen model and animations. Unsupported textures block export.',es:'Conserva el modelo y las animaciones. Las texturas incompatibles bloquean la exportación.',zh:'保留模型和动画。不兼容的纹理将阻止导出。'},
+  normal:{en:'Normal',es:'Normal',zh:'普通'},
+  shiny:{en:'Shiny',es:'Variocolor',zh:'异色'},
+  previewWind:{en:'Preview wind removal',es:'Vista previa sin viento',zh:'预览隐藏风效'}
+}[key]);
+let appearanceDraft = Object.create(null);
+const xt = key => experienceText(getLang(), key);
+const tick = () => new Promise((r) => setTimeout(r, 30));
+const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
+const SOFT_LIMIT = 25 * 1048576; // MaToRiuKo tested 24.8 MB of extra data loading fine in game (Nov 2026)
+const nFiles = (n) => `${n} ${n === 1 ? t('memberOne') : t('membersCount')}`;
+
+const ICON = {
+  wave: '<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M7 11c1-4 4-7 9-7-2 2-3 4-3 7"/>',
+  wing: '<path d="M3 17c5 0 9-3 11-8l7-4c-1 7-5 13-14 13H3zM9 15c2-1 4-3 5-6"/>',
+  mountain: '<path d="M3 20h18L14 7l-4 6-2-3-5 10zM14 7l2-3"/>',
+  disc: '<ellipse cx="12" cy="14" rx="9" ry="4"/><path d="M3 14v2c0 2.2 4 4 9 4s9-1.8 9-4v-2"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  upload: '<path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  warn: '<path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.5"/>',
+  cart: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v5h8V3M8 13h8M8 17h5"/>',
+  box: '<path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/>',
+};
+const icon = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ICON.box}</svg>`;
+
+/** Where each category's "original in your ROM" lives (what Preview original opens). */
+const CAT_ORIG = {
+  surf: { path: 'a/0/7/5', model: 49 },
+  fly: { path: 'a/1/1/5', model: 58, anim: 60 },
+  title: { path: 'a/1/6/0', model: 240 },
+  world: { path: 'a/1/5/7', model: 0 },
+};
+const FLY_OUT_MODEL = [58, 103, 107], FLY_OUT_ANIM = [60, 104, 108], FLY_IN_MODEL = [66, 111], FLY_IN_ANIM = [67, 112];
+
+const S = {
+  lib: null,
+  files: new Map(), // library file name -> Uint8Array
+  fps: new Map(),
+  rom: null, // { bytes, R, info, name }
+  scan: null,
+  picks: { items: {}, battle: {}, platforms: {}, extras: [], custom: [] },
+  selPlatforms: new Set(),
+  platformRaw: true,
+  stockPlatforms: null,
+  planError: null,
+  tab: 'surf',
+  selSlots: new Set(),
+  battleMode: 'both',
+  imp: { target: 'surf', files: [], slot: 'sel', path: 'a/0/7/5', member: 49, archive: null, mapItem: 62 },
+  mapNames: null,
+  changes: [],
+  filter: { q: '', by: '' }, filters: Object.create(null),
+  staticOnly: false,
+  bgt: { tpl: null, imgs: {}, colors: {}, open: false, gallery: [] },
+};
+
+// ---------------------------------------------------------------- library files
+let textureManifest;
+async function texturePackFor(name){
+  textureManifest??=fetch('appearance/manifest.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  const manifest=await textureManifest,p=manifest?.packs?.[name];
+  if(manifest?.version!==1||!p||!Object.hasOwn(manifest.packs,name))return null;
+  if(!/^[a-f0-9]{16}\.nsbmd$/.test(p.base)||manifest.packs[p.base]||!/^appearance\/[a-z0-9-]+\.tex0$/.test(p.asset))throw Error('Invalid texture variant manifest');
+  return S.lib?.files?.[name]===p.fingerprint && S.lib?.files?.[p.base] ? p:null;
+}
+/* Texture packs: a handful of PNGs re-tint an existing model in place. One set
+ * serves every model that carries the same texture names, so nothing is stored
+ * twice; see appearance/textures.json. */
+let textureRegistryPromise;
+let shinyByBase = new Map();
+const shinyLabelByBase = new Map();
+const packImages = new Map();
+function textureRegistry(){
+  textureRegistryPromise??=fetch('appearance/textures.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  return textureRegistryPromise;
+}
+async function packImage(url){
+  if(!packImages.has(url)) packImages.set(url,(async()=>{
+    const r=await fetch(url);
+    if(!r.ok)throw Error('Missing texture '+url);
+    const bitmap=await createImageBitmap(await r.blob());
+    const canvas=document.createElement('canvas');
+    canvas.width=bitmap.width;canvas.height=bitmap.height;
+    const context=canvas.getContext('2d',{willReadFrequently:true});
+    context.drawImage(bitmap,0,0);bitmap.close?.();
+    const data=context.getImageData(0,0,canvas.width,canvas.height);
+    return {width:data.width,height:data.height,rgba:data.data};
+  })());
+  return packImages.get(url);
+}
+async function packBinding(id){
+  const reg=await textureRegistry();
+  if(!reg||reg.version!==1||!Array.isArray(reg.bindings))throw Error('Texture packs unavailable');
+  return reg.bindings.find(b=>b?.id===id)||null;
+}
+async function applyPack(base,id){
+  const binding=await packBinding(id);
+  if(!binding)throw Error('Unknown texture pack '+id);
+  const reg=await textureRegistry(),set=reg.sets?.[binding.set];
+  if(!set||!set.files)throw Error('Unknown texture set '+binding.set);
+  const textures=[];
+  for(const [name,asset] of Object.entries(binding.map||{})){
+    const url=set.files[asset];
+    if(!url)throw Error('Missing texture '+asset+' in set '+binding.set);
+    textures.push({name,...await packImage(url)});
+  }
+  try{return applyTexturePack(base,{textures},inspectTextures);}
+  catch(e){throw new Error('Texture pack '+id+': '+e.message);}
+}
+/* Add the pack-backed variants (and the pack-backed scenes) described by
+ * appearance/textures.json. Nothing is written to library.json. */
+function expandLibrary(lib,reg){
+  if(!reg||reg.version!==1||!Array.isArray(reg.bindings)||!reg.bindings.length)return lib;
+  const items=[...lib.items],itemsById=new Map(items.map(x=>[x.id,x]));
+  const scenes=[...lib.battle.scenes],scenesById=new Map(scenes.map(x=>[x.id,x]));
+  const groups=(lib.appearanceGroups??DEFAULT_APPEARANCES).map(g=>({base:g.base,variants:g.variants.map(v=>({...v}))}));
+  let added=0;
+  for(const b of reg.bindings){
+    if(typeof b?.id!=='string'||itemsById.has(b.id)||scenesById.has(b.id))continue;
+    if(!b.map||!Object.keys(b.map).length)continue;
+    const base=itemsById.get(b.of);
+    if(base){
+      if(!base.writes?.length)continue;
+      const item={...base,id:b.id,virtualOf:base.id,
+        writes:base.writes.map(w=>/\.nsbmd$/i.test(w.file)?{...w,file:'pack:'+b.id+'@'+w.file}:{...w})};
+      delete item.sources;delete item.linked;
+      if(base.view)item.view={...base.view,model:'pack:'+b.id+'@'+base.view.model};
+      items.push(item);itemsById.set(item.id,item);added++;
+      let group=groups.find(g=>g.base===base.id);
+      if(!group){group={base:base.id,variants:[]};groups.push(group)}
+      if(!group.variants.some(v=>v.id===item.id))group.variants.push({id:item.id,kind:'texture',name:b.name});
+      continue;
+    }
+    const scene=scenesById.get(b.of);
+    if(scene){
+      const suffix=b.name||{en:'Shiny',es:'Variocolor',zh:'闪光'};
+      const name={};for(const lang of ['en','es','zh'])name[lang]=`${scene.name?.[lang]||scene.id} · ${suffix[lang]||suffix.en}`;
+      const next={...scene,id:b.id,name,virtualOf:scene.id,model:'pack:'+b.id+'@'+scene.model,by:scene.by};
+      scenes.push(next);scenesById.set(next.id,next);shinyByBase.set(scene.id,next.id);shinyLabelByBase.set(scene.id,suffix);added++;
+    }
+  }
+  if(!added)return lib;
+  return {...lib,items,battle:{...lib.battle,scenes},appearanceGroups:groups};
+}
+async function loadFile(name) {
+  if (S.files.has(name)) return S.files.get(name);
+  if (name.startsWith('draft:') && S.dev) { const b = await S.dev.draftFile(name); S.files.set(name, b); return b; }
+  const packed=/^pack:([a-z0-9-]+)@(.+)$/.exec(name);
+  if(packed){
+    const data=await applyPack(await loadFile(packed[2]),packed[1]);
+    S.files.set(name,data);return data;
+  }
+  const pack=await texturePackFor(name);
+  if(pack){
+    const base=await loadFile(pack.base),r=await fetch(pack.asset);
+    if(!r.ok)throw Error('Missing texture variant '+name);
+    const data=applyTextureBlock(base,new Uint8Array(await r.arrayBuffer()));
+    if(rom.fingerprint(data)!==pack.fingerprint)throw Error('Texture variant fingerprint mismatch: '+name);
+    S.files.set(name,data);return data;
+  }
+  const r = await fetch('../../library/files/' + name);
+  if (!r.ok) throw new Error('Missing library file ' + name);
+  const b = new Uint8Array(await r.arrayBuffer());
+  S.files.set(name, b);
+  return b;
+}
+const getFile = (n) => { const b = S.files.get(n); if (!b) throw new Error('not loaded ' + n); return b; };
+function filesOfPicks(picks, lib) {
+  const need = new Set();
+  for (const [cat, id] of Object.entries(picks.items))
+    if (cat !== 'platforms') lib.items.find((x) => x.id === id)?.writes.forEach(w => need.add(w.file));
+  for (const a of platformAssignments(picks, lib).values()) if (a.file) need.add(a.file);
+  for (const a of Object.values(picks.battle)) { const s = lib.battle.scenes.find((x) => x.id === a.scene); if (s) { need.add(s.model); if (s.anim) need.add(s.anim); } }
+  for (const id of picks.extras) lib.battle.sets.find((x) => x.id === id)?.extras.forEach((w) => need.add(w.file));
+  const base=textureBase(lib,picks.items.surf);if(base)need.add(base.writes[0].file);
+  return [...need];
+}
+let planRevision = 0;
+const platformContext = () => ({ target: S.rom?.platformProfile, stock: S.stockPlatforms });
+async function makePlan(picks, lib, context, source) {
+  await Promise.all(filesOfPicks(picks, lib).map(loadFile));
+  const changes = changesFor(picks, lib, getFile, context);
+  const fly = await regional?.flyChange(picks, source);
+  if (fly) changes.push(fly);
+  regional?.assertFly(changes);
+  const base=textureBase(lib,picks.items.surf);
+  if(base){const change=changes.find(c=>c.item?.id===picks.items.surf);if(change)change.writes=change.writes.map(w=>({...w,data:reconstructSameLayout(getFile(base.writes[0].file),w.data)}));}
+  return picks.effects?.hideWind ? composeWind(changes,source ? (path,member)=>rom.readMember(source.bytes,source.R,path,member) : null) : changes;
+}
+async function refreshChanges({ remember = true } = {}) {
+  const revision = ++planRevision;
+  S.changes = [];
+  S.planError = null;
+  renderChanges();
+  try {
+    const changes = await makePlan(S.picks, S.lib, platformContext(), S.rom);
+    if (revision !== planRevision) return;
+    S.changes = changes;
+  } catch (e) {
+    if (revision !== planRevision) return;
+    S.changes = [];
+    S.planError = e.message || String(e);
+  }
+  if (remember) loadouts?.recordSession();
+  renderChanges();
+}
+
+// ---------------------------------------------------------------- toasts / busy
+function toast(msg, kind = '', action = null) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.innerHTML = `<div>${esc(msg)}</div>`;
+  if (action) { const b = document.createElement('button'); b.className = 'link'; b.textContent = action.label; b.onclick = action.run; el.appendChild(b); }
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), kind === 'bad' ? 9000 : 5500);
+}
+const busy = (text) => { $('busyText').textContent = text || ''; $('busy').hidden = !text; };
+
+/** Small decision dialog. buttons: [{id, label, kind}] → resolves to the clicked id. */
+function ask(title, body, buttons) {
+  return new Promise((resolve) => {
+    const m = $('askModal');
+    $('askTitle').textContent = title;
+    $('askBody').textContent = body;
+    const box = $('askBtns');
+    box.innerHTML = '';
+    for (const b of buttons) {
+      const el = document.createElement('button');
+      el.className = b.kind || 'secondary';
+      el.textContent = b.label;
+      el.onclick = () => { m.hidden = true; resolve(b.id); };
+      box.appendChild(el);
+    }
+    m.hidden = false;
+    box.lastChild?.focus();
+  });
+}
+
+// ---------------------------------------------------------------- static text
+function applyStatic() {
+  document.documentElement.lang = getLang() === 'zh' ? 'zh-CN' : getLang();
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  $('lang').innerHTML = LANGS.map((l) => `<option value="${l.id}" ${l.id === getLang() ? 'selected' : ''}>${l.label}</option>`).join('');
+  $('aboutVer').textContent = 'Version ' + platform.version;
+}
+
+// ---------------------------------------------------------------- ROM
+// Fully stage a BW ROM before changing the current source, selections or scan.
+function prepareRegionalBW(bytes, name) {
+  const R = rom.parseRom(bytes), info = rom.describeRom(bytes, R);
+  if (!R.headerOk || !info.supported || !['IRB','IRA'].includes(info.code.slice(0,3)) || info.code.endsWith('K')) throw new Error(t('unknownGame'));
+  const platformProfile = inspectPlatforms(bytes, R), stock = verifiedSource(info, platformProfile);
+  const scan = scanInstalled(bytes, R, S.lib, S.fps, platformProfile, stock);
+  return { rom: { bytes, R, info, name, platformProfile }, stock, scan };
+}
+const workspace = createRomWorkspace();
+let switchingRom = false;
+let romThumbTimer;
+function rememberQueue() {
+  const entry = workspace.current();
+  if (!entry) return;
+  if (entry.family === 'bw') {
+    // Replace-on-edit containers reference private imported asset bytes without copying them.
+    entry.queue = { picks: { items: { ...S.picks.items }, battle: { ...S.picks.battle },
+      platforms: { ...S.picks.platforms }, extras: [...S.picks.extras], custom: [...S.picks.custom], ...(S.picks.effects ? {effects:{...S.picks.effects}} : {}) },
+      tab: S.tab, slots: [...S.selSlots], platforms: [...S.selPlatforms],
+      donor: S.stockPlatforms !== S.rom?.platformProfile ? S.stockPlatforms : null };
+  } else entry.queue = regional.captureWorkspaceQueue();
+}
+function renderWorkspace(container) {
+  if (!container) return;
+  const entries = workspace.entries(), active = workspace.current();
+  container.hidden = !entries.length;
+  container.innerHTML = entries.length ? `<h2>${esc(xt('workspace'))}</h2><ul class="workspace-list">${entries.map(entry =>
+    `<li><button type="button" class="ghost small" data-rom-use="${entry.id}" aria-current="${entry === active ? 'true' : 'false'}"
+      ${switchingRom || entry === active ? 'disabled' : ''}><bdi>${esc(entry.file.name)}</bdi>${entry === active ? `<span class="workspace-active">${esc(xt('activeRom'))}</span>` : ''}</button>
+      ${entry !== active ? `<button type="button" class="icon-btn" data-rom-remove="${entry.id}" ${switchingRom ? 'disabled' : ''}
+        aria-label="${esc(t('remove') + ' ' + entry.file.name)}">✕</button>` : ''}</li>`).join('')}</ul>
+    <p class="fine">${esc(xt('workspaceLocal'))}</p>` : '';
+  for (const button of container.querySelectorAll('[data-rom-use]')) button.onclick = () => {
+    const entry = workspace.get(button.dataset.romUse);
+    if (entry) void openRomFile(entry.file, entry);
+  };
+  for (const button of container.querySelectorAll('[data-rom-remove]')) button.onclick = () => {
+    const entry = workspace.get(button.dataset.romRemove);
+    const queued = entry?.queue && (entry.family === 'bw'
+      ? Object.values(entry.queue.picks).some(picks => Object.keys(picks).length) : entry.queue.selection);
+    if (queued && !window.confirm(xt('removeQueuedRom'))) return;
+    if (entry) workspace.remove(entry.id);
+    renderWorkspace(container);
+  };
+}
+function renderWorkspacePanels() {
+  renderWorkspace($('romWorkspace'));
+  renderWorkspace($('regionalWorkspace'));
+}
+async function loadWorkspaceFile(file, existing, previous) {
+  const routed = await regional.handleOpen(file, {
+    existing,
+    onHeader() {
+      if (!previous) return;
+      workspace.deactivate();
+      clearTimeout(romThumbTimer);
+      regional.detachWorkspaceSource();
+      // Release decoder and views before allocating the next full image.
+      closeViewer();
+      renderRom();
+      renderChanges();
+      renderWorkspacePanels();
+    },
+  });
+  if (!routed) return false;
+  if (!routed.prepared) {
+    workspace.remember(file, routed.family, routed.identity, existing);
+    regional.restoreWorkspaceQueue(existing?.queue);
+    return true;
+  }
+  const staged = routed.prepared;
+  const identity = staged.rom.info.code + ':' + staged.rom.info.crc;
+  if (existing && existing.identity !== identity) throw new Error(xt('romChanged'));
+  routed.commit();
+  S.rom = staged.rom;
+  S.stockPlatforms = staged.stock;
+  S.scan = staged.scan;
+  S.romThumbs = new Map();
+  const entry = workspace.remember(file, 'bw', identity, existing);
+  if (entry.queue) {
+    const { picks, tab, slots, platforms, donor } = entry.queue;
+    S.picks = picks;
+    appearanceDraft=Object.create(null);
+    // External donors already retain only copied models. The source CRC is
+    // checked above before restoring its verified donor and selections.
+    if (donor) S.stockPlatforms = donor;
+    S.tab = tab === 'dev' && !S.dev ? 'surf' : tab;
+    S.selSlots = new Set(slots);
+    S.selPlatforms = new Set(platforms);
+    S.filter = S.filters[S.tab] ??= { q: '', by: '' };
+  }
+  romThumbTimer = setTimeout(renderRomThumbs, 50);
+  return true;
+}
+async function openRomFile(file, existing = null) {
+  if (!file || switchingRom || exportingBW || regional.isLocked()) return;
+  if (/\.(zip|7z|rar)$/i.test(file.name)) { toast('Unzip the archive first and open the .nds inside.', 'bad'); return; }
+  if (!existing && !workspace.hasRoom()) { toast(xt('workspaceFull'), 'warn'); return; }
+  const previous = workspace.current();
+  rememberQueue();
+  switchingRom = true;
+  renderWorkspacePanels();
+  busy(t('openRom') + '…');
+  try {
+    await tick();
+    const opened = await loadWorkspaceFile(file, existing, previous);
+    if (!opened && previous && !workspace.current()) await loadWorkspaceFile(previous.file, previous, null);
+  } catch (error) {
+    toast(error.message || String(error), 'bad');
+    if (previous && !workspace.current()) {
+      try { await loadWorkspaceFile(previous.file, previous, null); }
+      catch { toast(xt('romChanged'), 'warn'); }
+    }
+  } finally {
+    switchingRom = false;
+    busy('');
+    regional.finishBW();
+    renderRom(); renderPanel();
+    renderWorkspacePanels();
+    await refreshChanges({ remember: false });
+  }
+}
+
+/** Small renders of what each battle type shows in the opened ROM (rendered locally, nothing shipped). */
+async function renderRomThumbs() {
+  const romNow = S.rom;
+  if (!romNow) return;
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;left:-10000px;top:0;width:320px;height:180px';
+  document.body.appendChild(canvas);
+  let v;
+  try { v = new ModelViewer(canvas, { interactive: false }); } catch { canvas.remove(); return; }
+  for (const s of S.lib.battle.slots) {
+    if (S.rom !== romNow) break;
+    const st = S.scan.battle[s.model];
+    if (st !== 'original' && st !== 'custom') continue;
+    try {
+      const m = romMember(S.lib.battle.path, s.model), a = romMember(S.lib.battle.path, s.anim);
+      v.show(loadModel(m, a && rom.magic(a) === 'BCA0' ? a : null), 'scene');
+      S.romThumbs.set(s.model, canvas.toDataURL('image/jpeg', 0.8));
+    } catch { /* leave text */ }
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  v.destroy(); canvas.remove();
+  if (S.tab === 'battle' && S.rom === romNow) renderPanel();
+}
+
+function scanLabel(cat) {
+  if (cat === 'fly' && regional?.flyInstalled()) return { text: L(regional.flyItem().name), mod: true };
+  const v = S.scan?.items[cat];
+  if (!v || v === 'unknown') return { text: cat === 'platforms' && S.rom?.platformProfile.valid.length ? t('bpUnknown') : '—', mod: false };
+  if (v === 'original') return { text: t('original'), mod: false };
+  if (v === 'mixed') return { text: t('bpMixed'), mod: true };
+  if (v === 'custom') return { text: t('custom'), mod: true };
+  return { text: L(S.lib.items.find((x) => x.id === v)?.name), mod: true };
+}
+
+function renderRom() {
+  const el = $('romCard');
+  if (!S.rom) {
+    el.innerHTML = `<div class="drop" id="romDrop" tabindex="0" role="button">${icon('cart', 'cart')}<b>${esc(t('dropRom'))}</b><p>${esc(t('dropRomSub'))}</p><span class="primary">${esc(t('openRom'))}</span></div>`;
+    const d = $('romDrop');
+    d.onclick = pickRom; d.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') pickRom(); };
+    dropTarget(d, (files) => openRomFile(files.find((f) => /\.(nds|gba)$/i.test(f.name)) || files[0]));
+    return;
+  }
+  const openDetails = el.querySelector('.rom-summary')?.open ?? !matchMedia('(max-width: 650px)').matches;
+  const { info, name } = S.rom;
+  const game = info.game ? info.game.name : info.title;
+  const langName = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', ja: '日本語', ko: '한국어' }[info.lang] || info.code;
+  const isWhite = info.code.startsWith('IRA') || info.code.startsWith('IRD');
+  const battleMods = S.scan ? Object.values(S.scan.battle).filter((v) => v !== 'original').length : 0;
+  el.innerHTML = `
+    <div class="rom-title"><div class="rom-badge ${isWhite ? 'white' : 'black'}">${isWhite ? 'W' : 'B'}</div>
+      <div style="min-width:0"><div class="rom-name">${esc(game)}</div><div class="rom-file" title="${esc(name)}">${esc(name)}</div></div></div>
+    <div class="rom-state">${info.clean ? `<span class="pill ok">${icon('check')}${esc(t('clean'))}</span>` : `<span class="pill info">${esc(t('modified'))}</span>`}
+      ${!info.supported ? `<div class="callout">${icon('warn')}<span>${esc(t('unknownGame'))}</span></div>` : ''}</div>
+    <details class="rom-summary" ${openDetails ? 'open' : ''}><summary>${esc(xt('romDetails'))}</summary><dl class="facts"><dt>Code</dt><dd>${esc(info.code)} · ${esc(langName)}</dd><dt>CRC32</dt><dd>${esc(info.crc)}</dd><dt>Size</dt><dd>${mb(info.size)} · ${info.files} ${esc(t('files'))}</dd></dl>
+    <div class="now"><h4>${esc(t('nowInRom'))}</h4><ul>
+      ${S.lib.categories.filter((c) => c.pick === 'one').map((c) => { const s = scanLabel(c.id); return `<li><span>${esc(L(c.name))}</span><span class="${s.mod ? 'is-mod' : ''}">${esc(s.text)}</span></li>`; }).join('')}
+      <li><span>${esc(L(S.lib.categories.find((c) => c.id === 'battle').name))}</span><span class="${battleMods ? 'is-mod' : ''}">${battleMods ? `${battleMods} / 25 ${esc(t('slotsCount'))}` : esc(t('original'))}</span></li>
+    </ul></div>
+    </details><div class="row" style="margin-top:12px"><button class="ghost small" id="changeRom">${esc(xt('addRom'))}</button></div>`;
+  $('changeRom').onclick = pickRom;
+}
+async function pickRom() { const [f] = await platform.pickFiles({ accept: '.nds,.gba' }); if (f) openRomFile(f); }
+
+function dropTarget(el, onFiles) {
+  el.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', async (e) => {
+    e.preventDefault(); e.stopPropagation(); el.classList.remove('over');
+    onFiles(await filesFromDrop(e.dataTransfer));
+  });
+}
+async function filesFromDrop(dt) {
+  const out = [];
+  const entries = [...dt.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
+  if (!entries.length) return [...dt.files];
+  const walk = (entry, prefix) => new Promise((resolve) => {
+    if (entry.isFile) entry.file((f) => { f.relPath = prefix + f.name; out.push(f); resolve(); }, () => resolve());
+    else if (entry.isDirectory) {
+      const r = entry.createReader(); const all = [];
+      const read = () => r.readEntries(async (es) => { if (!es.length) { for (const x of all) await walk(x, prefix + entry.name + '/'); resolve(); } else { all.push(...es); read(); } }, () => resolve());
+      read();
+    } else resolve();
+  });
+  for (const e of entries) await walk(e, '');
+  return out;
+}
+
+// ---------------------------------------------------------------- tabs & panels
+// archived items / scenes and hidden categories only show in dev mode
+const shown = (x) => !x.archived || !!S.dev;
+const visibleCats = () => S.lib.categories.filter((c) => !c.hidden || S.dev);
+const visiblePresets = () => (S.lib.presets || []).filter((p) => !p.hidden || S.dev);
+function renderTabs() {
+  const used = new Set([...Object.keys(S.picks.items), ...(S.picks.effects?.hideWind ? ['fly'] : []), ...(Object.keys(S.picks.battle).length ? ['battle'] : []),
+    ...(Object.keys(S.picks.platforms).length ? ['platforms'] : []), ...(S.picks.custom.length ? ['import'] : [])]);
+  const tabs = [{ id:'presets', label:ft('presetsLoadouts'), icon:'star' },
+    ...visibleCats().map(c => ({ id:c.id, label:L(c.name), icon:c.icon, used:used.has(c.id) }))];
+  if (S.dev) tabs.push({ id:'dev', label:'Dev', icon:'box' });
+  tabs.push({ id:'import', label:t('yourFiles'), icon:'upload', used:used.has('import') });
+  const nav = $('tabs');
+  const focused = nav.contains(document.activeElement) && document.activeElement?.dataset.tab;
+  nav.classList.add('category-nav');
+  nav.setAttribute('aria-label', xt('nav'));
+  nav.innerHTML = categoryButtons(tabs, S.tab, { esc, icon });
+  const focusTab = id => nav.querySelector(`[data-tab="${CSS.escape(id)}"]`)?.focus({ preventScroll:true });
+  for (const button of nav.querySelectorAll('button[data-tab]')) button.onclick = () => {
+    S.tab = button.dataset.tab;
+    S.filter = S.filters[S.tab] ??= { q:'', by:'' };
+    renderPanel();
+    focusTab(S.tab);
+  };
+  if (focused) focusTab(focused);
+}
+
+function renderAnnouncements() {
+  const host = $('catalogAnnouncements');
+  host.replaceChildren(...(S.lib.experience?.announcements || []).map(message => {
+    const line = document.createElement('p');
+    line.textContent = L(message);
+    return line;
+  }));
+  host.hidden = !host.childElementCount;
+}
+
+function renderPanel() {
+  renderAnnouncements();
+  platformPhotoObserver?.disconnect();
+  backgroundPhotoObserver?.disconnect();
+  renderTabs();
+  const head = $('catHead'), body = $('panel');
+  body.scrollTop = 0;
+  if (S.tab === 'import') { renderImport(head, body); return; }
+  if (S.tab === 'dev') { if (S.dev) S.dev.render(head, body); else { S.tab = 'surf'; renderPanel(); } return; }
+  if (S.tab === 'presets') {
+    head.innerHTML = `<div><h2>${esc(ft('presetsLoadouts'))}</h2></div>`;
+    loadouts.render(body, 'bw', official => {
+      head.querySelector('.dev-ctx')?.remove();
+      renderPresets(official);
+      renderCommunity(official, 'bw');
+      S.dev?.decorate('presets', head, official);
+    });
+    return;
+  }
+  const cat = S.lib.categories.find((c) => c.id === S.tab);
+  if (!cat) { S.tab = visibleCats()[0]?.id || 'import'; renderPanel(); return; }
+  const orig = CAT_ORIG[cat.id];
+  head.innerHTML = `<div><h2>${esc(L(cat.name))}</h2><p>${esc(L(cat.hint))}</p><div class="tech">${esc(cat.target)}</div></div>
+    ${S.rom && (orig || cat.id === 'battle') ? `<button class="ghost small" id="prevOrig">${icon('eye')}${esc(t('previewOriginal'))}</button>` : ''}`;
+  if ($('prevOrig')) $('prevOrig').onclick = () => {
+    if (cat.id === 'battle') { const m = [...S.selSlots][0] ?? 34; previewRomSlot(m); return; }
+    previewRomMember(L(cat.name), orig.path, orig.model, orig.anim, cat.id === 'battle' ? 'scene' : 'object');
+  };
+  if (cat.id === 'platforms') {
+    platformPicker(body, { S, esc, icon, updated: updatePlatformPanel, ask, chooseDonor: choosePlatformDonor,
+      preview: previewPlatform, thumb: thumbHtml,
+      hasThumb: id => S.lib.thumbs?.includes(id) || !!S.dev?.thumbUrl(id), filterBar, filterKey, xt, attribution });
+    wireFilter(body);
+    loadVisiblePlatformPictures(body);
+    S.dev?.decorate(cat.id, head, body);
+    return;
+  }
+  if (cat.id === 'battle') { renderBattle(body); S.dev?.decorate('battle', head, body); return; }
+  let items = S.lib.items.filter((x) => x.cat === cat.id && shown(x));
+  items=groupedSurfItems(S.lib,items,S.picks.items[cat.id],appearanceDraft);
+  if (cat.id === 'fly' && regional) items.push(regional.flyItem());
+  const isHm = cat.id === 'hmbg';
+  body.innerHTML = `${filterBar(items)}${cat.id==='fly' ? `<section class="panel"><label><input id="hideWind" type="checkbox" ${S.picks.effects?.hideWind?'checked':''}> ${esc(appearanceLabel('wind'))}</label><p class="fine">${esc(appearanceLabel('windHint'))}</p><button id="previewWind" class="ghost small" ${!S.rom||!S.picks.effects?.hideWind?'disabled':''}>${esc(appearanceLabel('previewWind'))}</button></section>`:''}<div class="grid">${items.map((it) => itemCard(it, cat)).join('')}</div><p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>${isHm ? a115Html() : ''}`;
+  wireFilter(body);
+  if (isHm) wireA115(body);
+  const wind=body.querySelector('#hideWind');
+  if(wind) wind.onchange=async()=>{ if(wind.checked){S.picks.effects={hideWind:true};if(S.picks.items.fly==='fly-no-effects')delete S.picks.items.fly;}else delete S.picks.effects;renderPanel();await refreshChanges(); };
+  const windPreview=body.querySelector('#previewWind');
+  if(windPreview)windPreview.onclick=async()=>{try{const planned=await makePlan(S.picks,S.lib,platformContext(),S.rom);const effect=planned.find(c=>c.key==='effect:hide-wind');const model=effect?.expected.find(w=>w.member===58)?.data;if(!model)throw Error('No wind preview');let anim=romMember('a/1/1/5',60);for(const c of planned)for(const w of c.writes)if(w.path==='a/1/1/5'&&w.member===60)anim=w.data;openViewer({title:appearanceLabel('wind'),model,anim,kind:'object',original:{model:romMember('a/1/1/5',58),anim:romMember('a/1/1/5',60)},fileBase:'fly-hide-wind'});}catch(e){toast(e.message,'bad');}};
+  for (const c of body.querySelectorAll('.card')) {
+    c.onkeydown = event => {
+      if (event.target === c && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); c.click(); }
+    };
+    c.onclick = (e) => { if (e.target.closest('.peek,[data-appearance-form]')) return; toggleItem(cat.id, c.dataset.id); };
+    c.querySelector('.peek')?.addEventListener('click', (e) => { e.stopPropagation(); previewItem(c.dataset.id); });
+  }
+  for(const button of body.querySelectorAll('[data-appearance-form]'))button.onclick=e=>{
+    e.stopPropagation();const id=button.dataset.appearanceForm,g=groupFor(S.lib,id);if(!g)return;
+    const base=S.lib.items.find(x=>x.id===g.base);
+    const slot=base?.cat||cat.id;
+    const scroll=$('panel').scrollTop;
+    appearanceDraft[g.base]=id;
+    S.picks.items[slot]=id;
+    renderPanel();$('panel').scrollTop=scroll;
+    void refreshChanges();
+  };
+  S.dev?.decorate(cat.id, head, body);
+  body.querySelector('[data-id="fly-no-effects"] .dev-pen')?.remove();
+  if (cat.id === 'fly') regional?.renderFlyThumb(body);
+}
+
+function thumbHtml(id, glyph) {
+  const draft = S.dev?.thumbUrl(id);
+  if (draft) return `<img src="${draft}" alt="" loading="lazy" data-glyph="${glyph}">`;
+  if (S.lib.thumbs && !S.lib.thumbs.includes(id)) return icon(glyph, 'glyph');
+  return `<img src="../../library/previews/${esc(id)}.jpg" alt="" loading="lazy" data-glyph="${glyph}">`;
+}
+// missing preview images → category glyph (CSP-safe, no inline handlers)
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img?.tagName === 'IMG' && img.dataset.glyph) { const span = document.createElement('span'); span.innerHTML = icon(img.dataset.glyph, 'glyph'); img.replaceWith(span.firstChild); }
+}, true);
+
+// ---- library filter (search + creator); hides cards in place so typing keeps focus
+const filterKey = (x) => [x.name?.en, x.name?.zh, x.name?.es, x.by, x.desc?.en].filter(Boolean).join(' ').toLowerCase();
+function filterBar(list) {
+  const controls = new Set(S.lib.experience?.filters?.[S.tab] ?? catalogFilterKeys(S.tab));
+  for (const key of Object.keys(S.filter)) if (key !== 'q' && !controls.has(key)) delete S.filter[key];
+  const people = [...new Set(list.map(x => x.by).filter(Boolean))].sort();
+  if (S.filter.by && !people.includes(S.filter.by)) S.filter.by = '';
+  const select = (key, label, options) => !controls.has(key) ? '' : `<label class="catalog-filter">${esc(label)}
+    <select data-filter="${key}">${options.map(([value, name]) =>
+      `<option value="${esc(value)}" ${(S.filter[key] || '') === value ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
+  const all = ['', xt('all')];
+  const check = (key, disabled = false) => !controls.has(key) ? '' : `<label class="catalog-filter"><input type="checkbox" data-filter="${key}"
+    ${S.filter[key] ? 'checked' : ''} ${disabled ? 'disabled' : ''}> ${esc(xt(key))}</label>`;
+  const modelNumbers = [...new Set(list.map(platformModelMember).filter(n => n !== null))].sort((a,b) => a - b);
+  const variants = [...new Set(list.map(platformModelVariant).filter(Boolean))].sort();
+  if (!S.selPlatforms.size) S.filter.compatibleOnly = false;
+  return `<div class="filter-bar"><input type="search" id="fq" placeholder="${esc(t('search'))}" value="${esc(S.filter.q)}" aria-label="${esc(t('search'))}">
+    ${select('by', t('by'), [['', t('everyone')], ...people.map(p => [p, authorName(p)])])}
+    ${select('source', xt('source'), [all, ...['team','community','unknown'].map(key => [key, xt(key)])])}
+    ${select('order', xt('order'), [['',xt('defaultOrder')],['name',xt('nameOrder')],['added',xt('recentAdded')],['updated',xt('recentUpdated')]])}
+    ${check('selectedOnly')}
+    ${S.tab === 'platforms' ? select('kind',xt('kind'),[all,...['individual','complete','partial'].map(key => [key,xt(key)])]) + select('number',xt('modelNumber'),[all,...modelNumbers.map(n => [String(n),String(n).padStart(2,'0')])]) +
+      select('variant',xt('variant'),[all,...variants.map(v => [v,v])]) + check('compatibleOnly', !S.selPlatforms.size) : ''}
+    ${S.tab === 'battle' ? select('motion',xt('motion'),[all,['static',xt('static')],['animated',xt('animated')]]) : ''}
+    <button class="ghost small" id="freset" type="button">${esc(xt('reset'))}</button>
+    <span class="muted" id="fcount" role="status"></span>
+    ${['battle','platforms'].includes(S.tab) ? `<button class="ghost small" data-group-bulk="expand">${esc(xt('expandAll'))}</button>
+      <button class="ghost small" data-group-bulk="collapse">${esc(xt('collapseAll'))}</button><button class="ghost small" data-group-bulk="reset">${esc(xt('resetGroups'))}</button>` : ''}</div>`;
+}
+function catalogMetadata(id) { return S.lib.experience?.metadata?.[id]; }
+function attribution(id) {
+  const { source = 'unknown', added, updated, revision, testing, certification } = catalogMetadata(id) || {};
+  if (source === 'unknown') return '';
+  const certified = S.certified?.has(id);
+  const tooltip = source === 'community' && !certified ? ` title="${esc(xt('communityWarning'))}"` : '';
+  const item = S.lib.items.find(item => item.id === id);
+  const scene = S.lib.battle.scenes.find(scene => scene.id === id);
+  const model = S.lib.platforms?.models.find(model => model.id === id);
+  const file = revision && revision.slice(0, 16) + '.nsbmd';
+  const exact = file && [scene?.model, model?.file, ...(item?.writes || []).map(write => write.file)].some(ref =>
+    ref === file || ref === 'draft:dev/' + file);
+  return ` · <span${tooltip}>${esc(xt(source))}</span>` +
+    (certified ? ` · <span class="certified" title="${esc(certification.scope + ' · ' + certification.date)}">${esc(xt('teamTested'))}</span>` : '') +
+    (!certified && testing === 'author-reported' && exact ? ` · ${esc(xt('authorReported'))}` : '') +
+    (added ? ` · ${esc(xt('added'))} ${esc(added)}` : '') + (updated ? ` · ${esc(xt('updated'))} ${esc(updated)}` : '');
+}
+function applyFilter(body) {
+  const f = S.filter, q = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0, total = 0;
+  const grids = new Set();
+  for (const c of body.querySelectorAll('.card[data-f]')) {
+    if (!c.dataset.catalogOrder) c.dataset.catalogOrder = String(total);
+    grids.add(c.parentElement);
+    total++;
+    c.hidden = !((!f.by || c.dataset.by === f.by) &&
+      (!f.source || (catalogMetadata(c.dataset.id || c.dataset.platformModel || c.dataset.platformSet)?.source || 'unknown') === f.source) &&
+      (!f.selectedOnly || c.classList.contains('sel')) && (!f.compatibleOnly || c.dataset.compatible === 'true') &&
+      (!f.kind || c.dataset.kind === f.kind) && (!f.number || c.dataset.number === f.number) && (!f.variant || c.dataset.variant === f.variant) &&
+      (!f.motion || c.dataset.motion === f.motion) && q.every(w => c.dataset.f.includes(w)));
+    if (!c.hidden) shown++;
+  }
+  for (const grid of grids) {
+    const cards = [...grid.children].filter(card => card.dataset.catalogOrder !== undefined);
+    const dateFor = card => catalogMetadata(card.dataset.id || card.dataset.platformModel || card.dataset.platformSet)?.[f.order] || '';
+    const sorted = cards.slice().sort((a, b) => {
+      if (f.order === 'name') return a.querySelector('.name').textContent.trim()
+        .localeCompare(b.querySelector('.name').textContent.trim(), document.documentElement.lang);
+      const dates = ['added', 'updated'].includes(f.order) ? dateFor(b).localeCompare(dateFor(a)) : 0;
+      return dates || Number(a.dataset.catalogOrder) - Number(b.dataset.catalogOrder);
+    });
+    if (cards.some((card, index) => card !== sorted[index])) grid.append(...sorted);
+  }
+  const criteria = Object.entries(f).filter(([key, value]) => key !== 'order' && (key === 'q' ? q.length : value));
+  updateBattleGroups(body, criteria.length ? JSON.stringify(criteria.sort()) : '');
+  const n = $('fcount'); if (n) n.textContent = `${shown} / ${total}`;
+  const e = $('fempty'); if (e) e.hidden = shown > 0;
+}
+function wireFilter(body) {
+  const q = $('fq'); if (!q) return;
+  wireBattleGroups(body);
+  q.oninput = () => { S.filter.q = q.value; applyFilter(body); };
+  for (const input of body.querySelectorAll('[data-filter]')) input.onchange = () => {
+    S.filter[input.dataset.filter] = input.type === 'checkbox' ? input.checked : input.value;
+    applyFilter(body);
+  };
+  $('freset').onclick = () => {
+    if (S.tab === 'platforms' && S.platformFamily) {
+      S.platformFamily = '';
+      S.filters[S.tab] = { q: '', by: '' };
+      renderPanel();
+      $('fq')?.focus({ preventScroll: true });
+      return;
+    }
+    for (const key of Object.keys(S.filter)) delete S.filter[key];
+    S.filter.q = q.value = '';
+    for (const input of body.querySelectorAll('[data-filter]')) {
+      if (input.type === 'checkbox') input.checked = false;
+      else input.selectedIndex = 0;
+    }
+    applyFilter(body);
+    q.focus();
+  };
+  applyFilter(body);
+}
+
+function appearanceControls(it){
+ const g=groupFor(S.lib,it.id);if(!g)return '';
+ const forms=[{id:g.base,name:{en:'Normal',es:'Normal',zh:'普通'}},...g.variants];
+ return `<div class="seg" aria-label="${esc(L({en:'Appearance',es:'Apariencia',zh:'外观'}))}">${forms.map(v=>`<button type="button" class="${it.id===v.id?'on':''}" aria-pressed="${it.id===v.id}" data-appearance-form="${esc(v.id)}">${esc(L(v.name))}</button>`).join('')}</div>`;
+}
+function itemCard(it, cat) {
+  const sel = S.picks.items[cat.id] === it.id;
+  const inRom = it.id === 'fly-no-effects' ? regional?.flyInstalled() : S.scan?.items[cat.id] === it.id;
+  const thumbId = it.id === 'fly-no-effects' ? it.id : (it.virtualOf || it.id);
+  return `<div class="card ${sel ? 'sel' : ''}" data-id="${esc(it.id)}" data-f="${esc(filterKey(it))}" data-by="${esc(it.by)}" role="button" tabindex="0" aria-pressed="${sel}">
+    <div class="thumb">${thumbHtml(thumbId, cat.icon)}
+      <div class="flag">${sel ? `<span class="pill sel">${icon('check')}${esc(t('selected'))}</span>` : ''}${inRom ? `<span class="pill in">${esc(t('installed'))}</span>` : ''}${it.archived ? '<span class="pill">Archived</span>' : ''}</div>
+      ${it.view ? `<button class="peek" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}">${icon('eye')}</button>` : ''}</div>
+    <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(it.by))}${attribution(it.id)}</div>
+      ${it.desc ? `<div class="note">${esc(L(it.desc))}</div>` : ''}
+      ${it.linked ? `<div class="note">${icon('box')} ${esc(L(it.linked))}</div>` : ''}${appearanceControls(it)}</div></div>`;
+}
+
+async function toggleItem(cat, id) {
+  const scroll = $('panel').scrollTop;
+  const focused = document.activeElement?.dataset.id === id;
+  if (S.picks.items[cat] === id) delete S.picks.items[cat]; else { S.picks.items[cat] = id; if(id==='fly-no-effects') delete S.picks.effects; const group=groupFor(S.lib,id);if(group)appearanceDraft[group.base]=id; }
+  renderPanel();
+  $('panel').scrollTop = scroll;
+  if (focused) $('panel').querySelector(`[data-id="${CSS.escape(id)}"]:not([hidden])`)?.focus({ preventScroll: true });
+  await refreshChanges();
+}
+
+// ---------------------------------------------------------------- battle backgrounds
+const sceneById = (id) => S.lib.battle.scenes.find((x) => x.id === id);
+const slotName = (m) => L(S.lib.battle.slots.find((s) => s.model === m)?.name);
+/** Slots whose animation was broken by PokeMMO's battle-camera update: 58 (Unova forest) and 60 (caves). */
+const PROTECTED_SLOTS = [58, 60];
+/** A scene counts as animated when it carries a skeletal animation and is not a model-only swap. */
+const isAnimated = (s) => !!(s?.anim && !s.modelOnly);
+const slotList = (arr) => arr.map((m) => `${m} ${L(S.lib.battle.slots.find((s) => s.model === m)?.name) || ''}`).join(' · ');
+
+// Advisory environment matches, not verified PokeMMO runtime mapping. Native creator mappings take precedence.
+const SCENE_SUGGESTIONS = {
+  "gn6-05-grassland": [34, 46, 47, 48, 49],
+  "gn6-06-night-grassland": [34, 46, 47, 48, 49],
+  "gn6-07-grass-field-spring": [
+    46
+  ],
+  "gn6-08-grass-field-summer": [
+    47
+  ],
+  "gn6-09-grass-field-autumn": [
+    48
+  ],
+  "gn6-10-grass-field-winter": [
+    49
+  ],
+  "bg-simple-spring": [
+    46
+  ],
+  "bg-simple-summer": [
+    47
+  ],
+  "bg-simple-autumn": [
+    48
+  ],
+  "bg-simple-winter": [
+    49
+  ],
+  "gn6-04-forest": [
+    58
+  ],
+  "gn6-01-ice-cave": [
+    54,
+    60
+  ],
+  "gn6-02-humid-cave": [
+    54,
+    60
+  ],
+  "gn6-03-earth-cave": [
+    54,
+    60
+  ],
+  "gn6-11-desert": [
+    66
+  ],
+  "gn6-12-desert-oras": [
+    66
+  ],
+  "gn6-13-beach": [
+    44
+  ],
+  "gn6-14-night-beach": [
+    44
+  ],
+  "gn6-15-sea-surface-oras": [
+    44,
+    62
+  ],
+  "gn6-16-deep-sea": [
+    62
+  ],
+  "gn6-17-city": [
+    64
+  ],
+  "gn6-18-night-city": [
+    64
+  ],
+  "gn6-19-aquacorde-town": [
+    64
+  ],
+  "gn6-20-battle-maison": [
+    64
+  ],
+  "gn6-22-korrina-gym": [
+    64
+  ],
+  "gn6-23-wallace-gym": [
+    64
+  ],
+  "bg-paldea-field": [
+    34
+  ],
+  "bg-blue-pvp": [
+    64
+  ],
+  "bg-bw2-normal-gym": [
+    64
+  ],
+  "bg-red-battle-room": [
+    64
+  ],
+  "bg-blue-battle-room": [
+    64
+  ],
+  "bg-champion-training": [
+    64
+  ],
+  "bg-champion": [
+    64
+  ],
+  "bg-pwt": [
+    64
+  ],
+  "bg-dragonspiral-rayquaza": [
+    38
+  ],
+  "bg-skyarrow-kyogre": [
+    62
+  ]
+};
+function sceneDestinations(scene) {
+  const members = scene.native?.length ? scene.native : SCENE_SUGGESTIONS[scene.id] || [];
+  return [...new Set(members)].filter(m => S.lib.battle.slots.some(s => s.model === m));
+}
+function battleGuidanceLabel(scene) {
+  return scene.native?.length ? L({en:'Creator destinations',zh:'作者指定场景',es:'Destinos del autor'}) : L({en:'Suggested visual match',zh:'建议的视觉搭配',es:'Coincidencia visual sugerida'});
+}
+function renderBattle(body) {
+  const B = S.lib.battle;
+  const allScenes = B.scenes.filter((s) => !s.virtualOf && shown(s)).filter((s) => !S.staticOnly || !isAnimated(s));
+  const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
+  const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
+  const groupFor = sc => sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
+    : { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' };
+  const selWarn = [...S.selSlots].some((m) => B.slots.find((s) => s.model === m)?.warn);
+  body.innerHTML = `
+    <div class="battle-bar">
+      <div class="seg" id="modeSeg"><button data-m="both" class="${S.battleMode === 'both' ? 'on' : ''}">${esc(t('modeBoth'))}</button><button data-m="model" class="${S.battleMode === 'model' ? 'on' : ''}">${esc(t('modeModel'))}</button></div>
+      <span class="muted" style="font-size:12.5px">${esc(t('modeHint'))}</span>
+    </div>
+    <div class="group-title">${esc(t('slots'))} <span class="muted">— ${esc(t('slotsHint'))}</span>
+      <button class="ghost small" id="slotAll">${esc(t('selectAll'))}</button><button class="ghost small" id="slotNone">${esc(t('selectNone'))}</button></div>
+    ${selWarn ? `<div class="callout">${icon('warn')}<span>${esc(t('noAnimSlot'))}</span></div>` : ''}
+    ${S.staticOnly ? `<div class="callout ok">${icon('box')}<span>${esc(t('staticOnly'))}</span><button class="link" id="staticAll">${esc(t('staticAll'))}</button></div>` : ''}
+    <div class="slots">${B.slots.map(slotTile).join('')}</div>
+    ${bgtHtml()}
+    <div class="group-title">${esc(t('sets'))}</div>
+    <div class="row">${B.sets.map((s) => `<button class="secondary small" data-set="${esc(s.id)}">${esc(L(s.name))}</button>`).join('')}</div>
+    <div class="group-title" id="battleLibrary">${esc(t('library'))}</div>
+    <div class="battle-bar"><button type="button" class="secondary small" id="battleRecommended" aria-pressed="${!!S.battleRecommended}" ${S.selSlots.size ? '' : 'disabled'}>${esc(L({en:S.battleRecommended ? 'Show all backgrounds' : 'Show matching backgrounds',zh:S.battleRecommended ? '显示全部背景' : '显示匹配背景',es:S.battleRecommended ? 'Mostrar todos' : 'Mostrar fondos compatibles visualmente'}))}</button><span class="muted small">${esc(L({en:'Suggestions are aesthetic, not verified location or camera compatibility.',zh:'仅为视觉搭配建议，不代表已验证的地点或镜头兼容性。',es:'Sugerencias estéticas; ubicación y cámara sin verificar.'}))}</span></div>${filterBar(list)}
+    ${battleLibraryGroups(list, groupFor, sceneCard, esc, cards =>
+      representativeThumbs(cards, scene => ({ id:scene.id, file:scene.model }), id => S.lib.thumbs?.includes(id), thumbHtml, 'mountain'))}<p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
+  wireFilter(body);
+  $('battleRecommended').onclick = () => { S.battleRecommended = !S.battleRecommended; renderPanel(); $('battleLibrary')?.scrollIntoView({block:'start'}); };
+  const allBtn = $('staticAll');
+  if (allBtn) allBtn.onclick = () => { S.staticOnly = false; renderPanel(); };
+  for (const b of body.querySelectorAll('#modeSeg button')) b.onclick = () => { S.battleMode = b.dataset.m; renderPanel(); };
+  $('slotAll').onclick = () => { B.slots.forEach((s) => S.selSlots.add(s.model)); renderPanel(); };
+  $('slotNone').onclick = () => { S.selSlots.clear(); renderPanel(); };
+  for (const el of body.querySelectorAll('.slot')) {
+    const m = +el.dataset.m;
+    el.onkeydown = event => {
+      if (event.target === el && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); el.click(); }
+    };
+    el.onclick = (e) => {
+      if (e.target.closest('.clear')) { delete S.picks.battle[m]; renderPanel(); refreshChanges(); return; }
+      if (e.target.closest('.peek')) { previewSlot(m); return; }
+      S.selSlots.has(m) ? S.selSlots.delete(m) : S.selSlots.add(m);
+      renderPanel();
+    };
+  }
+  for (const el of body.querySelectorAll('[data-set]')) el.onclick = () => applySet(el.dataset.set);
+  wireBgt();
+  loadVisibleBackgroundPictures(body);
+  for (const c of body.querySelectorAll('.card')) {
+    c.onclick = (e) => { if (e.target.closest('button')) return; assignScene(c.dataset.id); };
+    c.onkeydown = event => {
+      if (event.target === c && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); c.click(); }
+    };
+    const suggest = c.querySelector('[data-suggest-slots]');
+    if (suggest) suggest.onclick = e => { e.stopPropagation(); const scroll = body.scrollTop; S.selSlots = new Set(sceneDestinations(sceneById(c.dataset.id))); S.battleRecommended = false; renderPanel(); body.scrollTop = scroll; };
+    for (const form of c.querySelectorAll('[data-bg-form]')) form.onclick = e => {
+      e.stopPropagation();
+      void assignSceneForm(c.dataset.id, form.dataset.bgForm);
+    };
+    c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
+  }
+}
+
+function slotTile(s) {
+  const a = S.picks.battle[s.model];
+  const on = S.selSlots.has(s.model);
+  let mini, sub, sceneId;
+  if (a) { sceneId = a.scene; mini = thumbHtml(a.scene, 'mountain'); sub = L(sceneById(a.scene)?.name) + (a.mode === 'model' ? ` (${t('sceneModelOnly')})` : ''); }
+  else if (S.scan) {
+    const v = S.scan.battle[s.model];
+    const shot = S.romThumbs?.get(s.model);
+    if (v !== 'original' && v !== 'custom') { sceneId = v; mini = thumbHtml(v, 'mountain'); sub = `${t('installed')}: ${L(sceneById(v)?.name)}`; }
+    else { mini = shot ? `<img src="${shot}" alt="">` : esc(v === 'original' ? t('original') : t('custom')); sub = `${v === 'original' ? t('original') : t('custom')} · ${t('unchanged')}`; }
+  } else { mini = icon('mountain', 'glyph'); sub = t('unchanged'); }
+  return battleSlotCard({
+    attrs: `data-m="${s.model}"`, selected: on, mini, miniAttrs: sceneId && !S.lib.thumbs?.includes(sceneId) && !S.dev?.thumbUrl(sceneId) && sceneId !== 'bg-transparent' ? `data-background-photo="${esc(sceneId)}"` : '', tick: on ? icon('check') : '',
+    clear: a ? `<button class="clear" title="${esc(t('remove'))}">✕</button>` : '',
+    warning: s.warn ? `<span class="warn-dot" title="${esc(t('noAnimSlot'))}">${icon('warn')}</span>` : '',
+    preview: a || S.rom ? `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>` : '',
+    name: esc(`#${s.model} · ${L(s.name)}`), detail: `<span>${esc(sub)}</span>`,
+  });
+}
+
+function sceneCard(s) {
+  const shinyId = shinyByBase.get(s.id);
+  const shinyOn = !!shinyId && Object.values(S.picks.battle).some((a) => a.scene === shinyId);
+  const used = Object.values(S.picks.battle).filter((a) => a.scene === s.id || (shinyId && a.scene === shinyId)).length;
+  const destinations = sceneDestinations(s);
+  const native = destinations.map(m => `#${m} ${slotName(m)}`).filter(Boolean);
+  const animated = isAnimated(s);
+  return battleLibraryCard({
+    attrs: `data-id="${esc(s.id)}" data-f="${esc(filterKey(s) + ' ' + native.join(' ').toLowerCase())}" data-by="${esc(s.by)}" data-motion="${animated ? 'animated' : 'static'}" role="button" tabindex="0"`,
+    selected: !!used, thumbnail: thumbHtml(s.id, 'mountain'),
+    thumbnailAttrs: !S.lib.thumbs?.includes(s.id) && !S.dev?.thumbUrl(s.id) && s.id !== 'bg-transparent' ? `data-background-photo="${esc(s.id)}"` : '',
+    badge: `<span class="motion-tag ${animated ? 'anim' : 'static'}">${icon(animated ? 'spark' : 'box')}${esc(t(animated ? 'badgeAnim' : 'badgeStatic'))}</span>`,
+    flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${s.archived ? '<span class="pill">Archived</span>' : ''}`,
+    preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
+    meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
+      ${native.length ? `<div class="note">${esc(battleGuidanceLabel(s))}: ${esc(native.join(', '))}</div><button type="button" class="ghost small" data-suggest-slots>${esc(L({en:'Select these destinations',zh:'选择这些场景',es:'Seleccionar estos destinos'}))}</button>` : ''}
+      ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}
+      ${shinyId ? `<div class="seg" aria-label="${esc(L({en:'Appearance',es:'Apariencia',zh:'外观'}))}"><button type="button" class="${shinyOn ? '' : 'on'}" aria-pressed="${!shinyOn}" data-bg-form="normal">${esc(L({en:'Normal',es:'Normal',zh:'普通'}))}</button><button type="button" class="${shinyOn ? 'on' : ''}" aria-pressed="${shinyOn}" data-bg-form="shiny">${esc(L(shinyLabelByBase.get(s.id) || {en:'Shiny',es:'Variocolor',zh:'闪光'}))}</button></div>` : ''}`,
+  });
+}
+
+/* Switch a background between its normal and pack-backed appearance without
+ * leaving the card: acts on the selected slots, or on the slots that already
+ * carry the other form of this scene. */
+async function assignSceneForm(baseId, form) {
+  const shinyId = shinyByBase.get(baseId);
+  if (!shinyId) return;
+  const target = form === 'shiny' ? shinyId : baseId;
+  let slots = [...S.selSlots];
+  if (!slots.length) slots = Object.entries(S.picks.battle).filter(([, a]) => a.scene === baseId || a.scene === shinyId).map(([m]) => +m);
+  if (!slots.length) { toast(t('pickSlotsFirst'), 'warn'); return; }
+  S.selSlots = new Set(slots);
+  await assignScene(target);
+}
+
+async function assignScene(id) {
+  if (!S.selSlots.size) { toast(t('pickSlotsFirst'), 'warn'); return; }
+  const s = sceneById(id);
+  const risky = [...S.selSlots].filter((m) => PROTECTED_SLOTS.includes(m));
+  // model-only swaps never touch the animation, so they are safe on 58 / 60
+  if (risky.length && isAnimated(s) && S.battleMode !== 'model') {
+    const c = await ask(t('slotAskTitle'), t('slotAskBody').replace('{slots}', risky.join(' / ')), [
+      { id: 'cancel', label: t('slotAskCancel'), kind: 'ghost' },
+      { id: 'use', label: t('slotAskUse'), kind: 'secondary' },
+      { id: 'static', label: t('slotAskStatic'), kind: 'primary' },
+    ]);
+    if (c === 'cancel') return;
+    if (c === 'static') { S.staticOnly = true; renderPanel(); return; }
+  }
+  const mode = isAnimated(s) ? S.battleMode : 'model';
+  for (const m of S.selSlots) S.picks.battle[m] = { scene: id, mode };
+  renderPanel();
+  await refreshChanges();
+}
+
+// ---------------------------------------------------------------- official presets (made in dev mode)
+function presetParts(p) {
+  const parts = [];
+  for (const [cat, id] of Object.entries(p.items || {})) { const c = S.lib.categories.find((x) => x.id === cat), it = S.lib.items.find((x) => x.id === id); if (c && it) parts.push(`${L(c.name)}: ${L(it.name)}`); }
+  const n = Object.keys(p.battle || {}).length;
+  if (n) parts.push(`${t('presetBattle')}: ${n} ${t('slotsCount')}`);
+  const pCount = Object.keys(p.platforms || {}).length;
+  if (pCount) parts.push(t('bpPresetOverrides').replace('{n}', pCount));
+  return parts;
+}
+function renderPresets(body) {
+  const P = visiblePresets().slice().sort((a,b) => Number(!!b.featured) - Number(!!a.featured));
+  const groupOf = preset => preset.featured ? xt('featured') : preset.group || '';
+  const groups = [...new Set(P.map(groupOf))];
+  body.innerHTML = P.length ? groups.map((g) => `${g ? `<div class="group-title">${esc(g)}</div>` : ''}<div class="grid presets">${P.filter(p => groupOf(p) === g).map((p) => {
+    const first = Object.values(p.items || {})[0] || Object.values(p.battle || {})[0]?.scene ||
+      Object.values(p.platforms || {}).find(a => a.kind === 'model')?.id;
+    return `<div class="card preset" data-preset="${esc(p.id)}"><div class="thumb">${first ? thumbHtml(first, 'star') : icon('star', 'glyph')}${p.hidden ? '<div class="flag"><span class="pill">Hidden</span></div>' : ''}</div>
+      <div class="meta"><div class="name">${esc(L(p.name))}</div>${p.by ? `<div class="by">${esc(authorName(p.by))}</div>` : ''}${p.desc ? `<div class="note">${esc(L(p.desc))}</div>` : ''}
+      <ul class="note plist">${presetParts(p).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <button class="primary small" data-apply="${esc(p.id)}">${esc(t('presetApply'))}</button></div></div>`; }).join('')}</div>`).join('')
+    : `<p class="muted">${esc(t('presetsNone'))}</p>`;
+  if (P.length) body.insertAdjacentHTML('afterbegin', `<p class="muted">${esc(t('presetsHint'))}</p>`);
+  for (const b of body.querySelectorAll('[data-apply]')) b.onclick = () => applyPreset(b.dataset.apply);
+}
+const communityButtons = () => `<button type="submit" class="primary small" value="github">${esc(xt('submitCommunity'))}</button>
+  <button type="submit" class="ghost small" value="download">${esc(xt('submissionExport'))}</button>
+  <a class="secondary small" data-submission-link target="_blank" rel="noopener noreferrer" hidden>${esc(xt('openIssue'))}</a>`;
+async function prepareCommunityHandoff(form, packet, filename, mode) {
+  const result = submissionHandoff(packet, filename);
+  const link = form.querySelector('[data-submission-link]');
+  const status = form.querySelector('[role=status]');
+  link.hidden = true;
+  form.oninput = () => { link.hidden = true; status.textContent = ''; };
+  if (mode === 'download' || result.attachment) {
+    const saved = await saveBytes(filename, new TextEncoder().encode(result.raw), 'json');
+    if (!saved) return;
+  }
+  if (mode === 'download') return;
+  link.href = result.url;
+  link.hidden = false;
+  status.textContent = xt(result.attachment ? 'attachIssue' : 'inlineIssue');
+  link.focus();
+}
+function submitSavedLoadout(saved) {
+  const { profile, ...record } = saved;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'feature-dialog';
+  dialog.innerHTML = `<form class="contribution-form"><h2>${esc(xt('submitCommunity'))}</h2>
+    <p>${esc(xt('publicIssue'))}</p>
+    <label>${esc(xt('creator'))}<input name="creator" required maxlength="100"></label>
+    <label>${esc(xt('submissionTitle'))}<input name="title" required maxlength="100" value="${esc(record.name)}"></label>
+    <label>${esc(xt('submissionDescription'))}<input name="description" maxlength="400" value="${esc(record.description)}"></label>
+    <label><input type="checkbox" name="permission" required> ${esc(xt('submissionPermission'))}</label>
+    <div class="row">${communityButtons()}<button type="button" class="ghost" data-close>${esc(t('close'))}</button></div>
+    <p role="status"></p></form>`;
+  const form = dialog.querySelector('form');
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const packet = { schema:'rpm-preset-submission', version:1, permission:data.get('permission') === 'on',
+      creator:data.get('creator').trim(), tags:[], record:{ ...record, name:data.get('title').trim(), description:data.get('description').trim() } };
+    try {
+      parsePresetSubmission(JSON.stringify(packet), S.lib);
+      await prepareCommunityHandoff(form, packet, 'rpm-preset-submission.json', event.submitter?.value);
+    } catch (error) { form.querySelector('[role=status]').textContent = error.message; }
+  };
+  form.querySelector('[data-close]').onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+function renderCommunity(host, family) {
+  const entries = (S.lib.experience?.presets || []).filter(entry => entry.record.family === family);
+  const section = document.createElement('section');
+  section.className = 'community-presets';
+  const actions = (entry) => `<button class="primary small" data-review>${esc(t('preview'))}</button>
+    <button class="secondary small" data-copy>${esc(xt('privateCopy'))}</button>
+    <button class="ghost small" data-json>JSON</button>
+    <button class="ghost small" data-share>${esc(xt('share'))}</button>`;
+  const card = (entry) => `<article class="card" data-community-preset="${esc(entry.id)}" tabindex="-1">
+    <div class="meta"><div class="name">${esc(entry.record.name)}</div>
+      <div class="by">${esc(entry.creator)} · ${esc(family === 'bw' ? 'Black / White' : 'FireRed')}</div>
+      <div class="note">${esc(entry.record.description)}</div>
+      <div class="note">${esc(entry.tags.join(' · '))} · ${esc(entry.revision.slice(0, 12))}</div>
+      <div class="row">${actions(entry)}</div></div></article>`;
+  section.innerHTML = `<h3>${esc(xt('reviewed'))}</h3>
+    <p class="muted small">${esc(xt('communityWarning'))}</p>
+    ${entries.length ? `<input type="search" aria-label="${esc(xt('searchCommunity'))}" placeholder="${esc(xt('searchCommunity'))}">
+      ${entries.some(e => e.featured) ? `<h4>${esc(xt('featured'))}</h4><div class="grid">${entries.filter(e => e.featured).map(card).join('')}</div>` : ''}
+      <div class="grid">${entries.filter(e => !e.featured).map(card).join('')}</div>` : `<p class="muted">${esc(xt('noCommunity'))}</p>`}
+    <details><summary>${esc(xt('contribution'))}</summary><p class="muted small">${esc(xt('contributionHint'))}</p>
+      <form class="contribution-form">
+        <label>${esc(xt('creator'))} <input name="creator" required maxlength="100"></label>
+        <label>${esc(xt('submissionTitle'))} <input name="title" required maxlength="100"></label>
+        <label>${esc(xt('submissionDescription'))} <input name="description" maxlength="400"></label>
+        <label><input type="checkbox" name="permission" required> ${esc(xt('submissionPermission'))}</label>
+        <div class="row">${communityButtons()}</div><p class="fine">${esc(xt('publicIssue'))}</p>
+        <p role="status" data-submit-status></p>
+      </form></details>`;
+  host.append(section);
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const search = section.querySelector('input[type=search]');
+  const cards = [...section.querySelectorAll('[data-community-preset]')];
+  if (search) search.oninput = () => {
+    const q = search.value.trim().toLocaleLowerCase();
+    for (const node of cards) {
+      const entry = byId.get(node.dataset.communityPreset);
+      node.hidden = ![entry.record.name, entry.creator, entry.record.description, ...entry.tags].join(' ').toLocaleLowerCase().includes(q);
+    }
+  };
+  const download = (name, value) => saveBytes(name, new TextEncoder().encode(JSON.stringify(value, null, 2)), 'json');
+  for (const node of cards) {
+    const entry = byId.get(node.dataset.communityPreset);
+    node.querySelector('[data-review]').onclick = () => loadouts.reviewPublic(entry.record, () => {
+      if (family === 'bw') renderPanel(); else regional.render();
+    });
+    node.querySelector('[data-copy]').onclick = () => {
+      if (loadouts.savePublic(entry.record)) toast(xt('privateCopySaved'), 'ok');
+    };
+    node.querySelector('[data-json]').onclick = () => download(`rpm-preset-${entry.id}.json`, entry.record).catch(error => toast(error.message, 'bad'));
+    node.querySelector('[data-share]').onclick = async () => {
+      const url = new URL(location.pathname, location.origin);
+      url.searchParams.set('preset', entry.id);
+      try { await navigator.clipboard.writeText(url.href); toast(xt('linkCopied'), 'ok'); }
+      catch { window.prompt(xt('share'), url.href); }
+    };
+  }
+  const form = section.querySelector('form');
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const status = form.querySelector('[data-submit-status]');
+    const data = new FormData(form);
+    try {
+      const selection = loadoutSnapshot();
+      if (selection?.family !== family) throw new Error(xt('submissionNeedsSelection'));
+      const { profile, ...portable } = selection;
+      const record = makeLoadout(portable, { name: data.get('title'), description: data.get('description') });
+      const submission = { schema: 'rpm-preset-submission', version: 1, permission: data.get('permission') === 'on',
+        creator: data.get('creator').trim(), tags: [], record };
+      parsePresetSubmission(JSON.stringify(submission), S.lib);
+      await prepareCommunityHandoff(form, submission, 'rpm-preset-submission.json', event.submitter?.value);
+    } catch (error) { status.textContent = error.message; }
+  };
+}
+async function applyPreset(id) {
+  const p = S.lib.presets.find((x) => x.id === id); if (!p) return;
+  const risky = Object.entries(p.battle || {}).filter(([m, a]) => PROTECTED_SLOTS.includes(+m) && isAnimated(sceneById(a.scene))).map(([m]) => +m);
+  let skip = false;
+  if (risky.length) {
+    const c = await guardSet(risky);
+    if (c === 'cancel') return;
+    skip = c === 'skip';
+  }
+  if (p.platforms || p.items?.platforms) {
+    delete S.picks.items.platforms;
+    S.picks.platforms = cleanPlatformPicks(p.platforms, S.lib);
+  }
+  for (const [cat, iid] of Object.entries(p.items || {})) if (S.lib.items.some((x) => x.id === iid)) S.picks.items[cat] = iid;
+
+  for (const [m, a] of Object.entries(p.battle || {})) {
+    if (skip && PROTECTED_SLOTS.includes(+m)) continue;
+    if (sceneById(a.scene)) S.picks.battle[m] = { scene: a.scene, mode: a.mode || 'both' };
+  }
+  toast(t('presetApplied').replace('{n}', L(p.name)), 'ok');
+  renderPanel(); await refreshChanges();
+}
+
+function loadoutSnapshot() {
+  const family = regional.family();
+  if (family === 'firered') return { family, picks: emptyPicks(), ...regional.loadoutState().snapshot };
+  if (family !== 'bw') return null;
+  const { items, battle, platforms, extras, custom, effects } = S.picks;
+  const profile = S.rom && { code: S.rom.info.code, revision: S.rom.platformProfile.revision, crc32: S.rom.info.crc };
+  return structuredClone({ family, picks: { items, battle, platforms, extras, ...(effects ? {effects} : {}) }, profile, customCount: custom.length });
+}
+
+function describeLoadout({ picks, regional: sprite, customCount }) {
+  const rows = {};
+  for (const [cat, id] of Object.entries(picks.items)) {
+    const item = id === regional.FLY_ID ? regional.flyItem() : S.lib.items.find(entry => entry.cat === cat && entry.id === id);
+    rows['item:' + cat] = `${L(S.lib.categories.find(entry => entry.id === cat)?.name) || cat} · ${L(item?.name) || id}`;
+  }
+  for (const [member, { scene, mode }] of Object.entries(picks.battle)) {
+    rows['battle:' + member] = `${slotName(Number(member)) || '#' + member} · ${L(sceneById(scene)?.name) || scene} (${ft(mode === 'both' ? 'loadBoth' : 'loadModel')})`;
+  }
+  for (const [member, { kind, id }] of Object.entries(picks.platforms)) {
+    const label = kind === 'model' ? L(S.lib.platforms?.models.find(entry => entry.id === id)?.name) || id :
+      ft(kind === 'stock' ? 'loadStock' : 'loadKeep');
+    rows['platform:' + member] = `${L(S.lib.categories.find(entry => entry.id === 'platforms')?.name)} #${member} · ${label}`;
+  }
+  picks.extras.forEach((id, index) => {
+    rows['extra:' + index] = L(S.lib.battle.sets.find(entry => entry.id === id)?.name) || id;
+  });
+  if(picks.effects?.hideWind) rows['effect:hide-wind']=appearanceLabel('wind');
+  if (sprite) rows.surf = ft('loadRegionalPick');
+  if (customCount) rows.custom = `${ft('loadCustomQueue')} (${customCount})`;
+  return rows;
+}
+
+async function prepareLoadout(record, mode) {
+  const current = loadoutSnapshot();
+  if (current?.family !== record.family) return { errors: [ft('loadFamily')] };
+  const notices = [], omissions = [];
+  if (record.profile && Object.keys(record.profile).some(key => record.profile[key] !== current.profile?.[key])) {
+    const profileLabel = profile => profile ? `${profile.code} · Rev ${profile.revision}${profile.crc32 ? ' · ' + profile.crc32 : ''}` : ft('loadNoSource');
+    notices.push(ft('loadProfile').replace('{saved}', profileLabel(record.profile)).replace('{current}', profileLabel(current.profile)));
+  }
+  if (record.customCount) omissions.push(ft('loadCustom').replace('{n}', record.customCount));
+  if (mode === 'replace' && current.customCount) notices.push(ft('loadClearsCustom').replace('{n}', current.customCount));
+  if (record.family === 'firered') {
+    const state = regional.loadoutState();
+    if (state.blocked) return { current, omissions, notices, errors: [state.blocked] };
+    const customCount = mode === 'merge' && !record.regional ? current.customCount : 0;
+    if (current.customCount && mode === 'merge' && record.regional) notices.push(ft('loadClearsCustom').replace('{n}', current.customCount));
+    const sprite = record.regional || (mode === 'merge' ? current.regional : undefined);
+    const next = { ...current, regional: sprite, customCount };
+    return { current, next, notices, omissions, commit: () => state.apply(sprite, !!customCount) };
+  }
+
+  const lib = S.lib, source = S.rom, stock = S.stockPlatforms, revision = planRevision;
+  const context = { target: source?.platformProfile, stock };
+  const initial = S.picks;
+  const checkCurrent = () => {
+    if (S.lib !== lib || S.rom !== source || S.picks !== initial || S.stockPlatforms !== stock ||
+        planRevision !== revision || regional.family() !== 'bw' || regional.isLocked() || exportingBW) {
+      throw new Error('loadStale');
+    }
+  };
+  checkCurrent();
+  const valid = emptyPicks();
+  const unavailable = (label, reason) => omissions.push(`${label} · ${reason}`);
+  const missing = ft('loadArchival'), invalid = ft('loadInvalidTarget');
+  for (const [cat, id] of Object.entries(record.picks.items)) {
+    const item = lib.items.find(entry => entry.cat === cat && entry.id === id && !entry.archived);
+    if (cat === 'fly' && id === regional.FLY_ID) valid.items[cat] = id;
+    else if (!item || !lib.categories.some(entry => entry.id === cat && (!entry.hidden || S.dev))) unavailable(id, missing);
+    else valid.items[cat] = id;
+  }
+  for (const [member, choice] of Object.entries(record.picks.battle)) {
+    const slot = lib.battle.slots.find(entry => entry.model === Number(member));
+    const scene = lib.battle.scenes.find(entry => entry.id === choice.scene && !entry.archived);
+    if (!scene) unavailable(choice.scene, missing);
+    else if (!slot || (choice.mode === 'both' && !isAnimated(scene))) unavailable(`${choice.scene} #${member}`, invalid);
+    else valid.battle[member] = choice;
+  }
+  for (const [member, choice] of Object.entries(record.picks.platforms)) {
+    const model = choice.kind === 'model' ? lib.platforms?.models.find(entry => entry.id === choice.id && !entry.archived) : null;
+    const label = `#${member} · ${choice.id || ft(choice.kind === 'keep' ? 'loadKeep' : 'loadStock')}`;
+    if (Number(member) >= 34) unavailable(label, invalid);
+    else if (choice.kind === 'model' && (!model || (model.set && !lib.items.some(entry => entry.id === model.set && !entry.archived)))) unavailable(label, missing);
+    else if (choice.kind === 'model' && !modelFile(model, Number(member), lib)) unavailable(label, invalid);
+    else valid.platforms[member] = choice;
+  }
+  for (const id of record.picks.extras) {
+    if (!lib.battle.sets.some(entry => entry.id === id && !entry.archived && entry.extras?.length)) unavailable(id, missing);
+    else valid.extras.push(id);
+  }
+
+  if(record.picks.effects)valid.effects={...record.picks.effects};
+  const picks = mode === 'merge' ? mergePicks(current.picks, valid) : valid;
+  if(picks.items.fly==='fly-no-effects' && picks.effects?.hideWind) return {current,errors:['Legacy No Fly Effects conflicts with Hide Wind Effect.']};
+  picks.custom = mode === 'merge' ? initial.custom : [];
+  const next = { ...current, picks, customCount: picks.custom.length };
+  let changes;
+  try {
+    const problems = platformProblems(picks, lib, context.target, context.stock);
+    if (problems.length) return { current, next, omissions, notices,
+      errors: problems.map(({ member, code }) => `#${member} · ${t(code)}`) };
+    changes = await makePlan(picks, lib, context, source);
+  } catch (error) {
+    return { current, next, omissions, notices, errors: [error.message] };
+  }
+  const risky = PROTECTED_SLOTS.filter(member => {
+    const slot = lib.battle.slots.find(entry => entry.model === member);
+    return slot && changes.some(change => change.writes.some(write => write.path === lib.battle.path &&
+      (write.member == null || write.member === slot.anim)));
+  });
+  if (risky.length) notices.push(t('slotAskBody').replace('{slots}', risky.join(' / ')));
+  const whole = changes.flatMap(change => change.writes).filter(write => write.member == null);
+  if (overlaps(changes).size || whole.some(write => changes.some(change =>
+      change.writes.some(other => other !== write && other.path === write.path)))) notices.push(ft('loadConflict'));
+  return { current, next, omissions, notices, commit() {
+    checkCurrent();
+    ++planRevision;
+    S.picks = picks;
+    appearanceDraft=Object.create(null);
+    S.changes = changes;
+    S.planError = null;
+    S.selPlatforms.clear();
+    S.selSlots.clear();
+    renderChanges();
+  } };
+}
+
+// ---------------------------------------------------------------- library refresh (new items without a reload)
+/** Swap in a new library, keeping every selection that still exists. */
+async function setLibrary(lib, fromDev = false) {
+  lib = expandLibrary(lib, await textureRegistry());
+  S.certified = await currentCertifications(lib);
+  if (!fromDev) S.dev?.onLibrary?.(lib);
+  S.lib = lib; S.fps = new Map(Object.entries(lib.files));
+  for (const [cat, id] of Object.entries(S.picks.items)) if (!(cat === 'fly' && id === 'fly-no-effects') && !lib.items.some((x) => x.id === id && x.cat === cat)) delete S.picks.items[cat];
+  for (const [m, a] of Object.entries(S.picks.battle)) if (!lib.battle.scenes.some((x) => x.id === a.scene)) delete S.picks.battle[m];
+  S.picks.extras = S.picks.extras.filter((id) => lib.battle.sets.some((x) => x.id === id));
+  S.picks.platforms = cleanPlatformPicks(S.picks.platforms, lib);
+  if (S.rom) updateScan();
+  renderRom(); renderPanel(); await refreshChanges(); regional?.render();
+}
+let libStamp = '';
+async function checkLibrary() {
+  if (S.dev?.previewing?.()) return; // dev mode is showing a draft
+  try {
+    const r = await fetch('../../library/library.json', { cache: 'no-cache' });
+    if (!r.ok) return;
+    const text = await r.text();
+    if (text === libStamp) return;
+    const next = JSON.parse(text);
+    await assertPresetRevisions(next.experience);
+    if (S.lib.platforms?.version === 1 && next.platforms?.version !== 1) return;
+    const first = !libStamp; libStamp = text;
+    if (first) return;
+    await setLibrary(next);
+    toast(t('libUpdated'), 'ok');
+  } catch { /* offline: keep what we have */ }
+}
+
+/** Ask before an animated background lands on the protected slots. Returns 'ok' | 'skip' | 'cancel'. */
+async function guardSet(ids) {
+  const c = await ask(
+    t('setAskTitle').replace('{slots}', ids.join(' / ')),
+    t('setAskBody'),
+    [
+      { id: 'cancel', label: t('setAskCancel'), kind: 'ghost' },
+      { id: 'skip', label: t('setAskSkip').replace('{slots}', ids.join(' / ')), kind: 'secondary' },
+      { id: 'ok', label: t('setAskUse'), kind: 'primary' },
+    ],
+  );
+  return c || 'cancel';
+}
+
+async function applySet(id) {
+  const set = S.lib.battle.sets.find((x) => x.id === id);
+  const risky = Object.entries(set.assign).filter(([m, sid]) => PROTECTED_SLOTS.includes(+m) && isAnimated(sceneById(sid))).map(([m]) => +m);
+  let skip = false;
+  if (risky.length) {
+    const c = await guardSet(risky);
+    if (c === 'cancel') return;
+    skip = c === 'skip';
+  }
+  for (const [m, sid] of Object.entries(set.assign)) {
+    if (skip && PROTECTED_SLOTS.includes(+m)) continue;
+    const s = sceneById(sid); S.picks.battle[m] = { scene: sid, mode: isAnimated(s) ? 'both' : 'model' };
+  }
+  if (set.extras.length && !S.picks.extras.includes(id)) S.picks.extras.push(id);
+  renderPanel();
+  await refreshChanges();
+}
+
+// ---- make your own background from pictures (MaToRiuKo's template swap)
+const bgtTpl = () => { const T = S.lib.templates || []; return T.find((x) => x.id === S.bgt.tpl) || T[0]; };
+function bgLabel(key) {return L({
+ gallery:{en:'Local image gallery (this session)',es:'Galería local (esta sesión)',zh:'本地图片库（本次会话）'},
+ galleryHint:{en:'Recent uploads stay on this device. Choose an image for any slot.',es:'Las imágenes permanecen en este dispositivo. Elige una para cualquier ranura.',zh:'上传图片保留在此设备。可用于任意纹理槽。'},
+ cover:{en:'Crop to fill',es:'Recortar para llenar',zh:'裁剪填充'},
+ contain:{en:'Fit inside',es:'Ajustar dentro',zh:'完整适应'},
+ stretch:{en:'Stretch',es:'Estirar',zh:'拉伸'},
+ resolution:{en:'Resolution',es:'Resolución',zh:'分辨率'},
+ mode:{en:'Fit mode',es:'Ajuste',zh:'适应模式'},
+ zoom:{en:'Zoom',es:'Zoom',zh:'缩放'},
+ x:{en:'Horizontal',es:'Horizontal',zh:'水平'},
+ y:{en:'Vertical',es:'Vertical',zh:'垂直'},
+ flip:{en:'Flip horizontally',es:'Voltear horizontalmente',zh:'水平翻转'},
+ clear:{en:'Clear gallery',es:'Vaciar galería',zh:'清空图片库'}
+ }[key]);}
+function bgtOptionsHtml(sl,im){
+ const gallery=S.bgt.gallery;
+ const sel=gallery.length?`<label class="field"><span>${esc(bgLabel('gallery'))}</span><select data-gallery-slot="${esc(sl.tex)}"><option value="">—</option>${gallery.map((f,i)=>`<option value="${i}">${esc(f.name)}</option>`).join('')}</select></label>`:'';
+ if(!im)return sel;
+ const attrs=`data-tex="${esc(sl.tex)}"`;
+ return `${sel}<div class="row"><label class="field"><span>${esc(bgLabel('resolution'))}</span><select data-bgt-opt="width" ${attrs}>${legalSizes(sl.width,sl.height).map(z=>`<option value="${z.width}" ${z.width===im.width?'selected':''}>${z.width}×${z.height}</option>`).join('')}</select></label><label class="field"><span>${esc(bgLabel('mode'))}</span><select data-bgt-opt="mode" ${attrs}>${['cover','contain','stretch'].map(v=>`<option value="${v}" ${im.options.mode===v?'selected':''}>${esc(bgLabel(v))}</option>`).join('')}</select></label></div><div class="row">${[['zoom',1,3,.1],['x',0,1,.05],['y',0,1,.05]].map(([k,min,max,step])=>`<label class="field"><span>${esc(bgLabel(k))}</span><input type="range" data-bgt-opt="${k}" ${attrs} min="${min}" max="${max}" step="${step}" value="${im.options[k]}" ${im.options.mode==='stretch'?'disabled':''}></label>`).join('')}<label><input type="checkbox" data-bgt-opt="flip" ${attrs} ${im.options.flip?'checked':''}> ${esc(bgLabel('flip'))}</label></div>`;
+}
+function bgtHtml() {
+  const T = S.lib.templates || [];
+  if (!T.length) return '';
+  const tp = bgtTpl(), B = S.bgt;
+  return `<details class="bgt panel" id="bgt" ${B.open ? 'open' : ''}><summary><b>${esc(t('bgtTitle'))}</b> <span class="muted">— ${esc(t('by'))} ${esc(authorName(tp.by))}</span></summary>
+    <p class="muted" style="margin:6px 0 10px">${esc(t('bgtHint'))}</p>    <div class="row"><label class="field"><span>${esc(t('bgtTemplate'))}</span><select id="bgtTpl">${T.map((x) => `<option value="${esc(x.id)}" ${x.id === tp.id ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label></div>
+    <div class="row"><b>${esc(bgLabel('gallery'))}</b><button type="button" class="ghost small" id="bgtClearGallery" ${B.gallery.length?'':'disabled'}>${esc(bgLabel('clear'))}</button></div><p class="fine">${esc(bgLabel('galleryHint'))}</p>
+    <div class="bgt-slots">${tp.slots.map((sl) => { const im = B.imgs[sl.tex]; const sizes = legalSizes(sl.width, sl.height).map((z) => `${z.width}×${z.height}`).join(', ');
+      return `<div class="bgt-slot"><div class="bgt-pic">${im ? `<img src="${im.url}" alt="">` : `<span class="muted">${esc(t('bgtKeep'))}</span>`}</div>
+        <div><b>${esc(L(sl.name))}</b> <span class="muted">${sl.width}×${sl.height}</span>
+          <div class="muted small">${esc(t('bgtSizes'))}: ${esc(sizes)}</div>
+          ${im ? `<div class="small">${esc(im.name)} · ${im.width}×${im.height}${im.resized ? ` <span class="warn">(${esc(t('bgtResized').replace('{a}', im.resized))})</span>` : ''}</div>` : ''}
+          <div class="row"><button class="secondary small" data-pic="${esc(sl.tex)}">${esc(t('bgtChoose'))}</button>
+            ${im ? `<button class="ghost small" data-unpic="${esc(sl.tex)}">${esc(t('remove'))}</button>` : ''}
+            <label class="field inline"><span>${esc(t('bgtColors'))}</span><select data-col="${esc(sl.tex)}">${[16, 256].map((n) => `<option value="${n}" ${(B.colors[sl.tex] || sl.colors) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>${bgtOptionsHtml(sl,im)}</div></div>`; }).join('')}</div>
+    <div class="row"><button class="ghost" id="bgtPrev" ${Object.keys(B.imgs).length ? '' : 'disabled'}>${icon('eye')}${esc(t('preview'))}</button>
+      <button class="primary" id="bgtUse" ${Object.keys(B.imgs).length && S.selSlots.size ? '' : 'disabled'}>${esc(t('bgtUse'))} (${S.selSlots.size})</button>
+      ${!S.selSlots.size ? `<span class="muted small">${esc(t('pickSlotsFirst'))}</span>` : ''}</div></details>`;
+}
+async function readPicture(file,sl,options={}) {
+ if(!file || file.size>16*1024*1024 || !/^image\/(png|jpeg|webp|gif|bmp|x-ms-bmp)$/.test(file.type))throw Error('Choose a PNG, JPEG, WebP, GIF or BMP under 16 MiB.');
+ const bmp=await createImageBitmap(file);
+ try {
+   if(!bmp.width||!bmp.height||bmp.width*bmp.height>24000000)throw Error('Image exceeds 24 megapixels.');
+   const legal=legalSizes(sl.width,sl.height);
+   const target=legal.find(z=>z.width===Number(options.width))||legal.find(z=>z.width<=bmp.width&&z.height<=bmp.height)||legal[legal.length-1];
+   const {width:w,height:h}=target;
+   const opts={mode:'cover',zoom:1,x:.5,y:.5,flip:false,...options,width:w};
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const g=c.getContext('2d');g.imageSmoothingQuality='high';
+   if(opts.mode==='contain'){g.fillStyle='#000';g.fillRect(0,0,w,h);}
+   const rect=imageFit(bmp.width,bmp.height,w,h,opts);
+   if(opts.flip){g.translate(w,0);g.scale(-1,1);}
+   g.drawImage(bmp,rect.x,rect.y,rect.w,rect.h);
+   g.setTransform(1,0,0,1,0,0);
+   return {name:file.name,width:w,height:h,rgba:g.getImageData(0,0,w,h).data,url:c.toDataURL('image/png'),resized:w!==bmp.width||h!==bmp.height?`${bmp.width}×${bmp.height}`:'',source:file,options:opts};
+ }finally{bmp.close();}
+}
+async function bgtModel() {
+  const tp = bgtTpl(), tpl = await loadFile(tp.file), imgs = {};
+  for (const [tex, im] of Object.entries(S.bgt.imgs)) imgs[tex] = { ...im, colors: S.bgt.colors[tex] || tp.slots.find((x) => x.tex === tex).colors };
+  return buildFromTemplate(tpl, imgs);
+}
+let pictureRevision=0;
+function wirePictureInputs(d,B,tp){
+ const setPic=async(tex,file,opts={},remember=false)=>{
+   const revision=++pictureRevision;
+   try {
+     const im=await readPicture(file,tp.slots.find(x=>x.tex===tex),opts);
+     if(revision!==pictureRevision||bgtTpl()?.id!==tp.id)return;
+     B.imgs[tex]=im;
+     if(remember)B.gallery=[file,...B.gallery.filter(f=>f!==file)].slice(0,12);
+   }catch(e){if(revision===pictureRevision)toast(e.message,'bad');}
+   if(revision===pictureRevision&&S.tab==='battle')renderPanel();
+ };
+ d.querySelector('#bgtClearGallery').onclick=()=>{B.gallery=[];renderPanel();};
+ for(const b of d.querySelectorAll('[data-pic]'))b.onclick=async()=>{
+   const [f]=await platform.pickFiles({accept:'image/png,image/jpeg,image/webp,image/gif,image/bmp'});
+   if(f&&bgtTpl()?.id===tp.id)await setPic(b.dataset.pic,f,{},true);
+ };
+ for(const s of d.querySelectorAll('[data-gallery-slot]'))s.onchange=()=>{if(s.value!=='')void setPic(s.dataset.gallerySlot,B.gallery[Number(s.value)]);};
+ for(const input of d.querySelectorAll('[data-bgt-opt]'))input.onchange=()=>{
+   const tex=input.dataset.tex,im=B.imgs[tex];if(!im)return;
+   const key=input.dataset.bgtOpt,v=input.type==='checkbox'?input.checked:key==='mode'?input.value:Number(input.value);
+   void setPic(tex,im.source,{...im.options,[key]:v});
+ };
+}
+function wireBgt() {
+  const d = $('bgt'); if (!d) return;
+  const B = S.bgt, tp = bgtTpl();
+  d.ontoggle = () => { B.open = d.open; };
+  $('bgtTpl').onchange = (e) => { ++pictureRevision; B.tpl = e.target.value; B.imgs = {}; B.colors = {}; renderPanel(); };
+  wirePictureInputs(d,B,tp);
+  for (const b of d.querySelectorAll('[data-unpic]')) b.onclick = () => { ++pictureRevision; delete B.imgs[b.dataset.unpic]; renderPanel(); };
+  for (const s of d.querySelectorAll('[data-col]')) s.onchange = () => { B.colors[s.dataset.col] = +s.value; };
+  $('bgtPrev').onclick = async () => {
+    busy(t('building')); await tick();
+    try { const model = await bgtModel(); busy(''); const m = [...S.selSlots][0] ?? 34; const slot = S.lib.battle.slots.find((x) => x.model === m);
+      openViewer({ title: t('bgtName'), model, anim: null, kind: 'scene', original: S.rom ? { model: romMember(S.lib.battle.path, m), anim: slot ? romMember(S.lib.battle.path, slot.anim) : null, label: slotName(m) } : null, fileBase: 'my-background' });
+    } catch (e) { busy(''); toast(`${t('error')}: ${e.message || e}`, 'bad'); }
+  };
+  $('bgtUse').onclick = async () => {
+    if (!S.selSlots.size) { toast(t('pickSlotsFirst'), 'warn'); return; }
+    busy(t('building')); await tick();
+    try {
+      const model = await bgtModel(); const slots = [...S.selSlots].sort((a, b) => a - b);
+      for (const m of slots) delete S.picks.battle[m];
+      S.picks.custom = S.picks.custom.filter((c) => !(c.bgt && c.slots.some((m) => slots.includes(m))));
+      S.picks.custom.push({ id: Date.now().toString(36), bgt: true, slots, name: `${t('bgtName')} (${Object.values(S.bgt.imgs).map((x) => x.name).join(', ')})`, sub: `${slots.map(slotName).join(', ')} · ${t('sceneModelOnly')}`, writes: slots.map((m) => ({ path: S.lib.battle.path, member: m, data: model })) });
+      busy(''); toast(t('bgtAdded'), 'ok'); renderPanel(); await refreshChanges();
+    } catch (e) { busy(''); toast(`${t('error')}: ${e.message || e}`, 'bad'); }
+  };
+}
+
+// ---------------------------------------------------------------- battle platforms
+function updateScan() {
+  const { bytes, R, platformProfile } = S.rom;
+  S.scan = scanInstalled(bytes, R, S.lib, S.fps, platformProfile, S.stockPlatforms);
+}
+
+function updatePlatformPanel(control) {
+  const body = $('panel');
+  const scroll = body.scrollTop;
+  const action = control?.dataset.bp;
+  const member = control?.dataset.member ?? control?.closest('[data-member]')?.dataset.member;
+  const group = control?.dataset.group ?? control?.closest('[data-group]')?.dataset.group;
+  const model = control?.dataset.platformModel ?? control?.closest('[data-platform-model]')?.dataset.platformModel;
+  if (S.tab === 'platforms') {
+    renderPanel();
+    body.scrollTop = scroll;
+    const match = action && [...body.querySelectorAll('[data-bp]')].find(el => el.dataset.bp === action);
+    const card = member != null ? body.querySelector(`[data-member="${member}"]`) :
+      group != null ? body.querySelector(`[data-group="${group}"]`) :
+        model ? [...body.querySelectorAll('[data-platform-model]')].find(el => el.dataset.platformModel === model) : null;
+    const focus = match && !match.disabled ? match : card;
+    focus?.focus({ preventScroll: true });
+  }
+  return refreshChanges();
+}
+
+let platformPhotoObserver, platformPhotoViewer, backgroundPhotoObserver;
+const platformPhotos = new WeakMap();
+const backgroundPhotos = new Map();
+
+function platformPhoto(bytes, kind = 'object', anim = null) {
+  if (kind === 'object' && platformPhotos.has(bytes)) return platformPhotos.get(bytes);
+  const loaded = loadModel(bytes, anim);
+  if (!loaded.model.polygons.some(p => p.triangles)) {
+    if (kind === 'object') platformPhotos.set(bytes, null);
+    return null;
+  }
+  if (!platformPhotoViewer) {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;left:-10000px;top:0;width:240px;height:144px';
+    document.body.append(canvas);
+    try { platformPhotoViewer = { canvas, viewer: new ModelViewer(canvas, { interactive: false }) }; }
+    catch (e) { canvas.remove(); throw e; }
+  }
+  const { canvas, viewer } = platformPhotoViewer;
+  viewer.show(loaded, kind);
+  const url = canvas.toDataURL('image/jpeg', 0.8);
+  if (kind === 'object') platformPhotos.set(bytes, url);
+  return url;
+}
+
+function loadVisiblePlatformPictures(body) {
+  const populate = async picture => {
+    const key = picture.dataset.platformPhoto;
+    const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
+    try {
+      const bytes = kind === 'file' ? await loadFile(id) :
+        (kind === 'stock' ? S.stockPlatforms : S.rom?.platformProfile)?.models[Number(id)];
+      if (!bytes || !picture.isConnected) return;
+      const url = platformPhoto(bytes);
+      if (url) {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.src = url;
+        picture.replaceChildren(image);
+      } else {
+        picture.textContent = t('bpIntentionalEmpty');
+      }
+    } catch { /* The preview button still opens the 3D viewer. */ }
+  };
+  platformPhotoObserver = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      void populate(entry.target);
+    }
+  }, { root: body });
+  for (const picture of body.querySelectorAll('[data-platform-photo]')) platformPhotoObserver.observe(picture);
+}
+
+// Missing background thumbnails are rendered from the actual library model on demand.
+// Existing artwork, controls, assignments and scene layout are unchanged.
+function loadVisibleBackgroundPictures(body) {
+  const populate = async picture => {
+    const scene = sceneById(picture.dataset.backgroundPhoto);
+    if (!scene || !picture.isConnected) return;
+    try {
+      const key = scene.model + ':' + (scene.anim || '');
+      let pending = backgroundPhotos.get(key);
+      if (!pending) {
+        pending = (async () => {
+          const model = await loadFile(scene.model);
+          const anim = scene.anim ? await loadFile(scene.anim) : null;
+          return platformPhoto(model, 'scene', anim);
+        })();
+        backgroundPhotos.set(key, pending);
+        pending.catch(() => backgroundPhotos.delete(key));
+      }
+      const url = await pending;
+      if (!url || !picture.isConnected) return;
+      const image = document.createElement('img');
+      image.alt = '';
+      image.src = url;
+      // Preserve the animated/static badge, selection flag and preview button.
+      const placeholder = picture.querySelector('.glyph');
+      if (placeholder) placeholder.replaceWith(image);
+      else if (!picture.querySelector('img')) picture.prepend(image);
+    } catch { /* Leave the explicit preview button available on render failure. */ }
+  };
+  backgroundPhotoObserver = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      void populate(entry.target);
+    }
+  }, { root: body });
+  for (const picture of body.querySelectorAll('[data-background-photo]')) backgroundPhotoObserver.observe(picture);
+}
+
+async function choosePlatformDonor() {
+  const romNow = S.rom;
+  try {
+    const [file] = await platform.pickFiles({ accept: '.nds' });
+    if (!file) return;
+    busy(t('bpCheckingDonor'));
+    await tick();
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const R = rom.parseRom(bytes);
+    const donor = verifiedSource(rom.describeRom(bytes, R), inspectPlatforms(bytes, R));
+    if (!donor || S.rom !== romNow || !donorCompatible(romNow.platformProfile, donor)) {
+      toast(t('bpBadDonor'), 'warn');
+      return;
+    }
+    // Retain only the verified models in memory for this open target.
+    S.stockPlatforms = { models: donor.models.map(model => model.slice()) };
+    updateScan();
+    renderRom();
+    await updatePlatformPanel();
+  } catch { toast(t('bpBadDonor'), 'warn'); }
+  finally { busy(''); }
+}
+
+async function previewPlatform(action, setMember, referenceSet) {
+  try {
+    const { lib } = S;
+    const selected = [...S.selPlatforms];
+    const target = S.rom?.platformProfile;
+    const a = platformAssignments(S.picks, lib);
+    let member = Number(action.split('-').at(-1));
+    let file, label, empty, local, bytes, compare;
+    if (action.startsWith('preview-model-')) {
+      const model = lib.platforms.models.find(m => m.id === action.slice(14));
+      member = [...selected, ...MEMBERS].find(m => modelFile(model, m, lib));
+      file = modelFile(model, member, lib);
+      label = L(model.name);
+      empty = model.empty;
+    } else if (action.startsWith('preview-set-')) {
+      const set = lib.items.find(it => it.id === action.slice(12));
+      const w = setMember === undefined ? set.writes.find(w => w.file === set.view?.model) || set.writes[0]
+        : set.writes.find(w => w.member === setMember);
+      member = w?.member;
+      file = w?.file;
+      label = L(set.name);
+      empty = ['disc-none', 'disc-transparent'].includes(set.id);
+    } else {
+      const assignment = a.get(member);
+      if (action.startsWith('effective-') && assignment?.kind === 'stock') {
+        bytes = S.stockPlatforms?.models[member];
+        label = t('bpStock'); local = true; compare = true;
+      } else if (action.startsWith('effective-') && assignment?.file) {
+        file = assignment.file;
+        label = L(assignment.model?.name || assignment.set?.name);
+        empty = assignment.model?.empty || ['disc-none', 'disc-transparent'].includes(assignment.set?.id);
+      } else {
+        bytes = target?.models[member];
+        const installed = lib.platforms.models.find(m => m.id === S.scan?.platforms[member]?.id);
+        empty = installed?.empty;
+        label = t(action.startsWith('current-') ? 'bpPreviewCurrent' : assignmentState(assignment)); local = true;
+      }
+    }
+    if (file) bytes = await loadFile(file);
+    if (!bytes) { toast(t('noPreview'), 'warn'); return; }
+    let comparison;
+    if (referenceSet) {
+      const set = lib.items.find(item => item.id === referenceSet && item.cat === 'platforms');
+      const reference = set?.writes.find(write => write.member === member);
+      if (!reference) { toast(xt('compareUnavailable'), 'warn'); return; }
+      comparison = { model: await loadFile(reference.file), label: L(set.name),
+        empty: ['disc-none','disc-transparent'].includes(referenceSet) };
+    }
+    openViewer({ title: `${label} · ${platformName(lib, member)}`, model: bytes, kind: 'object', empty,
+      original: comparison || ((!local || compare) && target?.valid.includes(member) ? { model: target.models[member],
+        label: platformName(lib, member), empty: lib.platforms.models.find(m => m.id === S.scan?.platforms[member]?.id)?.empty } : null),
+      fileBase: file?.replace(/\.nsbmd$/i, ''), privateModel: local, platform: true, compareFromSet: !!comparison });
+  } catch (e) { toast(e.message || String(e), 'bad'); }
+}
+
+// ---------------------------------------------------------------- previews
+function romMember(path, m) {
+  try { return rom.readMember(S.rom.bytes, S.rom.R, path, m); } catch { return null; }
+}
+async function previewItem(id) {
+  if (id === 'fly-no-effects' && regional) return regional.previewFly();
+  const it = S.lib.items.find((x) => x.id === id);
+  const v = it.view || (() => { const w = it.writes.find((x) => x.file.endsWith('.nsbmd')); return w ? { model: w.file, kind: 'object' } : null; })();
+  if (!v) { toast(t('noPreview')); return; }
+  let model = await loadFile(v.model); const anim = v.anim ? await loadFile(v.anim) : null;
+  const base=textureBase(S.lib,it.id);if(base)model=reconstructSameLayout(await loadFile(base.writes[0].file),model);
+  if(it.cat==='fly' && S.picks.effects?.hideWind){try{model=hideWindTextures(model).out;}catch(e){toast(e.message,'bad');return;}}
+  let original = null;
+  if (S.rom) {
+    const wm = it.writes.find((w) => w.file === v.model), wa = v.anim ? it.writes.find((w) => w.file === v.anim) : null;
+    if (wm) original = { model: romMember(wm.path, wm.member), anim: wa ? romMember(wa.path, wa.member) : null };
+  }
+  openViewer({ title: L(it.name), model, anim, kind: v.kind, original, fileBase: it.id });
+}
+async function previewScene(id, slotModel = null) {
+  const s = sceneById(id);
+  const model = await loadFile(s.model), anim = s.anim ? await loadFile(s.anim) : null;
+  let original = null;
+  const m = slotModel ?? [...S.selSlots][0] ?? s.native?.[0] ?? 34;
+  if (S.rom) { const slot = S.lib.battle.slots.find((x) => x.model === m); original = { model: romMember(S.lib.battle.path, m), anim: slot ? romMember(S.lib.battle.path, slot.anim) : null, label: slotName(m) }; }
+  openViewer({ title: L(s.name), model, anim, kind: 'scene', original, fileBase: id });
+}
+function previewSlot(m) {
+  const a = S.picks.battle[m];
+  if (a) previewScene(a.scene, m); else previewRomSlot(m);
+}
+function previewRomSlot(m) {
+  if (!S.rom) { toast(t('needRom'), 'warn'); return; }
+  const slot = S.lib.battle.slots.find((x) => x.model === m);
+  previewRomMember(slotName(m), S.lib.battle.path, m, slot?.anim, 'scene');
+}
+function previewRomMember(title, path, m, a, kind) {
+  if (!S.rom) { toast(t('needRom'), 'warn'); return; }
+  const model = romMember(path, m);
+  if (!model || rom.magic(model) !== 'BMD0') { toast(`${path} #${m}: ${t('notModel')}`, 'warn'); return; }
+  const anim = a != null ? romMember(path, a) : null;
+  openViewer({ title: `${t('inRom')}: ${title}`, model, anim: anim && rom.magic(anim) === 'BCA0' ? anim : null, kind, original: null, fileBase: `${path.replace(/\//g, '')}_${m}` });
+}
+
+// ---------------------------------------------------------------- viewer modal
+const V = { viewers: [], loaded: null, orig: null, mode: 'free', playing: false, raf: 0, frame: 0, opts: null };
+function openViewer(opts) {
+  V.opts = opts;
+  try { V.loaded = loadModel(opts.model, opts.anim); } catch (e) { toast(`${t('notModel')} ${e.message || ''}`, 'bad'); return; }
+  V.orig = null;
+  if (opts.original?.model && rom.magic(opts.original.model) === 'BMD0') {
+    try { V.orig = loadModel(opts.original.model, opts.original.anim && rom.magic(opts.original.anim) === 'BCA0' ? opts.original.anim : null); } catch { V.orig = null; }
+  }
+  V.mode = opts.compareFromSet && V.orig ? 'compare' : 'free'; V.frame = 0;
+  $('viewerTitle').textContent = opts.title;
+  $('viewerModal').hidden = false;
+  layoutViewer();
+}
+function closeViewer() {
+  stopPlay();
+  V.viewers.forEach((v) => v.destroy()); V.viewers = [];
+  V.opts = null; V.loaded = null; V.orig = null;
+  $('viewerStage').innerHTML = '';
+  $('viewerModal').hidden = true;
+}
+function layoutViewer() {
+  stopPlay();
+  V.viewers.forEach((v) => v.destroy()); V.viewers = [];
+  const stage = $('viewerStage');
+  const kind = V.opts.kind;
+  const empty = V.opts.empty || (V.opts.platform && !V.loaded.model.polygons.some(p => p.triangles));
+  let cells;
+  if (V.mode === 'four') {
+    const cams = kind === 'scene'
+      ? [{ yaw: 0, pitch: 0.2, zoom: 5 }, { yaw: Math.PI / 2, pitch: 0.2, zoom: 2.5 }, { yaw: 0, pitch: 1.45, zoom: 1.6 }, { yaw: 0.6, pitch: 0.35, zoom: 1.6 }]
+      : [{ yaw: 0, pitch: 0, zoom: 1 }, { yaw: Math.PI / 2, pitch: 0, zoom: 1 }, { yaw: 0, pitch: 1.5, zoom: 1 }, { yaw: 0.6, pitch: 0.3, zoom: 1 }];
+    cells = t('views').map((label, i) => ({ label, loaded: V.loaded, cam: cams[i], empty }));
+  } else if (V.mode === 'compare') {
+    cells = [{ label: V.opts.compareFromSet ? V.opts.original.label : `${t('inRom')}${V.opts.original?.label ? ': ' + V.opts.original.label : ''}`, loaded: V.orig, empty: V.opts.original?.empty }, { label: V.opts.compareFromSet ? V.opts.title : t('replacement'), loaded: V.loaded, empty }];
+  } else cells = [{ label: '', loaded: V.loaded, empty }];
+  stage.className = 'viewer-stage ' + (cells.length === 4 ? 'four' : cells.length === 2 ? 'two' : 'one');
+  stage.innerHTML = cells.map((c) => `<div class="vcell"><canvas></canvas>${c.label ? `<span class="cap">${esc(c.label)}</span>` : ''}${c.empty ? `<div class="nothing">${esc(t('bpIntentionalEmpty'))}</div>` : c.loaded ? '' : `<div class="nothing">${esc(t('noPreview'))}</div>`}</div>`).join('');
+  const canvases = stage.querySelectorAll('canvas');
+  cells.forEach((c, i) => {
+    if (!c.loaded || c.empty) return;
+    try {
+      const v = new ModelViewer(canvases[i]);
+      v.show(c.loaded, kind);
+      if (c.cam) { v.cam = { ...c.cam }; v.draw(); }
+      V.viewers.push(v);
+    } catch (e) { canvases[i].parentElement.insertAdjacentHTML('beforeend', `<div class="nothing">${esc(e.message)}</div>`); }
+  });
+  // toolbar
+  const modes = [['free', t('freeView')], ['four', t('fourViews')]];
+  $('viewMode').innerHTML = modes.map(([m, l]) => `<button data-m="${m}" class="${V.mode === m ? 'on' : ''}">${esc(l)}</button>`).join('');
+  for (const b of $('viewMode').querySelectorAll('button')) b.onclick = () => { V.mode = b.dataset.m; layoutViewer(); };
+  $('vCompare').hidden = !V.orig;
+  $('vCompare').textContent = t('compare');
+  $('vCompare').classList.toggle('on', V.mode === 'compare');
+  $('vCompare').onclick = () => { V.mode = V.mode === 'compare' ? 'free' : 'compare'; layoutViewer(); };
+  $('vAttach').hidden = !!V.opts.platform;
+  $('vExport').hidden = !!V.opts.privateModel;
+  $('vAttach').textContent = t('attachAnim');
+  $('vAttach').onclick = async () => {
+    const [f] = await platform.pickFiles({ accept: '.nsbca,.bca' });
+    if (!f) return;
+    const b = new Uint8Array(await f.arrayBuffer());
+    if (rom.magic(b) !== 'BCA0') { toast(t('notAnim'), 'bad'); return; }
+    V.opts.anim = b; V.loaded = loadModel(V.opts.model, b); layoutViewer();
+  };
+  $('vExport').textContent = t('exportModel');
+  $('vExport').onclick = async () => {
+    await saveBytes(`${V.opts.fileBase}.nsbmd`, V.opts.model, 'nsbmd');
+    if (V.opts.anim) await saveBytes(`${V.opts.fileBase}.nsbca`, V.opts.anim, 'nsbca');
+  };
+  const frames = Math.max(0, ...V.viewers.map((v) => v.frames));
+  $('vFrame').max = Math.max(0, frames - 1); $('vFrame').value = 0; $('vFrame').disabled = !frames;
+  $('vPlay').disabled = !frames;
+  $('vPlay').textContent = t('play');
+  $('vFrameNo').textContent = frames ? `0 / ${frames}` : '';
+  $('vFrame').oninput = () => { stopPlay(); setFrame(+$('vFrame').value); };
+  $('vPlay').onclick = () => (V.playing ? stopPlay() : startPlay());
+  if (frames) startPlay();
+}
+function setFrame(f) {
+  V.frame = f;
+  V.viewers.forEach((v) => v.setFrame(f));
+  const frames = Math.max(0, ...V.viewers.map((v) => v.frames));
+  $('vFrame').value = frames ? f % frames : 0;
+  $('vFrameNo').textContent = frames ? `${f % frames} / ${frames}` : '';
+}
+function startPlay() {
+  V.playing = true; $('vPlay').textContent = t('pause');
+  let last = performance.now(), acc = 0;
+  const step = (now) => {
+    if (!V.playing) return;
+    acc += now - last; last = now;
+    if (acc >= 33) { const n = Math.floor(acc / 33.3); acc -= n * 33.3; setFrame(V.frame + n); }
+    V.raf = requestAnimationFrame(step);
+  };
+  V.raf = requestAnimationFrame(step);
+}
+function stopPlay() { V.playing = false; cancelAnimationFrame(V.raf); if ($('vPlay')) $('vPlay').textContent = t('play'); }
+
+// ---------------------------------------------------------------- changes list
+function changeView(c) {
+  const lib = S.lib;
+  if (c.kind === 'platform' || c.cat === 'platforms') {
+    const model = c.item || c.model;
+    const state = c.item ? 'bpInherited' : c.model ? 'bpOverride' : assignmentState({ kind: c.assignment });
+    return { thumb: model?.empty ? null : model?.id, glyph: 'disc',
+      title: model ? L(model.name) : t(state),
+      sub: `${model ? t(state) + ' · ' : ''}${memberRanges(c.members)} · ${nFiles(c.writes.length)}` };
+  }
+  if (c.kind === 'effect') return {glyph:'spark',title:appearanceLabel('wind'),sub:nFiles(c.expected.length)};
+  if (c.kind === 'item') {
+    const cat = lib.categories.find((x) => x.id === c.cat);
+    return { thumb: c.item.id, glyph: cat.icon, title: L(c.item.name), sub: `${L(cat.name)} · ${nFiles(c.writes.length)}` };
+  }
+  if (c.kind === 'scene') return { thumb: c.scene.id, glyph: 'mountain', title: L(c.scene.name), sub: `${c.slots.map(slotName).join(', ')}${c.mode === 'model' ? ' · ' + t('sceneModelOnly') : ''}`, warn: c.slots.some((m) => lib.battle.slots.find((s) => s.model === m)?.warn) };
+  if (c.kind === 'extras') return { glyph: 'spark', title: `${L(c.set.name)}: ${t('extras')}`, sub: `${nFiles(c.writes.length)}` };
+  return { glyph: 'upload', title: c.custom.name, sub: c.custom.sub || `${nFiles(c.writes.length)}` };
+}
+
+function renderChanges() {
+  const list = $('changeList');
+  const ov = overlaps(S.changes);
+  const byKey = new Map(S.changes.map((c) => [c.key, c]));
+  if (S.planError) list.innerHTML = `<li class="empty warn">${esc(S.planError)}</li>`;
+  else if (!S.changes.length) list.innerHTML = `<li class="empty">${esc(t('noChanges'))}</li>`;
+  else list.innerHTML = S.changes.map((c) => {
+    const v = changeView(c);
+    const over = ov.get(c.key) ? [...ov.get(c.key)].map((k) => changeView(byKey.get(k)).title).join(', ') : '';
+    return `<li class="chg" data-key="${esc(c.key)}">${v.thumb && (!S.lib.thumbs || S.lib.thumbs.includes(v.thumb)) ? `<img src="../../library/previews/${esc(v.thumb)}.jpg" alt="" data-glyph="${v.glyph}">` : `<span class="ph">${icon(v.glyph)}</span>`}
+      <div style="min-width:0"><b>${esc(v.title)}</b><small>${esc(v.sub)}</small>${v.warn ? `<small class="warn">${esc(t('noAnimSlot'))}</small>` : ''}${over ? `<small class="warn">${esc(t('overrides'))} ${esc(over)}</small>` : ''}</div>
+      <button class="icon-btn" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}">✕</button></li>`;
+  }).join('');
+  if (S.changes.some(c => catalogMetadata(c.item?.id || c.scene?.id || c.model?.id)?.source === 'community' && !S.certified?.has(c.item?.id || c.scene?.id || c.model?.id)))
+    list.insertAdjacentHTML('beforeend', `<li class="empty warn">${esc(xt('communityWarning'))}</li>`);
+  for (const li of list.querySelectorAll('.chg')) li.querySelector('button').onclick = () => removeChange(li.dataset.key);
+  $('clearAll').hidden = !S.changes.length && !S.planError;
+  // size meter
+  const meter = $('meter');
+  if (S.rom && S.changes.length) {
+    const g = sizeGrowth(S.rom.bytes, S.rom.R, S.changes);
+    meter.hidden = false;
+    meter.classList.toggle('warn', g > SOFT_LIMIT);
+    $('meterVal').textContent = mb(g);
+    $('meterFill').style.width = Math.min(100, (g / SOFT_LIMIT) * 100) + '%';
+    $('meterNote').textContent = g > SOFT_LIMIT ? t('sizeWarn') : t('sizeOk');
+  } else meter.hidden = true;
+  const platformIssues = S.rom && !S.planError ? platformProblems(S.picks, S.lib, S.rom.platformProfile, S.stockPlatforms) : [];
+  if (platformIssues.length) {
+    const { code } = platformIssues[0];
+    list.insertAdjacentHTML('beforeend', `<li class="empty warn">${esc(t(code))} · ${platformIssues.map(x => '#' + x.member).join(', ')}</li>`);
+  }
+  $('reviewExport').hidden = !S.rom || !(S.changes.length || S.planError);
+  $('saveNds').disabled = $('saveBps').disabled = !(S.rom && S.rom.info.supported && !S.planError && S.changes.some(c => c.writes.length) && !platformIssues.length);
+  renderTabs();
+}
+
+async function removeChange(key) {
+  const c = S.changes.find((x) => x.key === key);
+  if (!c) return;
+  if (c.kind === 'effect') delete S.picks.effects;
+  else if (c.kind === 'item') delete S.picks.items[c.cat];
+  else if (c.kind === 'platform') for (const m of c.members) delete S.picks.platforms[m];
+  else if (c.kind === 'scene') for (const m of c.slots) delete S.picks.battle[m];
+  else if (c.kind === 'extras') S.picks.extras = S.picks.extras.filter((x) => x !== c.set.id);
+  else S.picks.custom = S.picks.custom.filter((x) => 'custom:' + x.id !== key);
+  renderPanel();
+  await refreshChanges();
+}
+
+// ---------------------------------------------------------------- export
+async function saveBytes(name, bytes, kind, validPickerName) {
+  const r = await platform.save(name, bytes, validPickerName);
+  if (!r) { toast(t('cancelled')); return null; }
+  if (r.invalidName) { toast(ft('namePickerInvalid'), 'warn'); return null; }
+  if (r.name) toast(`${t('saved')}: ${r.name}`);
+  else toast(`${t('saved')} — ${t('inDownloads')}`);
+  return r;
+}
+let loadouts;
+let exportingBW = false;
+let sendLocalHandoff;
+function reportHandoff(format, result, assetsFor) {
+  if (true /* owner-test branch: no production telemetry */ || !sendLocalHandoff || !result || (!result.name && !result.downloaded) || S.dev?.previewing?.()) return;
+  // Reporting never changes the result of a verified export.
+  try { void sendLocalHandoff({ id: crypto.randomUUID(), format, channel: result.name ? 'file' : 'download', assets: assetsFor() }).catch(() => {}); }
+  catch { /* Optional local statistics are unavailable. */ }
+}
+async function exportRom(asPatch) {
+  if (exportingBW) return;
+  if (regional && !regional.canBWExport()) { toast(t('needRom'), 'warn'); return; }
+  if (S.planError || (S.rom && !S.rom.info.supported)) { toast(S.planError || t('unknownGame'), 'bad'); return; }
+  if (!S.rom) { toast(t('needRom'), 'warn'); return; }
+  if (!S.changes.length) { toast(t('needChanges'), 'warn'); return; }
+  const jobRom = S.rom, jobChanges = S.changes, jobRevision = planRevision;
+  const checkJob = () => { if (S.rom !== jobRom || S.changes !== jobChanges || planRevision !== jobRevision || !regional.canBWExport()) throw new DOMException(t('cancelled'), 'AbortError'); };
+  const extension = asPatch ? 'bps' : 'nds';
+  exportingBW = true;
+  try {
+    const named = await chooseExportName({ lang: getLang(), family: 'bw', source: jobRom.name, extension,
+      suggestion: loadouts?.exportSuggestion('bw') });
+    if (!named) return;
+    checkJob();
+    busy(t('building'));
+    await tick();
+    checkJob();
+    const problems = platformProblems(S.picks, S.lib, S.rom.platformProfile, S.stockPlatforms);
+    if (problems.length) throw new Error(t(problems[0].code));
+    regional?.assertFly(S.changes);
+    const writes = S.changes.flatMap((c) => c.writes);
+    const { rom: out } = rom.buildRom(jobRom.bytes, writes);
+    await regional?.verifyFlyExport(jobRom.bytes, out, jobChanges);
+    if(jobChanges.some(c=>c.kind==='effect')){const parsed=rom.parseRom(out);verifyWind(jobChanges,(path,member)=>rom.readMember(out,parsed,path,member));}
+    const save = async bytes => {
+      const result = await saveBytes(named.name, bytes, extension, named.validPickerName);
+      reportHandoff(extension, result, () => effectiveAssetIds(jobChanges, jobRom.bytes, jobRom.R));
+      if (result && out.length > jobRom.bytes.length) {
+        toast(ft('expandedBW').replace('{size}', mb(out.length)));
+      }
+    };
+    checkJob();
+    busy(t('verifying')); await tick();
+    checkJob();
+    if (!asPatch) { busy(''); await save(out); return; }
+    busy(t('makingPatch')); await tick();
+    checkJob();
+    const bps = rom.makeBps(jobRom.bytes, out, `Rom Patch Manager — ${jobChanges.map((c) => changeView(c).title).join(', ')}`);
+    if (!rom.bytesEqual(rom.applyBps(bps, jobRom.bytes), out)) throw new Error('Patch check failed.');
+    busy('');
+    await save(bps);
+  } catch (e) {
+    busy('');
+    if (e.name === 'AbortError') { toast(t('cancelled')); return; }
+    const message = e.code === 'NO_SAFE_SPACE' ? ft('allocNoSafe').replace('{path}', e.path) : e.message || e;
+    toast(`${t('error')}: ${message}`, 'bad');
+  } finally { exportingBW = false; }
+}
+
+// ---------------------------------------------------------------- your files (custom import)
+async function readDropped(files) {
+  const out = [];
+  for (const f of files) {
+    if (f.size > 64 * 1048576) continue;
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const m = rom.magic(bytes);
+    if (!['BMD0', 'BCA0', 'BTX0', 'BTA0', 'BTP0', 'BMA0', 'BVA0', 'NARC'].includes(m)) continue;
+    const item = { name: f.name, originalFile:f, rel: f.relPath || f.webkitRelativePath || f.name, bytes, magic: m, role: '' };
+    if (m === 'BMD0') {
+      const c = checkModel(bytes);
+      item.errors = c.errors;
+      if (c.fixedBytes) { item.bytes = c.fixedBytes; item.fixed = true; }
+      item.fly = isFlyModel(bytes);
+    }
+    out.push(item);
+  }
+  return out;
+}
+function autoRoles(files, target) {
+  const isIn = (f) => /(^|\/)(in|fly_in|回收)(\/|$)|(^|[^a-z])in[^a-z]/i.test(f.rel.replace(f.name, '')) || /fly_in|land|降落|aterriz/i.test(f.name);
+  for (const f of files) {
+    if (target === 'fly') f.role = f.magic === 'BMD0' ? (isIn(f) ? 'inModel' : 'outModel') : f.magic === 'BCA0' ? (isIn(f) ? 'inAnim' : 'outAnim') : '';
+    else if (target === 'adv') f.role = 'data';
+    else if (target === 'map') f.role = f.magic === 'BTX0' ? 'data' : '';
+    else f.role = f.magic === 'BMD0' ? 'model' : f.magic === 'BCA0' && target === 'battle' ? 'anim' : '';
+  }
+  // only one file per role
+  const seen = new Set();
+  for (const f of files) { if (!f.role) continue; if (seen.has(f.role)) f.role = ''; else seen.add(f.role); }
+}
+
+function importWrites() {
+  const I = S.imp, by = (r) => I.files.find((f) => f.role === r)?.bytes;
+  const w = [];
+  if (I.target === 'surf') { const m = by('model'); if (m) w.push({ path: 'a/0/7/5', member: 49, data: m }); }
+  if (I.target === 'platforms') { const m = by('model'); if (m) for (let i = 0; i < 34; i++) w.push({ path: 'a/0/1/1', member: i, data: m }); }
+  if (I.target === 'battle') {
+    const m = by('model'), a = by('anim');
+    const slots = I.slot === 'sel' ? [...S.selSlots] : I.slot === 'all' ? S.lib.battle.slots.map((s) => s.model) : [+I.slot];
+    if (m) for (const sm of slots) { w.push({ path: 'a/0/1/1', member: sm, data: m }); const s = S.lib.battle.slots.find((x) => x.model === sm); if (a && s) w.push({ path: 'a/0/1/1', member: s.anim, data: a }); }
+  }
+  if (I.target === 'fly') {
+    const om = by('outModel'), oa = by('outAnim'), ia = by('inAnim');
+    const im = by('inModel') || om; // one Fly model is used for take-off and landing unless a landing model is given
+    if (om) FLY_OUT_MODEL.forEach((m) => w.push({ path: 'a/1/1/5', member: m, data: om }));
+    if (oa) FLY_OUT_ANIM.forEach((m) => w.push({ path: 'a/1/1/5', member: m, data: oa }));
+    if (im) FLY_IN_MODEL.forEach((m) => w.push({ path: 'a/1/1/5', member: m, data: im }));
+    if (ia) FLY_IN_ANIM.forEach((m) => w.push({ path: 'a/1/1/5', member: m, data: ia }));
+  }
+  if (I.target === 'adv') { const d = by('data'); if (d) w.push({ path: I.path.trim(), member: +I.member, data: d }); }
+  if (I.target === 'map') { const d = by('data'); if (d) w.push({ path: MAP_PATH, member: +I.mapItem, data: d }); }
+  return w;
+}
+
+function renderImport(head, body) {
+  const I = S.imp;
+  head.innerHTML = `<div><h2>${esc(t('importTitle'))}</h2><p>${esc(t('importHint'))}</p></div>`;
+  const roleOpts = {
+    surf: [['model', t('model')]], platforms: [['model', t('model')]],
+    battle: [['model', t('model')], ['anim', t('anim')]],
+    fly: [['outModel', `${t('flyOut')}: ${t('model')}`], ['outAnim', `${t('flyOut')}: ${t('anim')}`], ['inModel', `${t('flyIn')}: ${t('model')}`], ['inAnim', `${t('flyIn')}: ${t('anim')}`]],
+    adv: [['data', t('member')]],
+    map: [['data', t('mapFile')]],
+  }[I.target];
+  const intakeKind = { surf:'surf', platforms:'platform', battle:'battle' }[I.target];
+  const imported = intakeKind && I.files.length === 1 && I.files[0].magic === 'BMD0' && !I.files[0].errors?.length ? I.files[0] : null;
+  const writes = importWrites();
+  const slotSel = I.target === 'battle' ? `<label class="field"><span>${esc(L(S.lib.categories.find((c) => c.id === 'battle').name))}</span><select id="impSlot">
+      <option value="sel" ${I.slot === 'sel' ? 'selected' : ''}>${esc(t('selected'))} (${S.selSlots.size})</option>
+      <option value="all" ${I.slot === 'all' ? 'selected' : ''}>${esc(t('selectAll'))} (25)</option>
+      ${S.lib.battle.slots.map((s) => `<option value="${s.model}" ${String(I.slot) === String(s.model) ? 'selected' : ''}>${esc(L(s.name))} (1_${s.model}${s.anim ? ' + 1_' + s.anim : ''})</option>`).join('')}</select></label>` : '';
+  const mapSel = I.target === 'map' ? `<label class="field"><span>${esc(t('mapArea'))} (${MAP_PATH})</span><select id="impMap">${mapOptions()}</select></label>` : '';
+  const adv = I.target === 'adv' ? `<div class="row"><label class="field" style="flex:1"><span>${esc(t('archive'))}</span><input id="impPath" value="${esc(I.path)}"></label><label class="field" style="width:110px"><span>${esc(t('member'))}</span><input id="impMember" type="number" min="0" value="${esc(I.member)}"></label></div>` : '';
+  body.innerHTML = `<div class="imp">
+    <section class="panel">
+      <label class="field"><span>${esc(t('target'))}</span><select id="impTarget">
+        ${[['surf', t('tSurf')], ['battle', t('tBattle')], ['platforms', t('tPlatform')], ['fly', t('tFlyAll')], ['map', t('tMap')], ['adv', t('tAdvanced')]].map(([v, l]) => `<option value="${v}" ${I.target === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+      ${slotSel}${mapSel}${adv}
+      <div class="drop" id="impDrop" tabindex="0" role="button">${icon('upload', 'cart')}<b>${esc(I.target === 'map' ? t('dropMap') : t('dropFiles'))}</b><p>${I.target === 'map' ? '.BTX0 · .narc' : '.nsbmd · .nsbca'}</p><span class="secondary small">${esc(t('chooseFiles'))}</span></div>
+      ${I.files.length ? `<ul class="filelist">${I.files.map((f, i) => `<li><div><div>${esc(f.name)}</div><div class="kind">${f.magic}${f.fixed ? ' · ' + esc(t('countsFixed')) : ''}</div>${(f.errors || []).map((e) => `<div class="err">${esc(e.code === 'emptyPart' ? t('emptyPart').replace('{part}', e.detail) : t('badModel') + ' ' + e.detail)}</div>`).join('')}</div>
+        <select data-i="${i}"><option value="">—</option>${roleOpts.map(([v, l]) => `<option value="${v}" ${f.role === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></li>`).join('')}</ul>` : ''}
+      <div class="row">
+        <button class="ghost" id="impPreview" ${I.files.some((f) => f.magic === 'BMD0' && f.role) ? '' : 'disabled'}>${icon('eye')}${esc(t('preview'))}</button>
+        <button class="primary" id="impAdd" ${writes.length && !I.files.some((f) => f.role && f.errors?.length) ? '' : 'disabled'}>${esc(t('addToChanges'))}</button>
+        ${imported ? `<button class="ghost" id="impSubmit">${esc(xt('submitCommunity'))}</button>` : ''}
+        ${writes.length ? `<span class="muted">${esc(nFiles(writes.length))}</span>` : ''}
+      </div>
+      ${I.target === 'battle' && I.slot === 'sel' && !S.selSlots.size ? `<p class="err">${esc(t('pickSlotsFirst'))}</p>` : ''}
+    </section>
+    <section class="panel">
+      <h2>${esc(t('archiveImport'))}</h2><p class="muted" style="margin:0">${esc(t('archiveHint'))}</p>
+      <div class="row"><button class="secondary" id="arcPick">${esc(t('chooseArchive'))}</button></div>
+      ${archiveHtml()}
+    </section>
+    <details class="panel"><summary>${esc(xt('assetContribution'))}</summary>
+      <p class="muted small">${esc(xt('assetContributionHint'))}</p>
+      <form class="contribution-form" id="creatorSubmission">
+        <label>${esc(xt('creator'))} <input name="creator" required maxlength="100"></label>
+        <label>${esc(xt('submissionTitle'))} <input name="title" required maxlength="100"></label>
+        <label>${esc(xt('submissionDescription'))} <input name="description" maxlength="400"></label>
+        <label>${esc(t('target'))} <select name="kind">${creatorKinds.map(kind =>
+          `<option value="${kind}">${esc(xt('creatorKind-' + kind))}</option>`).join('')}</select></label>
+        <label>${esc(xt('surfModel'))} <input name="model" type="file" accept=".nsbmd" required></label>
+        <label>${esc(xt('testing'))} <select name="testing"><option value="unreported">${esc(xt('unreported'))}</option>
+          <option value="author-reported">${esc(xt('authorReported'))}</option></select></label>
+        <label><input type="checkbox" name="permission" required> ${esc(xt('assetPermission'))}</label>
+        <div class="row">${communityButtons()}</div><p class="fine">${esc(xt('publicIssue'))}</p>
+        <p role="status"></p>
+      </form></details></div>`;
+  if (imported) $('impSubmit').onclick = () => {
+    const form = $('creatorSubmission');
+    form.closest('details').open = true;
+    form.elements.title.value = imported.name.replace(/\.[^.]+$/, '').slice(0,100);
+    form.elements.kind.value = intakeKind;
+    const files = new DataTransfer();
+    files.items.add(new File([imported.originalFile || imported.bytes], 'creator-model.nsbmd'));
+    form.elements.model.files = files.files;
+    form.elements.creator.focus();
+  };
+  $('creatorSubmission').onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget, data = new FormData(form);
+    const status = form.querySelector('[role=status]');
+    try {
+      const packet = await makeCreatorSubmission({ creator: data.get('creator').trim(), title: data.get('title').trim(),
+        description: data.get('description').trim(), kind: data.get('kind'), testing: data.get('testing'), permission: data.get('permission') === 'on' }, data.get('model'));
+      const model = S.rom && new Uint8Array(await data.get('model').arrayBuffer());
+      const archive = packet.kind === 'surf' ? 'a/0/7/5' : 'a/0/1/1';
+      const original = model && rom.parseNarc(rom.readFile(S.rom.bytes, S.rom.R, archive));
+      if (original?.members.some(bytes => rom.bytesEqual(bytes, model)))
+        throw new Error(xt('matchesLoadedRom'));
+      await prepareCommunityHandoff(form, packet, `rpm-${packet.kind}-submission.json`, event.submitter?.value);
+    } catch (error) { status.textContent = error.message; }
+  };
+  $('impTarget').onchange = async (e) => { I.target = e.target.value; if (I.target === 'map') await loadMapNames(); autoRoles(I.files, I.target); renderPanel(); };
+  if ($('impSlot')) $('impSlot').onchange = (e) => { I.slot = e.target.value; renderPanel(); };
+  if ($('impMap')) $('impMap').onchange = (e) => { I.mapItem = +e.target.value; renderPanel(); };
+  if ($('impPath')) { $('impPath').onchange = (e) => { I.path = e.target.value; renderPanel(); }; $('impMember').onchange = (e) => { I.member = e.target.value; renderPanel(); }; }
+  const d = $('impDrop');
+  const take = async (files) => {
+    const got = await readDropped(files); if (!got.length) { toast(t('notModel'), 'warn'); return; }
+    // a whole archive (e.g. a map pack .narc) goes to the archive importer
+    const narc = got.find((f) => f.magic === 'NARC');
+    if (narc && !got.some((f) => f.magic !== 'NARC')) { loadArchiveBytes(narc.name, narc.bytes); return; }
+    I.files = got.filter((f) => f.magic !== 'NARC');
+    // single map area: item number from the file name (…_4_62_VillageBridge.BTX0 → 62)
+    const btx = I.files.find((f) => f.magic === 'BTX0');
+    if (btx && !I.files.some((f) => f.magic === 'BMD0')) {
+      I.target = 'map';
+      const n = (btx.name.match(/(?:^|[_\- ])4_(\d{1,3})(?=[_.\- ]|$)/) || btx.name.match(/(\d{1,3})(?=\.btx0?$)/i) || btx.name.match(/_(\d{1,3})(?=[_.])/));
+      if (n && +n[1] < 282) I.mapItem = +n[1];
+      await loadMapNames();
+    }
+    // Fly files are easy to drop into the wrong target: switch automatically when a model uses the Fly skeleton
+    if (I.target !== 'fly' && I.files.some((f) => f.fly)) { I.target = 'fly'; toast(t('flyDetected'), 'ok'); }
+    autoRoles(I.files, I.target); renderPanel();
+  };
+  d.onclick = async () => take(await platform.pickFiles({ accept: '.nsbmd,.nsbca,.nsbtx,.bmd,.bca,.btx0,.btx,.narc', multiple: true }));
+  dropTarget(d, take);
+  for (const s of body.querySelectorAll('.filelist select')) s.onchange = () => { I.files[+s.dataset.i].role = s.value; renderPanel(); };
+  $('impPreview').onclick = () => {
+    const model = I.files.find((f) => f.magic === 'BMD0' && /model|Model|data/.test(f.role))?.bytes;
+    const anim = I.files.find((f) => f.magic === 'BCA0' && /anim|Anim/.test(f.role))?.bytes || null;
+    if (!model) { toast(t('needModel'), 'warn'); return; }
+    let original = null;
+    const tgt = writes.find((w) => w.data === model);
+    if (S.rom && tgt) original = { model: romMember(tgt.path, tgt.member), anim: null };
+    openViewer({ title: t('importedName'), model, anim, kind: I.target === 'battle' ? 'scene' : 'object', original, fileBase: 'imported' });
+  };
+  $('impAdd').onclick = async () => {
+    const w = importWrites();
+    if (!w.length) return;
+    const target = { surf: t('tSurf'), battle: t('tBattle'), platforms: t('tPlatform'), fly: t('tFlyAll'), map: `${MAP_PATH} #${I.mapItem} ${mapName(I.mapItem)}`, adv: `${I.path} #${I.member}` }[I.target];
+    const name = `${I.files.find((f) => f.role)?.name || t('importedName')}`;
+    S.picks.custom.push({ id: Date.now().toString(36), name, sub: `${target} · ${nFiles(w.length)}`, writes: w });
+    I.files = [];
+    renderPanel(); await refreshChanges();
+  };
+  $('arcPick').onclick = async () => { const [f] = await platform.pickFiles({ accept: '*' }); if (f) loadArchive(f); };
+  wireArchive();
+}
+
+// ---- map textures (A014 = a/0/1/4, 282 areas; names from MaToRiuKo's romtool)
+const MAP_PATH = 'a/0/1/4';
+async function loadMapNames() {
+  if (S.mapNames) return;
+  try { S.mapNames = await (await fetch('data/mapnames.json')).json(); } catch { S.mapNames = { en: {}, zh: {} }; }
+}
+const mapName = (i) => (S.mapNames ? (getLang() === 'zh' ? S.mapNames.zh : S.mapNames.en)[i] || '' : '');
+function mapOptions() {
+  let n = 282;
+  if (S.rom) { try { n = rom.parseNarc(rom.readFile(S.rom.bytes, S.rom.R, MAP_PATH))?.members.length || n; } catch { /* keep 282 */ } }
+  return Array.from({ length: n }, (_, i) => `<option value="${i}" ${S.imp.mapItem === i ? 'selected' : ''}>#${i} ${esc(mapName(i))}</option>`).join('');
+}
+
+// ---- whole-archive batch import (Mato's "export the whole a/0/1/1 folder" workflow)
+async function loadArchive(file) { loadArchiveBytes(file.name, new Uint8Array(await file.arrayBuffer())); }
+function loadArchiveBytes(name, bytes) {
+  const file = { name };
+  if (!S.rom) { toast(t('needRom'), 'warn'); return; }
+  const N = rom.parseNarc(bytes);
+  if (!N) { toast('Not a NARC archive.', 'bad'); return; }
+  const cands = [];
+  for (const [p, id] of S.rom.R.paths) {
+    const [s, e] = S.rom.R.files[id];
+    if (e - s < 0x1c) continue;
+    const RN = rom.parseNarc(S.rom.bytes.subarray(s, e));
+    if (RN && RN.members.length === N.members.length) cands.push(p);
+  }
+  const guess = cands.find((p) => file.name.replace(/[^0-9a-z]/gi, '').toLowerCase().endsWith(p.replace(/\//g, ''))) || cands[0] || null;
+  S.imp.archive = { name: file.name, N, bytes, cands, path: guess, picked: null };
+  computeArchiveDiff();
+  renderPanel();
+}
+function computeArchiveDiff() {
+  const A = S.imp.archive;
+  if (!A?.path) { if (A) A.diffs = []; return; }
+  const RN = rom.parseNarc(rom.readFile(S.rom.bytes, S.rom.R, A.path));
+  A.diffs = A.N.members.map((m, i) => (!rom.bytesEqual(m, RN.members[i]) ? { i, magic: rom.magic(m) || 'data', size: m.length } : null)).filter(Boolean);
+  A.picked = new Set(A.diffs.map((d) => d.i));
+}
+function archiveHtml() {
+  const A = S.imp.archive;
+  if (!A) return '';
+  if (!A.cands.length) return `<p class="err">${esc(t('archiveNoMatch'))}</p>`;
+  return `<label class="field"><span>${esc(t('archiveMatch'))}</span><select id="arcPath">${A.cands.map((p) => `<option ${p === A.path ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+    <p class="muted" style="margin:0"><b>${A.diffs.length}</b> ${esc(t('archiveDiff'))}</p>
+    <div class="diffs">${A.diffs.map((d) => `<label><input type="checkbox" data-i="${d.i}" ${A.picked.has(d.i) ? 'checked' : ''}> #${d.i} <span class="muted">${d.magic} · ${(d.size / 1024).toFixed(1)} KB</span></label>`).join('')}</div>
+    <div class="row"><button class="primary" id="arcAdd" ${A.picked.size ? '' : 'disabled'}>${esc(t('addSelected'))} (${A.picked.size})</button>
+      <button class="secondary" id="arcWhole" ${A.diffs.length ? '' : 'disabled'}>${esc(t('wholeArchive'))}</button></div>
+    <p class="muted small" style="margin:0">${esc(t('wholeHint'))}</p>`;
+}
+function wireArchive() {
+  const A = S.imp.archive;
+  if (!A) return;
+  if ($('arcPath')) $('arcPath').onchange = (e) => { A.path = e.target.value; computeArchiveDiff(); renderPanel(); };
+  for (const c of document.querySelectorAll('.diffs input')) c.onchange = () => { c.checked ? A.picked.add(+c.dataset.i) : A.picked.delete(+c.dataset.i); $('arcAdd').textContent = `${t('addSelected')} (${A.picked.size})`; $('arcAdd').disabled = !A.picked.size; };
+  if ($('arcWhole')) $('arcWhole').onclick = async () => {
+    S.picks.custom.push({ id: Date.now().toString(36), name: `${A.name} → ${A.path}`, sub: `${t('wholeArchive')} · ${A.diffs.length} ${t('membersCount')} · ${mb(A.bytes.length)}`, writes: [{ path: A.path, member: null, data: A.bytes }] });
+    S.imp.archive = null;
+    renderPanel(); await refreshChanges();
+  };
+  if ($('arcAdd')) $('arcAdd').onclick = async () => {
+    const writes = [...A.picked].sort((a, b) => a - b).map((i) => ({ path: A.path, member: i, data: A.N.members[i] }));
+    S.picks.custom.push({ id: Date.now().toString(36), name: `${A.name} → ${A.path}`, sub: nFiles(writes.length), writes });
+    S.imp.archive = null;
+    renderPanel(); await refreshChanges();
+  };
+}
+
+
+// ---------------------------------------------------------------- A115 #25 hm background (internal test)
+// 1x = 就地打补丁（长度不变，沿用已验证逻辑）；2x/4x = 重建 TEX0 + 同步 UV + 材质 TEXIMAGE 宽高。
+// 掩膜 poke_line_a 固定整块写成透明（A3I5 全 0x00 = alpha 0），不作为选项。
+const A115 = { tpl: null, imgEl: null, natW: 0, natH: 0, mode: 0, colors: 256, scale: 1,
+  out: null, used: 0, size: 0, mask: '', tw: 128, th: 64, tplLen: 0 };
+
+async function a115Template() {
+  if (!A115.tpl) {
+    A115.tpl = new Uint8Array(await (await fetch('tpl_a115_25.nsbmd', { cache: 'no-cache' })).arrayBuffer());
+    A115.tplLen = A115.tpl.length;
+  }
+  return A115.tpl;
+}
+
+/** 自动档：按上传图片的原始尺寸判定（>=512×256 → 4×，>=256×128 → 2×，否则 1×） */
+function a115AutoScale() {
+  if (!A115.natW) return 1;
+  const s = Math.floor(Math.min(A115.natW / 128, A115.natH / 64));
+  return s >= 4 ? A115_MAX_SCALE : (s >= 2 ? 2 : 1);
+}
+function a115Scale() { return A115.mode || a115AutoScale(); }
+
+/** 任意尺寸 → 等比 cover 到目标尺寸 → 居中裁切（同 romtool _fit） */
+function a115Fit(w, h) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  const sc = Math.max(w / A115.natW, h / A115.natH);
+  const dw = Math.max(1, Math.round(A115.natW * sc)), dh = Math.max(1, Math.round(A115.natH * sc));
+  g.drawImage(A115.imgEl, Math.round((w - dw) / 2), Math.round((h - dh) / 2), dw, dh);
+  return { width: w, height: h, rgba: g.getImageData(0, 0, w, h).data };
+}
+
+function a115Paint(bytes) {
+  const cv = $('a115cv');
+  if (!cv) return;
+  const d = decodeTexture(bytes, 'poke_line');
+  const zoom = Math.max(2, Math.floor(1024 / d.width));
+  cv.width = d.width * zoom; cv.height = d.height * zoom;
+  const tmp = document.createElement('canvas');
+  tmp.width = d.width; tmp.height = d.height;
+  tmp.getContext('2d').putImageData(new ImageData(d.rgba, d.width, d.height), 0, 0);
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  for (let y = 0; y < cv.height; y += 8) for (let x = 0; x < cv.width; x += 8) {
+    g.fillStyle = ((x / 8 + y / 8) & 1) ? '#2a2f3a' : '#1d222b';
+    g.fillRect(x, y, 8, 8);
+  }
+  g.drawImage(tmp, 0, 0, cv.width, cv.height);
+}
+
+function a115Html() {
+  const cols = [256, 128, 64].map((n) => `<option value="${n}" ${A115.colors === n ? 'selected' : ''}>${n}</option>`).join('');
+  const scales = [[0, t('a115Auto')], [1, '1× · 128×64'], [2, '2× · 256×128'], [A115_MAX_SCALE, '4× · 512×256']]
+    .map(([v, lbl]) => `<option value="${v}" ${A115.mode === v ? 'selected' : ''}>${esc(lbl)}</option>`).join('');
+  return `<section class="panel a115box">
+    <div class="panel-head"><h2>${esc(t('a115Title'))}</h2></div>
+    <p class="muted">${esc(t('a115Hint'))}</p>
+    <div class="a115-row">
+      <button class="secondary small" id="a115Pick">${icon('upload')}${esc(t('a115Pick'))}</button>
+      <label class="a115-col"><span>${esc(t('a115Scale'))}</span><select id="a115Scale">${scales}</select></label>
+      <label class="a115-col"><span>${esc(t('a115Colors'))}</span><select id="a115Colors"${a115Scale() > 1 ? ' disabled' : ''}>${cols}</select></label>
+      <button class="primary small" id="a115Add"${A115.out ? '' : ' disabled'}>${icon('check')}${esc(t('a115Add'))}</button>
+    </div>
+    <div class="a115-stage"><canvas id="a115cv" width="512" height="256"></canvas></div>
+    <div class="a115-meta muted" id="a115meta"></div>
+  </section>`;
+}
+
+function a115Meta() {
+  if (!A115.out) return t('a115Empty');
+  return t('a115Meta').replace('{n}', A115.used).replace('{size}', A115.size)
+    .replace('{w}', A115.tw).replace('{h}', A115.th).replace('{scale}', A115.scale).replace('{mask}', t('a115Yes'));
+}
+
+async function a115Build() {
+  const tpl = await a115Template();
+  if (!A115.imgEl) { A115.out = null; a115Paint(tpl); return; }
+  const n = a115Scale();
+  A115.scale = n;
+  A115.tw = 128 * n; A115.th = 64 * n;
+  const img = a115Fit(A115.tw, A115.th);
+  const r = makeA115(tpl, 'poke_line', img, { scale: n, colors: n === 1 ? A115.colors : 256 });
+  A115.out = r.out; A115.used = r.usedColors; A115.size = r.out.length;
+  a115Paint(r.out);
+}
+
+async function a115SetScale() {
+  const sel = $('a115Colors');
+  if (sel) sel.disabled = a115Scale() > 1;
+  if (!A115.imgEl) return;
+  await a115Build();
+  const meta = $('a115meta');
+  if (meta) meta.textContent = a115Meta();
+}
+
+async function wireA115(body) {
+  const pick = body.querySelector('#a115Pick'), add = body.querySelector('#a115Add');
+  const scaleSel = body.querySelector('#a115Scale'), sel = body.querySelector('#a115Colors'), meta = body.querySelector('#a115meta');
+  if (!pick) return;
+  A115.imgEl ? await a115Build() : a115Paint(await a115Template());
+  if (meta) meta.textContent = a115Meta();
+  pick.onclick = async () => {
+    const [f] = await platform.pickFiles({ accept: 'image/png,image/jpeg,image/webp,image/bmp,image/*' });
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    try {
+      const im = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = () => rej(new Error(t('a115NotImage')));
+        i.src = url;
+      });
+      A115.imgEl = im; A115.natW = im.naturalWidth; A115.natH = im.naturalHeight;
+      await a115Build();
+      if (meta) meta.textContent = a115Meta();
+      if (add) add.disabled = false;
+      toast(t('a115Ready'));
+    } catch (e) { toast(e.message || t('a115ReadErr'), 'bad'); }
+    finally { URL.revokeObjectURL(url); }
+  };
+  scaleSel.onchange = async () => {
+    A115.mode = +scaleSel.value;
+    await a115SetScale();
+  };
+  sel.onchange = async () => {
+    A115.colors = +sel.value;
+    if (!A115.imgEl) return;
+    await a115Build();
+    if (meta) meta.textContent = a115Meta();
+  };
+  add.onclick = async () => {
+    if (!A115.out) return;
+    S.picks.custom.push({
+      id: 'a115-' + Date.now().toString(36),
+      name: t('a115ChangeName') + (A115.scale > 1 ? ' ' + A115.scale + '×' : ''),
+      sub: 'a/1/1/5 #25',
+      writes: [{ path: 'a/1/1/5', member: 25, data: A115.out }],
+    });
+    renderPanel(); await refreshChanges();
+    toast(t('a115Added'));
+  };
+}
+
+// ---------------------------------------------------------------- boot
+async function boot() {
+  applyStatic();
+  try {
+    libStamp = await (await fetch('../../library/library.json', { cache: 'no-cache' })).text();
+    S.lib = expandLibrary(JSON.parse(libStamp), await textureRegistry());
+    await assertPresetRevisions(S.lib.experience);
+    S.certified = await currentCertifications(S.lib);
+  } catch (e) {
+    document.body.innerHTML = `<p style="padding:30px">Could not load the library: ${esc(e.message)}</p>`;
+    return;
+  }
+  S.fps = new Map(Object.entries(S.lib.files));
+  regional = initRegional({ S, getLang, L, loadFile, saveBytes, openViewer, toast, checkModel, icon,
+    exportSuggestion: family => loadouts.exportSuggestion(family),
+    loadoutLabel: () => ft('presetsLoadouts'),
+    renderLoadouts: (host, family) => loadouts.render(host, family, official => {
+      const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = t('presetsNone'); official.append(empty);
+      renderCommunity(official, family);
+    }),
+    recordSession: () => loadouts.recordSession(),
+    prepareBW: prepareRegionalBW, modelPhoto: (m,a)=>platformPhoto(m,'object',a),
+    openFile: openRomFile, pickFiles: opts=>platform.pickFiles(opts), renderWorkspace, reportHandoff,
+    closeWorkspace: () => { clearTimeout(romThumbTimer); closeViewer(); const entry = workspace.current(); if (entry) workspace.remove(entry.id); },
+    romChanged: () => xt('romChanged'), flyFingerprints: [[58,"27600:F4509272"],[66,"28132:E5D5ABFB"],[103,"27600:E3688F8E"],[107,"27600:31657620"],[111,"28132:1E089EAC"],[60,"4848:6E2F4B52"],[61,"428:FEAA94FE"],[62,"708:A4A0789A"],[67,"4692:2DAE35AF"],[68,"392:1ACF815A"],[69,"684:7063E058"],[104,"4848:A116CB5C"],[105,"428:23C16D0F"],[106,"708:D59B334B"],[108,"4848:C68A0B5B"],[109,"428:5AF8A3E0"],[110,"708:5E1E83E3"],[112,"4692:D4432F3E"],[113,"392:2E92EEBB"],[114,"684:A851148A"]],
+    clearBW: () => { ++planRevision; S.rom=null; S.scan=null; S.stockPlatforms=null; S.romThumbs=new Map();
+      S.picks={items:{},battle:{},platforms:{},extras:[],custom:[]}; appearanceDraft=Object.create(null); S.changes=[]; S.planError=null;
+      S.selPlatforms.clear(); S.selSlots.clear(); S.tab='surf'; S.filters=Object.create(null); S.filter=S.filters.surf={q:'',by:''};
+      S.imp={target:'surf',files:[],slot:'sel',path:'a/0/7/5',member:49,archive:null,mapItem:62}; },
+    renderBW: () => { renderRom(); renderPanel(); renderChanges(); renderWorkspacePanels(); }
+  });
+  loadouts = initLoadouts({ getLang, esc, toast, snapshot: loadoutSnapshot, prepare: prepareLoadout, describe: describeLoadout,
+    submitCommunity: submitSavedLoadout,
+    canSubmitCommunity({ profile, ...record }) {
+      try { checkPortablePreset(record, S.lib); return true; } catch { return false; }
+    },
+    download: (name, json) => saveBytes(name, new TextEncoder().encode(json), 'json') });
+  regional.render();
+  $('lang').onchange = (e) => { setLang(e.target.value); $('reviewExport').textContent = xt('review'); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
+  $('reviewExport').textContent = xt('review');
+  $('reviewExport').onclick = () => {
+    $('changeList').parentElement.scrollIntoView({ block: 'start' });
+    ($('saveNds').disabled ? $('changeList') : $('saveNds')).focus({ preventScroll: true });
+  };
+  document.addEventListener('pointerdown', event => {
+    if (!$('tabs').contains(event.target)) $('tabs').querySelectorAll('details[open]').forEach(group => { group.open = false; });
+  });
+  $('saveNds').onclick = () => exportRom(false);
+  $('saveBps').onclick = () => exportRom(true);
+  $('clearAll').onclick = async () => { S.picks = { items: {}, battle: {}, platforms: {}, extras: [], custom: [] }; S.selPlatforms.clear(); renderPanel(); await refreshChanges(); };
+  $('vClose').onclick = closeViewer;
+  $('viewerModal').onclick = (e) => { if (e.target === $('viewerModal')) closeViewer(); };
+  $('aboutBtn').onclick = () => ($('aboutModal').hidden = false);
+  $('aboutClose').onclick = () => ($('aboutModal').hidden = true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('viewerModal').hidden) closeViewer(); $('aboutModal').hidden = true; } });
+  // a .nds dropped anywhere opens it
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const f = [...e.dataTransfer.files].find((x) => /\.(nds|gba)$/i.test(x.name));
+    if (f) openRomFile(f);
+  });
+  const query = new URLSearchParams(location.search);
+  const local = await connectLocalService();
+  let localUnlocked = local?.initial.unlocked;
+  const devEntry = $('devEntry');
+  const explorer = $('devExplorer');
+  const maintainer = $('maintainerModal');
+  const designatedEntry = query.get('maintainers') === '1';
+  const updateDevEntry = () => {
+    devEntry.disabled = !!local && !localUnlocked;
+    $('devEntryHint').textContent = devEntry.disabled ? 'Unlock the local QA invite in About first.' : '';
+    explorer.hidden = !S.dev;
+    explorer.textContent = xt('explorer');
+    explorer.href = 'research/explorer.html?lang=' + encodeURIComponent(getLang());
+  };
+  if (local) {
+    const form = $('localService'), state = $('localState');
+    const showLocal = result => {
+      localUnlocked = result.unlocked;
+      form.hidden = false;
+      form.elements.invite.disabled = localUnlocked;
+      form.querySelector('[type=submit]').disabled = localUnlocked;
+      $('localLock').hidden = !localUnlocked;
+      $('syntheticButtons').hidden = !localUnlocked;
+      $('localHandoffChoice').hidden = !localUnlocked;
+      $('localActual').hidden = !localUnlocked;
+      $('localUsage').hidden = !localUnlocked;
+      if (!localUnlocked) { $('localHandoff').checked = false; sendLocalHandoff = undefined; }
+      state.textContent = result.totals ? 'Synthetic: ' + Object.entries(result.totals)
+        .map(([format, count]) => format.toUpperCase() + ' ' + count).join(' · ') : '';
+      $('localActual').textContent = result.verified ? 'Actual handoffs (download / file): ' + Object.entries(result.verified.formats)
+        .map(([format, count]) => format.toUpperCase() + ' ' + count.download + ' / ' + count.file).join(' · ') : '';
+      $('localAssetCounts').replaceChildren(...Object.entries(result.verified?.assets || {}).map(([asset, count]) => {
+        const row = document.createElement('li');
+        row.textContent = `${asset} · ${count}`;
+        return row;
+      }));
+      updateDevEntry();
+    };
+    $('localHandoff').onchange = event => {
+      sendLocalHandoff = event.target.checked && localUnlocked ? async job => {
+        await local.verified(job);
+        showLocal(await local.status());
+      } : undefined;
+    };
+    $('aboutBtn').addEventListener('click', () => { void local.status().then(showLocal).catch(() => {}); });
+    const errorText = error => { state.textContent = error.message || 'Local test service unavailable.'; };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const code = form.elements.invite.value.trim();
+      form.elements.invite.value = '';
+      try { await local.login(code); showLocal(await local.status()); } catch (error) { errorText(error); }
+    };
+    $('localLock').onclick = async () => {
+      try {
+        await local.logout();
+        if (S.dev) {
+          const url = new URL(location.href);
+          url.searchParams.delete('maintainers');
+          location.replace(url.href);
+        } else showLocal(await local.status());
+      } catch (error) { errorText(error); }
+    };
+    for (const button of form.querySelectorAll('[data-simulate]')) button.onclick = async () => {
+      try { await local.simulateHandoff(button.dataset.simulate); showLocal(await local.status()); }
+      catch (error) { errorText(error); }
+    };
+    showLocal(local.initial);
+    $('aboutModal').hidden = false;
+  }
+  $('maintainerClose').onclick = () => maintainer.close();
+  $('maintainerForm').onsubmit = async event => {
+    event.preventDefault();
+    if (!designatedEntry || (local && !localUnlocked) || S.dev || devEntry.disabled) return;
+    const field = event.currentTarget.elements.credential;
+    const remember = event.currentTarget.elements.remember.checked;
+    const credential = field.value.trim();
+    field.value = '';
+    devEntry.disabled = true;
+    try {
+      const { token, requireMaintainer } = await import('./dev-library.js');
+      await requireMaintainer(credential || token.get());
+      if (credential) token.set(credential, remember);
+      const { initDev } = await import('./dev.js');
+      const publicCatalog = S.lib;
+      const closeDeveloper = async () => {
+        S.dev = null;
+        S.tab = 'presets';
+        document.body.classList.remove('is-dev');
+        updateDevEntry();
+        await setLibrary(publicCatalog);
+      };
+      S.dev = initDev({ S, closeDeveloper, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped, saveBytes, nFiles, changeTitle: (c) => changeView(c).title, L, setLibrary, thumbFor: thumbHtml, loadFile, openViewer, busy, tick, legalSizes });
+      document.body.classList.add('is-dev');
+      maintainer.close();
+      const sessionUrl = new URL(location.href);
+      sessionUrl.searchParams.delete('maintainers');
+      history.replaceState(null, '', sessionUrl);
+      updateDevEntry();
+      S.tab = 'dev';
+      renderPanel();
+      renderChanges();
+    } catch (error) {
+      $('devEntryHint').textContent = error.message;
+    } finally { devEntry.disabled = !!local && !localUnlocked; }
+  };
+  if (designatedEntry && !local) maintainer.showModal();
+  if (designatedEntry && local) {
+    $('aboutClose').addEventListener('click', () => { if (!S.dev) maintainer.showModal(); });
+  }
+  updateDevEntry();
+  $('lang').addEventListener('change', updateDevEntry);
+  renderRom(); renderPanel(); renderChanges(); renderWorkspacePanels();
+  const linkedPreset = new URLSearchParams(location.search).get('preset');
+  if (linkedPreset) {
+    const entry = S.lib.experience?.presets?.find(candidate => candidate.id === linkedPreset);
+    if (entry?.record.family === 'bw') {
+      S.tab = 'presets'; renderPanel();
+      document.querySelector('[data-load-tab=official]')?.click();
+      const card = document.querySelector(`[data-community-preset="${CSS.escape(entry.id)}"]`);
+      card?.focus();
+      card?.scrollIntoView({ block: 'center' });
+    } else if (entry?.record.family === 'firered') {
+      regional.showFireRedLoadouts();
+      document.querySelector('#regionalBody [data-load-tab=official]')?.click();
+      const card = document.querySelector(`[data-community-preset="${CSS.escape(entry.id)}"]`);
+      card?.focus();
+      card?.scrollIntoView({ block: 'center' });
+    } else toast(xt('noCommunity'), 'warn');
+  }
+  // new library items show up without a reload: check every 10 minutes and when the tab comes back
+  setInterval(checkLibrary, 10 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkLibrary(); });
+  // keep the local launcher (serve.py) alive while this page is open
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { const ping = () => fetch('/__ping', { cache: 'no-store' }).catch(() => {}); ping(); setInterval(ping, 10000); }
+  // installable app (Chrome / Edge "Install"), works offline after the first visit
+  // Experimental build: no service worker registration; use a fresh local port/profile.
+
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
+  window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; installEvt = null; });
+  $('installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; $('installBtn').hidden = true; };
+  window.__studio = S; // handy for debugging and automated checks
+}
+boot();
+
