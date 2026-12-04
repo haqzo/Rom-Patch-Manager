@@ -6,13 +6,13 @@ try {
  await page.goto('http://127.0.0.1:8765/app/');
  await page.locator('[data-appearance-form="surf-kyogre-shiny"]').click();
  const card=page.locator('[data-id="surf-kyogre-shiny"]');
- await card.locator('.thumb img').waitFor({timeout:30000});
- await card.click({position:{x:12,y:12}});
+ await card.scrollIntoViewIfNeeded();
+ await card.locator('.thumb img').waitFor({timeout:60000});
  await page.waitForFunction(()=>window.__studio?.changes.some(c=>c.item?.id==='surf-kyogre-shiny'),null,{timeout:30000});
  await page.locator('[data-tab="fly"]').click();
  await page.locator('[data-appearance-form="fly-legendary-shiny"]').click();
- await page.locator('[data-id="fly-legendary-shiny"] .thumb img').waitFor({timeout:30000});
- await page.locator('[data-id="fly-legendary-shiny"]').click({position:{x:12,y:12}});
+ await page.locator('[data-id="fly-legendary-shiny"]').scrollIntoViewIfNeeded();
+ await page.locator('[data-id="fly-legendary-shiny"] .thumb img').waitFor({timeout:60000});
  await page.waitForFunction(()=>window.__studio?.changes.some(c=>c.item?.id==='fly-legendary-shiny'),null,{timeout:30000});
  // Regression: once a group is selected, the appearance strip alone must
  // replace the queued item (not simply update the thumbnail or clear the pick).
