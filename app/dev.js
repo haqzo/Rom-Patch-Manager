@@ -116,6 +116,100 @@ export async function publishItem(it, form, onStep, lib, source, rom) {
   return { id, commit: c.sha };
 }
 
+function packsPanel(D,esc){
+  const reg=D.packs.reg, sets=Object.entries(reg?.sets||{}), bindings=reg?.bindings||[];
+  const usesOf=(id)=>bindings.filter(b=>b.set===id).map(b=>b.id);
+  const setRows=sets.length?sets.map(([id,s])=>{const uses=usesOf(id);return `<li><b>${esc(id)}</b> <span class="muted small">${Object.keys(s.files||{}).length} PNG · ${uses.length?'used by '+esc(uses.join(', ')):'not bound'}</span></li>`;}).join(''):'<li class="muted">No sets yet.</li>';
+  const bindRows=bindings.length?bindings.map(b=>`<li><b>${esc(b.id)}</b> <span class="muted small">${esc(b.of)} · ${esc(Object.entries(b.map||{}).map(([k,v])=>k+' ← '+v).join(', '))}</span></li>`).join(''):'<li class="muted">No bindings yet.</li>';
+  const cats=D.packs.targets||[];
+  return `<details class="panel"><summary><h2>PNG texture packs <span class="pill info">reusable</span></h2></summary>
+    <p class="fine">One set of PNGs re-tints every model that carries the same texture names, so a set is stored once and bound to as many models as it applies to. Geometry and the eye textures are never touched; colours are quantised to the DS 5-bit grid (≤7/255 per channel).</p>
+    <p class="muted small" style="margin:0">Sets</p><ul class="devlist">${setRows}</ul>
+    <p class="muted small" style="margin:0">Bindings</p><ul class="devlist">${bindRows}</ul>
+    <hr>
+    <label class="field"><span>Bind a new set to</span><select id="pkTarget"><option value="">— choose an entry —</option>${cats.map(([v,l])=>`<option value="${esc(v)}" ${D.packs.target===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+    <div class="row"><button class="secondary" id="pkPick">Choose PNGs (st1 / st2 / st3)</button><span class="muted small" id="pkFiles">${D.packs.files.st1?`st1 ${esc(D.packs.files.st1.name)}, st2 ${esc(D.packs.files.st2?.name||'—')}, st3 ${esc(D.packs.files.st3?.name||'—')}`:'No PNGs yet'}</span></div>
+    ${D.packs.textures?`<p class="muted small" style="margin:0">Textures in this model: ${D.packs.textures.map(x=>esc(x.name)+' '+x.width+'×'+x.height+' fmt'+x.format).join(' · ')}</p>`:''}
+    <div class="row">${['st1','st2','st3'].map(k=>`<label class="field" style="flex:1"><span>${k} → texture</span><select id="pkMap-${k}">${(D.packs.textures||[]).map(x=>`<option value="${esc(x.name)}" ${D.packs.map[k]===x.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`).join('')}</div>
+    <label class="field"><span>Name on the card</span><input id="pkName" maxlength="24" value="${esc(D.packs.name)}"></label>
+    <div class="row"><button class="primary" id="pkTest" ${D.packs.files.st1&&D.packs.target?'':'disabled'}>Verify</button><button class="secondary" id="pkAdd" ${D.packs.result?'':'disabled'}>Add to this session</button></div>
+    <p class="${D.packs.result?'ok':'muted'} small" style="margin:0" id="pkMsg">${esc(D.packs.msg||'Verify checks every texture name, size and format before anything is registered.')}</p>
+    <div class="row"><button class="ghost" id="pkExport" ${sets.length?'':'disabled'}>Export textures.json</button></div>
+  </details>`;
+}
+function wirePacksPanel(D,C,platform,renderPanel,toast,$){
+  const PK=D.packs, TP=C.texturePacks;
+  if(!TP)return;
+  const decode=async(file)=>{const bmp=await createImageBitmap(file);const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0);bmp.close?.();const d=g.getImageData(0,0,c.width,c.height);return {width:d.width,height:d.height,rgba:d.data};};
+  const modelOf=async()=>{
+    const [kind,id]=String(PK.target||'').split(':');
+    const it=kind==='item'?C.S.lib.items.find(x=>x.id===id):null;
+    const sc=kind==='scene'?C.S.lib.battle.scenes.find(x=>x.id===id):null;
+    const name=it?(it.view?.model||it.writes?.find(w=>/\.nsbmd$/i.test(w.file))?.file):sc?.model;
+    return name?{name,bytes:await C.loadFile(name)}:null;
+  };
+  const loadTextures=async()=>{
+    PK.textures=null;PK.map={};PK.result=null;PK.msg='';
+    if(!PK.target)return;
+    try{
+      const m=await modelOf(); if(!m)throw Error('That entry has no model.');
+      PK.model=m;
+      const layout=TP.inspect(m.bytes);
+      PK.textures=layout.textures;
+      for(const k of ['st1','st2','st3']){
+        const hit=layout.textures.filter(x=>new RegExp('^'+k+'(?![0-9])','i').test(x.name)).sort((a,b)=>a.name.length-b.name.length)[0];
+        if(hit)PK.map[k]=hit.name;
+      }
+    }catch(e){PK.msg=e.message||String(e);toast(PK.msg,'bad');}
+  };
+  if($('pkTarget'))$('pkTarget').onchange=async()=>{PK.target=$('pkTarget').value;await loadTextures();renderPanel();};
+  for(const k of ['st1','st2','st3'])if($('pkMap-'+k))$('pkMap-'+k).onchange=()=>{PK.map[k]=$('pkMap-'+k).value;PK.result=null;};
+  if($('pkName'))$('pkName').oninput=()=>{PK.name=$('pkName').value;};
+  if($('pkPick'))$('pkPick').onclick=async()=>{
+    const files=await platform.pickFiles({accept:'image/png',multiple:true});
+    if(!files?.length)return;
+    for(const f of files){const m=/^st([123])(\D|$)/i.exec(f.name.replace(/\.[a-z0-9]+$/i,''));if(m)PK.files['st'+m[1]]=f;}
+    PK.result=null;PK.msg='';
+    if(!PK.textures&&PK.target)await loadTextures();
+    renderPanel();
+  };
+  if($('pkTest'))$('pkTest').onclick=async()=>{
+    try{
+      if(!PK.model)throw Error('Choose a target first.');
+      const textures=[];
+      for(const k of ['st1','st2','st3']){
+        const file=PK.files[k], name=PK.map[k];
+        if(!file||!name)throw Error('Need a PNG and a texture name for '+k+'.');
+        textures.push({name,...await decode(file)});
+      }
+      const out=TP.apply(PK.model.bytes,textures);
+      PK.result={out,textures};
+      PK.msg=`OK · ${textures.length} textures replaced · model stays ${out.length} B · ready to add.`;
+      toast('Texture pack verified.','ok');
+    }catch(e){PK.result=null;PK.msg=e.message||String(e);toast(PK.msg,'bad');}
+    renderPanel();
+  };
+  if($('pkAdd'))$('pkAdd').onclick=async()=>{
+    try{
+      if(!PK.result)throw Error('Verify first.');
+      const reg=PK.reg||{sets:{},bindings:[]};
+      const n=(reg.bindings||[]).length+1, setId='set-'+n;
+      const baseId=String(PK.target).split(':')[1];
+      const label=PK.name||'Shiny';
+      const files={},uploads={};
+      for(const k of ['st1','st2','st3']){const url=`appearance/textures/${setId}/${k}.png`;files[k]=url;uploads[url]=PK.files[k];}
+      const binding={id:`${baseId}-pack${n}`,of:baseId,set:setId,map:Object.fromEntries(Object.entries(PK.map).map(([k,v])=>[v,k])),name:{en:label,zh:label,es:label}};
+      await TP.register(binding,{id:setId,name:{en:setId,zh:setId,es:setId},files},uploads);
+      PK.reg=await TP.registry();PK.result=null;PK.files={};PK.msg=`Added ${binding.id}. Put the 3 PNGs in app/appearance/textures/${setId}/ and export textures.json to keep it after a reload.`;
+      toast('Texture pack added to this session.','ok');
+    }catch(e){PK.msg=e.message||String(e);toast(PK.msg,'bad');}
+    renderPanel();
+  };
+  if($('pkExport'))$('pkExport').onclick=async()=>{
+    try{const reg=await TP.registry();await C.saveBytes('textures.json',new TextEncoder().encode(JSON.stringify(reg,null,2)+'\n'),'json');}
+    catch(e){toast(e.message||String(e),'bad');}
+  };
+}
 function texturePanel(D,esc){
  return `<details class="panel" ${D.texture.base?'open':''}><summary><h2>Texture inspector (owner-test)</h2></summary><p class="fine">Compare creator-owned NSBMD assets. Matching layout and geometry are required. No ROMs or publishing.</p><div class="row"><button class="secondary" id="txBase">Choose base NSBMD</button><button class="secondary" id="txVariant">Choose alternate NSBMD</button><button class="ghost" id="txClear">Clear</button></div>${D.texture.base?`<p>${esc(D.texture.base.name)}</p><ul>${D.texture.base.info.textures.map(t=>`<li>${esc(t.name)} · ${t.width}×${t.height} · format ${t.format}</li>`).join('')}</ul>`:''}${D.texture.variant?`<p>Alternate: ${esc(D.texture.variant.name)}</p>`:''}${D.texture.result?`<p class="${D.texture.result.ok?'ok':'warn'}">${esc(D.texture.result.message)}</p>`:''}<div class="row"><button class="primary" id="txCompare" ${D.texture.base&&D.texture.variant?'':'disabled'}>Compare texture variant</button><button class="ghost" id="txPreview" ${D.texture.result?.ok?'':'disabled'}>Preview result</button><button class="ghost" id="txSave" ${D.texture.result?.ok?'':'disabled'}>Export texture block</button></div></details>`;
 }
@@ -133,7 +227,7 @@ function wireTexturePanel(D,C,platform,renderPanel,toast,$){
 }
 export function initDev(C) {
   const { S, esc, icon, toast, renderPanel, refreshChanges, platform, rom, mb, dropTarget, readDropped } = C;
-  const D = { items: [], sel: new Set(), plat: { files: [], map: {} }, pub: null, pubMsg: '', texture:{base:null,variant:null,result:null} };
+  const D = { items: [], sel: new Set(), plat: { files: [], map: {} }, pub: null, pubMsg: '', texture:{base:null,variant:null,result:null}, packs:{reg:null,target:'',files:{},map:{},result:null,name:'Shiny',msg:'',textures:null,targets:[]} };
   const LD = initLibraryDev(C);
   const load = async () => { D.items = (await allItems()).sort((a, b) => b.created - a.created); };
 
@@ -180,11 +274,15 @@ export function initDev(C) {
   }
 
   function render(head, body) {
+    D.packs.targets = [
+      ...S.lib.items.filter((x) => !x.virtualOf).map((x) => ['item:' + x.id, `${x.cat} · ${x.name?.en || x.id}`]),
+      ...S.lib.battle.scenes.filter((x) => !x.virtualOf).map((x) => ['scene:' + x.id, `scene · ${x.name?.en || x.id}`]),
+    ];
     const openPanels = new Set([...body.querySelectorAll('.dev > details[open] > summary')].map(summary => summary.textContent.trim()));
     head.innerHTML = `<div><h2>Dev tools <span class="pill info">DEV</span></h2><p>Manage the library, categories and presets, then publish. Drafts stay in this browser until you publish. Close the tools from About.</p></div>`;
     const sizeOf = (it) => it.writes.reduce((a, w) => a + w.data.byteLength, 0);
     const pf = D.plat.files, used = platWrites();
-    body.innerHTML = `<div class="dev">${LD.sections()}${texturePanel(D,esc)}
+    body.innerHTML = `<div class="dev">${LD.sections()}${packsPanel(D,esc)}${texturePanel(D,esc)}
       <details class="panel"><summary><h2>My items &amp; packs</h2></summary>
         <div class="row"><button class="primary" id="dvSave" ${S.changes.length ? '' : 'disabled'}>Save current changes as an item</button>
           <button class="secondary" id="dvImport">Import .rpmpack</button>
@@ -213,6 +311,7 @@ export function initDev(C) {
     for (const summary of body.querySelectorAll('.dev > details > summary'))
       if (openPanels.has(summary.textContent.trim())) summary.parentElement.open = true;
     LD.wire(body);
+    wirePacksPanel(D,C,platform,renderPanel,toast,$);
     wireTexturePanel(D,C,platform,renderPanel,toast,$);
     $('dvSave').onclick = saveChanges;
     $('dvImport').onclick = async () => { const [f] = await platform.pickFiles({ accept: '.rpmpack,application/json' }); if (f) importPack(f); };
@@ -251,5 +350,6 @@ export function initDev(C) {
   }
   const $ = (id) => document.getElementById(id);
   load().then(() => { if (S.tab === 'dev') renderPanel(); });
+  C.texturePacks?.registry?.().then((reg) => { D.packs.reg = reg; if (S.tab === 'dev') renderPanel(); }).catch(() => {});
   return { render, decorate: LD.decorate, draftFile: LD.draftFile, thumbUrl: LD.thumbUrl, onLibrary: LD.onLibrary, previewing: LD.previewing };
 }

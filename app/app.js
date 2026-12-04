@@ -117,15 +117,19 @@ let textureRegistryPromise;
 let shinyByBase = new Map();
 const shinyLabelByBase = new Map();
 const packImages = new Map();
+/* Dev mode hands over PNGs that are not on disk yet: the registry keeps the path
+ * it will use in the repository and this map serves those bytes for this session. */
+const packUploads = new Map();
 function textureRegistry(){
   textureRegistryPromise??=fetch('appearance/textures.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
   return textureRegistryPromise;
 }
 async function packImage(url){
   if(!packImages.has(url)) packImages.set(url,(async()=>{
-    const r=await fetch(url);
-    if(!r.ok)throw Error('Missing texture '+url);
-    const bitmap=await createImageBitmap(await r.blob());
+    const upload=packUploads.get(url);
+    let blob=upload||null;
+    if(!blob){const response=await fetch(url);if(!response.ok)throw Error('Missing texture '+url);blob=await response.blob();}
+    const bitmap=await createImageBitmap(blob);
     const canvas=document.createElement('canvas');
     canvas.width=bitmap.width;canvas.height=bitmap.height;
     const context=canvas.getContext('2d',{willReadFrequently:true});
@@ -190,6 +194,32 @@ function expandLibrary(lib,reg){
   }
   if(!added)return lib;
   return {...lib,items,battle:{...lib.battle,scenes},appearanceGroups:groups};
+}
+
+/* Drop the pack-backed variants so the registry can be re-expanded from scratch.
+ * Everything the registry adds carries virtualOf, so this is reversible. */
+function rawLibrary(lib){
+  const items=lib.items.filter(x=>!x.virtualOf);
+  const scenes=lib.battle.scenes.filter(x=>!x.virtualOf);
+  const groups=(lib.appearanceGroups??[]).map(g=>({base:g.base,variants:g.variants.filter(v=>v.kind!=='texture')})).filter(g=>g.variants.length);
+  return {...lib,items,battle:{...lib.battle,scenes},appearanceGroups:groups};
+}
+/* Dev mode: add a texture pack to the registry of this session and rebuild the
+ * catalog around it, so the new forms appear on the cards immediately. */
+async function registerTexturePack(binding,set,uploads){
+  const reg=await textureRegistry();
+  if(!reg||reg.version!==1)throw Error('Texture packs unavailable');
+  const next=structuredClone(reg);
+  next.sets=next.sets||{};next.bindings=next.bindings||[];
+  next.sets[set.id]=set;
+  next.bindings=next.bindings.filter(b=>b.id!==binding.id);
+  next.bindings.push(binding);
+  textureRegistryPromise=Promise.resolve(next);
+  packImages.clear();
+  for(const [url,file] of Object.entries(uploads||{}))packUploads.set(url,file);
+  const lib=expandLibrary(rawLibrary(S.lib),next);
+  await setLibrary(lib,true);
+  return next;
 }
 
 async function loadFile(name) {
@@ -615,7 +645,7 @@ function renderPanel() {
     e.stopPropagation();const id=button.dataset.appearanceForm,g=groupFor(S.lib,id);if(!g)return;
     appearanceDraft[g.base]=id;
     const selected=S.picks.items[cat.id];
-    if(selected!==id&&(selected===g.base||g.variants.some(v=>v.id===selected))){S.picks.items[cat.id]=id;void refreshChanges();}
+    if(selected!==id){S.picks.items[cat.id]=id;void refreshChanges();}
     const scroll=$('panel').scrollTop;renderPanel();$('panel').scrollTop=scroll;
   };
   S.dev?.decorate(cat.id, head, body);
@@ -2539,7 +2569,8 @@ async function boot() {
         updateDevEntry();
         await setLibrary(publicCatalog);
       };
-      S.dev = initDev({ S, closeDeveloper, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped, saveBytes, nFiles, changeTitle: (c) => changeView(c).title, L, setLibrary, thumbFor: thumbHtml, loadFile, openViewer, busy, tick, legalSizes });
+      S.dev = initDev({ S, closeDeveloper, esc, icon, toast, renderPanel, refreshChanges, platform, rom, checkModel, mb, dropTarget, readDropped, saveBytes, nFiles, changeTitle: (c) => changeView(c).title, L, setLibrary, thumbFor: thumbHtml, loadFile, openViewer, busy, tick, legalSizes,
+        texturePacks: { registry: textureRegistry, register: registerTexturePack, image: packImage, apply: (base, textures) => applyTexturePack(base, { textures }, inspectTextures), inspect: inspectTextures } });
       document.body.classList.add('is-dev');
       maintainer.close();
       const sessionUrl = new URL(location.href);
