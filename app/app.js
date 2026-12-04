@@ -615,7 +615,7 @@ function renderPanel() {
     e.stopPropagation();const id=button.dataset.appearanceForm,g=groupFor(S.lib,id);if(!g)return;
     appearanceDraft[g.base]=id;
     const selected=S.picks.items[cat.id];
-    if(selected!==id&&(selected===g.base||g.variants.some(v=>v.id===selected))){delete S.picks.items[cat.id];void refreshChanges();}
+    if(selected!==id&&(selected===g.base||g.variants.some(v=>v.id===selected))){S.picks.items[cat.id]=id;void refreshChanges();}
     const scroll=$('panel').scrollTop;renderPanel();$('panel').scrollTop=scroll;
   };
   S.dev?.decorate(cat.id, head, body);
