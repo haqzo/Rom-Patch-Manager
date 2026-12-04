@@ -1,0 +1,824 @@
+{
+  "baseline": "cc5dcc2de3d8cb4c2c7883e16b2d9e8ba6119c03",
+  "gen4": [
+    {
+      "gameCode": "CPUD",
+      "revision": 0,
+      "crc32": "7567561E",
+      "sha256": "072c194d9645905b0e540530c21d166695463f8352830d8bb2e6037d9684a4d1",
+      "romSize": 134217728,
+      "family": "platinum",
+      "surf": {
+        "path": "data/mmodel/fldeff.narc",
+        "member": 81,
+        "stockSize": 2824,
+        "stockSha256": "495d28d3658dcbff506daf8aa822fd736fdec60e4956b976b9b97dab5f1b568f"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "CPUF",
+      "revision": 0,
+      "crc32": "47E06B95",
+      "sha256": "153d4948a55656a7b931ef588522a95a378e7f68e1474f1768c761d9dc03644b",
+      "romSize": 134217728,
+      "family": "platinum",
+      "surf": {
+        "path": "data/mmodel/fldeff.narc",
+        "member": 81,
+        "stockSize": 2824,
+        "stockSha256": "495d28d3658dcbff506daf8aa822fd736fdec60e4956b976b9b97dab5f1b568f"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "CPUS",
+      "revision": 0,
+      "crc32": "3D3B16DE",
+      "sha256": "c3870f64fdfa822be6549dabcd39cf8858be5eab3bec75898e14e2546ecb6fa4",
+      "romSize": 134217728,
+      "family": "platinum",
+      "surf": {
+        "path": "data/mmodel/fldeff.narc",
+        "member": 81,
+        "stockSize": 2824,
+        "stockSha256": "495d28d3658dcbff506daf8aa822fd736fdec60e4956b976b9b97dab5f1b568f"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "CPUI",
+      "revision": 0,
+      "crc32": "E589A2C4",
+      "sha256": "b5eac61b2a48a624d5731e1c18e6677ad1ad8e9a32961ced4606846ec38e7818",
+      "romSize": 134217728,
+      "family": "platinum",
+      "surf": {
+        "path": "data/mmodel/fldeff.narc",
+        "member": 81,
+        "stockSize": 2824,
+        "stockSha256": "495d28d3658dcbff506daf8aa822fd736fdec60e4956b976b9b97dab5f1b568f"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPKJ",
+      "revision": 0,
+      "crc32": "70FC75C3",
+      "sha256": "e912cb9bcd2a5f122deb1a660af15e4383d249d0a88ba8ed61f670832081d43a",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPGJ",
+      "revision": 0,
+      "crc32": "1B822FC7",
+      "sha256": "4f623c07bb4169a67b27f15052ec2ebc51152dc8074fbe282c1b8dddfd23bb0c",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPKF",
+      "revision": 0,
+      "crc32": "5BB32905",
+      "sha256": "5a554752731999512a601bc04acb0ee4d348976f4aee14450f26ad11a1313028",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPKD",
+      "revision": 0,
+      "crc32": "8967E6B8",
+      "sha256": "b0746b12cafdc2a80de21d218d491cd06c567fab07d9740ae658bb548c37a339",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPKS",
+      "revision": 0,
+      "crc32": "84E882FF",
+      "sha256": "9e0f7a1a4a18d9015936678722ce081d08b6a5d882fd648e89b624307f8f9e19",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPGS",
+      "revision": 0,
+      "crc32": "B23A44E3",
+      "sha256": "07345506b8e6717d8ab9f6ed081dde05da2d075b4f78fbdf1304d54296c06dc5",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPKI",
+      "revision": 0,
+      "crc32": "2646AE79",
+      "sha256": "013d04f5512b01ad98735a5f850dc039f0ee80bc57035b3a10e8b650be690ce1",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "CPUJ",
+      "revision": 0,
+      "crc32": "BE130BC9",
+      "sha256": "532f3044b58ce5da524abf9b411150b25d445e371dec1b19c5a091376c209182",
+      "romSize": 134217728,
+      "family": "platinum",
+      "surf": {
+        "path": "data/mmodel/fldeff.narc",
+        "member": 81,
+        "stockSize": 2824,
+        "stockSha256": "495d28d3658dcbff506daf8aa822fd736fdec60e4956b976b9b97dab5f1b568f"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPKE",
+      "revision": 0,
+      "crc32": "C180A0E9",
+      "sha256": "65f02a56842b75aa92d775d56d657a56fe3fa993550b04dc20704ab82d760105",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "CPUE",
+      "revision": 0,
+      "crc32": "9253921D",
+      "sha256": "ede62292aa7f7014ff27d42097e769753380531739889c29b968b67b80f80678",
+      "romSize": 134217728,
+      "family": "platinum",
+      "surf": {
+        "path": "data/mmodel/fldeff.narc",
+        "member": 81,
+        "stockSize": 2824,
+        "stockSha256": "495d28d3658dcbff506daf8aa822fd736fdec60e4956b976b9b97dab5f1b568f"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPGD",
+      "revision": 0,
+      "crc32": "94E4A5B5",
+      "sha256": "7d3b9affa155d4a899bdb65deb36d927b733cc5b7cefa0f2064efda90938fd63",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPGE",
+      "revision": 0,
+      "crc32": "D8EA6090",
+      "sha256": "51d0f94a16af7d77c067b4cb7d821ba890a13203a2e2c76049623332c0582e20",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPGF",
+      "revision": 0,
+      "crc32": "36D0A539",
+      "sha256": "bd224ab12e954c6469abcad66415a3dbeda68cebb14f66db4e29f4460f7502ca",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPGI",
+      "revision": 0,
+      "crc32": "0041AE66",
+      "sha256": "deae3fa3ffc4456aaf922b5dfe4b238a15d36a821c1f79c9afdce8a7be58e85e",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPKE",
+      "revision": 10,
+      "crc32": "B64A5EFB",
+      "sha256": "86a977f863c87759f4001fdc47182090e0bfd08f52fa7e74d55db705f96bc335",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "CPUE",
+      "revision": 10,
+      "crc32": "71ACA63A",
+      "sha256": "7f703c7911864a6a99e63339c6bb7f7a32aabd5fb7d56a902a949a2d8bfccba4",
+      "romSize": 134217728,
+      "family": "platinum",
+      "surf": {
+        "path": "data/mmodel/fldeff.narc",
+        "member": 81,
+        "stockSize": 2824,
+        "stockSha256": "495d28d3658dcbff506daf8aa822fd736fdec60e4956b976b9b97dab5f1b568f"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    },
+    {
+      "gameCode": "IPGE",
+      "revision": 10,
+      "crc32": "968CDE08",
+      "sha256": "94ad298c32bbcc623d042ca20f46cfcaa399a8e814260cc5645dfe5f4c167c17",
+      "romSize": 134217728,
+      "family": "hgss",
+      "surf": {
+        "path": "a/1/0/3",
+        "member": 86,
+        "stockSize": 2204,
+        "stockSha256": "eba0693d5c7630494c18c51cb15c4f6765a3b30d1910bac13099a95e6d05fbae"
+      },
+      "state": "offline-verified-diagnostic-only",
+      "gameplayVerified": false
+    }
+  ],
+  "fly": {
+    "models": [
+      {
+        "member": 58,
+        "stockSha256": "89a077b78c0b5bbd51ea64007617b203546226bd8521889756188fd462f9b97f",
+        "modifiedSha256": "666122e5b8acf153197c954b9eab1392736d10ff6e6850f64469704d86dc9f1b",
+        "stockFingerprint": "27600:0A5BA31F",
+        "modifiedFingerprint": "27600:F4509272",
+        "offsets": [
+          {
+            "offset": 506,
+            "before": [
+              5,
+              3
+            ]
+          },
+          {
+            "offset": 510,
+            "before": [
+              5,
+              2
+            ]
+          },
+          {
+            "offset": 566,
+            "before": [
+              5,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "member": 66,
+        "stockSha256": "82f8f46d42541caea08b9b0165b1c6dcd363f557e4ad838e58ec25fb451a8745",
+        "modifiedSha256": "a2d14acf1fa6d3a311a1acb8a9d43ddad78908a6b3fdd9e559a02d48089d98e6",
+        "stockFingerprint": "28132:115A4813",
+        "modifiedFingerprint": "28132:E5D5ABFB",
+        "offsets": [
+          {
+            "offset": 498,
+            "before": [
+              5,
+              3
+            ]
+          },
+          {
+            "offset": 502,
+            "before": [
+              5,
+              2
+            ]
+          },
+          {
+            "offset": 558,
+            "before": [
+              5,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "member": 103,
+        "stockSha256": "e02578d1b9aab156090a961d385d4ca2adb4c6e9924f77df8b3f9e3a3d8519b8",
+        "modifiedSha256": "71dc04953387505bae94e69db3635b6a7cc2bfe06fae5c17f5381a5d7a210616",
+        "stockFingerprint": "27600:1D63BEE3",
+        "modifiedFingerprint": "27600:E3688F8E",
+        "offsets": [
+          {
+            "offset": 506,
+            "before": [
+              5,
+              3
+            ]
+          },
+          {
+            "offset": 510,
+            "before": [
+              5,
+              2
+            ]
+          },
+          {
+            "offset": 566,
+            "before": [
+              5,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "member": 107,
+        "stockSha256": "caa8d51e6d3ee3051b1438461b820abb9064c4ff31dceaee0162d0046ce7b1c5",
+        "modifiedSha256": "0ac852d11b2d635d3b4db6203d39af49774b55d644f969d49bc69da32f05bb0d",
+        "stockFingerprint": "27600:CF6E474D",
+        "modifiedFingerprint": "27600:31657620",
+        "offsets": [
+          {
+            "offset": 506,
+            "before": [
+              5,
+              3
+            ]
+          },
+          {
+            "offset": 510,
+            "before": [
+              5,
+              2
+            ]
+          },
+          {
+            "offset": 566,
+            "before": [
+              5,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "member": 111,
+        "stockSha256": "752752f506ad8186e436bb79815e83f5df49dbe2ed6aa8bc1a843d0cb8659b5d",
+        "modifiedSha256": "78f45918d09236e2ad83a93fcd1401325213c2001fb5d0831a4608d2d5e12008",
+        "stockFingerprint": "28132:EA877D44",
+        "modifiedFingerprint": "28132:1E089EAC",
+        "offsets": [
+          {
+            "offset": 498,
+            "before": [
+              5,
+              3
+            ]
+          },
+          {
+            "offset": 502,
+            "before": [
+              5,
+              2
+            ]
+          },
+          {
+            "offset": 558,
+            "before": [
+              5,
+              1
+            ]
+          }
+        ]
+      }
+    ],
+    "sidecars": [
+      {
+        "member": 60,
+        "sha256": "610715505c76bd42f4e5a5a8b0dc088c89d06f56cd46e2379d6dcc5884843451",
+        "fingerprint": "4848:6E2F4B52"
+      },
+      {
+        "member": 61,
+        "sha256": "01e39cb8d6ddd22915f724e55d0fd9520ff225957beeb2ed0defd686f67ea27a",
+        "fingerprint": "428:FEAA94FE"
+      },
+      {
+        "member": 62,
+        "sha256": "c477bd20ee80829018a359438966fd53b98cab057739f4b346bda59cc852831b",
+        "fingerprint": "708:A4A0789A"
+      },
+      {
+        "member": 67,
+        "sha256": "0b6e47b93b0a74e291b174f803c68a7e62f1e9aeb1079662c99e87cc04e2dbca",
+        "fingerprint": "4692:2DAE35AF"
+      },
+      {
+        "member": 68,
+        "sha256": "82a5582f6f9c3392833d3ce9fcd90ac2d1d9ed9e1c72fa270fde9032d6efd81d",
+        "fingerprint": "392:1ACF815A"
+      },
+      {
+        "member": 69,
+        "sha256": "88f5b475203fd68cb77c425ae1f963dc3f3e11e76f1c80ba436df1cdd6205566",
+        "fingerprint": "684:7063E058"
+      },
+      {
+        "member": 104,
+        "sha256": "ba807524cd5acdeb3c9f195dbcad792e682502dd861334a5efae49493c2ecc1c",
+        "fingerprint": "4848:A116CB5C"
+      },
+      {
+        "member": 105,
+        "sha256": "3184211624379c64ec69e6861dc00bcd0b08490fb00e64084a6d61591996b535",
+        "fingerprint": "428:23C16D0F"
+      },
+      {
+        "member": 106,
+        "sha256": "7b265d8a2499b23df89ee3761b8e731db86c424fca34b02a0937d1ddf606bbdb",
+        "fingerprint": "708:D59B334B"
+      },
+      {
+        "member": 108,
+        "sha256": "26c3b3eddfd066718c7cff98d19bcf374e4df726538b1a503093a6a90f70ad1d",
+        "fingerprint": "4848:C68A0B5B"
+      },
+      {
+        "member": 109,
+        "sha256": "69ba0bf0a23a5c27dbc8b1d395cd695d4cfdbc80d13a92cf71338ce767e8bc15",
+        "fingerprint": "428:5AF8A3E0"
+      },
+      {
+        "member": 110,
+        "sha256": "cf3a97e04bd635ef2b38d5947f055b782746758df6982a722671ee1b8b17baf9",
+        "fingerprint": "708:5E1E83E3"
+      },
+      {
+        "member": 112,
+        "sha256": "76ddada2dddaeeb90b89226e98ae47db8c1fc6aebd825cab8ee2d2bde12ade0e",
+        "fingerprint": "4692:D4432F3E"
+      },
+      {
+        "member": 113,
+        "sha256": "b0e575bc6301bee38a5d197069e2c405a3ecf196621b492e2b9ad479483d7b98",
+        "fingerprint": "392:2E92EEBB"
+      },
+      {
+        "member": 114,
+        "sha256": "4e1614018e2297d6b03ab46742691194e744b79369e643592836f277eeb6934c",
+        "fingerprint": "684:A851148A"
+      }
+    ]
+  },
+  "gba": {
+    "firered": {
+      "stockSha256": "1dc0383ab4e2cfd66abe21536bbb624d27b7d4865f65e16ec3ceb78f72ed8263",
+      "size": 3072,
+      "anchorOffset": 2860,
+      "anchor": [
+        111,
+        102,
+        118,
+        119,
+        102,
+        102,
+        102,
+        119,
+        102,
+        102,
+        102,
+        102,
+        102,
+        106,
+        102,
+        102,
+        166,
+        170,
+        102,
+        102,
+        102,
+        246,
+        15,
+        0,
+        103,
+        102,
+        246,
+        15,
+        119,
+        102,
+        102,
+        246
+      ],
+      "palette": [
+        [
+          131,
+          123,
+          164
+        ],
+        [
+          172,
+          123,
+          65
+        ],
+        [
+          255,
+          197,
+          148
+        ],
+        [
+          222,
+          148,
+          115
+        ],
+        [
+          123,
+          65,
+          65
+        ],
+        [
+          65,
+          65,
+          213
+        ],
+        [
+          57,
+          57,
+          123
+        ],
+        [
+          115,
+          164,
+          197
+        ],
+        [
+          106,
+          41,
+          41
+        ],
+        [
+          238,
+          238,
+          255
+        ],
+        [
+          180,
+          180,
+          213
+        ],
+        [
+          255,
+          106,
+          74
+        ],
+        [
+          197,
+          57,
+          57
+        ],
+        [
+          255,
+          222,
+          90
+        ],
+        [
+          189,
+          156,
+          57
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "frames": 6,
+  "paletteOffset": 3520984,
+  "paletteWindow": 64,
+      "referenceBlob": "82aa7a09c4eaabf58a165a7a881f8fb11cffc6e9",
+      "sourcePath": "graphics/object_events/pics/misc/surf_blob.png"
+    },
+    "emerald": {
+      "stockSha256": "09e12a930fa1eac6643edbbed60b0bd4b0a315d7005e5379f703c1b00c649467",
+      "size": 1536,
+      "anchorOffset": 692,
+      "anchor": [
+        96,
+        255,
+        86,
+        85,
+        246,
+        86,
+        85,
+        85,
+        111,
+        85,
+        85,
+        85,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        255,
+        0,
+        0,
+        0,
+        101,
+        246,
+        6,
+        0
+      ],
+      "palette": [
+        [
+          115,
+          197,
+          164
+        ],
+        [
+          255,
+          213,
+          180
+        ],
+        [
+          255,
+          197,
+          148
+        ],
+        [
+          222,
+          148,
+          115
+        ],
+        [
+          123,
+          65,
+          65
+        ],
+        [
+          57,
+          74,
+          123
+        ],
+        [
+          41,
+          57,
+          98
+        ],
+        [
+          24,
+          41,
+          82
+        ],
+        [
+          16,
+          32,
+          57
+        ],
+        [
+          222,
+          230,
+          238
+        ],
+        [
+          115,
+          205,
+          115
+        ],
+        [
+          74,
+          148,
+          82
+        ],
+        [
+          255,
+          98,
+          90
+        ],
+        [
+          197,
+          65,
+          65
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "frames": 3,
+      "referenceBlob": "b5656cf16bf9daf4cadd999460518e8d27239219",
+      "sourcePath": "graphics/field_effects/pics/surf_blob.png"
+    }
+  }
+}

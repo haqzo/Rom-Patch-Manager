@@ -3,11 +3,11 @@
  * immediately), cached copy when offline. Library files never change (named by
  * content hash): cache first, and all of them are cached in the background after install.
  */
-const VERSION = 'rpm-owner-test-layout-1';
+const VERSION = 'rpm-owner-test-integration-1';
 const SHELL = ['./', 'index.html', 'styles.css', 'workspace-layout.css', 'workspace-layout.js', 'catalog-discovery.js', 'app.js', 'i18n.js', 'platform.js', 'battle-platforms.js', 'battle-cards.js', 'core/platforms.js', 'viewer.js', 'dev.js', 'dev-library.js', 'core/rom.js', 'core/plan.js', 'core/check.js', 'core/bgtemplate.js', 'core/image-fit.js', 'core/edits.js', 'core/a115patch.js', 'tpl_a115_25.nsbmd',
-  'core/nitro/index.js', 'core/nitro/reader.js', 'core/nitro/sniff.js', 'core/nitro/tex0.js', 'core/nitro/texture-edit.js', 'core/appearance-groups.js', 'core/nitro/bmd0.js', 'core/nitro/bca0.js',
+  'core/nitro/index.js', 'core/nitro/reader.js', 'core/nitro/sniff.js', 'core/nitro/tex0.js', 'core/nitro/texture-edit.js', 'core/nitro/texture-pack.js', 'core/appearance-groups.js', 'core/nitro/bmd0.js', 'core/nitro/bca0.js',
   'core/nitro/pose.js', 'core/nitro/mesh.js', 'core/nitro/dsRender.js', 'core/nitro/references.js',
-  'library/library.json', 'appearance/manifest.json', 'appearance/mantine-shiny.tex0', 'data/mapnames.json', 'icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',
+  'library/library.json', 'appearance/manifest.json', 'appearance/textures.json', 'appearance/textures/kyogre-shiny/st1.png', 'appearance/textures/kyogre-shiny/st2.png', 'appearance/textures/kyogre-shiny/st3.png', 'appearance/textures/rayquaza-shiny/st1.png', 'appearance/textures/rayquaza-shiny/st2.png', 'appearance/textures/rayquaza-shiny/st3.png', 'appearance/mantine-shiny.tex0', 'data/mapnames.json', 'icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',
   'category-nav.js', 'community-handoff.js', 'core/creator-submission.js', 'core/draft-backup.js', 'core/experience.js', 'core/handoffs.js', 'core/loadouts.js', 'core/stock-creator-models.js', 'core/workspace.js', 'experience-text.js', 'export-name.js', 'feature-strings.js', 'loadout-ui.js', 'local-service.js', 'regional/core.js', 'regional/strings.js', 'regional/ui.js', 'regional/profiles.json', 'regional/style.css', 'regional/lapras-riderless.png'];
 
 self.addEventListener('install', (e) => {

@@ -49,15 +49,24 @@ export async function inspectGba(src,meta){
   while((pos=src.indexOf(anchor[0],pos+1))>=0){if(pos+anchor.length>src.length)break;let same=true;for(let i=1;i<anchor.length;i++)if(src[pos+i]!==anchor[i]){same=false;break;}if(!same)continue;const start=pos-spec.anchorOffset;if(start<0||start+spec.size>src.length||start%4)continue;if(await sha256(src.subarray(start,start+spec.size))===spec.stockSha256)matches.push(start);}
   requireThat(matches.length===1,`Expected exactly one stock Surf sprite block, found ${matches.length}. No changes made.`);
   const offset=matches[0];let paletteOffsets=[],paletteStock=false;
-  try{paletteOffsets=paletteTargets(src,spec);paletteStock=true;}catch{/* Palette already custom; export stays blocked until a stock palette is present. */}
+  try{paletteOffsets=paletteTargets(src,spec,{blockStart:offset});paletteStock=true;}catch{/* Palette already custom; export stays blocked until a stock palette is present. */}
   return {id,spec,offset,paletteOffsets,paletteStock};
 }
 /* Surf palettes live next to the sprite data and are only referenced by this sprite.
-   We locate the primary slot from the profile, then adopt byte-identical mirrors so
-   every copy the game may reload stays in sync. */
-export function paletteTargets(src,spec,{allowCustom=false}={}){
-  requireThat(Number.isInteger(spec.paletteOffset)&&spec.paletteOffset>=0x200&&spec.paletteOffset+32<=src.length,'Missing Surf palette profile');
-  const base=spec.paletteOffset,stock=paletteBytes(spec.palette),current=src.subarray(base+2,base+32);
+   FireRed 1.0 and 1.1 use the same layout but sit 0x70 bytes apart, and the sprite block
+   is located by anchor search, so the palette is pinned to the found block instead of an
+   absolute address. blockOffset is the baseline (1.1) block start that paletteOffset was
+   measured against. */
+export function paletteBase(spec,blockStart){
+  const anchor=Number.isInteger(spec.blockOffset)?spec.blockOffset:null;
+  if(anchor===null||!Number.isInteger(blockStart)||blockStart===anchor)return spec.paletteOffset;
+  return spec.paletteOffset+(blockStart-anchor);
+}
+export function paletteTargets(src,spec,{allowCustom=false,blockStart}={}){
+  const base=paletteBase(spec,blockStart);
+  requireThat(Number.isInteger(base)&&base>=0x200&&base+32<=src.length,'Missing Surf palette profile');
+  const derived=base!==spec.paletteOffset,stock=paletteBytes(spec.palette),current=src.subarray(base+2,base+32);
+  requireThat(!(derived&&rom.bytesEqual(current,new Uint8Array(30))),'Surf palette missing at the offset for this ROM revision; open a clean ROM');
   const stockOk=rom.bytesEqual(current,stock);
   // A ROM that is already patched (or a revision whose baseline differs) keeps its own
   // copies in sync, so mirrors are matched against whatever the primary slot holds.
@@ -102,7 +111,7 @@ export async function buildGba(src,info,indices,options={}){
   if(options.palette){
     requireThat(Array.isArray(options.palette)&&options.palette.length===16&&options.palette.every(c=>Array.isArray(c)&&c.length===3),'Invalid custom palette');
     const bytes=paletteBytes(options.palette);
-    for(const target of paletteTargets(src,spec,{allowCustom:options.allowCustom===true}))writes.push({offset:target+2,bytes});
+    for(const target of paletteTargets(src,spec,{allowCustom:options.allowCustom===true,blockStart:offset}))writes.push({offset:target+2,bytes});
   }
   const out=new Uint8Array(src);
   for(const w of writes)out.set(w.bytes,w.offset);

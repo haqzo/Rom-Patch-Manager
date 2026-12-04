@@ -8,6 +8,10 @@ everything runs inside the browser.
 
 ![Rom Patch Manager — the Surf library with a ROM opened](screenshots/1.1.0/app-7-rom-open.jpg)
 
+**Explore the tool:** [Open ROM Patch Manager](https://haqzo.github.io/Rom-Patch-Manager/) · [Screenshots and previews](#whats-in-it) · [What's new in 1.2.0](#new-in-120)
+
+<!-- showcase-refresh-2026-12-03 -->
+
 ## Use it
 
 **Open https://haqzo.github.io/Rom-Patch-Manager/** — that's it. Your ROM stays on your computer; the site only

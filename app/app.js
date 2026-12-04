@@ -29,7 +29,7 @@ import { ModelViewer, loadModel } from './viewer.js';
 import { checkModel, isFlyModel } from './core/check.js';
 import { buildFromTemplate, legalSizes } from './core/bgtemplate.js';
 import { imageFit } from './core/image-fit.js';
-import { groupFor, textureBase, groupedSurfItems } from './core/appearance-groups.js';
+import { groupFor, textureBase, groupedSurfItems, DEFAULT_APPEARANCES } from './core/appearance-groups.js';
 import { composeWind, verifyWind, hideWindTextures, reconstructSameLayout, applyTextureBlock } from './core/nitro/texture-edit.js';
 import { platform } from './platform.js';
 import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115patch.js';
@@ -52,6 +52,7 @@ const SOFT_LIMIT = 25 * 1048576; // MaToRiuKo tested 24.8 MB of extra data loadi
 const nFiles = (n) => `${n} ${n === 1 ? t('memberOne') : t('membersCount')}`;
 
 const ICON = {
+  download: '<path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   wave: '<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M7 11c1-4 4-7 9-7-2 2-3 4-3 7"/>',
   wing: '<path d="M3 17c5 0 9-3 11-8l7-4c-1 7-5 13-14 13H3zM9 15c2-1 4-3 5-6"/>',
   mountain: '<path d="M3 20h18L14 7l-4 6-2-3-5 10zM14 7l2-3"/>',
@@ -100,6 +101,7 @@ const S = {
 };
 
 // ---------------------------------------------------------------- library files
+import { applyTexturePack } from './core/nitro/texture-pack.js';
 let textureManifest;
 async function texturePackFor(name){
   textureManifest??=fetch('appearance/manifest.json').then(r=>r.ok?r.json():null).catch(()=>null);
@@ -108,9 +110,96 @@ async function texturePackFor(name){
   if(!/^[a-f0-9]{16}\.nsbmd$/.test(p.base)||manifest.packs[p.base]||!/^appearance\/[a-z0-9-]+\.tex0$/.test(p.asset))throw Error('Invalid texture variant manifest');
   return S.lib?.files?.[name]===p.fingerprint && S.lib?.files?.[p.base] ? p:null;
 }
+/* Texture packs: a handful of PNGs re-tint an existing model in place. One set
+ * serves every model that carries the same texture names, so nothing is stored
+ * twice; see appearance/textures.json. */
+let textureRegistryPromise;
+let shinyByBase = new Map();
+const shinyLabelByBase = new Map();
+const packImages = new Map();
+function textureRegistry(){
+  textureRegistryPromise??=fetch('appearance/textures.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  return textureRegistryPromise;
+}
+async function packImage(url){
+  if(!packImages.has(url)) packImages.set(url,(async()=>{
+    const r=await fetch(url);
+    if(!r.ok)throw Error('Missing texture '+url);
+    const bitmap=await createImageBitmap(await r.blob());
+    const canvas=document.createElement('canvas');
+    canvas.width=bitmap.width;canvas.height=bitmap.height;
+    const context=canvas.getContext('2d',{willReadFrequently:true});
+    context.drawImage(bitmap,0,0);bitmap.close?.();
+    const data=context.getImageData(0,0,canvas.width,canvas.height);
+    return {width:data.width,height:data.height,rgba:data.data};
+  })());
+  return packImages.get(url);
+}
+async function packBinding(id){
+  const reg=await textureRegistry();
+  if(!reg||reg.version!==1||!Array.isArray(reg.bindings))throw Error('Texture packs unavailable');
+  return reg.bindings.find(b=>b?.id===id)||null;
+}
+async function applyPack(base,id){
+  const binding=await packBinding(id);
+  if(!binding)throw Error('Unknown texture pack '+id);
+  const reg=await textureRegistry(),set=reg.sets?.[binding.set];
+  if(!set||!set.files)throw Error('Unknown texture set '+binding.set);
+  const textures=[];
+  for(const [name,asset] of Object.entries(binding.map||{})){
+    const url=set.files[asset];
+    if(typeof url!=='string'||!/^appearance\/textures\/[a-z0-9-]+\/[a-z0-9-]+\.png$/.test(url))throw Error('Invalid texture asset '+asset);
+    textures.push({name,...await packImage(url)});
+  }
+  try{return applyTexturePack(base,{textures},inspectTextures);}
+  catch(e){throw new Error('Texture pack '+id+': '+e.message);}
+}
+/* Add the pack-backed variants (and the pack-backed scenes) described by
+ * appearance/textures.json. Nothing is written to library.json. */
+function expandLibrary(lib,reg){
+  if(!reg||reg.version!==1||!Array.isArray(reg.bindings)||!reg.bindings.length)return lib;
+  shinyByBase=new Map();shinyLabelByBase.clear();
+  const items=[...lib.items],itemsById=new Map(items.map(x=>[x.id,x]));
+  const scenes=[...lib.battle.scenes],scenesById=new Map(scenes.map(x=>[x.id,x]));
+  const groups=(lib.appearanceGroups??DEFAULT_APPEARANCES).map(g=>({base:g.base,variants:g.variants.map(v=>({...v}))}));
+  let added=0;
+  for(const b of reg.bindings){
+    if(typeof b?.id!=='string'||itemsById.has(b.id)||scenesById.has(b.id))continue;
+    if(!/^[a-z0-9-]+$/.test(b.id)||!b.map||!Object.keys(b.map).length||!Object.hasOwn(reg.sets||{},b.set))continue;
+    const base=itemsById.get(b.of);
+    if(base){
+      if(!base.writes?.length)continue;
+      const name=Object.fromEntries(['en','es','zh'].map(lang=>[lang,(base.name?.[lang]||base.id)+' · '+(b.name?.[lang]||'Shiny')]));
+      const item={...base,id:b.id,name,virtualOf:base.id,
+        writes:base.writes.map(w=>/\.nsbmd$/i.test(w.file)?{...w,file:'pack:'+b.id+'@'+w.file}:{...w})};
+      delete item.sources;delete item.linked;
+      if(base.view)item.view={...base.view,model:'pack:'+b.id+'@'+base.view.model};
+      items.push(item);itemsById.set(item.id,item);added++;
+      let group=groups.find(g=>g.base===base.id);
+      if(!group){group={base:base.id,variants:[]};groups.push(group)}
+      if(!group.variants.some(v=>v.id===item.id))group.variants.push({id:item.id,kind:'texture',name:b.name});
+      continue;
+    }
+    const scene=scenesById.get(b.of);
+    if(scene){
+      const suffix=b.name||{en:'Shiny',es:'Variocolor',zh:'闪光'};
+      const name={};for(const lang of ['en','es','zh'])name[lang]=`${scene.name?.[lang]||scene.id} · ${suffix[lang]||suffix.en}`;
+      const next={...scene,id:b.id,name,virtualOf:scene.id,model:'pack:'+b.id+'@'+scene.model,by:scene.by};
+      scenes.push(next);scenesById.set(next.id,next);shinyByBase.set(scene.id,next.id);shinyLabelByBase.set(scene.id,suffix);added++;
+    }
+  }
+  if(!added)return lib;
+  return {...lib,items,battle:{...lib.battle,scenes},appearanceGroups:groups};
+}
+
 async function loadFile(name) {
   if (S.files.has(name)) return S.files.get(name);
   if (name.startsWith('draft:') && S.dev) { const b = await S.dev.draftFile(name); S.files.set(name, b); return b; }
+  const packed=/^pack:([a-z0-9-]+)@(.+)$/.exec(name);
+  if(packed){
+    const data=await applyPack(await loadFile(packed[2]),packed[1]);
+    S.files.set(name,data);return data;
+  }
   const pack=await texturePackFor(name);
   if(pack){
     const base=await loadFile(pack.base),r=await fetch(pack.asset);
@@ -145,7 +234,7 @@ async function makePlan(picks, lib, context, source) {
   if (fly) changes.push(fly);
   regional?.assertFly(changes);
   const base=textureBase(lib,picks.items.surf);
-  if(base){const change=changes.find(c=>c.item?.id===picks.items.surf);if(change)change.writes=change.writes.map(w=>({...w,data:reconstructSameLayout(getFile(base.writes[0].file),w.data)}));}
+  if(base&&!lib.items.find(x=>x.id===picks.items.surf)?.virtualOf){const change=changes.find(c=>c.item?.id===picks.items.surf);if(change)change.writes=change.writes.map(w=>({...w,data:reconstructSameLayout(getFile(base.writes[0].file),w.data)}));}
   return picks.effects?.hideWind ? composeWind(changes,source ? (path,member)=>rom.readMember(source.bytes,source.R,path,member) : null) : changes;
 }
 async function refreshChanges({ remember = true } = {}) {
@@ -468,6 +557,7 @@ function renderPanel() {
   renderAnnouncements();
   platformPhotoObserver?.disconnect();
   backgroundPhotoObserver?.disconnect();
+  appearancePhotoObserver?.disconnect();
   renderTabs();
   const head = $('catHead'), body = $('panel');
   body.scrollTop = 0;
@@ -504,7 +594,7 @@ function renderPanel() {
   }
   if (cat.id === 'battle') { renderBattle(body); S.dev?.decorate('battle', head, body); return; }
   let items = S.lib.items.filter((x) => x.cat === cat.id && shown(x));
-  if(cat.id==='surf')items=groupedSurfItems(S.lib,items,S.picks.items.surf,appearanceDraft);
+  if(['surf','fly'].includes(cat.id))items=groupedSurfItems(S.lib,items,S.picks.items[cat.id],appearanceDraft);
   if (cat.id === 'fly' && regional) items.push(regional.flyItem());
   const isHm = cat.id === 'hmbg';
   body.innerHTML = `${filterBar(items)}${cat.id==='fly' ? `<section class="panel"><label><input id="hideWind" type="checkbox" ${S.picks.effects?.hideWind?'checked':''}> ${esc(appearanceLabel('wind'))}</label><p class="fine">${esc(appearanceLabel('windHint'))}</p><button id="previewWind" class="ghost small" ${!S.rom||!S.picks.effects?.hideWind?'disabled':''}>${esc(appearanceLabel('previewWind'))}</button></section>`:''}<div class="grid">${items.map((it) => itemCard(it, cat)).join('')}</div><p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>${isHm ? a115Html() : ''}`;
@@ -524,13 +614,14 @@ function renderPanel() {
   for(const button of body.querySelectorAll('[data-appearance-form]'))button.onclick=e=>{
     e.stopPropagation();const id=button.dataset.appearanceForm,g=groupFor(S.lib,id);if(!g)return;
     appearanceDraft[g.base]=id;
-    const selected=S.picks.items.surf;
-    if(selected!==id&&(selected===g.base||g.variants.some(v=>v.id===selected))){delete S.picks.items.surf;void refreshChanges();}
+    const selected=S.picks.items[cat.id];
+    if(selected!==id&&(selected===g.base||g.variants.some(v=>v.id===selected))){delete S.picks.items[cat.id];void refreshChanges();}
     const scroll=$('panel').scrollTop;renderPanel();$('panel').scrollTop=scroll;
   };
   S.dev?.decorate(cat.id, head, body);
   body.querySelector('[data-id="fly-no-effects"] .dev-pen')?.remove();
   if (cat.id === 'fly') regional?.renderFlyThumb(body);
+  loadAppearancePhotos(body);
 }
 
 function thumbHtml(id, glyph) {
@@ -660,7 +751,7 @@ function wireFilter(body) {
 }
 
 function appearanceControls(it){
- if(it.cat!=='surf')return '';
+ if(!['surf','fly'].includes(it.cat))return '';
  const g=groupFor(S.lib,it.id);if(!g)return '';
  const forms=[{id:g.base,name:{en:'Normal',es:'Normal',zh:'普通'}},...g.variants];
  return `<div class="seg" aria-label="${esc(L({en:'Appearance',es:'Apariencia',zh:'外观'}))}">${forms.map(v=>`<button type="button" class="${it.id===v.id?'on':''}" aria-pressed="${it.id===v.id}" data-appearance-form="${esc(v.id)}">${esc(L(v.name))}</button>`).join('')}</div>`;
@@ -669,7 +760,7 @@ function itemCard(it, cat) {
   const sel = S.picks.items[cat.id] === it.id;
   const inRom = it.id === 'fly-no-effects' ? regional?.flyInstalled() : S.scan?.items[cat.id] === it.id;
   return `<div class="card ${sel ? 'sel' : ''}" data-id="${esc(it.id)}" data-f="${esc(filterKey(it))}" data-by="${esc(it.by)}" role="button" tabindex="0" aria-pressed="${sel}">
-    <div class="thumb">${thumbHtml(it.id, cat.icon)}
+    <div class="thumb" ${it.virtualOf?`data-appearance-photo="${esc(it.id)}"`:''}>${it.virtualOf?icon(cat.icon,'glyph'):thumbHtml(it.id, cat.icon)}
       <div class="flag">${sel ? `<span class="pill sel">${icon('check')}${esc(t('selected'))}</span>` : ''}${inRom ? `<span class="pill in">${esc(t('installed'))}</span>` : ''}${it.archived ? '<span class="pill">Archived</span>' : ''}</div>
       ${it.view ? `<button class="peek" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}">${icon('eye')}</button>` : ''}</div>
     <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(it.by))}${attribution(it.id)}</div>
@@ -816,7 +907,7 @@ function battleGuidanceLabel(scene) {
 }
 function renderBattle(body) {
   const B = S.lib.battle;
-  const allScenes = B.scenes.filter(shown).filter((s) => !S.staticOnly || !isAnimated(s));
+  const allScenes = B.scenes.filter(s=>!s.virtualOf&&shown(s)).map(s=>{const chosen=appearanceDraft[s.id];return chosen&&shinyByBase.get(s.id)===chosen?sceneById(chosen):s;}).filter((s) => !S.staticOnly || !isAnimated(s));
   const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
   const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
   const groupFor = sc => sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
@@ -868,6 +959,7 @@ function renderBattle(body) {
     };
     const suggest = c.querySelector('[data-suggest-slots]');
     if (suggest) suggest.onclick = e => { e.stopPropagation(); const scroll = body.scrollTop; S.selSlots = new Set(sceneDestinations(sceneById(c.dataset.id))); S.battleRecommended = false; renderPanel(); body.scrollTop = scroll; };
+    for(const button of c.querySelectorAll('[data-bg-form]'))button.onclick=e=>{e.stopPropagation();const scroll=body.scrollTop;appearanceDraft[button.dataset.bgBase]=button.dataset.bgForm;renderPanel();body.scrollTop=scroll;};
     c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
   }
 }
@@ -893,6 +985,8 @@ function slotTile(s) {
 }
 
 function sceneCard(s) {
+  const baseId=s.virtualOf||s.id,shinyId=shinyByBase.get(baseId);
+  const formControls=shinyId?`<div class="seg">${[baseId,shinyId].map(id=>`<button type="button" class="${s.id===id?'on':''}" aria-pressed="${s.id===id}" data-bg-base="${esc(baseId)}" data-bg-form="${esc(id)}">${esc(id===baseId?appearanceLabel('normal'):L(shinyLabelByBase.get(baseId)))}</button>`).join('')}</div>`:'';
   const used = Object.values(S.picks.battle).filter((a) => a.scene === s.id).length;
   const destinations = sceneDestinations(s);
   const native = destinations.map(m => `#${m} ${slotName(m)}`).filter(Boolean);
@@ -906,7 +1000,7 @@ function sceneCard(s) {
     preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
     meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
       ${native.length ? `<div class="note">${esc(battleGuidanceLabel(s))}: ${esc(native.join(', '))}</div><button type="button" class="ghost small" data-suggest-slots>${esc(L({en:'Select these destinations',zh:'选择这些场景',es:'Seleccionar estos destinos'}))}</button>` : ''}
-      ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}`,
+      ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}${formControls}`,
   });
 }
 
@@ -1230,6 +1324,7 @@ async function prepareLoadout(record, mode) {
 async function setLibrary(lib, fromDev = false) {
   S.certified = await currentCertifications(lib);
   if (!fromDev) S.dev?.onLibrary?.(lib);
+  if(!lib.items.some(x=>x.virtualOf))lib=expandLibrary(lib,await textureRegistry());
   S.lib = lib; S.fps = new Map(Object.entries(lib.files));
   for (const [cat, id] of Object.entries(S.picks.items)) if (!(cat === 'fly' && id === 'fly-no-effects') && !lib.items.some((x) => x.id === id && x.cat === cat)) delete S.picks.items[cat];
   for (const [m, a] of Object.entries(S.picks.battle)) if (!lib.battle.scenes.some((x) => x.id === a.scene)) delete S.picks.battle[m];
@@ -1431,7 +1526,11 @@ function updatePlatformPanel(control) {
   return refreshChanges();
 }
 
-let platformPhotoObserver, platformPhotoViewer, backgroundPhotoObserver;
+let platformPhotoObserver, platformPhotoViewer, backgroundPhotoObserver, appearancePhotoObserver;
+function loadAppearancePhotos(body){
+  appearancePhotoObserver=new IntersectionObserver((entries,observer)=>{for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);const el=entry.target;void(async()=>{try{const it=S.lib.items.find(x=>x.id===el.dataset.appearancePhoto);const model=await loadFile(it.view.model),anim=it.view.anim?await loadFile(it.view.anim):null;const url=platformPhoto(model,it.view.kind,anim);if(url&&el.isConnected){const image=document.createElement('img');image.alt='';image.src=url;el.querySelector('.glyph')?.replaceWith(image);}}catch(e){if(el.isConnected)el.title=e.message;}})();}},{root:body});
+  for(const el of body.querySelectorAll('[data-appearance-photo]'))appearancePhotoObserver.observe(el);
+}
 const platformPhotos = new WeakMap();
 const backgroundPhotos = new Map();
 
@@ -1612,7 +1711,7 @@ async function previewItem(id) {
   const v = it.view || (() => { const w = it.writes.find((x) => x.file.endsWith('.nsbmd')); return w ? { model: w.file, kind: 'object' } : null; })();
   if (!v) { toast(t('noPreview')); return; }
   let model = await loadFile(v.model); const anim = v.anim ? await loadFile(v.anim) : null;
-  const base=textureBase(S.lib,it.id);if(base)model=reconstructSameLayout(await loadFile(base.writes[0].file),model);
+  const base=textureBase(S.lib,it.id);if(base&&!it.virtualOf)model=reconstructSameLayout(await loadFile(base.writes[0].file),model);
   if(it.cat==='fly' && S.picks.effects?.hideWind){try{model=hideWindTextures(model).out;}catch(e){toast(e.message,'bad');return;}}
   let original = null;
   if (S.rom) {
@@ -2289,7 +2388,7 @@ async function boot() {
   applyStatic();
   try {
     libStamp = await (await fetch('library/library.json', { cache: 'no-cache' })).text();
-    S.lib = JSON.parse(libStamp);
+    S.lib = expandLibrary(JSON.parse(libStamp),await textureRegistry());
     await assertPresetRevisions(S.lib.experience);
     S.certified = await currentCertifications(S.lib);
   } catch (e) {

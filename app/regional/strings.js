@@ -230,6 +230,21 @@ const rows = {
     "Solo vista previa: nunca se escribe en el GBA. Las líneas rojas marcan el marco de 32 × 32; lo que quede fuera se recorta al importar.",
     "仅做叠加预览，不会写进 GBA；红色参考线为 32 × 32 的范围框，导入图片越界会被裁剪。"
   ],
+  "exportRiderTemplate": [
+    "Export character preview template",
+    "Exportar plantilla de vista previa",
+    "导出人物预览模板"
+  ],
+  "riderTemplateName": [
+    "64x96-reference-template-by-MaToRiuKo.png",
+    "64x96-plantilla-referencia-por-MaToRiuKo.png",
+    "64×96参考模板来自白糖.png"
+  ],
+  "riderTemplateFail": [
+    "Could not prepare the template image.",
+    "No se pudo preparar la plantilla.",
+    "模板图片准备失败。"
+  ],
   "dependencies": [
     "Models with additional splash replacements are not enabled here yet.",
     "Los modelos con efectos de salpicadura adicionales aún no están habilitados aquí.",
