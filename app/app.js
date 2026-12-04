@@ -960,6 +960,7 @@ function renderBattle(body) {
   const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
   const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
   const groupFor = sc => sc.group === 'pkwd' ? { id: 'bg-group:pkwd', title: L({ en: 'Pokéwood stages', zh: '宝可梦好莱坞', es: 'Escenarios de Pokéwood' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) }
+    : sc.group === 'bw2base' ? { id: 'bg-group:bw2base', title: L({ en: 'Black 2 base battle fields', zh: '黑白二基础战斗背景', es: 'Campos base de Negro 2' }) }
     : sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
     : { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' };
   const selWarn = [...S.selSlots].some((m) => B.slots.find((s) => s.model === m)?.warn);
@@ -1054,7 +1055,7 @@ function sceneCard(s) {
     badge: `<span class="motion-tag ${animated ? 'anim' : 'static'}">${icon(animated ? 'spark' : 'box')}${esc(t(animated ? 'badgeAnim' : 'badgeStatic'))}</span>`,
     flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${s.archived ? '<span class="pill">Archived</span>' : ''}`,
     preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
-    meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${s.group === 'pkwd' ? esc(L({en:'Exported from Black 2',zh:'黑白二导出',es:'Exportado de Negro 2'})) + ' · ' : esc(t('by')) + ' '}${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
+    meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${s.group === 'pkwd' || s.group === 'bw2base' ? esc(L({en:'Exported from Black 2',zh:'黑白二导出',es:'Exportado de Negro 2'})) + ' · ' : esc(t('by')) + ' '}${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
       ${native.length ? `<div class="note">${esc(battleGuidanceLabel(s))}: ${esc(native.join(', '))}</div><button type="button" class="ghost small" data-suggest-slots>${esc(L({en:'Select these destinations',zh:'选择这些场景',es:'Seleccionar estos destinos'}))}</button>` : ''}
       ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}${formControls}`,
   });
