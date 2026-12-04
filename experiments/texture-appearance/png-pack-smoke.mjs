@@ -14,6 +14,25 @@ try {
  await page.locator('[data-id="fly-legendary-shiny"] .thumb img').waitFor({timeout:30000});
  await page.locator('[data-id="fly-legendary-shiny"]').click({position:{x:12,y:12}});
  await page.waitForFunction(()=>window.__studio?.changes.some(c=>c.item?.id==='fly-legendary-shiny'),null,{timeout:30000});
+ // Regression: once a group is selected, the appearance strip alone must
+ // replace the queued item (not simply update the thumbnail or clear the pick).
+ for (const [tab, normal, shiny] of [
+  ['fly','fly-legendary','fly-legendary-shiny'],
+  ['surf','surf-kyogre','surf-kyogre-shiny']
+ ]) {
+  await page.locator('[data-tab="'+tab+'"]').click();
+  for (const [wanted, previous] of [[normal,shiny],[shiny,normal]]) {
+   await page.locator('[data-appearance-form="'+wanted+'"]').click();
+   await page.locator('[data-id="'+wanted+'"]').waitFor();
+   await page.waitForFunction(({wanted,previous,tab})=>{
+    const studio=window.__studio;
+    return studio?.picks.items[tab]===wanted &&
+      studio.changes.some(c=>c.item?.id===wanted) &&
+      !studio.changes.some(c=>c.item?.id===previous);
+   },{wanted,previous,tab},{timeout:30000});
+  }
+ }
+ console.log('Appearance strip selection regression passed for Surf and Fly');
  // Exercise actual PNGs for both scene bindings using the same browser decoder.
  const result=await page.evaluate(async()=>{
   const {applyTexturePack}=await import('/app/core/nitro/texture-pack.js');
