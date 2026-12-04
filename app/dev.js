@@ -121,18 +121,20 @@ function packsPanel(D,esc){
   const usesOf=(id)=>bindings.filter(b=>b.set===id).map(b=>b.id);
   const setRows=sets.length?sets.map(([id,s])=>{const uses=usesOf(id);return `<li><b>${esc(id)}</b> <span class="muted small">${Object.keys(s.files||{}).length} PNG · ${uses.length?'used by '+esc(uses.join(', ')):'not bound'}</span></li>`;}).join(''):'<li class="muted">No sets yet.</li>';
   const bindRows=bindings.length?bindings.map(b=>`<li><b>${esc(b.id)}</b> <span class="muted small">${esc(b.of)} · ${esc(Object.entries(b.map||{}).map(([k,v])=>k+' ← '+v).join(', '))}</span></li>`).join(''):'<li class="muted">No bindings yet.</li>';
-  const cats=D.packs.targets||[];
+  const reuse=sets.find(([id])=>id===D.packs.setId);
   return `<details class="panel"><summary><h2>PNG texture packs <span class="pill info">reusable</span></h2></summary>
     <p class="fine">One set of PNGs re-tints every model that carries the same texture names, so a set is stored once and bound to as many models as it applies to. Geometry and the eye textures are never touched; colours are quantised to the DS 5-bit grid (≤7/255 per channel).</p>
     <p class="muted small" style="margin:0">Sets</p><ul class="devlist">${setRows}</ul>
     <p class="muted small" style="margin:0">Bindings</p><ul class="devlist">${bindRows}</ul>
     <hr>
-    <label class="field"><span>Bind a new set to</span><select id="pkTarget"><option value="">— choose an entry —</option>${cats.map(([v,l])=>`<option value="${esc(v)}" ${D.packs.target===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
-    <div class="row"><button class="secondary" id="pkPick">Choose PNGs (st1 / st2 / st3)</button><span class="muted small" id="pkFiles">${D.packs.files.st1?`st1 ${esc(D.packs.files.st1.name)}, st2 ${esc(D.packs.files.st2?.name||'—')}, st3 ${esc(D.packs.files.st3?.name||'—')}`:'No PNGs yet'}</span></div>
+    <label class="field"><span>Set</span><select id="pkSet"><option value="">New set — pick 3 PNGs</option>${sets.map(([id])=>`<option value="${esc(id)}" ${D.packs.setId===id?'selected':''}>Reuse ${esc(id)}</option>`).join('')}</select></label>
+    <label class="field"><span>Apply to</span><select id="pkTarget"><option value="">— choose an entry —</option>${(D.packs.targets||[]).map(([v,l])=>`<option value="${esc(v)}" ${D.packs.target===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+    ${reuse?`<p class="muted small" style="margin:0">Reusing <b>${esc(reuse[0])}</b>: ${esc(Object.keys(reuse[1].files||{}).join(', '))} — no upload needed.</p>`
+      :`<div class="row"><button class="secondary" id="pkPick">Choose PNGs (st1 / st2 / st3)</button><span class="muted small" id="pkFiles">${D.packs.files.st1?`st1 ${esc(D.packs.files.st1.name)}, st2 ${esc(D.packs.files.st2?.name||'—')}, st3 ${esc(D.packs.files.st3?.name||'—')}`:'No PNGs yet'}</span></div>`}
     ${D.packs.textures?`<p class="muted small" style="margin:0">Textures in this model: ${D.packs.textures.map(x=>esc(x.name)+' '+x.width+'×'+x.height+' fmt'+x.format).join(' · ')}</p>`:''}
     <div class="row">${['st1','st2','st3'].map(k=>`<label class="field" style="flex:1"><span>${k} → texture</span><select id="pkMap-${k}">${(D.packs.textures||[]).map(x=>`<option value="${esc(x.name)}" ${D.packs.map[k]===x.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`).join('')}</div>
     <label class="field"><span>Name on the card</span><input id="pkName" maxlength="24" value="${esc(D.packs.name)}"></label>
-    <div class="row"><button class="primary" id="pkTest" ${D.packs.files.st1&&D.packs.target?'':'disabled'}>Verify</button><button class="secondary" id="pkAdd" ${D.packs.result?'':'disabled'}>Add to this session</button></div>
+    <div class="row"><button class="primary" id="pkTest" ${D.packs.target&&(reuse||D.packs.files.st1)?'':'disabled'}>Verify</button><button class="secondary" id="pkAdd" ${D.packs.result?'':'disabled'}>Add to this session</button></div>
     <p class="${D.packs.result?'ok':'muted'} small" style="margin:0" id="pkMsg">${esc(D.packs.msg||'Verify checks every texture name, size and format before anything is registered.')}</p>
     <div class="row"><button class="ghost" id="pkExport" ${sets.length?'':'disabled'}>Export textures.json</button></div>
   </details>`;
@@ -162,6 +164,25 @@ function wirePacksPanel(D,C,platform,renderPanel,toast,$){
       }
     }catch(e){PK.msg=e.message||String(e);toast(PK.msg,'bad');}
   };
+  const setImages=async()=>{
+    const textures=[];
+    const set=PK.setId?PK.reg?.sets?.[PK.setId]:null;
+    for(const k of ['st1','st2','st3']){
+      const name=PK.map[k];
+      if(!name)throw Error('Pick a texture for '+k+'.');
+      if(set){
+        const url=set.files?.[k];
+        if(!url)throw Error(`Set ${PK.setId} has no ${k}.png`);
+        textures.push({name,...await TP.image(url)});
+      }else{
+        const file=PK.files[k];
+        if(!file)throw Error('Need a PNG for '+k+'.');
+        textures.push({name,...await decode(file)});
+      }
+    }
+    return textures;
+  };
+  if($('pkSet'))$('pkSet').onchange=()=>{PK.setId=$('pkSet').value;PK.result=null;PK.msg='';renderPanel();};
   if($('pkTarget'))$('pkTarget').onchange=async()=>{PK.target=$('pkTarget').value;await loadTextures();renderPanel();};
   for(const k of ['st1','st2','st3'])if($('pkMap-'+k))$('pkMap-'+k).onchange=()=>{PK.map[k]=$('pkMap-'+k).value;PK.result=null;};
   if($('pkName'))$('pkName').oninput=()=>{PK.name=$('pkName').value;};
@@ -176,12 +197,7 @@ function wirePacksPanel(D,C,platform,renderPanel,toast,$){
   if($('pkTest'))$('pkTest').onclick=async()=>{
     try{
       if(!PK.model)throw Error('Choose a target first.');
-      const textures=[];
-      for(const k of ['st1','st2','st3']){
-        const file=PK.files[k], name=PK.map[k];
-        if(!file||!name)throw Error('Need a PNG and a texture name for '+k+'.');
-        textures.push({name,...await decode(file)});
-      }
+      const textures=await setImages();
       const out=TP.apply(PK.model.bytes,textures);
       PK.result={out,textures};
       PK.msg=`OK · ${textures.length} textures replaced · model stays ${out.length} B · ready to add.`;
@@ -193,14 +209,21 @@ function wirePacksPanel(D,C,platform,renderPanel,toast,$){
     try{
       if(!PK.result)throw Error('Verify first.');
       const reg=PK.reg||{sets:{},bindings:[]};
-      const n=(reg.bindings||[]).length+1, setId='set-'+n;
       const baseId=String(PK.target).split(':')[1];
-      const label=PK.name||'Shiny';
-      const files={},uploads={};
-      for(const k of ['st1','st2','st3']){const url=`appearance/textures/${setId}/${k}.png`;files[k]=url;uploads[url]=PK.files[k];}
+      if((reg.bindings||[]).some(b=>b.of===baseId&&b.set===PK.setId&&PK.setId))throw Error('That set is already bound to this entry.');
+      const n=(reg.bindings||[]).length+1;
+      let label=PK.name||'Shiny';
+      if((reg.bindings||[]).some(b=>b.name?.en===label))label=`${label}·${baseId.split('-').pop()}`;
+      let setId=PK.setId, setDef=reg.sets?.[setId], uploads={};
+      if(!setId){
+        setId='set-'+n; setDef={id:setId,name:{en:setId,zh:setId,es:setId},files:{}};
+        for(const k of ['st1','st2','st3']){const url=`appearance/textures/${setId}/${k}.png`;setDef.files[k]=url;uploads[url]=PK.files[k];}
+      }
       const binding={id:`${baseId}-pack${n}`,of:baseId,set:setId,map:Object.fromEntries(Object.entries(PK.map).map(([k,v])=>[v,k])),name:{en:label,zh:label,es:label}};
-      await TP.register(binding,{id:setId,name:{en:setId,zh:setId,es:setId},files},uploads);
-      PK.reg=await TP.registry();PK.result=null;PK.files={};PK.msg=`Added ${binding.id}. Put the 3 PNGs in app/appearance/textures/${setId}/ and export textures.json to keep it after a reload.`;
+      await TP.register(binding,setDef,uploads);
+      PK.reg=await TP.registry();PK.result=null;
+      PK.files={};
+      PK.msg=`Added ${binding.id} → ${setId}. Shapes now include it; export textures.json to keep it after a reload.`;
       toast('Texture pack added to this session.','ok');
     }catch(e){PK.msg=e.message||String(e);toast(PK.msg,'bad');}
     renderPanel();
@@ -227,7 +250,7 @@ function wireTexturePanel(D,C,platform,renderPanel,toast,$){
 }
 export function initDev(C) {
   const { S, esc, icon, toast, renderPanel, refreshChanges, platform, rom, mb, dropTarget, readDropped } = C;
-  const D = { items: [], sel: new Set(), plat: { files: [], map: {} }, pub: null, pubMsg: '', texture:{base:null,variant:null,result:null}, packs:{reg:null,target:'',files:{},map:{},result:null,name:'Shiny',msg:'',textures:null,targets:[]} };
+  const D = { items: [], sel: new Set(), plat: { files: [], map: {} }, pub: null, pubMsg: '', texture:{base:null,variant:null,result:null}, packs:{reg:null,target:'',setId:'',files:{},map:{},result:null,name:'Shiny',msg:'',textures:null,targets:[]} };
   const LD = initLibraryDev(C);
   const load = async () => { D.items = (await allItems()).sort((a, b) => b.created - a.created); };
 

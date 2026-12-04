@@ -179,7 +179,7 @@ function expandLibrary(lib,reg){
       delete item.sources;delete item.linked;
       if(base.view)item.view={...base.view,model:'pack:'+b.id+'@'+base.view.model};
       items.push(item);itemsById.set(item.id,item);added++;
-      let group=groups.find(g=>g.base===base.id);
+      let group=groups.find(g=>g.base===base.id||g.variants.some(v=>v.id===base.id));
       if(!group){group={base:base.id,variants:[]};groups.push(group)}
       if(!group.variants.some(v=>v.id===item.id))group.variants.push({id:item.id,kind:'texture',name:b.name});
       continue;
