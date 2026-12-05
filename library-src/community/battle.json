@@ -779,6 +779,17 @@
       },
       "model": "mato-bg/PvZ_Lawn.nsbmd",
       "modelOnly": true
+    },
+    {
+      "id": "bg-67-restaurant",
+      "name": {
+        "en": "67 Restaurant",
+        "zh": "67餐厅",
+        "es": "Restaurante 67"
+      },
+      "by": "MaToRiuKo",
+      "model": "mato-bg/Restaurant_67_Model.nsbmd",
+      "anim": "mato-bg/Restaurant_67_Anim.nsbca"
     }
   ],
   "sets": [
