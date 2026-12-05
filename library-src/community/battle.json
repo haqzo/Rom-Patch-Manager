@@ -5,26 +5,6 @@
   ],
   "scenes": [
     {
-      "id": "bg-rainbow-meadow",
-      "name": {
-        "en": "Rainbow Meadow",
-        "zh": "彩虹草地",
-        "es": "Pradera del arcoíris"
-      },
-      "by": "MaToRiuKo",
-      "model": "mato-bg/Rainbow_Meadow_Model.nsbmd",
-      "anim": "mato-bg/Rainbow_Meadow_Anim.nsbca",
-      "modes": [
-        "animated",
-        "static"
-      ],
-      "desc": {
-        "en": "Animated rainbow over a cartoon meadow. The static version swaps the model only and leaves the slot animation alone.",
-        "zh": "卡通草地上的彩虹动画。静态版只替换模型，不动槽位原有骨骼动画。",
-        "es": "Arcoíris animado sobre una pradera cartoon. La versión estática solo cambia el modelo y deja la animación del hueco intacta."
-      }
-    },
-    {
       "id": "bg-n-castle",
       "name": {
         "en": "N's Castle & Reshiram",
@@ -2035,6 +2015,33 @@
       "model": "bw2base/bg-bw2base-bg31-b.nsbmd",
       "anim": "bw2base/bg-bw2base-bg31-b.nsbca",
       "virtualOf": "bg-bw2base-bg31"
+    },
+    {
+      "id": "bg-pvz-lawn",
+      "name": {
+        "en": "Plants vs. Zombies lawn",
+        "zh": "植物大战僵尸草地",
+        "es": "Césped de Plantas contra Zombis"
+      },
+      "by": "MaToRiuKo",
+      "desc": {
+        "en": "From Plants vs. Zombies. Picture provided by 冬凛.",
+        "zh": "来自植物大战僵尸，图片由冬凛提供。",
+        "es": "De Plantas contra Zombis. Imagen proporcionada por 冬凛."
+      },
+      "model": "mato-bg/PvZ_Lawn.nsbmd",
+      "modelOnly": true
+    },
+    {
+      "id": "bg-67-restaurant",
+      "name": {
+        "en": "67 Restaurant",
+        "zh": "67餐厅",
+        "es": "Restaurante 67"
+      },
+      "by": "MaToRiuKo",
+      "model": "mato-bg/Restaurant_67_Model.nsbmd",
+      "anim": "mato-bg/Restaurant_67_Anim.nsbca"
     }
   ],
   "sets": [
