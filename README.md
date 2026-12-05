@@ -6,11 +6,11 @@ A browser tool for customizing PokeMMO ROM visuals, made by **Haqzo & MaToRiuKo*
 UI in English, 简体中文 and Español. Works on Windows, Linux and Mac. Your ROM never leaves your computer:
 everything runs inside the browser.
 
-![Rom Patch Manager — the Surf library with a ROM opened](screenshots/1.1.0/app-7-rom-open.jpg)
+![ROM Patch Manager — example Surf library layout](screenshots/1.1.0/app-7-rom-open.jpg)
 
-**Explore the tool:** [Open ROM Patch Manager](https://haqzo.github.io/Rom-Patch-Manager/) · [Screenshots and previews](#whats-in-it) · [What's new in 1.2.0](#new-in-120)
+**Explore the tool:** [Open ROM Patch Manager](https://haqzo.github.io/Rom-Patch-Manager/) · [Screenshots and previews](#whats-in-it) · [Latest update](#december-5-2026--appearance-and-battle-library-update) · [What's new in 1.2.0](#new-in-120)
 
-<!-- showcase-refresh-2026-12-03 -->
+<!-- showcase-refresh-2026-12-05 -->
 
 ## Use it
 
@@ -32,6 +32,31 @@ delivers the tool and its model library.
 
 No ROMs are included or distributed — you need your own.
 
+## December 5, 2026 — appearance and battle library update
+
+The latest public 1.2.0 update expands the customization library and brings appearance switching directly into model cards.
+
+- **Normal / Shiny:** switch supported Surf and Fly models and selected legendary battle backgrounds without browsing separate cards. Includes Kyogre, Groudon, Starmie, Mantine, Dudunsparce, Mega Charizard X and Rayquaza where supported; Minecraft Boat has wood variants.
+- **Battle backgrounds:** 56 Pokéwood stage variants and 35 Black 2 base battle field models, grouped by stage or field. Black 2 supplies assets for Black/White customization; it is not a new supported PokeMMO ROM. One unusable Pokéwood scene is archived. For these imported scenes, battle view 30 or lower is recommended.
+- **Fly:** independent Hide Wind Effect alongside supported custom Fly models, including Shiny Rayquaza. Unsupported combinations may be rejected rather than written.
+- **Background creator:** use local images with a template, adjust fit and positioning, and preview before applying.
+- **Regional Surf:** expanded FireRed sprite library with appearance variants; regional export and in-game behavior remain experimental.
+- **Catalog and workflow:** grouped cards update the selected appearance, the battle list preserves scroll position, and the catalog audit checks source entries, model and animation files, variant references and repeatable rebuilds.
+
+The December 5 production build registered **146 battle scenes (including archived entries), 607 library files and 480/480 required previews**. Its automated test run reported 72 passed, 0 failed and 24 skipped. These are build checks, not blanket gameplay certification. See the [production deployment](https://github.com/haqzo/Rom-Patch-Manager/actions/runs/47524608723).
+
+### New battle environment showcase
+
+| Pokéwood — Red Fog Of Terror | Pokéwood — Full Metal Cop |
+|---|---|
+| ![Red Fog Of Terror](app/library/previews/bg-pkwd-field02.jpg) | ![Full Metal Cop](app/library/previews/bg-pkwd-field10.jpg) |
+| **Black 2 — Battle field 02** | **Black 2 — Battle field 04** |
+| ![Battle field 02](app/library/previews/bg-bw2base-bg02.jpg) | ![Battle field 04](app/library/previews/bg-bw2base-bg04.jpg) |
+| **Skyarrow Bridge & Kyogre** | **67 Restaurant** |
+| ![Skyarrow Bridge and Kyogre](app/library/previews/bg-skyarrow-kyogre.jpg) | ![67 Restaurant](app/library/previews/bg-67-restaurant.jpg) |
+
+Explore the full interactive library on the [live website](https://haqzo.github.io/Rom-Patch-Manager/). Thanks to MaToRiuKo, Haqzo, YOKA and all community creators and testers.
+
 ## New in 1.2.0
 
 - Separate responsive categories and a multi-ROM workspace with up to six file references per tab, separate queues and one active decoded ROM.
@@ -47,10 +72,10 @@ See the [final QA report](docs/research/final-polish-qa.md) for the automated ev
 
 | | |
 |---|---|
-| **Surf** | 17 models — MaToRiuKo's collection plus Haqzo's new Wailmer, Lapras Paddle (with saddle), Wailord and Gyarados (all four tested in PokeMMO) |
-| **Fly** | Complete take-off + landing sets (models and animations always installed together), incl. Legendary Fly — Rayquaza |
-| **Battle backgrounds** | MaToRiuKo's 13 scenes made for the current game version (Elite Four rooms, N's Castle, Distortion World, Groudon lava cave, PWT …), YOKA's Blue PVP Battle Field, MaToRiuKo's complete set, and **make your own from pictures** |
-| **Battle platforms** | 286 visible platform designs and eight sets in the tested catalog, including Transparent Discs, Pixel Battle Grounds and Pixel Terrain Expanded A–F. Select individual model numbers or verified stage groups, mix assignments, and preview in 3D. |
+| **Surf** | Grouped ride models with Normal/Shiny and other supported variants, including MaToRiuKo's collection and Haqzo's Wailmer, Lapras Paddle (with saddle), Wailord and Gyarados (all four tested in PokeMMO). |
+| **Fly** | Complete take-off + landing sets, Legendary Fly — Rayquaza (Normal/Shiny), and an independent Hide Wind Effect for compatible models. |
+| **Battle backgrounds** | Pokéwood stages, Black 2 base fields, legendary-themed and community environments, seasonal scenes, complete sets, and **make your own from pictures**. Some imported scenes remain experimental. |
+| **Battle platforms** | 287 registered platform models (286 visible designs) and complete sets, including Transparent Discs, Pixel Battle Grounds and Pixel Terrain Expanded A–F. Select individual model numbers or verified stage groups, mix assignments, and preview in 3D. |
 | **TM / HM / Fly backgrounds, Title screen, Overworld** | Clean backgrounds, title-screen showcases, monuments |
 | **Your files** | Your own `.nsbmd` / `.nsbca` on Surf, a battle type, all platforms, Fly or any archive entry; **map textures** (one area `.BTX0` or a whole map pack `.narc`) |
 
