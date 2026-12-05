@@ -93,7 +93,9 @@
       }
     }
   },
-  "scenes": {},
+  "scenes": {
+    "bg-pkwd-field10b": { "archived": true }
+  },
   "remove": [
     "disc-none-classic",
     "bg-transparent"
