@@ -2,6 +2,48 @@
   "version": 1,
   "items": {
     "disc-none": { "archived": true },
+    "surf-kyogre": {
+      "desc": {
+        "en": "From Pokémon X/Y's Kyogre.",
+        "zh": "来自《宝可梦 X/Y》的盖欧卡。",
+        "es": "Extraído de Kyogre de Pokémon X/Y."
+      }
+    },
+    "surf-kyogre-big": {
+      "desc": {
+        "en": "From Pokémon X/Y's Kyogre (big).",
+        "zh": "来自《宝可梦 X/Y》的盖欧卡（大号）。",
+        "es": "Extraído de Kyogre (grande) de Pokémon X/Y."
+      }
+    },
+    "surf-groudon": {
+      "desc": {
+        "en": "From Pokémon X/Y's Groudon.",
+        "zh": "来自《宝可梦 X/Y》的固拉多。",
+        "es": "Extraído de Groudon de Pokémon X/Y."
+      }
+    },
+    "surf-miraidon": {
+      "desc": {
+        "en": "From Pokémon Scarlet/Violet's Miraidon.",
+        "zh": "来自《宝可梦 朱/紫》的密勒顿。",
+        "es": "Extraído de Miraidon de Pokémon Escarlata/Púrpura."
+      }
+    },
+    "fly-mega-charizard-y": {
+      "desc": {
+        "en": "From Pokémon X/Y's Mega Charizard Y.",
+        "zh": "来自《宝可梦 X/Y》的超级喷火龙Y。",
+        "es": "Extraído de Mega Charizard Y de Pokémon X/Y."
+      }
+    },
+    "fly-legendary": {
+      "desc": {
+        "en": "From Pokémon X/Y's Rayquaza.",
+        "zh": "来自《宝可梦 X/Y》的烈空坐。",
+        "es": "Extraído de Rayquaza de Pokémon X/Y."
+      }
+    },
     "surf-lapras": {
       "desc": {
         "en": "From Pokémon X/Y's Lapras.",
@@ -21,6 +63,11 @@
         "en": "Dunsparce",
         "zh": "土龙弟弟",
         "es": "Dunsparce"
+      },
+      "desc": {
+        "en": "From Pokémon X/Y's Dunsparce.",
+        "zh": "来自《宝可梦 X/Y》的土龙弟弟。",
+        "es": "Extraído de Dunsparce de Pokémon X/Y."
       }
     },
     "surf-player-only": {

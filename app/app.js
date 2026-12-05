@@ -309,6 +309,14 @@ function toast(msg, kind = '', action = null) {
 }
 const busy = (text) => { $('busyText').textContent = text || ''; $('busy').hidden = !text; };
 
+/* The OWNER TEST badge marks a test build only: local files, localhost and /lab/ previews.
+ * The published site is the real release, so it never shows the marker. */
+const ownerBadge = $('ownerTest');
+if (ownerBadge) {
+  const local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /\/lab\//.test(location.pathname);
+  ownerBadge.hidden = !local;
+}
+
 /** Small decision dialog. buttons: [{id, label, kind}] → resolves to the clicked id. */
 function ask(title, body, buttons) {
   return new Promise((resolve) => {
@@ -596,14 +604,14 @@ function renderOverview(head,body){
  for(const b of body.querySelectorAll('[data-overview-tab]'))b.onclick=()=>document.querySelector('[data-tab="'+CSS.escape(b.dataset.overviewTab)+'"]')?.click();
 }
 
-function renderPanel() {
+function renderPanel(keepScroll = false) {
   renderAnnouncements();
   platformPhotoObserver?.disconnect();
   backgroundPhotoObserver?.disconnect();
   appearancePhotoObserver?.disconnect();
   renderTabs();
   const head = $('catHead'), body = $('panel');
-  body.scrollTop = 0;
+  if (!keepScroll) body.scrollTop = 0;
   if(S.tab==='overview'){renderOverview(head,body);return;}
   if (S.tab === 'import') { renderImport(head, body); return; }
   if (S.tab === 'dev') { if (S.dev) S.dev.render(head, body); else { S.tab = 'surf'; renderPanel(); } return; }
@@ -960,7 +968,7 @@ function renderBattle(body) {
   const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
   const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
   const groupFor = sc => sc.group === 'pkwd' ? { id: 'bg-group:pkwd', title: L({ en: 'Pokéwood stages', zh: '宝可梦好莱坞', es: 'Escenarios de Pokéwood' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) }
-    : sc.group === 'bw2base' ? { id: 'bg-group:bw2base', title: L({ en: 'Black 2 base battle fields', zh: '黑白二基础战斗背景', es: 'Campos base de Negro 2' }) }
+    : sc.group === 'bw2base' ? { id: 'bg-group:bw2base', title: L({ en: 'Black 2 base battle fields', zh: '黑白二基础战斗背景', es: 'Campos base de Negro 2' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) }
     : sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
     : { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' };
   const selWarn = [...S.selSlots].some((m) => B.slots.find((s) => s.model === m)?.warn);
@@ -984,20 +992,20 @@ function renderBattle(body) {
   wireFilter(body);
   $('battleRecommended').onclick = () => { S.battleRecommended = !S.battleRecommended; renderPanel(); $('battleLibrary')?.scrollIntoView({block:'start'}); };
   const allBtn = $('staticAll');
-  if (allBtn) allBtn.onclick = () => { S.staticOnly = false; renderPanel(); };
-  for (const b of body.querySelectorAll('#modeSeg button')) b.onclick = () => { S.battleMode = b.dataset.m; renderPanel(); };
-  $('slotAll').onclick = () => { B.slots.forEach((s) => S.selSlots.add(s.model)); renderPanel(); };
-  $('slotNone').onclick = () => { S.selSlots.clear(); renderPanel(); };
+  if (allBtn) allBtn.onclick = () => { S.staticOnly = false; renderPanel(true); };
+  for (const b of body.querySelectorAll('#modeSeg button')) b.onclick = () => { S.battleMode = b.dataset.m; renderPanel(true); };
+  $('slotAll').onclick = () => { B.slots.forEach((s) => S.selSlots.add(s.model)); renderPanel(true); };
+  $('slotNone').onclick = () => { S.selSlots.clear(); renderPanel(true); };
   for (const el of body.querySelectorAll('.slot')) {
     const m = +el.dataset.m;
     el.onkeydown = event => {
       if (event.target === el && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); el.click(); }
     };
     el.onclick = (e) => {
-      if (e.target.closest('.clear')) { delete S.picks.battle[m]; renderPanel(); refreshChanges(); return; }
+      if (e.target.closest('.clear')) { delete S.picks.battle[m]; renderPanel(true); refreshChanges(); return; }
       if (e.target.closest('.peek')) { previewSlot(m); return; }
       S.selSlots.has(m) ? S.selSlots.delete(m) : S.selSlots.add(m);
-      renderPanel();
+      renderPanel(true);
     };
   }
   for (const el of body.querySelectorAll('[data-set]')) el.onclick = () => applySet(el.dataset.set);
@@ -1009,8 +1017,8 @@ function renderBattle(body) {
       if (event.target === c && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); c.click(); }
     };
     const suggest = c.querySelector('[data-suggest-slots]');
-    if (suggest) suggest.onclick = e => { e.stopPropagation(); const scroll = body.scrollTop; S.selSlots = new Set(sceneDestinations(sceneById(c.dataset.id))); S.battleRecommended = false; renderPanel(); body.scrollTop = scroll; };
-    for(const button of c.querySelectorAll('[data-bg-form]'))button.onclick=e=>{e.stopPropagation();const scroll=body.scrollTop;const base=button.dataset.bgBase,form=button.dataset.bgForm;appearanceDraft[base]=form;const group=sceneFormGroup(S.lib,base);const members=(group?group.forms.map(f=>f.id):[base,shinyByBase.get(base)]).filter(Boolean);let touched=false;for(const [slot,a] of Object.entries(S.picks.battle))if(members.includes(a.scene)){S.picks.battle[slot]={...a,scene:form};touched=true;}renderPanel();body.scrollTop=scroll;if(touched)void refreshChanges();};
+    if (suggest) suggest.onclick = e => { e.stopPropagation(); S.selSlots = new Set(sceneDestinations(sceneById(c.dataset.id))); S.battleRecommended = false; renderPanel(true); };
+    for(const button of c.querySelectorAll('[data-bg-form]'))button.onclick=e=>{e.stopPropagation();const base=button.dataset.bgBase,form=button.dataset.bgForm;appearanceDraft[base]=form;const group=sceneFormGroup(S.lib,base);const members=(group?group.forms.map(f=>f.id):[base,shinyByBase.get(base)]).filter(Boolean);let touched=false;for(const [slot,a] of Object.entries(S.picks.battle))if(members.includes(a.scene)){S.picks.battle[slot]={...a,scene:form};touched=true;}renderPanel(true);if(touched)void refreshChanges();};
     c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
   }
 }
@@ -1073,11 +1081,11 @@ async function assignScene(id) {
       { id: 'static', label: t('slotAskStatic'), kind: 'primary' },
     ]);
     if (c === 'cancel') return;
-    if (c === 'static') { S.staticOnly = true; renderPanel(); return; }
+    if (c === 'static') { S.staticOnly = true; renderPanel(true); return; }
   }
   const mode = isAnimated(s) ? S.battleMode : 'model';
   for (const m of S.selSlots) S.picks.battle[m] = { scene: id, mode };
-  renderPanel();
+  renderPanel(true);
   await refreshChanges();
 }
 
@@ -1436,7 +1444,7 @@ async function applySet(id) {
     const s = sceneById(sid); S.picks.battle[m] = { scene: sid, mode: isAnimated(s) ? 'both' : 'model' };
   }
   if (set.extras.length && !S.picks.extras.includes(id)) S.picks.extras.push(id);
-  renderPanel();
+  renderPanel(true);
   await refreshChanges();
 }
 
@@ -1517,9 +1525,9 @@ function wirePictureInputs(d,B,tp){
      B.imgs[tex]=im;
      if(remember)B.gallery=[file,...B.gallery.filter(f=>f!==file)].slice(0,12);
    }catch(e){if(revision===pictureRevision)toast(e.message,'bad');}
-   if(revision===pictureRevision&&S.tab==='battle')renderPanel();
+   if(revision===pictureRevision&&S.tab==='battle')renderPanel(true);
  };
- d.querySelector('#bgtClearGallery').onclick=()=>{B.gallery=[];renderPanel();};
+ d.querySelector('#bgtClearGallery').onclick=()=>{B.gallery=[];renderPanel(true);};
  for(const b of d.querySelectorAll('[data-pic]'))b.onclick=async()=>{
    const [f]=await platform.pickFiles({accept:'image/png,image/jpeg,image/webp,image/gif,image/bmp'});
    if(f&&bgtTpl()?.id===tp.id)await setPic(b.dataset.pic,f,{},true);
@@ -1535,9 +1543,9 @@ function wireBgt() {
   const d = $('bgt'); if (!d) return;
   const B = S.bgt, tp = bgtTpl();
   d.ontoggle = () => { B.open = d.open; };
-  $('bgtTpl').onchange = (e) => { ++pictureRevision; B.tpl = e.target.value; B.imgs = {}; B.colors = {}; renderPanel(); };
+  $('bgtTpl').onchange = (e) => { ++pictureRevision; B.tpl = e.target.value; B.imgs = {}; B.colors = {}; renderPanel(true); };
   wirePictureInputs(d,B,tp);
-  for (const b of d.querySelectorAll('[data-unpic]')) b.onclick = () => { ++pictureRevision; delete B.imgs[b.dataset.unpic]; renderPanel(); };
+  for (const b of d.querySelectorAll('[data-unpic]')) b.onclick = () => { ++pictureRevision; delete B.imgs[b.dataset.unpic]; renderPanel(true); };
   for (const s of d.querySelectorAll('[data-col]')) s.onchange = () => { B.colors[s.dataset.col] = +s.value; };
   $('bgtPrev').onclick = async () => {
     busy(t('building')); await tick();
@@ -1553,7 +1561,7 @@ function wireBgt() {
       for (const m of slots) delete S.picks.battle[m];
       S.picks.custom = S.picks.custom.filter((c) => !(c.bgt && c.slots.some((m) => slots.includes(m))));
       S.picks.custom.push({ id: Date.now().toString(36), bgt: true, slots, name: `${t('bgtName')} (${Object.values(S.bgt.imgs).map((x) => x.name).join(', ')})`, sub: `${slots.map(slotName).join(', ')} · ${t('sceneModelOnly')}`, writes: slots.map((m) => ({ path: S.lib.battle.path, member: m, data: model })) });
-      busy(''); toast(t('bgtAdded'), 'ok'); renderPanel(); await refreshChanges();
+      busy(''); toast(t('bgtAdded'), 'ok'); renderPanel(true); await refreshChanges();
     } catch (e) { busy(''); toast(`${t('error')}: ${e.message || e}`, 'bad'); }
   };
 }
@@ -1566,14 +1574,12 @@ function updateScan() {
 
 function updatePlatformPanel(control) {
   const body = $('panel');
-  const scroll = body.scrollTop;
   const action = control?.dataset.bp;
   const member = control?.dataset.member ?? control?.closest('[data-member]')?.dataset.member;
   const group = control?.dataset.group ?? control?.closest('[data-group]')?.dataset.group;
   const model = control?.dataset.platformModel ?? control?.closest('[data-platform-model]')?.dataset.platformModel;
   if (S.tab === 'platforms') {
-    renderPanel();
-    body.scrollTop = scroll;
+    renderPanel(true);
     const match = action && [...body.querySelectorAll('[data-bp]')].find(el => el.dataset.bp === action);
     const card = member != null ? body.querySelector(`[data-member="${member}"]`) :
       group != null ? body.querySelector(`[data-group="${group}"]`) :
