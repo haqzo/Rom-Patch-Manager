@@ -10,6 +10,7 @@
 import { GROUPS, SLOT, PLATFORM_PATH, validMember, modelFile } from './platforms.js';
 
 import { validateExperience } from './experience.js';
+import { validateAppearanceGroups } from './appearance-groups.js';
 
 const PLATFORM_EDITS = ['platformModels', 'platformGroups', 'platformSlots'];
 export const EMPTY_EDITS = () => ({ version: 1, items: {}, scenes: {}, remove: [], categories: {}, categoryOrder: [], order: {}, previews: {}, presets: [], platformModels: {}, platformGroups: {}, platformSlots: {} });
@@ -119,6 +120,8 @@ export function applyEdits(lib, edits, resolve) {
   }
   // official presets
   lib.presets = E.presets.map((p) => ({ id: p.id, name: p.name, ...(p.desc ? { desc: p.desc } : {}), ...(p.group ? { group: p.group } : {}), ...(p.by ? { by: p.by } : {}), ...(p.featured ? { featured: true } : {}), items: { ...(p.items || {}) }, battle: { ...(p.battle || {}) }, ...(p.platforms ? { platforms: structuredClone(p.platforms) } : {}), ...(p.hidden ? { hidden: true } : {}) }));
+  if(E.appearanceGroups!==undefined)lib.appearanceGroups=structuredClone(E.appearanceGroups);
+  else delete lib.appearanceGroups;
   if (E.experience !== undefined) lib.experience = structuredClone(E.experience);
   else delete lib.experience;
   return lib;
@@ -231,6 +234,7 @@ export function validateEdits(lib, edits, exists) {
   }
   for (const id of gone) for (const p of E.presets) if (Object.values(p.items || {}).includes(id) || Object.values(p.battle || {}).some((a) => a.scene === id)) bad(`“${id}” is removed but preset “${p.id}” still uses it`);
   try {
+    if(E.appearanceGroups!==undefined)validateAppearanceGroups(applyEdits(structuredClone(lib),E,ref=>ref.startsWith('lib:')?ref.slice(4):ref),E.appearanceGroups);
     if (E.experience !== undefined) validateExperience(E.experience, applyEdits(structuredClone(lib), E,
       ref => ref.startsWith('lib:') ? ref.slice(4) : ref));
   } catch (error) { bad(error.message); }
@@ -257,6 +261,7 @@ export function describeEdits(before, after) {
   const pa = new Map(A.presets.map((p) => [p.id, p])), pb = new Map(B.presets.map((p) => [p.id, p]));
   for (const [id, p] of pb) if (!pa.has(id)) out.push(`New preset “${p.name?.en || id}”`); else if (!same(pa.get(id), p)) out.push(`Preset “${p.name?.en || id}” changed`);
   for (const [id, p] of pa) if (!pb.has(id)) out.push(`Delete preset “${p.name?.en || id}”`);
+  if(!same(A.appearanceGroups,B.appearanceGroups))out.push('Surf appearance groups changed');
   if (!same(A.experience, B.experience)) out.push('Website and reviewed community catalog configuration');
   return out;
 }

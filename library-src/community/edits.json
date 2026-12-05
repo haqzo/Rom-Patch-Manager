@@ -75,6 +75,50 @@
       "items": { "surf": "surf-transparent" }
     }
   ],
+  "appearanceGroups": [
+    {
+      "base": "surf-mantine",
+      "variants": [
+        { "id": "surf-mantine-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "异色" } }
+      ]
+    },
+    {
+      "base": "surf-starmie",
+      "variants": [
+        { "id": "surf-starmie-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" } }
+      ]
+    },
+    {
+      "base": "surf-groudon",
+      "variants": [
+        { "id": "surf-groudon-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" } }
+      ]
+    },
+    {
+      "base": "surf-dudunsparce",
+      "variants": [
+        { "id": "surf-dudunsparce-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" } }
+      ]
+    },
+    {
+      "base": "surf-mega-charizard-x",
+      "variants": [
+        { "id": "surf-mega-charizard-x-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" } }
+      ]
+    },
+    {
+      "base": "surf-minecraft-boat",
+      "variants": [
+        { "id": "surf-minecraft-boat-acacia", "kind": "texture", "name": { "en": "Acacia", "es": "Acacia", "zh": "金合欢木" } },
+        { "id": "surf-minecraft-boat-birch", "kind": "texture", "name": { "en": "Birch", "es": "Abedul", "zh": "白桦木" } },
+        { "id": "surf-minecraft-boat-cherry", "kind": "texture", "name": { "en": "Cherry", "es": "Cerezo", "zh": "樱花木" } },
+        { "id": "surf-minecraft-boat-dark-oak", "kind": "texture", "name": { "en": "Dark Oak", "es": "Roble oscuro", "zh": "深色橡木" } },
+        { "id": "surf-minecraft-boat-jungle", "kind": "texture", "name": { "en": "Jungle", "es": "Jungla", "zh": "丛林木" } },
+        { "id": "surf-minecraft-boat-mangrove", "kind": "texture", "name": { "en": "Mangrove", "es": "Mangle", "zh": "红树木" } },
+        { "id": "surf-minecraft-boat-pale-oak", "kind": "texture", "name": { "en": "Pale Oak", "es": "Roble pálido", "zh": "苍白橡木" } }
+      ]
+    }
+  ],
   "experience": {
     "version": 1,
     "metadata": {

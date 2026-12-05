@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "packs": {
+    "79aee12083c38216.nsbmd": {
+      "base": "e86720f58761a369.nsbmd",
+      "asset": "appearance/mantine-shiny.tex0",
+      "fingerprint": "433216:8060964B"
+    }
+  }
+}

@@ -37,7 +37,8 @@ export function validateLoadout(record) {
     && text(record.description, 400) && families.includes(record.family)
     && date(record.createdAt) && date(record.updatedAt) && record.createdAt <= record.updatedAt);
   const { picks, regional, profile, customCount } = record;
-  require(fields(picks, ['items', 'battle', 'platforms', 'extras']));
+  require(fields(picks, ['items', 'battle', 'platforms', 'extras'], ['effects']));
+  if(picks.effects!==undefined) require(record.family==='bw' && fields(picks.effects,['hideWind']) && typeof picks.effects.hideWind==='boolean');
   require(entries(picks.items, 64, (key, value) => id(key) && id(value)));
   require(entries(picks.battle, 50, (key, value) => slot(key, 100)
     && fields(value, ['scene', 'mode']) && id(value.scene) && ['model', 'both'].includes(value.mode)));
@@ -80,6 +81,7 @@ export function mergePicks(current, incoming) {
     battle: { ...current.battle, ...incoming.battle },
     platforms: { ...current.platforms, ...incoming.platforms },
     extras: [...new Set([...current.extras, ...incoming.extras])],
+    ...(incoming.effects || current.effects ? {effects:{...(current.effects||{}),...(incoming.effects||{})}} : {}),
   };
 }
 
@@ -89,7 +91,7 @@ export function selectionSignature(snapshot) {
   const battle = Object.fromEntries(Object.entries(picks.battle).map(([key, { scene, mode }]) => [key, [scene, mode]]));
   const platforms = Object.fromEntries(Object.entries(picks.platforms).map(([key, { kind, id }]) => [key, [kind, id]]));
   // Extras order determines precedence when two bundles write the same member.
-  return JSON.stringify([family, sorted(picks.items), sorted(battle), sorted(platforms), picks.extras, regional || '', customCount || 0]);
+  return JSON.stringify([family, sorted(picks.items), sorted(battle), sorted(platforms), picks.extras, regional || '', customCount || 0, ...(picks.effects ? [picks.effects.hideWind] : [])]);
 }
 
 export const LOADOUT_STORAGE_KEY = 'rpm-loadouts-v1';

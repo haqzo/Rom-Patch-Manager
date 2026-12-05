@@ -1643,5 +1643,291 @@
       "model": "grounds-expanded/P00F.nsbmd",
       "kind": "object"
     }
+  },
+  {
+    "id": "surf-minecraft-boat-acacia",
+    "cat": "surf",
+    "name": {
+      "en": "Minecraft Boat · Acacia",
+      "zh": "我的世界木船 · 金合欢木",
+      "es": "Barco de Minecraft · Acacia"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Minecraft boat recoloured with Acacia wood.",
+      "zh": "《我的世界》木船换色：金合欢木。",
+      "es": "Barco de Minecraft recoloreado con madera de Acacia."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Minecraft_Boat_acacia.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Minecraft_Boat_acacia.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-minecraft-boat-birch",
+    "cat": "surf",
+    "name": {
+      "en": "Minecraft Boat · Birch",
+      "zh": "我的世界木船 · 白桦木",
+      "es": "Barco de Minecraft · Abedul"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Minecraft boat recoloured with Birch wood.",
+      "zh": "《我的世界》木船换色：白桦木。",
+      "es": "Barco de Minecraft recoloreado con madera de Abedul."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Minecraft_Boat_birch.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Minecraft_Boat_birch.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-minecraft-boat-cherry",
+    "cat": "surf",
+    "name": {
+      "en": "Minecraft Boat · Cherry",
+      "zh": "我的世界木船 · 樱花木",
+      "es": "Barco de Minecraft · Cerezo"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Minecraft boat recoloured with Cherry wood.",
+      "zh": "《我的世界》木船换色：樱花木。",
+      "es": "Barco de Minecraft recoloreado con madera de Cerezo."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Minecraft_Boat_cherry.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Minecraft_Boat_cherry.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-minecraft-boat-dark-oak",
+    "cat": "surf",
+    "name": {
+      "en": "Minecraft Boat · Dark Oak",
+      "zh": "我的世界木船 · 深色橡木",
+      "es": "Barco de Minecraft · Roble oscuro"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Minecraft boat recoloured with Dark Oak wood.",
+      "zh": "《我的世界》木船换色：深色橡木。",
+      "es": "Barco de Minecraft recoloreado con madera de Roble oscuro."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Minecraft_Boat_dark_oak.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Minecraft_Boat_dark_oak.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-minecraft-boat-jungle",
+    "cat": "surf",
+    "name": {
+      "en": "Minecraft Boat · Jungle",
+      "zh": "我的世界木船 · 丛林木",
+      "es": "Barco de Minecraft · Jungla"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Minecraft boat recoloured with Jungle wood.",
+      "zh": "《我的世界》木船换色：丛林木。",
+      "es": "Barco de Minecraft recoloreado con madera de Jungla."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Minecraft_Boat_jungle.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Minecraft_Boat_jungle.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-minecraft-boat-mangrove",
+    "cat": "surf",
+    "name": {
+      "en": "Minecraft Boat · Mangrove",
+      "zh": "我的世界木船 · 红树木",
+      "es": "Barco de Minecraft · Mangle"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Minecraft boat recoloured with Mangrove wood.",
+      "zh": "《我的世界》木船换色：红树木。",
+      "es": "Barco de Minecraft recoloreado con madera de Mangle."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Minecraft_Boat_mangrove.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Minecraft_Boat_mangrove.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-minecraft-boat-pale-oak",
+    "cat": "surf",
+    "name": {
+      "en": "Minecraft Boat · Pale Oak",
+      "zh": "我的世界木船 · 苍白橡木",
+      "es": "Barco de Minecraft · Roble pálido"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Minecraft boat recoloured with Pale Oak wood.",
+      "zh": "《我的世界》木船换色：苍白橡木。",
+      "es": "Barco de Minecraft recoloreado con madera de Roble pálido."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Minecraft_Boat_pale_oak.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Minecraft_Boat_pale_oak.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-starmie-shiny",
+    "cat": "surf",
+    "name": {
+      "en": "Shiny Starmie",
+      "zh": "闪光宝石海星",
+      "es": "Starmie variocolor"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Shiny Starmie from Pokémon X/Y.",
+      "zh": "来自《宝可梦 X/Y》的闪光宝石海星。",
+      "es": "Starmie variocolor de Pokémon X/Y."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Starmie_Shiny_Model.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Starmie_Shiny_Model.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-groudon-shiny",
+    "cat": "surf",
+    "name": {
+      "en": "Shiny Groudon",
+      "zh": "闪光固拉多",
+      "es": "Groudon variocolor"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Shiny Groudon surf model.",
+      "zh": "闪光固拉多的冲浪模型。",
+      "es": "Modelo de surf de Groudon variocolor."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Groudon_Shiny_Model.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Groudon_Shiny_Model.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-dudunsparce-shiny",
+    "cat": "surf",
+    "name": {
+      "en": "Shiny Dunsparce",
+      "zh": "闪光土龙弟弟",
+      "es": "Dunsparce variocolor"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Shiny Dunsparce surf model.",
+      "zh": "闪光土龙弟弟的冲浪模型。",
+      "es": "Modelo de surf de Dunsparce variocolor."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Dunsparce_Shiny_Model.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Dunsparce_Shiny_Model.nsbmd",
+      "kind": "object"
+    }
+  },
+  {
+    "id": "surf-mega-charizard-x-shiny",
+    "cat": "surf",
+    "name": {
+      "en": "Shiny Mega Charizard X",
+      "zh": "闪光超级喷火龙X",
+      "es": "Mega Charizard X variocolor"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "Shiny Mega Charizard X surf model.",
+      "zh": "闪光超级喷火龙X的冲浪模型。",
+      "es": "Modelo de surf de Mega Charizard X variocolor."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Mega_Charizard_X_Shiny_Model.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Mega_Charizard_X_Shiny_Model.nsbmd",
+      "kind": "object"
+    }
   }
 ]

@@ -3202,6 +3202,325 @@
     "community/grounds-expanded/P32F.nsbmd",
     "community/grounds-expanded/P33F.nsbmd"
    ]
+  },
+  {
+   "id": "surf-minecraft-boat-acacia",
+   "cat": "surf",
+   "name": {
+    "en": "Minecraft Boat · Acacia",
+    "zh": "我的世界木船 · 金合欢木",
+    "es": "Barco de Minecraft · Acacia"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Minecraft boat recoloured with Acacia wood.",
+    "zh": "《我的世界》木船换色：金合欢木。",
+    "es": "Barco de Minecraft recoloreado con madera de Acacia."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "99c0d6159359d796.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "99c0d6159359d796.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Minecraft_Boat_acacia.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-minecraft-boat-birch",
+   "cat": "surf",
+   "name": {
+    "en": "Minecraft Boat · Birch",
+    "zh": "我的世界木船 · 白桦木",
+    "es": "Barco de Minecraft · Abedul"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Minecraft boat recoloured with Birch wood.",
+    "zh": "《我的世界》木船换色：白桦木。",
+    "es": "Barco de Minecraft recoloreado con madera de Abedul."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "6eec38abee095829.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "6eec38abee095829.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Minecraft_Boat_birch.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-minecraft-boat-cherry",
+   "cat": "surf",
+   "name": {
+    "en": "Minecraft Boat · Cherry",
+    "zh": "我的世界木船 · 樱花木",
+    "es": "Barco de Minecraft · Cerezo"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Minecraft boat recoloured with Cherry wood.",
+    "zh": "《我的世界》木船换色：樱花木。",
+    "es": "Barco de Minecraft recoloreado con madera de Cerezo."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "487af50944ad6317.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "487af50944ad6317.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Minecraft_Boat_cherry.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-minecraft-boat-dark-oak",
+   "cat": "surf",
+   "name": {
+    "en": "Minecraft Boat · Dark Oak",
+    "zh": "我的世界木船 · 深色橡木",
+    "es": "Barco de Minecraft · Roble oscuro"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Minecraft boat recoloured with Dark Oak wood.",
+    "zh": "《我的世界》木船换色：深色橡木。",
+    "es": "Barco de Minecraft recoloreado con madera de Roble oscuro."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "7ae8be29a53f1c63.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "7ae8be29a53f1c63.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Minecraft_Boat_dark_oak.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-minecraft-boat-jungle",
+   "cat": "surf",
+   "name": {
+    "en": "Minecraft Boat · Jungle",
+    "zh": "我的世界木船 · 丛林木",
+    "es": "Barco de Minecraft · Jungla"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Minecraft boat recoloured with Jungle wood.",
+    "zh": "《我的世界》木船换色：丛林木。",
+    "es": "Barco de Minecraft recoloreado con madera de Jungla."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "4b2ef3360a50b2fd.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "4b2ef3360a50b2fd.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Minecraft_Boat_jungle.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-minecraft-boat-mangrove",
+   "cat": "surf",
+   "name": {
+    "en": "Minecraft Boat · Mangrove",
+    "zh": "我的世界木船 · 红树木",
+    "es": "Barco de Minecraft · Mangle"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Minecraft boat recoloured with Mangrove wood.",
+    "zh": "《我的世界》木船换色：红树木。",
+    "es": "Barco de Minecraft recoloreado con madera de Mangle."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "9fcd3e8eae2291c8.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "9fcd3e8eae2291c8.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Minecraft_Boat_mangrove.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-minecraft-boat-pale-oak",
+   "cat": "surf",
+   "name": {
+    "en": "Minecraft Boat · Pale Oak",
+    "zh": "我的世界木船 · 苍白橡木",
+    "es": "Barco de Minecraft · Roble pálido"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Minecraft boat recoloured with Pale Oak wood.",
+    "zh": "《我的世界》木船换色：苍白橡木。",
+    "es": "Barco de Minecraft recoloreado con madera de Roble pálido."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "c18d71bcfbd846cd.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "c18d71bcfbd846cd.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Minecraft_Boat_pale_oak.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-starmie-shiny",
+   "cat": "surf",
+   "name": {
+    "en": "Shiny Starmie",
+    "zh": "闪光宝石海星",
+    "es": "Starmie variocolor"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Shiny Starmie from Pokémon X/Y.",
+    "zh": "来自《宝可梦 X/Y》的闪光宝石海星。",
+    "es": "Starmie variocolor de Pokémon X/Y."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "9fec77bf11488bfb.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "9fec77bf11488bfb.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Starmie_Shiny_Model.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-groudon-shiny",
+   "cat": "surf",
+   "name": {
+    "en": "Shiny Groudon",
+    "zh": "闪光固拉多",
+    "es": "Groudon variocolor"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Shiny Groudon surf model.",
+    "zh": "闪光固拉多的冲浪模型。",
+    "es": "Modelo de surf de Groudon variocolor."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "5b2fac4daf8c2198.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "5b2fac4daf8c2198.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Groudon_Shiny_Model.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-dudunsparce-shiny",
+   "cat": "surf",
+   "name": {
+    "en": "Shiny Dunsparce",
+    "zh": "闪光土龙弟弟",
+    "es": "Dunsparce variocolor"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Shiny Dunsparce surf model.",
+    "zh": "闪光土龙弟弟的冲浪模型。",
+    "es": "Modelo de surf de Dunsparce variocolor."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "c4dd201f5ee01e41.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "c4dd201f5ee01e41.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Dunsparce_Shiny_Model.nsbmd"
+   ]
+  },
+  {
+   "id": "surf-mega-charizard-x-shiny",
+   "cat": "surf",
+   "name": {
+    "en": "Shiny Mega Charizard X",
+    "zh": "闪光超级喷火龙X",
+    "es": "Mega Charizard X variocolor"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Shiny Mega Charizard X surf model.",
+    "zh": "闪光超级喷火龙X的冲浪模型。",
+    "es": "Modelo de surf de Mega Charizard X variocolor."
+   },
+   "writes": [
+    {
+     "path": "a/0/7/5",
+     "member": 49,
+     "file": "1575755e19c0f01c.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "1575755e19c0f01c.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Mega_Charizard_X_Shiny_Model.nsbmd"
+   ]
   }
  ],
  "battle": {
@@ -4312,6 +4631,1645 @@
     "sources": [
      "community/mato-bg/Simple_Winter_Model.nsbmd"
     ]
+   },
+   {
+    "id": "bg-grid-grass",
+    "name": {
+     "en": "Checker Grass",
+     "zh": "方格草地",
+     "es": "Hierba de cuadros"
+    },
+    "by": "YOKA",
+    "model": "f172869333917634.nsbmd",
+    "modelOnly": true,
+    "sources": [
+     "community/mato-bg/Grid_Grass_BW2_Model.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-grid-grey-arena",
+    "name": {
+     "en": "Checker Grey Arena",
+     "zh": "方格灰色竞技场",
+     "es": "Arena gris de cuadros"
+    },
+    "by": "YOKA",
+    "model": "40d87f85c555af9b.nsbmd",
+    "modelOnly": true,
+    "sources": [
+     "community/mato-bg/Grid_Grey_Arena_BW2_Model.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field00",
+    "name": {
+     "en": "Pokéwood stage 00",
+     "zh": "梦世界训练场",
+     "es": "Pokéwood stage 00"
+    },
+    "by": "MaToRiuKo",
+    "model": "6b6e7cbd41a2a200.nsbmd",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field00.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field01",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "MaToRiuKo",
+    "model": "5f2216d872c68bfb.nsbmd",
+    "anim": "00f7c4473829c36f.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field01.nsbmd",
+     "community/pkwd/bg-pkwd-field01.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field01-b",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "MaToRiuKo",
+    "model": "c94895cf78c5e3df.nsbmd",
+    "anim": "fe4d4df1d3efb27c.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field01",
+    "sources": [
+     "community/pkwd/bg-pkwd-field01-b.nsbmd",
+     "community/pkwd/bg-pkwd-field01-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field01-c",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "MaToRiuKo",
+    "model": "2e83f70be2ed6f8b.nsbmd",
+    "anim": "6b9357eb29a59194.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field01",
+    "sources": [
+     "community/pkwd/bg-pkwd-field01-c.nsbmd",
+     "community/pkwd/bg-pkwd-field01-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field01-d",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "MaToRiuKo",
+    "model": "85a562dd14a1e1af.nsbmd",
+    "anim": "5c89bd6bde502b59.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field01",
+    "sources": [
+     "community/pkwd/bg-pkwd-field01-d.nsbmd",
+     "community/pkwd/bg-pkwd-field01-d.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field01-e",
+    "name": {
+     "en": "Big Monster",
+     "zh": "都市战场",
+     "es": "Big Monster"
+    },
+    "by": "MaToRiuKo",
+    "model": "5b695b209d45a154.nsbmd",
+    "anim": "4ca0f50d690dbebf.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field01",
+    "sources": [
+     "community/pkwd/bg-pkwd-field01-e.nsbmd",
+     "community/pkwd/bg-pkwd-field01-e.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field02",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "b44debf3295477f4.nsbmd",
+    "anim": "ce0582957d99019b.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field02.nsbmd",
+     "community/pkwd/bg-pkwd-field02.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field02-b",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "f17375348e620968.nsbmd",
+    "anim": "ba074139e04e4578.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field02",
+    "sources": [
+     "community/pkwd/bg-pkwd-field02-b.nsbmd",
+     "community/pkwd/bg-pkwd-field02-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field02-c",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "997dc3d8c9b24186.nsbmd",
+    "anim": "b28a853ab164b198.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field02",
+    "sources": [
+     "community/pkwd/bg-pkwd-field02-c.nsbmd",
+     "community/pkwd/bg-pkwd-field02-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field02-d",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "00f83f0505fd83bb.nsbmd",
+    "anim": "1ca20f95b4d17a44.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field02",
+    "sources": [
+     "community/pkwd/bg-pkwd-field02-d.nsbmd",
+     "community/pkwd/bg-pkwd-field02-d.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field02-e",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "e1b76d93eb340f59.nsbmd",
+    "anim": "5ff04978e9d98f49.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field02",
+    "sources": [
+     "community/pkwd/bg-pkwd-field02-e.nsbmd",
+     "community/pkwd/bg-pkwd-field02-e.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field02-f",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "082aed53cccea89a.nsbmd",
+    "anim": "583f5bfc814afe51.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field02",
+    "sources": [
+     "community/pkwd/bg-pkwd-field02-f.nsbmd",
+     "community/pkwd/bg-pkwd-field02-f.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field02-g",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "5c29e946073e0418.nsbmd",
+    "anim": "a783958d2ecd4325.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field02",
+    "sources": [
+     "community/pkwd/bg-pkwd-field02-g.nsbmd",
+     "community/pkwd/bg-pkwd-field02-g.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field02-h",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "35d73562e4a28488.nsbmd",
+    "anim": "c676fcd22fd6f789.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field02",
+    "sources": [
+     "community/pkwd/bg-pkwd-field02-h.nsbmd",
+     "community/pkwd/bg-pkwd-field02-h.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field02-i",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间游乐园",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "01d914a9565ab6da.nsbmd",
+    "anim": "466c4c528941baf6.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field02",
+    "sources": [
+     "community/pkwd/bg-pkwd-field02-i.nsbmd",
+     "community/pkwd/bg-pkwd-field02-i.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field03",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "MaToRiuKo",
+    "model": "ebf85240996d4475.nsbmd",
+    "anim": "ff8968473e10ed0d.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field03.nsbmd",
+     "community/pkwd/bg-pkwd-field03.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field03-b",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "MaToRiuKo",
+    "model": "5254fe73d243e4ce.nsbmd",
+    "anim": "cd0ef53dec22c517.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field03",
+    "sources": [
+     "community/pkwd/bg-pkwd-field03-b.nsbmd",
+     "community/pkwd/bg-pkwd-field03-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field03-c",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "MaToRiuKo",
+    "model": "4f4f1ca99341626b.nsbmd",
+    "anim": "92285ea10f0ad682.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field03",
+    "sources": [
+     "community/pkwd/bg-pkwd-field03-c.nsbmd",
+     "community/pkwd/bg-pkwd-field03-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field03-d",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "MaToRiuKo",
+    "model": "58e57d512238c6fe.nsbmd",
+    "anim": "55b8d4ebefa8e9af.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field03",
+    "sources": [
+     "community/pkwd/bg-pkwd-field03-d.nsbmd",
+     "community/pkwd/bg-pkwd-field03-d.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field03-e",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "MaToRiuKo",
+    "model": "bcb19a95b2d0835a.nsbmd",
+    "anim": "c795160b6206f429.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field03",
+    "sources": [
+     "community/pkwd/bg-pkwd-field03-e.nsbmd",
+     "community/pkwd/bg-pkwd-field03-e.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field03-f",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "MaToRiuKo",
+    "model": "94d569c955e238b6.nsbmd",
+    "anim": "3147ac90a4d1a0a6.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field03",
+    "sources": [
+     "community/pkwd/bg-pkwd-field03-f.nsbmd",
+     "community/pkwd/bg-pkwd-field03-f.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field03-g",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "MaToRiuKo",
+    "model": "537bdcb02954d9ac.nsbmd",
+    "anim": "b2170fd92c194828.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field03",
+    "sources": [
+     "community/pkwd/bg-pkwd-field03-g.nsbmd",
+     "community/pkwd/bg-pkwd-field03-g.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field03-h",
+    "name": {
+     "en": "Love And Battles",
+     "zh": "城市路口",
+     "es": "Love And Battles"
+    },
+    "by": "MaToRiuKo",
+    "model": "c139c5981ad842ea.nsbmd",
+    "anim": "f0b0e50e949b6b23.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field03",
+    "sources": [
+     "community/pkwd/bg-pkwd-field03-h.nsbmd",
+     "community/pkwd/bg-pkwd-field03-h.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field04",
+    "name": {
+     "en": "Timegate Traveler",
+     "zh": "未来都市",
+     "es": "Timegate Traveler"
+    },
+    "by": "MaToRiuKo",
+    "model": "a20b210aa5390a3a.nsbmd",
+    "anim": "7ab458b0b62389b3.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field04.nsbmd",
+     "community/pkwd/bg-pkwd-field04.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field04-b",
+    "name": {
+     "en": "Timegate Traveler",
+     "zh": "未来都市",
+     "es": "Timegate Traveler"
+    },
+    "by": "MaToRiuKo",
+    "model": "25f0931d070041de.nsbmd",
+    "anim": "e0ea4508f7f3c073.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field04",
+    "sources": [
+     "community/pkwd/bg-pkwd-field04-b.nsbmd",
+     "community/pkwd/bg-pkwd-field04-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field05",
+    "name": {
+     "en": "Big Monster",
+     "zh": "海滨沙滩",
+     "es": "Big Monster"
+    },
+    "by": "MaToRiuKo",
+    "model": "42550dc9ae587976.nsbmd",
+    "anim": "0f24454444ce7836.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field05.nsbmd",
+     "community/pkwd/bg-pkwd-field05.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field05-b",
+    "name": {
+     "en": "Big Monster",
+     "zh": "海滨沙滩",
+     "es": "Big Monster"
+    },
+    "by": "MaToRiuKo",
+    "model": "779d4ee0f99eac40.nsbmd",
+    "anim": "ad8a523aadfbf372.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field05",
+    "sources": [
+     "community/pkwd/bg-pkwd-field05-b.nsbmd",
+     "community/pkwd/bg-pkwd-field05-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field05-c",
+    "name": {
+     "en": "Big Monster",
+     "zh": "海滨沙滩",
+     "es": "Big Monster"
+    },
+    "by": "MaToRiuKo",
+    "model": "3f93f2ed7e9664ee.nsbmd",
+    "anim": "05cc3ea47865da4f.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field05",
+    "sources": [
+     "community/pkwd/bg-pkwd-field05-c.nsbmd",
+     "community/pkwd/bg-pkwd-field05-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field05-d",
+    "name": {
+     "en": "Big Monster",
+     "zh": "海滨沙滩",
+     "es": "Big Monster"
+    },
+    "by": "MaToRiuKo",
+    "model": "ee5b1057a48c64cf.nsbmd",
+    "anim": "fa2373b6aebddecc.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field05",
+    "sources": [
+     "community/pkwd/bg-pkwd-field05-d.nsbmd",
+     "community/pkwd/bg-pkwd-field05-d.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field06",
+    "name": {
+     "en": "Brycen Man",
+     "zh": "夜间码头",
+     "es": "Brycen Man"
+    },
+    "by": "MaToRiuKo",
+    "model": "9f70c0c5da1ba2b6.nsbmd",
+    "anim": "02fef5b961f1707b.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field06.nsbmd",
+     "community/pkwd/bg-pkwd-field06.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field06-b",
+    "name": {
+     "en": "Brycen Man",
+     "zh": "夜间码头",
+     "es": "Brycen Man"
+    },
+    "by": "MaToRiuKo",
+    "model": "b850164667960c38.nsbmd",
+    "anim": "d180de9c4cd0723b.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field06",
+    "sources": [
+     "community/pkwd/bg-pkwd-field06-b.nsbmd",
+     "community/pkwd/bg-pkwd-field06-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field06-c",
+    "name": {
+     "en": "Brycen Man",
+     "zh": "夜间码头",
+     "es": "Brycen Man"
+    },
+    "by": "MaToRiuKo",
+    "model": "1aa9ca24073d553d.nsbmd",
+    "anim": "25d295bf592e1b24.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field06",
+    "sources": [
+     "community/pkwd/bg-pkwd-field06-c.nsbmd",
+     "community/pkwd/bg-pkwd-field06-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field06-d",
+    "name": {
+     "en": "Brycen Man",
+     "zh": "夜间码头",
+     "es": "Brycen Man"
+    },
+    "by": "MaToRiuKo",
+    "model": "f33c01676041dec7.nsbmd",
+    "anim": "3ac0729abe4bb007.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field06",
+    "sources": [
+     "community/pkwd/bg-pkwd-field06-d.nsbmd",
+     "community/pkwd/bg-pkwd-field06-d.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field08",
+    "name": {
+     "en": "Mystery Doors",
+     "zh": "魔法牢笼",
+     "es": "Mystery Doors"
+    },
+    "by": "MaToRiuKo",
+    "model": "0820691895e08cf3.nsbmd",
+    "anim": "e9aff542c423b51e.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field08.nsbmd",
+     "community/pkwd/bg-pkwd-field08.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field08-b",
+    "name": {
+     "en": "Mystery Doors",
+     "zh": "魔法牢笼",
+     "es": "Mystery Doors"
+    },
+    "by": "MaToRiuKo",
+    "model": "91b8a0a9afddef99.nsbmd",
+    "anim": "5381dd7ec73305ba.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field08",
+    "sources": [
+     "community/pkwd/bg-pkwd-field08-b.nsbmd",
+     "community/pkwd/bg-pkwd-field08-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field08-c",
+    "name": {
+     "en": "Mystery Doors",
+     "zh": "魔法牢笼",
+     "es": "Mystery Doors"
+    },
+    "by": "MaToRiuKo",
+    "model": "a89c95edd1932c90.nsbmd",
+    "anim": "8bd632881d9c5626.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field08",
+    "sources": [
+     "community/pkwd/bg-pkwd-field08-c.nsbmd",
+     "community/pkwd/bg-pkwd-field08-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field08-d",
+    "name": {
+     "en": "Mystery Doors",
+     "zh": "魔法牢笼",
+     "es": "Mystery Doors"
+    },
+    "by": "MaToRiuKo",
+    "model": "377e5643b0c05332.nsbmd",
+    "anim": "9d4ca9681d5b7a6d.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field08",
+    "sources": [
+     "community/pkwd/bg-pkwd-field08-d.nsbmd",
+     "community/pkwd/bg-pkwd-field08-d.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field09",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "96c1c3f9aea06e03.nsbmd",
+    "anim": "71760a59f4cfd20a.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field09.nsbmd",
+     "community/pkwd/bg-pkwd-field09.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field09-b",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "9360eec9fd3d3ad5.nsbmd",
+    "anim": "8bcd3f7b269a1b49.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field09",
+    "sources": [
+     "community/pkwd/bg-pkwd-field09-b.nsbmd",
+     "community/pkwd/bg-pkwd-field09-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field09-c",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "1ea3a8489805c3d9.nsbmd",
+    "anim": "0cc33fb48047128d.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field09",
+    "sources": [
+     "community/pkwd/bg-pkwd-field09-c.nsbmd",
+     "community/pkwd/bg-pkwd-field09-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field09-d",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "c8400e95a03f98ea.nsbmd",
+    "anim": "e2dd13c0693ce11b.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field09",
+    "sources": [
+     "community/pkwd/bg-pkwd-field09-d.nsbmd",
+     "community/pkwd/bg-pkwd-field09-d.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field09-e",
+    "name": {
+     "en": "Red Fog Of Terror",
+     "zh": "夜间墓地",
+     "es": "Red Fog Of Terror"
+    },
+    "by": "MaToRiuKo",
+    "model": "eb88f996149c1554.nsbmd",
+    "anim": "dad02c69041f9556.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field09",
+    "sources": [
+     "community/pkwd/bg-pkwd-field09-e.nsbmd",
+     "community/pkwd/bg-pkwd-field09-e.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field10b",
+    "name": {
+     "en": "Giant Woman",
+     "zh": "城市楼群",
+     "es": "Giant Woman"
+    },
+    "by": "MaToRiuKo",
+    "model": "b942952c37c0eeb9.nsbmd",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field10b.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field10",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "MaToRiuKo",
+    "model": "c8938575baf94aea.nsbmd",
+    "anim": "0d223e1cf06bca8b.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field10.nsbmd",
+     "community/pkwd/bg-pkwd-field10.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field10-b",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "MaToRiuKo",
+    "model": "75ad433f427c459b.nsbmd",
+    "anim": "64cd9fd75d3ee561.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field10",
+    "sources": [
+     "community/pkwd/bg-pkwd-field10-b.nsbmd",
+     "community/pkwd/bg-pkwd-field10-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field10-c",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "MaToRiuKo",
+    "model": "1e4ab6b6e638508f.nsbmd",
+    "anim": "e7632427d2edaff8.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field10",
+    "sources": [
+     "community/pkwd/bg-pkwd-field10-c.nsbmd",
+     "community/pkwd/bg-pkwd-field10-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field10-d",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "MaToRiuKo",
+    "model": "32c7e37151de4036.nsbmd",
+    "anim": "408c012d3aa7c28e.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field10",
+    "sources": [
+     "community/pkwd/bg-pkwd-field10-d.nsbmd",
+     "community/pkwd/bg-pkwd-field10-d.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field10-e",
+    "name": {
+     "en": "Full Metal Cop",
+     "zh": "科幻指挥室",
+     "es": "Full Metal Cop"
+    },
+    "by": "MaToRiuKo",
+    "model": "39bbd71635480048.nsbmd",
+    "anim": "60e581952d5006e4.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field10",
+    "sources": [
+     "community/pkwd/bg-pkwd-field10-e.nsbmd",
+     "community/pkwd/bg-pkwd-field10-e.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field11",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "MaToRiuKo",
+    "model": "ddcd445253d65016.nsbmd",
+    "anim": "c9ddb356a583f88d.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field11.nsbmd",
+     "community/pkwd/bg-pkwd-field11.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field11-b",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "MaToRiuKo",
+    "model": "b7d4ab5ae0d4f2c3.nsbmd",
+    "anim": "a3e88b0c3b8d5d58.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field11",
+    "sources": [
+     "community/pkwd/bg-pkwd-field11-b.nsbmd",
+     "community/pkwd/bg-pkwd-field11-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field11-c",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "MaToRiuKo",
+    "model": "1962761e394a7bee.nsbmd",
+    "anim": "2622f89d221986ac.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field11",
+    "sources": [
+     "community/pkwd/bg-pkwd-field11-c.nsbmd",
+     "community/pkwd/bg-pkwd-field11-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field11-d",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "MaToRiuKo",
+    "model": "5390ce5bb3d42b32.nsbmd",
+    "anim": "db19521060d1faff.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field11",
+    "sources": [
+     "community/pkwd/bg-pkwd-field11-d.nsbmd",
+     "community/pkwd/bg-pkwd-field11-d.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field11-e",
+    "name": {
+     "en": "Everlasting Memories",
+     "zh": "室内客厅",
+     "es": "Everlasting Memories"
+    },
+    "by": "MaToRiuKo",
+    "model": "91709d02d6300ecf.nsbmd",
+    "anim": "d599f172c6772c2d.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field11",
+    "sources": [
+     "community/pkwd/bg-pkwd-field11-e.nsbmd",
+     "community/pkwd/bg-pkwd-field11-e.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field13",
+    "name": {
+     "en": "Invaders",
+     "zh": "宇宙星空",
+     "es": "Invaders"
+    },
+    "by": "MaToRiuKo",
+    "model": "571f7ee0358dc677.nsbmd",
+    "anim": "35b30d9e8eb85e6c.nsbca",
+    "group": "pkwd",
+    "sources": [
+     "community/pkwd/bg-pkwd-field13.nsbmd",
+     "community/pkwd/bg-pkwd-field13.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field13-b",
+    "name": {
+     "en": "Invaders",
+     "zh": "宇宙星空",
+     "es": "Invaders"
+    },
+    "by": "MaToRiuKo",
+    "model": "af45565e74f086e7.nsbmd",
+    "anim": "c20b6a5ff7305d9b.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field13",
+    "sources": [
+     "community/pkwd/bg-pkwd-field13-b.nsbmd",
+     "community/pkwd/bg-pkwd-field13-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pkwd-field13-c",
+    "name": {
+     "en": "Invaders",
+     "zh": "宇宙星空",
+     "es": "Invaders"
+    },
+    "by": "MaToRiuKo",
+    "model": "abc927424bc8e3e2.nsbmd",
+    "anim": "5bd2668cb1bff0ca.nsbca",
+    "group": "pkwd",
+    "virtualOf": "bg-pkwd-field13",
+    "sources": [
+     "community/pkwd/bg-pkwd-field13-c.nsbmd",
+     "community/pkwd/bg-pkwd-field13-c.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg01",
+    "name": {
+     "en": "Battle field 01",
+     "zh": "战斗场地 01",
+     "es": "Campo de batalla 01"
+    },
+    "by": "MaToRiuKo",
+    "model": "c9eb1702eb883aa0.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg01)",
+     "zh": "碧空绿野",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg01.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg02",
+    "name": {
+     "en": "Battle field 02",
+     "zh": "战斗场地 02",
+     "es": "Campo de batalla 02"
+    },
+    "by": "MaToRiuKo",
+    "model": "3c5d6e393b7852f0.nsbmd",
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg02.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg02-b",
+    "name": {
+     "en": "B",
+     "zh": "黄绿草地",
+     "es": "B"
+    },
+    "by": "MaToRiuKo",
+    "model": "9149bba7a497afe3.nsbmd",
+    "group": "bw2base",
+    "virtualOf": "bg-bw2base-bg02",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg02-b.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg02-c",
+    "name": {
+     "en": "C",
+     "zh": "枯黄草地",
+     "es": "C"
+    },
+    "by": "MaToRiuKo",
+    "model": "b827a80afac6dd01.nsbmd",
+    "group": "bw2base",
+    "virtualOf": "bg-bw2base-bg02",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg02-c.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg02-d",
+    "name": {
+     "en": "D",
+     "zh": "灰白地面",
+     "es": "D"
+    },
+    "by": "MaToRiuKo",
+    "model": "63ef44d750c26be8.nsbmd",
+    "group": "bw2base",
+    "virtualOf": "bg-bw2base-bg02",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg02-d.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg03",
+    "name": {
+     "en": "Battle field 03",
+     "zh": "战斗场地 03",
+     "es": "Campo de batalla 03"
+    },
+    "by": "MaToRiuKo",
+    "model": "d7a85d3516ac9fbd.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg03)",
+     "zh": "晴空白地",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg03.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg04",
+    "name": {
+     "en": "Battle field 04",
+     "zh": "战斗场地 04",
+     "es": "Campo de batalla 04"
+    },
+    "by": "MaToRiuKo",
+    "model": "c3e4effa52bb61dd.nsbmd",
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg04.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg04-b",
+    "name": {
+     "en": "B",
+     "zh": "阴天灰地",
+     "es": "B"
+    },
+    "by": "MaToRiuKo",
+    "model": "bcad2e112bb53c14.nsbmd",
+    "group": "bw2base",
+    "virtualOf": "bg-bw2base-bg04",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg04-b.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg04-c",
+    "name": {
+     "en": "C",
+     "zh": "土黄地面",
+     "es": "C"
+    },
+    "by": "MaToRiuKo",
+    "model": "e2acc3e72ba93667.nsbmd",
+    "group": "bw2base",
+    "virtualOf": "bg-bw2base-bg04",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg04-c.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg04-d",
+    "name": {
+     "en": "D",
+     "zh": "雪白地面",
+     "es": "D"
+    },
+    "by": "MaToRiuKo",
+    "model": "e0c63e9d26b052f4.nsbmd",
+    "group": "bw2base",
+    "virtualOf": "bg-bw2base-bg04",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg04-d.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg05",
+    "name": {
+     "en": "Battle field 05",
+     "zh": "战斗场地 05",
+     "es": "Campo de batalla 05"
+    },
+    "by": "MaToRiuKo",
+    "model": "6af264ea2bedec54.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg05)",
+     "zh": "深夜场地",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg05.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg06",
+    "name": {
+     "en": "Battle field 06",
+     "zh": "战斗场地 06",
+     "es": "Campo de batalla 06"
+    },
+    "by": "MaToRiuKo",
+    "model": "bff6a61700cfba08.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg06)",
+     "zh": "更深夜色",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg06.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg07",
+    "name": {
+     "en": "Battle field 07",
+     "zh": "战斗场地 07",
+     "es": "Campo de batalla 07"
+    },
+    "by": "MaToRiuKo",
+    "model": "313ab469a321f308.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg07)",
+     "zh": "青绿化地",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg07.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg08",
+    "name": {
+     "en": "Battle field 08",
+     "zh": "战斗场地 08",
+     "es": "Campo de batalla 08"
+    },
+    "by": "MaToRiuKo",
+    "model": "f19c7e693eb84852.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg08)",
+     "zh": "灰黄地面",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg08.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg09",
+    "name": {
+     "en": "Battle field 09",
+     "zh": "战斗场地 09",
+     "es": "Campo de batalla 09"
+    },
+    "by": "MaToRiuKo",
+    "model": "559dd45d1b1ae08a.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg09)",
+     "zh": "深蓝夜色",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg09.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg10",
+    "name": {
+     "en": "Battle field 10",
+     "zh": "战斗场地 10",
+     "es": "Campo de batalla 10"
+    },
+    "by": "MaToRiuKo",
+    "model": "b6bcf3f7f672197e.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg10)",
+     "zh": "橙红地面",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg10.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg11",
+    "name": {
+     "en": "Battle field 11",
+     "zh": "战斗场地 11",
+     "es": "Campo de batalla 11"
+    },
+    "by": "MaToRiuKo",
+    "model": "bd5c81d348137cfc.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg11)",
+     "zh": "橙黄地面",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg11.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg14",
+    "name": {
+     "en": "Battle field 14",
+     "zh": "战斗场地 14",
+     "es": "Campo de batalla 14"
+    },
+    "by": "MaToRiuKo",
+    "model": "a32cb99699c39494.nsbmd",
+    "anim": "d8632b86f6ec1159.nsbca",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg14)",
+     "zh": "灰白雾场",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg14.nsbmd",
+     "community/bw2base/bg-bw2base-bg14.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg15",
+    "name": {
+     "en": "Battle field 15",
+     "zh": "战斗场地 15",
+     "es": "Campo de batalla 15"
+    },
+    "by": "MaToRiuKo",
+    "model": "4dbb7f49484ad36b.nsbmd",
+    "anim": "717c8332dffd2488.nsbca",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg15)",
+     "zh": "紫夜场地",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg15.nsbmd",
+     "community/bw2base/bg-bw2base-bg15.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg16",
+    "name": {
+     "en": "Battle field 16",
+     "zh": "战斗场地 16",
+     "es": "Campo de batalla 16"
+    },
+    "by": "MaToRiuKo",
+    "model": "8cd0fd5b579a6173.nsbmd",
+    "anim": "dffc1ed73b5c454e.nsbca",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg16)",
+     "zh": "黄绿地平",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg16.nsbmd",
+     "community/bw2base/bg-bw2base-bg16.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg17",
+    "name": {
+     "en": "Battle field 17",
+     "zh": "战斗场地 17",
+     "es": "Campo de batalla 17"
+    },
+    "by": "MaToRiuKo",
+    "model": "c20ade42da18a426.nsbmd",
+    "anim": "efb82c6a842d69a1.nsbca",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg17)",
+     "zh": "紫红夜色",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg17.nsbmd",
+     "community/bw2base/bg-bw2base-bg17.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg18",
+    "name": {
+     "en": "Battle field 18",
+     "zh": "战斗场地 18",
+     "es": "Campo de batalla 18"
+    },
+    "by": "MaToRiuKo",
+    "model": "77dd8cda41a51523.nsbmd",
+    "anim": "167cac6a2c325d72.nsbca",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg18)",
+     "zh": "黑白雾地",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg18.nsbmd",
+     "community/bw2base/bg-bw2base-bg18.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg20",
+    "name": {
+     "en": "Battle field 20",
+     "zh": "战斗场地 20",
+     "es": "Campo de batalla 20"
+    },
+    "by": "MaToRiuKo",
+    "model": "4605652d99eac5bf.nsbmd",
+    "anim": "1f258cf20429e0ac.nsbca",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg20)",
+     "zh": "灰雾漩涡",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg20.nsbmd",
+     "community/bw2base/bg-bw2base-bg20.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg21",
+    "name": {
+     "en": "Battle field 21",
+     "zh": "战斗场地 21",
+     "es": "Campo de batalla 21"
+    },
+    "by": "MaToRiuKo",
+    "model": "0ed5ed656cbc7604.nsbmd",
+    "anim": "a386f9e19b96de8a.nsbca",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg21)",
+     "zh": "蓝光雨幕",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg21.nsbmd",
+     "community/bw2base/bg-bw2base-bg21.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg22",
+    "name": {
+     "en": "Battle field 22",
+     "zh": "战斗场地 22",
+     "es": "Campo de batalla 22"
+    },
+    "by": "MaToRiuKo",
+    "model": "6016ce3949f2d5ee.nsbmd",
+    "anim": "eb627e9c75e3ab8f.nsbca",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg22)",
+     "zh": "幽暗场地",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg22.nsbmd",
+     "community/bw2base/bg-bw2base-bg22.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg23",
+    "name": {
+     "en": "Battle field 23",
+     "zh": "战斗场地 23",
+     "es": "Campo de batalla 23"
+    },
+    "by": "MaToRiuKo",
+    "model": "8b54310cdf254bb0.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg23)",
+     "zh": "绿光地平",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg23.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg24",
+    "name": {
+     "en": "Battle field 24",
+     "zh": "战斗场地 24",
+     "es": "Campo de batalla 24"
+    },
+    "by": "MaToRiuKo",
+    "model": "4cbcf7375583202f.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg24)",
+     "zh": "暗绿地平",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg24.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg25",
+    "name": {
+     "en": "Battle field 25",
+     "zh": "战斗场地 25",
+     "es": "Campo de batalla 25"
+    },
+    "by": "MaToRiuKo",
+    "model": "9738bbe4bde2630d.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg25)",
+     "zh": "紫绿地平",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg25.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg26",
+    "name": {
+     "en": "Battle field 26",
+     "zh": "战斗场地 26",
+     "es": "Campo de batalla 26"
+    },
+    "by": "MaToRiuKo",
+    "model": "87222d55765c433b.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg26)",
+     "zh": "暗红地平",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg26.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg27",
+    "name": {
+     "en": "Battle field 27",
+     "zh": "战斗场地 27",
+     "es": "Campo de batalla 27"
+    },
+    "by": "MaToRiuKo",
+    "model": "e61092d0cf7f23be.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg27)",
+     "zh": "青蓝夜色",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg27.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg28",
+    "name": {
+     "en": "Battle field 28",
+     "zh": "战斗场地 28",
+     "es": "Campo de batalla 28"
+    },
+    "by": "MaToRiuKo",
+    "model": "7f90928c0c638f35.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg28)",
+     "zh": "幽绿地平",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg28.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg29",
+    "name": {
+     "en": "Battle field 29",
+     "zh": "战斗场地 29",
+     "es": "Campo de batalla 29"
+    },
+    "by": "MaToRiuKo",
+    "model": "24340270692229ac.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg29)",
+     "zh": "黄绿地平",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg29.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg30",
+    "name": {
+     "en": "Battle field 30",
+     "zh": "战斗场地 30",
+     "es": "Campo de batalla 30"
+    },
+    "by": "MaToRiuKo",
+    "model": "66d595975e3ebb80.nsbmd",
+    "desc": {
+     "en": "Retail Black 2 field (batt_bg30)",
+     "zh": "赤红地平",
+     "es": "Campo original de Negro 2"
+    },
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg30.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg31",
+    "name": {
+     "en": "Battle field 31",
+     "zh": "战斗场地 31",
+     "es": "Campo de batalla 31"
+    },
+    "by": "MaToRiuKo",
+    "model": "e68d15f301bbad11.nsbmd",
+    "anim": "7fbfc2a358076d8e.nsbca",
+    "group": "bw2base",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg31.nsbmd",
+     "community/bw2base/bg-bw2base-bg31.nsbca"
+    ]
+   },
+   {
+    "id": "bg-bw2base-bg31-b",
+    "name": {
+     "en": "B",
+     "zh": "光效地平",
+     "es": "B"
+    },
+    "by": "MaToRiuKo",
+    "model": "6aa00132ee912c8d.nsbmd",
+    "anim": "ad859e1e8bd21eb7.nsbca",
+    "group": "bw2base",
+    "virtualOf": "bg-bw2base-bg31",
+    "sources": [
+     "community/bw2base/bg-bw2base-bg31-b.nsbmd",
+     "community/bw2base/bg-bw2base-bg31-b.nsbca"
+    ]
+   },
+   {
+    "id": "bg-pvz-lawn",
+    "name": {
+     "en": "Plants vs. Zombies lawn",
+     "zh": "植物大战僵尸草地",
+     "es": "Césped de Plantas contra Zombis"
+    },
+    "by": "MaToRiuKo",
+    "model": "1b940d020f3ae637.nsbmd",
+    "modelOnly": true,
+    "desc": {
+     "en": "From Plants vs. Zombies. Picture provided by 冬凛.",
+     "zh": "来自植物大战僵尸，图片由冬凛提供。",
+     "es": "De Plantas contra Zombis. Imagen proporcionada por 冬凛."
+    },
+    "sources": [
+     "community/mato-bg/PvZ_Lawn.nsbmd"
+    ]
+   },
+   {
+    "id": "bg-67-restaurant",
+    "name": {
+     "en": "67 Restaurant",
+     "zh": "67餐厅",
+     "es": "Restaurante 67"
+    },
+    "by": "MaToRiuKo",
+    "model": "5a5505aa220cb49b.nsbmd",
+    "anim": "6d5d43c24d3db6cf.nsbca",
+    "sources": [
+     "community/mato-bg/Restaurant_67_Model.nsbmd",
+     "community/mato-bg/Restaurant_67_Anim.nsbca"
+    ]
    }
   ],
   "sets": [
@@ -4370,13 +6328,562 @@
      "82": "bg-alder"
     }
    }
+  ],
+  "sceneGroups": [
+   {
+    "base": "bg-pkwd-field01",
+    "label": {
+     "en": "A",
+     "zh": "白昼晴空基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field01-b",
+      "name": {
+       "en": "B",
+       "zh": "白昼烟尘残块",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field01-c",
+      "name": {
+       "en": "C",
+       "zh": "黄昏燃烧赤红",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field01-d",
+      "name": {
+       "en": "D",
+       "zh": "暗红重破坏",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field01-e",
+      "name": {
+       "en": "E",
+       "zh": "白昼晴空完整层",
+       "es": "E"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field02",
+    "label": {
+     "en": "A",
+     "zh": "夜园基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field02-b",
+      "name": {
+       "en": "B",
+       "zh": "灯光层",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-c",
+      "name": {
+       "en": "C",
+       "zh": "人群层",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-d",
+      "name": {
+       "en": "D",
+       "zh": "对战者花瓣",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-e",
+      "name": {
+       "en": "E",
+       "zh": "对战者赤红光球",
+       "es": "E"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-f",
+      "name": {
+       "en": "F",
+       "zh": "花带叠加",
+       "es": "F"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-g",
+      "name": {
+       "en": "G",
+       "zh": "围栏人影层",
+       "es": "G"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-h",
+      "name": {
+       "en": "H",
+       "zh": "赤雾暗化",
+       "es": "H"
+      }
+     },
+     {
+      "id": "bg-pkwd-field02-i",
+      "name": {
+       "en": "I",
+       "zh": "暗地围栏道具层",
+       "es": "I"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field03",
+    "label": {
+     "en": "A",
+     "zh": "白昼公交",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field03-b",
+      "name": {
+       "en": "B",
+       "zh": "白昼行人",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-c",
+      "name": {
+       "en": "C",
+       "zh": "白昼路牌",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-d",
+      "name": {
+       "en": "D",
+       "zh": "白昼路口",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-e",
+      "name": {
+       "en": "E",
+       "zh": "白昼远景低层",
+       "es": "E"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-f",
+      "name": {
+       "en": "F",
+       "zh": "夜晚开灯公交",
+       "es": "F"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-g",
+      "name": {
+       "en": "G",
+       "zh": "夜晚路口",
+       "es": "G"
+      }
+     },
+     {
+      "id": "bg-pkwd-field03-h",
+      "name": {
+       "en": "H",
+       "zh": "夜晚对战者聚集",
+       "es": "H"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field04",
+    "label": {
+     "en": "A",
+     "zh": "浮空城基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field04-b",
+      "name": {
+       "en": "B",
+       "zh": "浮空城细节层",
+       "es": "B"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field05",
+    "label": {
+     "en": "A",
+     "zh": "月夜基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field05-b",
+      "name": {
+       "en": "B",
+       "zh": "月夜光点花瓣",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field05-c",
+      "name": {
+       "en": "C",
+       "zh": "黄昏日落",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field05-d",
+      "name": {
+       "en": "D",
+       "zh": "塔光柱道具层",
+       "es": "D"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field06",
+    "label": {
+     "en": "A",
+     "zh": "邮轮栈桥",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field06-b",
+      "name": {
+       "en": "B",
+       "zh": "栈桥无邮轮",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field06-c",
+      "name": {
+       "en": "C",
+       "zh": "邮轮栈桥灯光层",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field06-d",
+      "name": {
+       "en": "D",
+       "zh": "暗红漩涡特效层",
+       "es": "D"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field08",
+    "label": {
+     "en": "A",
+     "zh": "紫粉极光基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field08-b",
+      "name": {
+       "en": "B",
+       "zh": "锁链裂痕",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field08-c",
+      "name": {
+       "en": "C",
+       "zh": "绿色极光换色",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field08-d",
+      "name": {
+       "en": "D",
+       "zh": "暗色地面道具层",
+       "es": "D"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field09",
+    "label": {
+     "en": "A",
+     "zh": "星空夜墓基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field09-b",
+      "name": {
+       "en": "B",
+       "zh": "黎明黄昏地平线",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field09-c",
+      "name": {
+       "en": "C",
+       "zh": "星空绿火光",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field09-d",
+      "name": {
+       "en": "D",
+       "zh": "极光彩色覆盖",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field09-e",
+      "name": {
+       "en": "E",
+       "zh": "红墙石碑近景",
+       "es": "E"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field10",
+    "label": {
+     "en": "A",
+     "zh": "完好基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field10-b",
+      "name": {
+       "en": "B",
+       "zh": "破损残骸",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field10-c",
+      "name": {
+       "en": "C",
+       "zh": "黑洞漩涡",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field10-d",
+      "name": {
+       "en": "D",
+       "zh": "夜间熄屏",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field10-e",
+      "name": {
+       "en": "E",
+       "zh": "拆解分离视图",
+       "es": "E"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field11",
+    "label": {
+     "en": "A",
+     "zh": "暖光基底",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field11-b",
+      "name": {
+       "en": "B",
+       "zh": "暖光对战散落物",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field11-c",
+      "name": {
+       "en": "C",
+       "zh": "冷色红能量波纹",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-pkwd-field11-d",
+      "name": {
+       "en": "D",
+       "zh": "冷蓝夜晚",
+       "es": "D"
+      }
+     },
+     {
+      "id": "bg-pkwd-field11-e",
+      "name": {
+       "en": "E",
+       "zh": "暗蓝近景",
+       "es": "E"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-pkwd-field13",
+    "label": {
+     "en": "A",
+     "zh": "冰原星球地平线",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-pkwd-field13-b",
+      "name": {
+       "en": "B",
+       "zh": "行星群星云",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-pkwd-field13-c",
+      "name": {
+       "en": "C",
+       "zh": "银河漩涡",
+       "es": "C"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-bw2base-bg02",
+    "group": "bw2base",
+    "label": {
+     "en": "A",
+     "zh": "晴空草地",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-bw2base-bg02-b",
+      "name": {
+       "en": "B",
+       "zh": "黄绿草地",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-bw2base-bg02-c",
+      "name": {
+       "en": "C",
+       "zh": "枯黄草地",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-bw2base-bg02-d",
+      "name": {
+       "en": "D",
+       "zh": "灰白地面",
+       "es": "D"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-bw2base-bg04",
+    "group": "bw2base",
+    "label": {
+     "en": "A",
+     "zh": "晴空灰地",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-bw2base-bg04-b",
+      "name": {
+       "en": "B",
+       "zh": "阴天灰地",
+       "es": "B"
+      }
+     },
+     {
+      "id": "bg-bw2base-bg04-c",
+      "name": {
+       "en": "C",
+       "zh": "土黄地面",
+       "es": "C"
+      }
+     },
+     {
+      "id": "bg-bw2base-bg04-d",
+      "name": {
+       "en": "D",
+       "zh": "雪白地面",
+       "es": "D"
+      }
+     }
+    ]
+   },
+   {
+    "base": "bg-bw2base-bg31",
+    "group": "bw2base",
+    "label": {
+     "en": "A",
+     "zh": "青白地平",
+     "es": "A"
+    },
+    "variants": [
+     {
+      "id": "bg-bw2base-bg31-b",
+      "name": {
+       "en": "B",
+       "zh": "光效地平",
+       "es": "B"
+      }
+     }
+    ]
+   }
   ]
  },
  "files": {
   "00684b18a8a56125.nsbmd": "13456:1B959D26",
+  "00f7c4473829c36f.nsbca": "4312:2A1C897E",
+  "00f83f0505fd83bb.nsbmd": "56268:DB60C927",
   "014db79e87797e73.nsbca": "143696:B9577CF2",
   "016331fb20ad659d.nsbmd": "96304:6E1E1E5B",
+  "01d914a9565ab6da.nsbmd": "28996:B4405B14",
   "02a835d233455520.nsbmd": "4452:7FC6B9BE",
+  "02fef5b961f1707b.nsbca": "12908:69265064",
   "036284b17af5f015.nsbmd": "38960:3E9EDE42",
   "038a73ed488bfc04.nsbmd": "13456:538AA853",
   "03bdd00bce711694.nsbmd": "249260:39F049CF",
@@ -4384,11 +6891,14 @@
   "04e2970f00f955a2.nsbmd": "717252:34F3B9AF",
   "04f89982a2beca49.nsbmd": "27888:4C633446",
   "057d7a2cbcb6a44a.nsbmd": "42544:230A0968",
+  "05cc3ea47865da4f.nsbca": "8496:E76D9D10",
   "069ddc42f9471c2d.nsbmd": "132648:7668F8D1",
   "06b89906f86d0c1e.nsbmd": "1051492:5F271B6E",
   "076295e7d7e3ea3b.nsbmd": "3616:D0D06A90",
   "07f3d947fd87be11.nsbmd": "27024:0542A0CB",
   "0809efb8c3b1d88e.nsbmd": "493648:649E8D7B",
+  "0820691895e08cf3.nsbmd": "28548:F7EDB00F",
+  "082aed53cccea89a.nsbmd": "53144:5C7290C6",
   "08a89429e1ab03a2.nsbmd": "36400:4811AC77",
   "08ba3192054a26a7.nsbmd": "464592:9DE8A3E2",
   "09cdd11df1d5dc0a.nsbmd": "19596:E0122AF9",
@@ -4396,6 +6906,8 @@
   "0bee15d8de88dc65.nsbmd": "40912:DD8C0DF6",
   "0bf577d5fbf615c8.nsbmd": "37584:D3D6F534",
   "0cba9e4e168a72ff.nsbmd": "400880:70D3A083",
+  "0cc33fb48047128d.nsbca": "24732:CA863B67",
+  "0d223e1cf06bca8b.nsbca": "232:CD373DBD",
   "0d23f1e56840c4c9.nsbmd": "39760:8F4D93B1",
   "0d3d61b940b9f125.nsbmd": "8528:3A4A315D",
   "0d62bae22237c391.nsbmd": "2408:FDD72E89",
@@ -4404,8 +6916,10 @@
   "0e18d1525385f3b1.nsbmd": "2248:0B1871EA",
   "0eacec18b2c70c4e.nsbmd": "22128:E91459F1",
   "0eb30a5a96a4d302.nsbmd": "1051492:37450BC3",
+  "0ed5ed656cbc7604.nsbmd": "37764:6828EF76",
   "0ef634d9ed0a592a.nsbmd": "26416:3E4D3BD6",
   "0f1f3185decf9a55.nsbmd": "2408:6832FA6C",
+  "0f24454444ce7836.nsbca": "8488:BA9C476C",
   "0f295b041895b4df.nsbmd": "22128:170CC710",
   "0fc5723fcfb5934e.nsbmd": "37392:4428B9A1",
   "108fc927db365b09.nsbmd": "22128:8ADE6D51",
@@ -4415,22 +6929,31 @@
   "12608d3062277041.nsbmd": "30704:ADC53062",
   "151e1a827cc4aae4.nsbmd": "2708:34FF0F86",
   "15499cfd32587f4e.nsbmd": "22128:4FE6AEA6",
+  "1575755e19c0f01c.nsbmd": "438672:BD5CF36A",
+  "167cac6a2c325d72.nsbca": "120:01C8D47E",
   "170eeebe174d2b75.nsbmd": "22128:BCF4D047",
   "17de61a7a640a901.nsbmd": "34704:4EA7F3C1",
   "181c1e5721afce1c.nsbmd": "34000:C4033256",
   "19052c222d0daea5.nsbmd": "7180:0F394DC7",
+  "1962761e394a7bee.nsbmd": "35948:3CC51A4D",
   "19a820d72a689fd6.nsbmd": "33296:71EE310C",
   "19cd41f98d807bc5.nsbmd": "31728:EDA953D3",
   "19ec28540771499b.nsbmd": "2408:B6AB85EA",
   "19fb75247af646fe.nsbca": "320592:187AF7CE",
   "1a02cb797d738462.nsbmd": "177328:4EDA0DDA",
   "1a3716b8da89befc.nsbmd": "2248:5A7267E9",
+  "1aa9ca24073d553d.nsbmd": "36104:8E0BA330",
   "1ae2ea9f23aa8724.nsbmd": "30384:C2DF1B08",
+  "1b940d020f3ae637.nsbmd": "399188:21770A82",
   "1bdea643744b69c1.nsbmd": "2248:2FCAE498",
   "1c3259d16a417c93.nsbmd": "37104:AC68E630",
   "1c5b5ac6592d5125.nsbmd": "64016:6759CC26",
+  "1ca20f95b4d17a44.nsbca": "77588:9D2E887C",
   "1ca9b0a176f93fe4.nsbmd": "34608:71B589EA",
   "1ce436abcd270ffb.nsbmd": "37168:3346EFC6",
+  "1e4ab6b6e638508f.nsbmd": "41864:5B910E95",
+  "1ea3a8489805c3d9.nsbmd": "46256:BAAB23FB",
+  "1f258cf20429e0ac.nsbca": "71540:7F0ECD8A",
   "1f8fe526c98d448f.nsbmd": "22128:BB8D4481",
   "1fbb3097eca30e5a.nsbmd": "36880:2EBEED72",
   "21ebb62345065ea3.nsbca": "557392:943F4B17",
@@ -4439,7 +6962,11 @@
   "2263c8dbc2a1ad3b.nsbmd": "22128:76C0C7B6",
   "226ebd1aa32d5245.nsbmd": "1243216:67D0747F",
   "23e90b0e1018fad9.nsbmd": "22128:4540BE8A",
+  "24340270692229ac.nsbmd": "16224:4EE310AF",
+  "25d295bf592e1b24.nsbca": "12864:E537AC96",
+  "25f0931d070041de.nsbmd": "48852:FACBD6DE",
   "2604682d3a2be931.nsbmd": "22128:507533CE",
+  "2622f89d221986ac.nsbca": "112:2E1AFF70",
   "2637e8ef44299c93.nsbmd": "22128:902948DB",
   "279e3e111b301345.nsbmd": "22128:5CF08A5A",
   "28d75fb73b9ba701.nsbmd": "13936:8D2D11B5",
@@ -4456,33 +6983,47 @@
   "2d6f3bd77dc8e380.nsbmd": "8176:D3C8EC48",
   "2dd87953af928739.nsbmd": "4452:358B49DA",
   "2e08f99cc66f0710.nsbmd": "813124:7DE1A82C",
+  "2e83f70be2ed6f8b.nsbmd": "36016:61D6F961",
   "2ea6aca3b8df2722.nsbmd": "33744:B3F4E02B",
   "2ec4ca7b3a94d6d2.nsbmd": "379760:3ED3F174",
   "2f5b4ffa77b2f5db.nsbmd": "3488:0AEE71DD",
   "300da5cbcceea2d9.nsbmd": "33200:0BE38F79",
   "30816f4eaccb927e.nsbmd": "22128:994D02E7",
+  "313ab469a321f308.nsbmd": "16752:D769888E",
+  "3147ac90a4d1a0a6.nsbca": "268:BFD193F1",
   "31ff4cb7db064b8c.nsbmd": "30416:65978C4F",
   "321180a20455b87c.nsbmd": "19612:770712FD",
   "3248eada7f053a82.nsbmd": "9260:BFC44BEC",
   "326edc80a797896c.nsbca": "46416:4023B3DF",
+  "32c7e37151de4036.nsbmd": "39188:DDCC161D",
   "3353e3e79c7d311b.nsbmd": "40720:4B05BE6C",
   "3362b4e306c63202.nsbca": "39920:C1D4443A",
   "35895ec2308159ce.nsbmd": "6528:1826057F",
+  "35b30d9e8eb85e6c.nsbca": "34284:8A7CD9DC",
+  "35d73562e4a28488.nsbmd": "30952:C817FF89",
   "3699af183fe773ba.nsbmd": "36400:0B219620",
   "372fa76de5888d9e.nsbmd": "3616:6DCFBF50",
   "373ce6285af54aec.nsbmd": "848:5F93B3B0",
+  "377e5643b0c05332.nsbmd": "30652:5BF633C0",
   "3807f9454c534fc2.nsbmd": "668496:261FFD48",
   "38616fce55920083.nsbmd": "61200:D89D42D0",
   "39678d9a63ec8cbf.nsbmd": "8676:DC4F00EB",
   "39916223d55c3e78.nsbmd": "19612:CC2F7676",
+  "39bbd71635480048.nsbmd": "40068:0E48E499",
+  "3ac0729abe4bb007.nsbca": "228:AA1CFAD2",
   "3b1c10c09ef85723.nsbmd": "2248:E53469C2",
   "3b289c458dcb9593.nsbmd": "48720:6A462EEA",
   "3bdd708eb61042af.nsbmd": "22128:991BFF1E",
+  "3c5d6e393b7852f0.nsbmd": "17028:A9B6A485",
   "3e68e6fc0d1d3453.nsbca": "168080:8B012E17",
+  "3f93f2ed7e9664ee.nsbmd": "30004:81AD3D58",
   "3f9a4234516015b3.nsbca": "70928:D2E72429",
   "3f9ca15ac5330d49.nsbmd": "22128:57C6ED5F",
+  "408c012d3aa7c28e.nsbca": "132:597E80BC",
+  "40d87f85c555af9b.nsbmd": "304544:4282F387",
   "41dbba65b70fa15e.nsbmd": "1051492:3F02E70E",
   "4231284448a7b119.nsbmd": "33744:0808A37A",
+  "42550dc9ae587976.nsbmd": "38348:F4F1194E",
   "4317f4619244a2be.nsbmd": "22128:3F77D101",
   "446fbfd77b47d860.nsbmd": "22128:52D50171",
   "4499f942bb2b9fe2.nsbmd": "7108:BEEEAF32",
@@ -4491,8 +7032,11 @@
   "450dbc8d8bb7c960.nsbmd": "34928:DDF20C3F",
   "4534d0c87dba4886.nsbmd": "6724:BD5906E1",
   "454209de5aacc43a.nsbmd": "820052:A04174A8",
+  "4605652d99eac5bf.nsbmd": "60728:51D36239",
+  "466c4c528941baf6.nsbca": "252:4E86E7E5",
   "46ffe664911a0a82.nsbmd": "639408:9669BD42",
   "47753100b6e04273.nsbmd": "880:BA898BD2",
+  "487af50944ad6317.nsbmd": "6992:9CF23707",
   "48d9f4e7710a0365.nsbmd": "1051492:436A4A8E",
   "491ae7bf91e2a18b.nsbmd": "37424:CC080E03",
   "496a90803435bcc7.nsbmd": "32304:BEFCB20B",
@@ -4501,10 +7045,15 @@
   "4ab7b6dcc242c2af.nsbmd": "32336:20E7A467",
   "4acb89aa34b66e25.nsbmd": "398768:BA686AAE",
   "4b135e43738fa4c0.nsbmd": "33936:B8FF42B5",
+  "4b2ef3360a50b2fd.nsbmd": "6992:34DC633B",
   "4b40eeaed9ecdaa8.nsbmd": "400880:62845BA8",
   "4bab05cbdda9448a.nsbmd": "37808:43EC075D",
   "4c2b493a0e064f7b.nsbmd": "61616:105EF006",
   "4c67d13fe009808b.nsbmd": "237524:CCD2F73E",
+  "4ca0f50d690dbebf.nsbca": "10844:50994348",
+  "4cbcf7375583202f.nsbmd": "16396:2C249211",
+  "4dbb7f49484ad36b.nsbmd": "16124:C9FC2D3E",
+  "4f4f1ca99341626b.nsbmd": "72192:871C5C0D",
   "4fd5e8a51de8e6f8.nsbmd": "362400:E8949015",
   "507f1b5083559c16.nsbmd": "39088:BC8E1E4A",
   "50ff580dcee12b5e.nsbmd": "7172:D81F8858",
@@ -4513,9 +7062,13 @@
   "51ad70197742ecaa.nsbmd": "34672:B74A2B1E",
   "520136cb81cf1e88.nsbmd": "22128:F56D644B",
   "52353b74ee301595.nsbmd": "41232:12BE3C74",
+  "5254fe73d243e4ce.nsbmd": "55724:65B0B196",
   "526a6091ddc59498.nsbmd": "1051492:EA14BCEC",
   "532100065ba33017.nsbmd": "18096:AC7F3D2E",
   "5375b6498dee2ab0.nsbmd": "40336:7A4F637A",
+  "537bdcb02954d9ac.nsbmd": "58828:2A970797",
+  "5381dd7ec73305ba.nsbca": "19036:880F334E",
+  "5390ce5bb3d42b32.nsbmd": "33404:E0665B9E",
   "54045d3c9473dbd8.nsbmd": "30544:0232F3E4",
   "54372d19e0318e56.nsbmd": "2248:53D148E3",
   "545cc8f181fba2bb.nsbmd": "2408:951D1CE0",
@@ -4524,62 +7077,91 @@
   "5504f3b529dc0d10.nsbmd": "29776:E7C63FFA",
   "553bf3b140036788.nsbmd": "19612:38B82F6F",
   "55578d24ac15e914.nsbmd": "694096:0501FB16",
+  "559dd45d1b1ae08a.nsbmd": "16784:FEA7CCE0",
+  "55b8d4ebefa8e9af.nsbca": "540:1D1F1C28",
   "55faed7937b4b1c5.nsbmd": "9584:F53E74FA",
   "5708bedddac9ef5e.nsbmd": "30704:AF1A5BB5",
+  "571f7ee0358dc677.nsbmd": "29964:53E5DC88",
   "5815d1eb7b8c8a35.nsbmd": "88880:E7D46970",
+  "583f5bfc814afe51.nsbca": "81576:03E6CB7D",
   "5860b102dddc498f.nsbmd": "1051492:7960D2D7",
   "58dda9ba2c49377e.nsbmd": "63888:1DFA8A32",
+  "58e57d512238c6fe.nsbmd": "77676:AA203FEA",
   "5929251730d21134.nsbmd": "24944:FB349961",
   "59df366a07b96b00.nsbca": "149360:55C34BE0",
+  "5a5505aa220cb49b.nsbmd": "957536:20E8BDEC",
   "5a898e24ae471a60.nsbmd": "25964:BDA7BD6B",
   "5b2501472d8fa4b3.nsbmd": "22128:A16E78D4",
+  "5b2fac4daf8c2198.nsbmd": "379760:E6ECFDD6",
+  "5b695b209d45a154.nsbmd": "28804:21E47C09",
   "5b8eec0b0fe11921.nsbmd": "2708:27F9BD0F",
+  "5bd2668cb1bff0ca.nsbca": "16148:43322180",
   "5bd5367c83b82623.nsbmd": "33520:11BC9B7F",
+  "5c29e946073e0418.nsbmd": "52172:DE503188",
+  "5c89bd6bde502b59.nsbca": "8860:08A0C9DF",
   "5de37d07945e7431.nsbmd": "34416:A51D055F",
   "5e11d5c31c838202.nsbmd": "19596:A1A0FBF1",
   "5e4eada0f03c1179.nsbmd": "30768:2997F57F",
   "5e6a5928eb8f6294.nsbmd": "22128:6F6257CB",
   "5f14c3f3aa0a648d.nsbmd": "18080:FE47AEF3",
+  "5f2216d872c68bfb.nsbmd": "25888:EF927958",
   "5f65ca02aefb29f9.nsbmd": "13936:C07D7F2E",
   "5f890f77a463372d.nsbmd": "5252:02D416C4",
   "5fc642fe06f819f4.nsbmd": "22128:83E848FA",
+  "5ff04978e9d98f49.nsbca": "126892:4A29BF0F",
   "60014ac11445d59e.nsbmd": "8728:8E185BB4",
+  "6016ce3949f2d5ee.nsbmd": "24276:5F438D92",
   "60dba8c87493841a.nsbmd": "2408:CADD9F0B",
+  "60e581952d5006e4.nsbca": "148:E6D60617",
   "60fa593c6d962adb.nsbmd": "43056:C7754C62",
   "61059ea7831bdb6e.nsbmd": "5576:4F42D13F",
   "618b2be41ab9df94.nsbmd": "1968:82AB965D",
   "621246f2696b6a56.nsbmd": "34800:622E28B5",
   "622e36a5ab7335b2.nsbmd": "30768:4899D58D",
   "63af1bfb5a576fdf.nsbmd": "1051492:7D509513",
+  "63ef44d750c26be8.nsbmd": "16948:AF664F3F",
   "6410ec5aecfecda7.nsbca": "119312:28641B7A",
   "6420db38957339e7.nsbmd": "22608:B5EEDE17",
   "64bbae95eb19ad2d.nsbmd": "38352:3AC6E320",
+  "64cd9fd75d3ee561.nsbca": "160:2A411C1E",
   "656fb60e5a4a3a89.nsbmd": "1051492:AE8C11C4",
   "65edd22d58c2885d.nsbmd": "412732:49A1968C",
+  "66d595975e3ebb80.nsbmd": "16204:DCFDFFC3",
   "69a8305ef3c536f5.nsbmd": "32368:BE431C45",
   "6a0322fc202c2dce.nsbmd": "883856:ECEDD40E",
   "6a69f8cd67ef7d16.nsbmd": "42352:691AFF94",
+  "6aa00132ee912c8d.nsbmd": "19908:A09C508E",
   "6ac7f685bda8e2cf.nsbca": "61296:B60CF523",
+  "6af264ea2bedec54.nsbmd": "16648:B704E073",
+  "6b6e7cbd41a2a200.nsbmd": "37016:8297F866",
+  "6b9357eb29a59194.nsbca": "4648:ED916CF1",
   "6c7d75ff95182239.nsbmd": "29840:FED81AA0",
   "6cab63a16eb9160b.nsbmd": "41328:62B32C92",
   "6d58c6bdde966992.nsbmd": "33200:3C2B260A",
+  "6d5d43c24d3db6cf.nsbca": "45264:53220620",
   "6dfe72c9ace9af93.nsbmd": "12976:43124597",
   "6e353b9c9115b47d.nsbmd": "2248:CAE28170",
   "6ed0f06bc6905f9f.nsbmd": "2408:397F4BA4",
+  "6eec38abee095829.nsbmd": "6992:396C9495",
   "6f653f71ce648b2d.nsbmd": "2408:E11FB535",
   "6fc1927b0a1c4e48.nsbmd": "40624:C1A5FDC3",
   "6fcd992b86529b28.nsbmd": "1051492:7A902F73",
   "70c6211fda0dc938.nsbmd": "7036:EB5FAC45",
+  "71760a59f4cfd20a.nsbca": "360:C2995878",
+  "717c8332dffd2488.nsbca": "120:B69E0772",
   "725ebc47ede9289e.nsbca": "324464:E4836107",
   "733633f07d5a2804.nsbca": "11152:175C10B0",
   "74164b73ab8db5c1.nsbmd": "36976:63EB223E",
   "742b531179d8071a.nsbmd": "3584:925D5DCC",
+  "75ad433f427c459b.nsbmd": "52720:42AF8AAA",
   "75c3b14034ba33d8.nsbmd": "22128:F50082D3",
   "76284c65c411b562.nsbmd": "63568:4D053A1A",
   "769a54091fe14b89.nsbca": "269936:DBFF6844",
   "770c2d1a6460c53c.nsbmd": "26384:AAA2C2F8",
   "770ef4bc1a79a979.nsbmd": "19628:D1E797D7",
   "77637b93cfced411.nsbmd": "38096:9B58ADCA",
+  "779d4ee0f99eac40.nsbmd": "45036:0FC0E82B",
+  "77dd8cda41a51523.nsbmd": "16092:397765CE",
   "77f20c4c2fe5a091.nsbmd": "35664:5B231207",
   "78b410dfcabe1dc5.nsbmd": "41008:19A4F437",
   "78dca3e9a9660b66.nsbmd": "34896:4653B747",
@@ -4589,6 +7171,8 @@
   "7a1fc302d1d33e78.nsbmd": "388912:AEC0A54D",
   "7a6074e2e9f38473.nsbmd": "9584:1FD17416",
   "7a689756c1d47525.nsbmd": "22128:546CFF4B",
+  "7ab458b0b62389b3.nsbca": "5388:85205FF7",
+  "7ae8be29a53f1c63.nsbmd": "6992:A3FECC8F",
   "7b24df535dd1e690.nsbmd": "619252:DA38EBD4",
   "7be34c7db107f7f7.nsbmd": "30704:D1BF7E6C",
   "7c4ed2e6bb0f44cc.nsbmd": "22128:B10D06ED",
@@ -4599,6 +7183,8 @@
   "7ed965b9c39ee310.nsbmd": "3568:704B7FE0",
   "7ef1ef56113ad893.nsbmd": "29776:B94F9ECA",
   "7f2d643331f9d281.nsbmd": "32304:C33C497B",
+  "7f90928c0c638f35.nsbmd": "16108:2381B6D0",
+  "7fbfc2a358076d8e.nsbca": "120:4FE14F98",
   "80d51c9fc756228c.nsbmd": "45872:EFF92E14",
   "825da5b228b5ab41.nsbmd": "41232:BF91AED1",
   "829fa3f77a3b38dd.nsbmd": "2408:58FF4293",
@@ -4609,11 +7195,13 @@
   "84a293c916b479dc.nsbmd": "34704:11D068EB",
   "84d4063097e609b9.nsbmd": "27888:B7073AB8",
   "8521a1837c30f579.nsbmd": "34992:DA05D90F",
+  "85a562dd14a1e1af.nsbmd": "48204:3394325E",
   "85d0ed080d7f7e80.nsbmd": "1051492:1DCEF3C3",
   "865177096da27c27.nsbmd": "41040:7483F08A",
   "86ac4e17e67dba96.nsbmd": "29584:2274ADD8",
   "86c3ea1210932ae0.nsbmd": "29744:49912157",
   "8709b8e3b3cc0c78.nsbmd": "2408:881EE962",
+  "87222d55765c433b.nsbmd": "16300:DE3ACFD0",
   "8755c9adcfb2e4d1.nsbmd": "36432:5E56405B",
   "8814f5eea4ec3232.nsbmd": "2248:E1C00385",
   "8871e8728bab7d0e.nsbmd": "30672:DA2B1B39",
@@ -4621,26 +7209,37 @@
   "88a83358ce3a3baf.nsbmd": "30384:1FF733E0",
   "8a513fe995cb5f0b.nsbmd": "22128:A683A056",
   "8a7a78c97402f4b9.nsbmd": "23440:9E5686FA",
+  "8b54310cdf254bb0.nsbmd": "16156:DED4940E",
   "8b85e8135af50fe5.nsbmd": "36304:B9AD0FCD",
+  "8bcd3f7b269a1b49.nsbca": "300:CFCC58EE",
+  "8bd632881d9c5626.nsbca": "38096:07010919",
   "8be1e7d0406c33c2.nsbmd": "61616:F619FD5A",
   "8c6b2e345fa1d71f.nsbmd": "22128:7A50895D",
   "8c8c8437c24f2c3b.nsbmd": "485104:52B443CC",
   "8c98b02e2aa236fa.nsbmd": "34704:3AABCC69",
+  "8cd0fd5b579a6173.nsbmd": "16860:D3730D31",
   "8ce44c7d4ee959e7.nsbmd": "22128:08DB898B",
   "8d6178874652b1f1.nsbmd": "34544:ADE29103",
   "8e3b9228bcceb5ae.nsbmd": "3480:46063A5F",
   "8eb276fb9b57eeee.nsbmd": "29648:109EFFDB",
-  "cb0f4a913ceb145f.nsbmd": "136064:3380AFF6",
   "8f7dbd17fdd63871.nsbmd": "64016:127AD14C",
   "8f99e4abe043176d.nsbmd": "2408:B1142F1A",
   "9102f96a222c2107.nsbmd": "22128:86F11076",
+  "9149bba7a497afe3.nsbmd": "17092:5A513CB7",
   "9153ee6a4bee2c70.nsbmd": "1051492:87AF1118",
+  "91709d02d6300ecf.nsbmd": "34968:9EBA8F57",
+  "91b8a0a9afddef99.nsbmd": "30520:F850CD7D",
   "91c36ff1ad42ffa5.nsbmd": "2408:E084560A",
   "92089dd9f03c393e.nsbmd": "22128:03904048",
+  "92285ea10f0ad682.nsbca": "46344:63894F1B",
   "93214ef6ce40fa05.nsbmd": "40976:62ED497B",
+  "9360eec9fd3d3ad5.nsbmd": "41628:43B3C346",
   "93af3db746ae1f75.nsbmd": "41136:72EF5878",
+  "94d569c955e238b6.nsbmd": "73656:E1CF829E",
   "950c1e4b28ead7a3.nsbmd": "22128:E2AA1C38",
   "96aa38bb66df056e.nsbmd": "33008:281AB333",
+  "96c1c3f9aea06e03.nsbmd": "43276:B63637DB",
+  "9738bbe4bde2630d.nsbmd": "16172:A28EBC99",
   "9746d337deea34dd.nsbmd": "6856:3E0B4848",
   "97982c8c00287548.nsbmd": "474352:DB499560",
   "97bd434fa4164af5.nsbmd": "45840:8F65DA9C",
@@ -4648,7 +7247,9 @@
   "980cd7eb406300d7.nsbmd": "45840:AA7DCAA1",
   "981fb44771663e88.nsbmd": "2248:98E02B3A",
   "991f7776bbc4544e.nsbmd": "2408:D90CA9CC",
+  "997dc3d8c9b24186.nsbmd": "52500:2411C459",
   "998fefadc3256d4e.nsbmd": "38352:B9BB8A37",
+  "99c0d6159359d796.nsbmd": "6992:8DE590DB",
   "9a05709eeaaf4868.nsbmd": "2408:931FADF7",
   "9a184bc30fe7a4dd.nsbmd": "9584:BECCC43A",
   "9a3ac0d19ef5c29b.nsbmd": "34352:866E054B",
@@ -4656,73 +7257,116 @@
   "9c125cc20a65ca33.nsbmd": "9584:D8338C96",
   "9c54966bdaea059a.nsbmd": "32432:999F4C63",
   "9cf6cb6ae4f31be5.nsbmd": "2256:7CAF322B",
+  "9d4ca9681d5b7a6d.nsbca": "19020:7321031D",
   "9dbdf64771e5fe46.nsbmd": "39216:33533EAD",
   "9dcb4e9dd6faf09f.nsbmd": "2248:1F7F9E7F",
   "9dd06c9eee1223fc.nsbmd": "231376:87838C58",
   "9ef7886ed37259c0.nsbmd": "1051492:B79541A0",
+  "9f70c0c5da1ba2b6.nsbmd": "34648:AC8EF057",
+  "9fcd3e8eae2291c8.nsbmd": "6992:0D0A5DA2",
   "9fdc32ed69ac464f.nsbmd": "45872:3DF24AA2",
   "9fe14bc591b46152.nsbmd": "2248:9690B991",
+  "9fec77bf11488bfb.nsbmd": "412732:1DF536E1",
   "a01b20ca184d3de5.nsbmd": "7188:8D6932B7",
   "a1f0d4879be3fda2.nsbmd": "34800:DFF6AF3C",
+  "a20b210aa5390a3a.nsbmd": "49468:75B717B5",
   "a2b882401ce94e0f.nsbmd": "30896:B0394A8D",
   "a31b3327f03000fe.nsbmd": "465328:27D16B94",
+  "a32cb99699c39494.nsbmd": "50644:CA20B0A9",
+  "a386f9e19b96de8a.nsbca": "168:7BF36D09",
+  "a3e88b0c3b8d5d58.nsbca": "12204:D5361202",
   "a42014dc38aa9e77.nsbmd": "141508:3446B6B3",
   "a477f42156578586.nsbmd": "39280:ED7F6E1A",
   "a622c45bf9c9b9a9.nsbmd": "40464:B6E50EDC",
   "a68a898bd90a4c97.nsbca": "18608:136BB0AD",
   "a6c20c1c45d3b7c6.nsbmd": "31568:FC224B42",
   "a6cf62f389a05712.nsbmd": "19596:4C891785",
+  "a783958d2ecd4325.nsbca": "77640:D9623A90",
+  "a89c95edd1932c90.nsbmd": "28828:250D5159",
   "a8a03ad276439802.nsbmd": "9764:562E071A",
   "a9306785ca53888f.nsbmd": "369808:D8AFE51C",
   "a9c1da5ec48c73f1.nsbmd": "10592:FA0A8475",
   "ab733d10f24be734.nsbmd": "22608:F74BAE96",
+  "abc927424bc8e3e2.nsbmd": "59848:5C372951",
   "ac62361e109e5a8e.nsbmd": "37648:89871F4C",
   "ad4a81a4d3aa6ea2.nsbmd": "390796:AC6E6487",
+  "ad859e1e8bd21eb7.nsbca": "7188:40F1F51E",
+  "ad8a523aadfbf372.nsbca": "8572:C838B0F0",
   "ae9b0864e142846d.nsbmd": "22128:DBC8EB40",
+  "af45565e74f086e7.nsbmd": "42180:813458DD",
   "af50568e9fc75184.nsbmd": "200336:8C2D721F",
   "af73896ba3652a86.nsbmd": "33680:0F823289",
   "af82afc24004e04d.nsbmd": "10496:536CEEF9",
   "b08f032649a11b0c.nsbmd": "22128:1759838C",
   "b1324aaadc7d5151.nsbmd": "36304:76431CE2",
   "b1ce9d5934815056.nsbmd": "22128:D9FB7806",
+  "b2170fd92c194828.nsbca": "168:41929E77",
   "b228e0ca9f49d860.nsbmd": "21520:88ADDC9D",
+  "b28a853ab164b198.nsbca": "77616:17DAF13C",
   "b3c3cab4b08b9050.nsbmd": "391920:2A8DE054",
   "b43f68594a61f5f7.nsbmd": "2248:5BDB1F6B",
+  "b44debf3295477f4.nsbmd": "50388:F36DCE52",
   "b45e970704a4ce18.nsbmd": "438672:B426B7AA",
   "b50f651af3e4f448.nsbmd": "1051492:367F7F96",
   "b56ebe0e98eb57a7.nsbmd": "34800:B04BAE42",
   "b6067a2aabb2e1e2.nsbmd": "41392:9EDEA409",
   "b66a13e609d4bc84.nsbmd": "27056:22CFEA35",
+  "b6bcf3f7f672197e.nsbmd": "16964:29525DFC",
   "b6c3d27eb3995755.nsbmd": "34512:7B311FB4",
   "b77409fa2e621f39.nsbmd": "63888:C106164A",
+  "b7d4ab5ae0d4f2c3.nsbmd": "47996:47D5BD19",
   "b819a23794929408.nsbmd": "22128:B7784147",
+  "b827a80afac6dd01.nsbmd": "16996:C16A8049",
+  "b850164667960c38.nsbmd": "20348:83C3077D",
   "b8925cdbd8dd75d3.nsbmd": "43760:63417694",
+  "b942952c37c0eeb9.nsbmd": "43912:7A941325",
   "b994ce2b9a82bf5b.nsbmd": "30672:1B205BFF",
+  "ba074139e04e4578.nsbca": "77592:8536246A",
   "baa3cad27580159a.nsbmd": "2408:1945CE4C",
   "bb04f627a91af04c.nsbmd": "1051492:79F303B6",
   "bba503a5bfdea1e6.nsbmd": "592336:AC4C140C",
   "bbc17a32b9df3aa1.nsbmd": "22128:53D6D841",
+  "bcad2e112bb53c14.nsbmd": "22540:024A2AA4",
+  "bcb19a95b2d0835a.nsbmd": "74124:1DC7AA0D",
   "bd3fcdaa81ca6d4a.nsbmd": "13456:875E2719",
   "bd5a740a26b35c4f.nsbmd": "69616:2E93B447",
+  "bd5c81d348137cfc.nsbmd": "16672:4B652D2F",
   "bdd526e3594cabe0.nsbmd": "42544:C795D0DE",
+  "bff6a61700cfba08.nsbmd": "16640:344F2765",
   "c024a65fd5114228.nsbmd": "38224:DC6A74DE",
   "c0688dbd261978fc.nsbmd": "22128:8BBCE8BD",
   "c12f34a76c40be04.nsbmd": "27920:F9B4F05B",
+  "c139c5981ad842ea.nsbmd": "69828:8320241F",
+  "c18d71bcfbd846cd.nsbmd": "6992:19440FA4",
+  "c20ade42da18a426.nsbmd": "16108:36E36050",
+  "c20b6a5ff7305d9b.nsbca": "68876:42452B3C",
   "c23ca61e22002849.nsbmd": "1236:2FE95811",
   "c3a6c45420a99618.nsbmd": "1051492:01901D81",
+  "c3e4effa52bb61dd.nsbmd": "22520:6A806542",
   "c3e56d58dc500575.nsbmd": "2408:1457BCF8",
   "c414d9c5e40fdcce.nsbmd": "30896:AD7BE617",
   "c48b25d1f5f8d276.nsbmd": "34864:DBA4319D",
+  "c4dd201f5ee01e41.nsbmd": "308400:431021C4",
   "c573bc5d65ef2087.nsbmd": "9584:800F8831",
+  "c676fcd22fd6f789.nsbca": "332:F75701CE",
   "c7356a546f20e7f3.nsbmd": "2708:112F2757",
+  "c795160b6206f429.nsbca": "3436:3278D6C8",
   "c7c401248fdf7bf8.nsbmd": "396752:FA0E2333",
+  "c8400e95a03f98ea.nsbmd": "44200:7EFDBE9F",
+  "c8938575baf94aea.nsbmd": "40156:834DCC26",
   "c8bac178aee1170e.nsbmd": "22128:DCB58689",
+  "c94895cf78c5e3df.nsbmd": "32336:DBB8DAAB",
   "c971e7d8e8504da9.nsbmd": "37776:1FBE7B70",
+  "c9ddb356a583f88d.nsbca": "12372:E13F3DA1",
+  "c9eb1702eb883aa0.nsbmd": "16864:84D19974",
   "ca1e301b6a23b76a.nsbmd": "27024:B92F54BC",
   "ca875109b6f65ce8.nsbmd": "150548:B0178BD9",
+  "cb0f4a913ceb145f.nsbmd": "136064:3380AFF6",
   "cb2972f23de2d0b1.nsbmd": "37264:CB277CC2",
+  "cd0ef53dec22c517.nsbca": "228:79671D4C",
   "cdc5d7ebf9e2514b.nsbmd": "6696:EA448FB1",
   "cdc5dae593cf8ac0.nsbmd": "9584:26B3B58D",
+  "ce0582957d99019b.nsbca": "77596:7FC621D4",
   "cec0478649f1a5c5.nsbmd": "22128:D3BFCD68",
   "cf3c99be41e819a4.nsbmd": "400880:66C9A2AF",
   "cf3da94db1abc0ec.nsbmd": "37616:BEFC392D",
@@ -4731,45 +7375,65 @@
   "cff61fc40c5a6521.nsbmd": "2408:5065A1A0",
   "d045fa92236d382e.nsbmd": "41520:0D389F9B",
   "d0709cb09404903a.nsbmd": "2408:04CC0897",
+  "d180de9c4cd0723b.nsbca": "3560:2E08EA12",
   "d18394772e50f275.nsbmd": "22128:E4B68C2C",
   "d2e5e02ce9d2ee89.nsbmd": "22128:02309B34",
   "d3fe004c83e327a6.nsbmd": "5308:6224AFAD",
+  "d599f172c6772c2d.nsbca": "35200:16EFE155",
   "d605b037e32a55fd.nsbmd": "8056:626FD7E7",
   "d6cfbede14578093.nsbmd": "37328:469F05E9",
   "d793855554d30c84.nsbmd": "42512:2C59D758",
+  "d7a85d3516ac9fbd.nsbmd": "22520:17B551F7",
   "d7c4c1d6f96d3778.nsbmd": "2248:C90107E9",
   "d806fe057de2f1e6.nsbmd": "6992:C1E65578",
+  "d8632b86f6ec1159.nsbca": "30020:34E5A3F8",
   "d9839888323ab13d.nsbmd": "2952:13ED0F53",
   "d9d6fc5187c9720b.nsbmd": "473520:71710A59",
   "d9de0ae4452d3ef7.nsbmd": "22128:3EED7580",
   "dab5ed0f95090df6.nsbmd": "987076:88D12BE1",
+  "dad02c69041f9556.nsbca": "484:837A3718",
   "dae8f83bbfc33065.nsbmd": "22128:B83873B8",
+  "db19521060d1faff.nsbca": "120:CF728A89",
+  "ddcd445253d65016.nsbmd": "45648:61DA85F3",
   "dee370dceaff893c.nsbmd": "40336:20AF7AAD",
+  "dffc1ed73b5c454e.nsbca": "120:329B92A2",
   "e03afb07f4903f3e.nsbmd": "5252:A8172469",
   "e05ff48ed483b6cc.nsbmd": "27024:23E2DDD8",
   "e06aef3b146ecdbe.nsbmd": "33296:7E84BD7F",
+  "e0c63e9d26b052f4.nsbmd": "22396:325DC160",
+  "e0ea4508f7f3c073.nsbca": "5516:344417F3",
   "e116c3e0e9010d34.nsbmd": "33648:267F7CED",
   "e1474273a159c96f.nsbmd": "2248:789F4BC7",
   "e163ec70184fbe17.nsbmd": "1051492:D657C613",
   "e198b0b43f7ec990.nsbmd": "13456:D3880AA9",
+  "e1b76d93eb340f59.nsbmd": "53060:C60FAE0D",
   "e2612c917c84ecdd.nsbca": "151152:39BC3C63",
+  "e2acc3e72ba93667.nsbmd": "22508:A91BA1D4",
+  "e2dd13c0693ce11b.nsbca": "6764:BF076C9B",
   "e3e62aeee434d530.nsbmd": "22128:6FF59AAA",
   "e4f9d54c5c75ac90.nsbmd": "30512:F3ED323A",
   "e52bfaf218a47015.nsbmd": "32176:DFD78A38",
   "e58197c07570ebe3.nsbmd": "117328:655C04B2",
   "e5df28246112dc59.nsbmd": "32720:3104B2D2",
+  "e61092d0cf7f23be.nsbmd": "16156:E6651DDB",
   "e622097e7f178c41.nsbmd": "3472:9C5C8774",
+  "e68d15f301bbad11.nsbmd": "16508:5BBCAD06",
   "e6d2213ad22e8585.nsbmd": "22128:9CF5BFD6",
+  "e7632427d2edaff8.nsbca": "168:F7CC0951",
   "e79f52f2aa7917da.nsbmd": "27088:E980853B",
   "e86720f58761a369.nsbmd": "433216:AEE504DD",
   "e880dc13ad949759.nsbmd": "1051492:EE52172A",
   "e8cf07a8e4a2e1d8.nsbmd": "400880:45FD020C",
+  "e9aff542c423b51e.nsbca": "38044:716149AA",
   "ea4dcb6c3afe92b7.nsbca": "120464:827857F2",
   "ea65f1d0e9d2b973.nsbmd": "403088:E39C54BA",
   "ea6ba5783df2439c.nsbmd": "22128:FC67E7FA",
   "ea85ad5ef25580ea.nsbmd": "1051492:0991DD7D",
   "eb4684f333b359dc.nsbca": "107856:B28C874F",
+  "eb627e9c75e3ab8f.nsbca": "172:3D0EE707",
+  "eb88f996149c1554.nsbmd": "46264:8282959B",
   "ebd743212a1bf6c9.nsbmd": "2248:BBCB3CD2",
+  "ebf85240996d4475.nsbmd": "71304:C75334CB",
   "ec0f17ade585b9f2.nsbmd": "10208:26506DBB",
   "ec229da5edd49a6c.nsbmd": "37232:6C1C56F3",
   "ec366b27920ec83f.nsbmd": "4452:DA5E470A",
@@ -4777,20 +7441,27 @@
   "ed12e5327df1717b.nsbmd": "33328:5ABA41BB",
   "ee191768e5e40e4c.nsbmd": "33968:0187CFEE",
   "ee42950607685d0a.nsbmd": "22128:BD7BC71B",
+  "ee5b1057a48c64cf.nsbmd": "34252:CB6FF41E",
   "ef733c2ddf136584.nsbca": "6928:933C31FB",
   "efb254f76d575938.nsbmd": "40816:26EF0754",
+  "efb82c6a842d69a1.nsbca": "120:F8481C2D",
   "f009f1057ece3cb1.nsbca": "86512:B8A1852B",
   "f0526721de91b223.nsbmd": "22128:698C8F0B",
   "f05976ead8f8dc1e.nsbmd": "1051492:75137534",
   "f06b66c00b4fa4fd.nsbmd": "22128:807BAA74",
   "f07f7654804f96ac.nsbmd": "31728:378A4932",
+  "f0b0e50e949b6b23.nsbca": "304:A70EC8EE",
+  "f172869333917634.nsbmd": "304544:9E97540C",
   "f17348c6b6612140.nsbmd": "34928:A4077EB2",
+  "f17375348e620968.nsbmd": "37408:64D456FB",
+  "f19c7e693eb84852.nsbmd": "16752:8AC36698",
   "f1a9d0be29896d4b.nsbmd": "1051492:A0D6B337",
   "f1d1c4653159b078.nsbmd": "2248:CFB58465",
   "f1dab7117975e5ce.nsbmd": "36496:F630D625",
   "f22dd08423e8bf21.nsbmd": "234672:725B1736",
   "f23728d284c63407.nsbmd": "1051492:4C74BFF8",
   "f32b26d450d64e68.nsbmd": "59536:584A6A29",
+  "f33c01676041dec7.nsbmd": "34060:4D00C57A",
   "f35cd8b9017307c5.nsbmd": "2952:B6C6B2D0",
   "f4ba15bd529ceced.nsbmd": "37040:7696B7E2",
   "f4c6fa7c0cf1fbd6.nsbmd": "33712:A27A470A",
@@ -4801,19 +7472,58 @@
   "f91849a827c706d8.nsbmd": "13936:9E30DBBA",
   "f932a18a11e6f6c1.nsbmd": "26704:96DDCC06",
   "f9a0d74b9442be6b.nsbmd": "1051492:75C2CAD8",
+  "fa2373b6aebddecc.nsbca": "8592:D94848F8",
   "fa7c0e30bb657120.nsbmd": "2408:FAF27F33",
   "fc9c7bb9bfc8af25.nsbmd": "22128:77302530",
   "fd9d72407f22d752.nsbca": "8592:94541858",
   "fdd2856540205148.nsbmd": "22128:0E85DF85",
   "fdff1aa71a297da0.nsbmd": "59536:C09210AD",
+  "fe4d4df1d3efb27c.nsbca": "4560:3C435311",
   "ff752fc162b0360c.nsbmd": "36080:C9B82B19",
-  "ff788cde860b280e.nsbmd": "29424:63BF4307"
+  "ff788cde860b280e.nsbmd": "29424:63BF4307",
+  "ff8968473e10ed0d.nsbca": "264:C2396890"
  },
  "thumbs": [
+  "bg-67-restaurant",
   "bg-alder",
   "bg-blue-battle-room",
   "bg-blue-pvp",
   "bg-bw2-normal-gym",
+  "bg-bw2base-bg01",
+  "bg-bw2base-bg02",
+  "bg-bw2base-bg02-b",
+  "bg-bw2base-bg02-c",
+  "bg-bw2base-bg02-d",
+  "bg-bw2base-bg03",
+  "bg-bw2base-bg04",
+  "bg-bw2base-bg04-b",
+  "bg-bw2base-bg04-c",
+  "bg-bw2base-bg04-d",
+  "bg-bw2base-bg05",
+  "bg-bw2base-bg06",
+  "bg-bw2base-bg07",
+  "bg-bw2base-bg08",
+  "bg-bw2base-bg09",
+  "bg-bw2base-bg10",
+  "bg-bw2base-bg11",
+  "bg-bw2base-bg14",
+  "bg-bw2base-bg15",
+  "bg-bw2base-bg16",
+  "bg-bw2base-bg17",
+  "bg-bw2base-bg18",
+  "bg-bw2base-bg20",
+  "bg-bw2base-bg21",
+  "bg-bw2base-bg22",
+  "bg-bw2base-bg23",
+  "bg-bw2base-bg24",
+  "bg-bw2base-bg25",
+  "bg-bw2base-bg26",
+  "bg-bw2base-bg27",
+  "bg-bw2base-bg28",
+  "bg-bw2base-bg29",
+  "bg-bw2base-bg30",
+  "bg-bw2base-bg31",
+  "bg-bw2base-bg31-b",
   "bg-champion",
   "bg-champion-mirror",
   "bg-champion-training",
@@ -4824,11 +7534,70 @@
   "bg-e4-ghost",
   "bg-e4-psychic",
   "bg-forest-celebi-mew",
+  "bg-grid-grass",
+  "bg-grid-grey-arena",
   "bg-groudon-lava",
   "bg-lugia-temple",
   "bg-n-castle",
   "bg-n-room",
   "bg-paldea-field",
+  "bg-pkwd-field00",
+  "bg-pkwd-field01",
+  "bg-pkwd-field01-b",
+  "bg-pkwd-field01-c",
+  "bg-pkwd-field01-d",
+  "bg-pkwd-field01-e",
+  "bg-pkwd-field02",
+  "bg-pkwd-field02-b",
+  "bg-pkwd-field02-c",
+  "bg-pkwd-field02-d",
+  "bg-pkwd-field02-e",
+  "bg-pkwd-field02-f",
+  "bg-pkwd-field02-g",
+  "bg-pkwd-field02-h",
+  "bg-pkwd-field02-i",
+  "bg-pkwd-field03",
+  "bg-pkwd-field03-b",
+  "bg-pkwd-field03-c",
+  "bg-pkwd-field03-d",
+  "bg-pkwd-field03-e",
+  "bg-pkwd-field03-f",
+  "bg-pkwd-field03-g",
+  "bg-pkwd-field03-h",
+  "bg-pkwd-field04",
+  "bg-pkwd-field04-b",
+  "bg-pkwd-field05",
+  "bg-pkwd-field05-b",
+  "bg-pkwd-field05-c",
+  "bg-pkwd-field05-d",
+  "bg-pkwd-field06",
+  "bg-pkwd-field06-b",
+  "bg-pkwd-field06-c",
+  "bg-pkwd-field06-d",
+  "bg-pkwd-field08",
+  "bg-pkwd-field08-b",
+  "bg-pkwd-field08-c",
+  "bg-pkwd-field08-d",
+  "bg-pkwd-field09",
+  "bg-pkwd-field09-b",
+  "bg-pkwd-field09-c",
+  "bg-pkwd-field09-d",
+  "bg-pkwd-field09-e",
+  "bg-pkwd-field10",
+  "bg-pkwd-field10-b",
+  "bg-pkwd-field10-c",
+  "bg-pkwd-field10-d",
+  "bg-pkwd-field10-e",
+  "bg-pkwd-field10b",
+  "bg-pkwd-field11",
+  "bg-pkwd-field11-b",
+  "bg-pkwd-field11-c",
+  "bg-pkwd-field11-d",
+  "bg-pkwd-field11-e",
+  "bg-pkwd-field13",
+  "bg-pkwd-field13-b",
+  "bg-pkwd-field13-c",
+  "bg-pvz-lawn",
   "bg-pwt",
   "bg-radiant-chamber",
   "bg-red-battle-room",
@@ -5159,7 +7928,9 @@
   "surf-ace-furled",
   "surf-ace-striker",
   "surf-dudunsparce",
+  "surf-dudunsparce-shiny",
   "surf-groudon",
+  "surf-groudon-shiny",
   "surf-gyarados",
   "surf-kyogre",
   "surf-kyogre-big",
@@ -5168,13 +7939,22 @@
   "surf-mantine",
   "surf-mantine-shiny",
   "surf-mega-charizard-x",
+  "surf-mega-charizard-x-shiny",
   "surf-minecraft-boat",
+  "surf-minecraft-boat-acacia",
+  "surf-minecraft-boat-birch",
+  "surf-minecraft-boat-cherry",
+  "surf-minecraft-boat-dark-oak",
+  "surf-minecraft-boat-jungle",
+  "surf-minecraft-boat-mangrove",
+  "surf-minecraft-boat-pale-oak",
   "surf-mini-merry",
   "surf-miraidon",
   "surf-nailong",
   "surf-nyan-cat",
   "surf-player-only",
   "surf-starmie",
+  "surf-starmie-shiny",
   "surf-transparent",
   "surf-wailmer",
   "surf-wailord",
@@ -9644,5 +12424,145 @@
     "updated": "2026-11-30"
    }
   }
- }
+ },
+ "appearanceGroups": [
+  {
+   "base": "surf-mantine",
+   "variants": [
+    {
+     "id": "surf-mantine-shiny",
+     "kind": "texture",
+     "name": {
+      "en": "Shiny",
+      "es": "Variocolor",
+      "zh": "异色"
+     }
+    }
+   ]
+  },
+  {
+   "base": "surf-starmie",
+   "variants": [
+    {
+     "id": "surf-starmie-shiny",
+     "kind": "texture",
+     "name": {
+      "en": "Shiny",
+      "es": "Variocolor",
+      "zh": "闪光"
+     }
+    }
+   ]
+  },
+  {
+   "base": "surf-groudon",
+   "variants": [
+    {
+     "id": "surf-groudon-shiny",
+     "kind": "texture",
+     "name": {
+      "en": "Shiny",
+      "es": "Variocolor",
+      "zh": "闪光"
+     }
+    }
+   ]
+  },
+  {
+   "base": "surf-dudunsparce",
+   "variants": [
+    {
+     "id": "surf-dudunsparce-shiny",
+     "kind": "texture",
+     "name": {
+      "en": "Shiny",
+      "es": "Variocolor",
+      "zh": "闪光"
+     }
+    }
+   ]
+  },
+  {
+   "base": "surf-mega-charizard-x",
+   "variants": [
+    {
+     "id": "surf-mega-charizard-x-shiny",
+     "kind": "texture",
+     "name": {
+      "en": "Shiny",
+      "es": "Variocolor",
+      "zh": "闪光"
+     }
+    }
+   ]
+  },
+  {
+   "base": "surf-minecraft-boat",
+   "variants": [
+    {
+     "id": "surf-minecraft-boat-acacia",
+     "kind": "texture",
+     "name": {
+      "en": "Acacia",
+      "es": "Acacia",
+      "zh": "金合欢木"
+     }
+    },
+    {
+     "id": "surf-minecraft-boat-birch",
+     "kind": "texture",
+     "name": {
+      "en": "Birch",
+      "es": "Abedul",
+      "zh": "白桦木"
+     }
+    },
+    {
+     "id": "surf-minecraft-boat-cherry",
+     "kind": "texture",
+     "name": {
+      "en": "Cherry",
+      "es": "Cerezo",
+      "zh": "樱花木"
+     }
+    },
+    {
+     "id": "surf-minecraft-boat-dark-oak",
+     "kind": "texture",
+     "name": {
+      "en": "Dark Oak",
+      "es": "Roble oscuro",
+      "zh": "深色橡木"
+     }
+    },
+    {
+     "id": "surf-minecraft-boat-jungle",
+     "kind": "texture",
+     "name": {
+      "en": "Jungle",
+      "es": "Jungla",
+      "zh": "丛林木"
+     }
+    },
+    {
+     "id": "surf-minecraft-boat-mangrove",
+     "kind": "texture",
+     "name": {
+      "en": "Mangrove",
+      "es": "Mangle",
+      "zh": "红树木"
+     }
+    },
+    {
+     "id": "surf-minecraft-boat-pale-oak",
+     "kind": "texture",
+     "name": {
+      "en": "Pale Oak",
+      "es": "Roble pálido",
+      "zh": "苍白橡木"
+     }
+    }
+   ]
+  }
+ ]
 }

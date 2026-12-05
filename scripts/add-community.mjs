@@ -77,11 +77,12 @@ export async function addCommunity(lib, out = OUT) {
         const src = path.join(SRC, 'previews', d.id + '.jpg');
         if (fs.existsSync(src)) fs.copyFileSync(src, path.join(out, 'previews', d.id + '.jpg'));
       }
-      return { id: d.id, name: d.name, by: d.by, model: put(d.model), ...(d.anim ? { anim: put(d.anim) } : {}), ...(d.modelOnly ? { modelOnly: true } : {}), ...(d.native ? { native: d.native } : {}), ...(d.desc ? { desc: d.desc } : {}), sources: [d.model, d.anim].filter(Boolean).map((f) => `community/${f}`) };
+      return { id: d.id, name: d.name, by: d.by, model: put(d.model), ...(d.anim ? { anim: put(d.anim) } : {}), ...(d.modelOnly ? { modelOnly: true } : {}), ...(d.native ? { native: d.native } : {}), ...(d.desc ? { desc: d.desc } : {}), ...(d.group ? { group: d.group } : {}), ...(d.virtualOf ? { virtualOf: d.virtualOf } : {}), sources: [d.model, d.anim].filter(Boolean).map((f) => `community/${f}`) };
     });
     // scenes published from dev mode (already in lib.battle.scenes, from items.json) stay too
     const devScenes = lib.battle.scenes.filter((x) => defs.some((d) => d.scene && d.id === x.id) && !fresh.some((f) => f.id === x.id));
     lib.battle.scenes = [...fresh, ...keep, ...devScenes];
+    if (B.sceneGroups) lib.battle.sceneGroups = B.sceneGroups;
     lib.battle.sets = B.sets.map((st) => ({ id: st.id, name: st.name, by: st.by, extras: st.extras || [],
       assign: st.fromNative ? Object.fromEntries(fresh.flatMap((sc) => (sc.native || []).map((m) => [String(m), sc.id]))) : st.assign }));
   }

@@ -39,10 +39,10 @@ export function representativeThumbs(items, resolve, hasThumb, thumb, glyph) {
   return pictures.join('');
 }
 
-export function battleGroup(id, title, cards, count, esc, previews = '') {
+export function battleGroup(id, title, cards, count, esc, previews = '', note = '') {
   return `<details class="fgroup catalog-group" data-catalog-group="${esc(id)}" ${groupState().get(id) ? 'open' : ''}>
     <summary class="group-title"><span class="group-chevron" aria-hidden="true">⌄</span>
-      <span>${esc(title)}</span><span class="group-count" data-group-count>${count}</span>
+      <span>${esc(title)}${note ? `<span class="group-note">${esc(note)}</span>` : ''}</span><span class="group-count" data-group-count>${count}</span>
       ${previews ? `<span class="group-previews" aria-hidden="true">${previews}</span>` : ''}</summary>
     <div class="grid">${cards}</div></details>`;
 }
@@ -50,12 +50,12 @@ export function battleGroup(id, title, cards, count, esc, previews = '') {
 export function battleLibraryGroups(items, groupFor, render, esc, preview = () => '') {
   const groups = new Map();
   for (const item of items) {
-    const { id, title } = groupFor(item);
-    if (!groups.has(id)) groups.set(id, { title, cards: [] });
+    const { id, title, note } = groupFor(item);
+    if (!groups.has(id)) groups.set(id, { title, cards: [], note: note || '' });
     groups.get(id).cards.push(item);
   }
-  return [...groups].map(([id, { title, cards }]) =>
-    battleGroup(id, title, cards.map(render).join(''), cards.length, esc, preview(cards))).join('');
+  return [...groups].map(([id, { title, cards, note }]) =>
+    battleGroup(id, title, cards.map(render).join(''), cards.length, esc, preview(cards), note)).join('');
 }
 
 export function wireBattleGroups(body) {

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "note": "Shiny appearance packs. One PNG set can serve every model that carries the same texture names, so a set is stored once and bound to as many models as it applies to. Geometry is never touched.",
+  "sets": {
+    "kyogre-shiny": {
+      "name": { "en": "Shiny Kyogre", "es": "Kyogre variocolor", "zh": "闪光盖欧卡" },
+      "files": {
+        "st1": "appearance/textures/kyogre-shiny/st1.png",
+        "st2": "appearance/textures/kyogre-shiny/st2.png",
+        "st3": "appearance/textures/kyogre-shiny/st3.png"
+      }
+    },
+    "rayquaza-shiny": {
+      "name": { "en": "Shiny Rayquaza", "es": "Rayquaza variocolor", "zh": "闪光烈空坐" },
+      "files": {
+        "st1": "appearance/textures/rayquaza-shiny/st1.png",
+        "st2": "appearance/textures/rayquaza-shiny/st2.png",
+        "st3": "appearance/textures/rayquaza-shiny/st3.png"
+      }
+    }
+  },
+  "bindings": [
+    {
+      "id": "surf-kyogre-shiny",
+      "of": "surf-kyogre",
+      "set": "kyogre-shiny",
+      "map": { "st1_png": "st1", "st2_png": "st2", "st3_png": "st3" },
+      "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" }
+    },
+    {
+      "id": "fly-legendary-shiny",
+      "of": "fly-legendary",
+      "set": "rayquaza-shiny",
+      "map": { "st1_png": "st1", "st2_png": "st2", "st3_png": "st3" },
+      "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" }
+    },
+    {
+      "id": "bg-skyarrow-kyogre-shiny",
+      "of": "bg-skyarrow-kyogre",
+      "set": "kyogre-shiny",
+      "map": { "st1_png": "st1", "st2_png": "st2", "st3_png": "st3" },
+      "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" }
+    },
+    {
+      "id": "bg-dragonspiral-rayquaza-shiny",
+      "of": "bg-dragonspiral-rayquaza",
+      "set": "rayquaza-shiny",
+      "map": { "st1_png_png": "st1", "st2_png_png": "st2", "st3_png_png": "st3" },
+      "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" }
+    }
+  ]
+}
