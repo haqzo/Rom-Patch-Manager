@@ -39,8 +39,9 @@ export function representativeThumbs(items, resolve, hasThumb, thumb, glyph) {
   return pictures.join('');
 }
 
-export function battleGroup(id, title, cards, count, esc, previews = '', note = '') {
-  return `<details class="fgroup catalog-group" data-catalog-group="${esc(id)}" ${groupState().get(id) ? 'open' : ''}>
+export function battleGroup(id, title, cards, count, esc, previews = '', note = '', defaultOpen = false) {
+  const open = groupState().has(id) ? !!groupState().get(id) : defaultOpen;
+  return `<details class="fgroup catalog-group" data-catalog-group="${esc(id)}" data-group-default="${defaultOpen ? 1 : 0}" ${open ? 'open' : ''}>
     <summary class="group-title"><span class="group-chevron" aria-hidden="true">⌄</span>
       <span>${esc(title)}${note ? `<span class="group-note">${esc(note)}</span>` : ''}</span><span class="group-count" data-group-count>${count}</span>
       ${previews ? `<span class="group-previews" aria-hidden="true">${previews}</span>` : ''}</summary>
@@ -94,6 +95,7 @@ export function updateBattleGroups(body, filterSignature) {
     group.querySelector('[data-group-count]').textContent =
       (signature ? `${matches} / ${total}` : total) + (selected ? ` · ✓ ${selected}` : '');
     // Refine search without changing the saved browsing preference.
-    if (changed) group.open = signature ? matches > 0 : !!groupState().get(group.dataset.catalogGroup);
+    if (changed) group.open = signature ? matches > 0 : groupState().has(group.dataset.catalogGroup)
+      ? !!groupState().get(group.dataset.catalogGroup) : group.dataset.groupDefault === '1';
   }
 }

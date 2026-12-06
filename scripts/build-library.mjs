@@ -198,13 +198,13 @@ add({ id: 'world-whitebeard-monument', cat: 'world', name: T('Whitebeard monumen
 
 // ------------------------------------------------------------ categories
 const CATS = [
+  { id: 'world', icon: 'flag', name: T('Overworld', '大地图', 'Mundo'), target: 'a/1/5/7 #0', pick: 'one', hideTarget: true },
   { id: 'surf', icon: 'wave', name: T('Surf', '冲浪', 'Surf'), hint: T('The ride you sit on while surfing.', '冲浪时乘坐的模型。', 'Lo que montas al hacer Surf.'), target: 'a/0/7/5 #49', pick: 'one' },
   { id: 'fly', icon: 'wing', name: T('Fly', '飞翔', 'Vuelo'), hint: T('Take-off and landing when you use Fly. Models and their animations are always installed together.', '使用飞翔时的起飞与降落。模型和骨骼动画会一起安装。', 'Despegue y aterrizaje al usar Vuelo. Modelos y animaciones se instalan juntos.'), target: 'a/1/1/5', pick: 'one' },
   { id: 'battle', icon: 'mountain', name: T('Battle backgrounds', '战斗背景', 'Fondos de combate'), hint: T('Pick a background for each battle type, or apply a whole set.', '为每种战斗场景选择背景，或一键套用整套。', 'Elige un fondo para cada tipo de combate o aplica un set completo.'), target: 'a/0/1/1 #34–83', pick: 'slots' },
   { id: 'platforms', icon: 'disc', name: T('Battle platforms', '战斗圆盘', 'Plataformas'), hint: T('The round discs the Pokémon stand on.', '宝可梦脚下的圆形平台。', 'Los discos redondos bajo los Pokémon.'), target: 'a/0/1/1 #0–33', pick: 'one' },
   { id: 'hmbg', icon: 'spark', name: T('TM / HM / Fly backgrounds', '招式/秘传/飞翔背景', 'Fondos MT / MO / Vuelo'), hint: T('The background shown when a field move or Fly is used.', '使用场地招式或飞翔时出现的背景。', 'El fondo que aparece al usar un movimiento de campo o Vuelo.'), target: 'a/1/1/5 #25, #59', pick: 'one' },
   { id: 'title', icon: 'star', name: T('Title screen', '标题画面', 'Pantalla de título'), hint: T('The 3D models on the start screen.', '开始画面上的 3D 模型。', 'Los modelos 3D de la pantalla de inicio.'), target: 'a/1/6/0', pick: 'one' },
-  { id: 'world', icon: 'flag', name: T('Overworld', '大地图', 'Mundo'), hint: T('Map objects.', '地图上的物体。', 'Objetos del mapa.'), target: 'a/1/5/7 #0', pick: 'one' },
 ];
 
 // fingerprints (size + CRC32 only, no data) of the untouched game files, so the app can say "Original"

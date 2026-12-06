@@ -21,7 +21,7 @@ let regional = null;
 import { t, L, setLang, getLang, LANGS, authorName } from './i18n.js';
 import * as rom from './core/rom.js';
 import { changesFor, overlaps, sizeGrowth, scanInstalled } from './core/plan.js';
-import { battleSlotCard, battleLibraryCard, battleLibraryGroups, representativeThumbs, updateBattleGroups, wireBattleGroups } from './battle-cards.js';
+import { battleGroup, battleSlotCard, battleLibraryCard, battleLibraryGroups, representativeThumbs, updateBattleGroups, wireBattleGroups } from './battle-cards.js';
 import { platformModelMember, platformModelVariant, platformPicker, platformName, memberRanges, assignmentState } from './battle-platforms.js';
 import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatible, modelFile,
   platformAssignments, cleanPlatformPicks, platformProblems } from './core/platforms.js';
@@ -628,7 +628,9 @@ function renderPanel(keepScroll = false) {
   const cat = S.lib.categories.find((c) => c.id === S.tab);
   if (!cat) { S.tab = visibleCats()[0]?.id || 'import'; renderPanel(); return; }
   const orig = CAT_ORIG[cat.id];
-  head.innerHTML = `<div><h2>${esc(L(cat.name))}</h2><p>${esc(L(cat.hint))}</p><div class="tech">${esc(cat.target)}</div></div>
+  const catHint = cat.hint ? L(cat.hint) : '';
+  const catTarget = cat.hideTarget ? '' : cat.target;
+  head.innerHTML = `<div><h2>${esc(L(cat.name))}</h2>${catHint ? `<p>${esc(catHint)}</p>` : ''}${catTarget ? `<div class="tech">${esc(catTarget)}</div>` : ''}</div>
     ${S.rom && (orig || cat.id === 'battle') ? `<button class="ghost small" id="prevOrig">${icon('eye')}${esc(t('previewOriginal'))}</button>` : ''}`;
   if ($('prevOrig')) $('prevOrig').onclick = () => {
     if (cat.id === 'battle') { const m = [...S.selSlots][0] ?? 34; previewRomSlot(m); return; }
@@ -648,7 +650,11 @@ function renderPanel(keepScroll = false) {
   if(['surf','fly'].includes(cat.id))items=groupedSurfItems(S.lib,items,S.picks.items[cat.id],appearanceDraft);
   if (cat.id === 'fly' && regional) items.push(regional.flyItem());
   const isHm = cat.id === 'hmbg';
-  body.innerHTML = `${filterBar(items)}${cat.id==='fly' ? `<section class="panel"><label><input id="hideWind" type="checkbox" ${S.picks.effects?.hideWind?'checked':''}> ${esc(appearanceLabel('wind'))}</label><p class="fine">${esc(appearanceLabel('windHint'))}</p><button id="previewWind" class="ghost small" ${!S.rom||!S.picks.effects?.hideWind?'disabled':''}>${esc(appearanceLabel('previewWind'))}</button></section>`:''}<div class="grid">${items.map((it) => itemCard(it, cat)).join('')}</div><p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>${isHm ? a115Html() : ''}`;
+  const cardsHtml = items.map((it) => itemCard(it, cat)).join('');
+  const libraryHtml = cat.id === 'world' && cardsHtml
+    ? battleGroup('world:statues', L({ en: 'Victory Road statues', zh: '冠军之路雕像', es: 'Estatuas de la Calle Victoria' }), cardsHtml, items.length, esc, '', '', true)
+    : `<div class="grid">${cardsHtml}</div>`;
+  body.innerHTML = `${filterBar(items)}${cat.id==='fly' ? `<section class="panel"><label><input id="hideWind" type="checkbox" ${S.picks.effects?.hideWind?'checked':''}> ${esc(appearanceLabel('wind'))}</label><p class="fine">${esc(appearanceLabel('windHint'))}</p><button id="previewWind" class="ghost small" ${!S.rom||!S.picks.effects?.hideWind?'disabled':''}>${esc(appearanceLabel('previewWind'))}</button></section>`:''}${libraryHtml}<p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>${isHm ? a115Html() : ''}`;
   wireFilter(body);
   if (isHm) wireA115(body);
   const wind=body.querySelector('#hideWind');

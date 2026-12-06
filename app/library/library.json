@@ -4,6 +4,18 @@
  "generated": "2026-11-17",
  "categories": [
   {
+   "id": "world",
+   "icon": "flag",
+   "name": {
+    "en": "Overworld",
+    "zh": "大地图",
+    "es": "Mundo"
+   },
+   "target": "a/1/5/7 #0",
+   "hideTarget": true,
+   "pick": "one"
+  },
+  {
    "id": "surf",
    "icon": "wave",
    "name": {
@@ -97,22 +109,6 @@
     "es": "Los modelos 3D de la pantalla de inicio."
    },
    "target": "a/1/6/0",
-   "pick": "one"
-  },
-  {
-   "id": "world",
-   "icon": "flag",
-   "name": {
-    "en": "Overworld",
-    "zh": "大地图",
-    "es": "Mundo"
-   },
-   "hint": {
-    "en": "Map objects.",
-    "zh": "地图上的物体。",
-    "es": "Objetos del mapa."
-   },
-   "target": "a/1/5/7 #0",
    "pick": "one"
   }
  ],
