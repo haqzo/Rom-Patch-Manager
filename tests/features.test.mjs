@@ -227,7 +227,7 @@ test('platform models resolve to approved files, with one transparent disc and p
   }
   const t = LIB.platforms.models.find(m => m.id === transparent.id);
   const none = LIB.platforms.models.find(m => m.id === noGround.id);
-  assert.equal(modelFile(t, 33, LIB), 'a9c1da5ec48c73f1.nsbmd');
+  assert.equal(modelFile(t, 33, LIB), 'c687904fcfe5ac77.nsbmd');
   assert.equal(new Set(MEMBERS.map(m => modelFile(none, m, LIB))).size, 34);
   assert.equal(modelFile(none, 34, LIB), null);
 });
@@ -243,7 +243,7 @@ test('intentional overrides and keep-current exclusions resolve once before the 
   assert.equal(writes.length, new Set(writes.map(w => w.member)).size);
   assert.ok(writes.every(w => w.path === PLATFORM_PATH && w.member <= 33));
   assert.ok(!writes.some(w => w.member === 2));
-  assert.equal(rom.fingerprint(writes.find(w => w.member === 4).data), fps.get('a9c1da5ec48c73f1.nsbmd'));
+  assert.equal(rom.fingerprint(writes.find(w => w.member === 4).data), fps.get('c687904fcfe5ac77.nsbmd'));
   const result = rom.buildRom(src, writes), out = result.rom, O = rom.parseRom(out);
   assert.equal(sizeGrowth(src, R, changes), result.growth);
   for (let m = 0; m < 222; m++) {
