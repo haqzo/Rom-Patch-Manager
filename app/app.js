@@ -1,7 +1,7 @@
 import { submissionHandoff } from './community-handoff.js';
 import { categoryButtons } from './category-nav.js';
 import { initWorkspaceLayout } from './workspace-layout.js';
-import { labels as discoveryLabels, usage, recordExports, recentDate, densityControl, initDensity, badges, overviewHtml, activityStatus, activityMetadata } from './catalog-discovery.js';
+import { labels as discoveryLabels, usage, recordExports, densityControl, initDensity, badges, overviewHtml, activityStatus, activityMetadata } from './catalog-discovery.js';
 import { effectiveAssetIds } from './core/handoffs.js';
 import { createRomWorkspace } from './core/workspace.js';
 import { creatorKinds, makeCreatorSubmission } from './core/creator-submission.js';
@@ -598,6 +598,17 @@ function renderOverview(head,body){
  head.innerHTML='<div><h2>'+esc(L(discoveryLabels.overview))+'</h2><p>'+esc(L(discoveryLabels.overviewHint))+'</p></div>';
  const cats=visibleCats().map(c=>({id:c.id,name:L(c.name),hint:L(c.hint),icon:c.icon,
  count:c.id==='battle'?S.lib.battle.scenes.filter(shown).length:c.id==='platforms'?(S.lib.platforms?.models||[]).filter(shown).length:S.lib.items.filter(i=>i.cat===c.id&&shown(i)).length}));
+
+ const recent=[];
+ for(const cat of cats){
+   const entries=cat.id==='battle'?S.lib.battle.scenes:cat.id==='platforms'?(S.lib.platforms?.models||[]):S.lib.items.filter(i=>i.cat===cat.id);
+   const changed=entries.filter(shown).map(a=>({a,meta:catalogMetadata(a.id),status:activityStatus(catalogMetadata(a.id))})).filter(x=>x.status);
+   const n=changed.filter(x=>x.status==='new').length,u=changed.length-n;
+   cat.activity=[n?n+' '+L(discoveryLabels.new):'',u?u+' '+L(discoveryLabels.updated):''].filter(Boolean).join(' · ');
+   for(const x of changed)recent.push({...x,tab:cat.id,date:x.status==='new'?x.meta.added:x.meta.updated});
+ }
+ recent.sort((a,b)=>b.date.localeCompare(a.date)||String(L(a.a.name)).localeCompare(String(L(b.a.name))));
+ const news=recent.length?'<section class="panel catalog-news"><h3>'+esc(L(discoveryLabels.whatsNew))+'</h3><div class="catalog-news-list">'+recent.slice(0,12).map(x=>'<button type="button" class="ghost small" data-overview-tab="'+esc(x.tab)+'" data-news-status="'+esc(x.status)+'"><span>'+esc(L(x.a.name))+'</span><span class="discovery-badge discovery-'+x.status+'">'+esc(L(discoveryLabels[x.status]))+'</span><small>'+esc(x.date)+'</small></button>').join('')+'</div></section>':'';
  cats.push({id:'presets',name:ft('presetsLoadouts'),icon:'star'},{id:'import',name:t('yourFiles'),icon:'upload'});
  if(S.dev)cats.push({id:'dev',name:'Dev',icon:'box'});
  body.innerHTML=news+overviewHtml(cats,L,esc,icon)+'<p class="fine">'+esc(L(discoveryLabels.info))+'</p>';
