@@ -76,7 +76,7 @@ export function recordChanges(previous,next,dates,day){
 
 function snapshot(ref){
  const blobs=new Map();
- for(const line of git('ls-tree','-r','--full-tree',ref,'--',...paths).split('\n')){
+ for(const line of git('ls-tree','-r','-z','--full-tree',ref,'--',...paths).split('\0')){
   const match=/^\d+ blob ([0-9a-f]+)\t(.+)$/.exec(line);
   if(match)blobs.set(match[2],match[1]);
  }
