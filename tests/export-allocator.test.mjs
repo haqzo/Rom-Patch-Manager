@@ -171,6 +171,33 @@ test('FireRed importer checks PNG signature and dimensions before image decoding
   assert.throws(() => checkSpritePngHeader(header), /PNG required/);
 });
 
+test('legacy BW archive parked inside a header-declared DSi range is moved, not refused', () => {
+  const src = fixture();
+  const head = new Uint8Array(16);
+  head.set([0x4e, 0x41, 0x52, 0x43, 0xfe, 0xff]);
+  rom.w16(head, 0x0c, 16);
+  const btnf = new Uint8Array([0x42, 0x54, 0x4e, 0x46, 8, 0, 0, 0]);
+  const stock = new Uint8Array([1, 2, 3, 4]);
+  const archive = rom.buildNarc({ head, hs: 16, btnf }, [stock, stock]);
+  src.set(archive, 0x1a00);
+  rom.w32(src, 0x1200, 0x1a00);
+  rom.w32(src, 0x1204, 0x1a00 + archive.length);
+  rom.w32(src, 0x1c0, 0);
+  rom.w32(src, 0x1cc, 0);
+  rom.w32(src, 0x1f0, 0x1a00);
+  rom.w32(src, 0x1f4, 0x100);
+  rom.w32(src, 0x80, 0x1a00 + archive.length);
+  rom.w16(src, 0x15e, rom.crc16(src, 0, 0x15e));
+  const output = testBuild(src, [write('a', 2, 0)]);
+  const parsed = rom.parseRom(output);
+  assert.ok(parsed.files[0][0] >= 0x1b00, 'archive must leave the declared range');
+  assert.deepEqual(rom.readMember(output, parsed, 'a', 1), stock);
+  assert.deepEqual(output.subarray(0x1a00, 0x1a00 + archive.length), src.subarray(0x1a00, 0x1a00 + archive.length));
+  assert.equal(rom.u32(output, 0x1f0), 0x1a00, 'header declaration stays untouched');
+  const again = rom.buildRom(output, [write('a', 2, 0)]).rom;
+  assert.equal(rom.parseRom(again).files[0][0], parsed.files[0][0]);
+});
+
 test('legacy BW archive crossing TWL is moved as a complete NARC without modifying its occupied source range', () => {
   const src = fixture();
   const head = new Uint8Array(16);

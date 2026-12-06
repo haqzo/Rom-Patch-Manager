@@ -2027,13 +2027,17 @@ async function exportRom(asPatch) {
     if (problems.length) throw new Error(t(problems[0].code));
     regional?.assertFly(S.changes);
     const writes = S.changes.flatMap((c) => c.writes);
-    const { rom: out } = rom.buildRom(jobRom.bytes, writes);
+    const { rom: out, report: builtReport } = rom.buildRom(jobRom.bytes, writes);
+    // Archives that an earlier build parked inside a range the header declares are relocated;
+    // say so, because the ROM on disk differs from the one loaded.
+    const relocated = builtReport.filter((r) => r.movedFrom !== undefined).length;
     await regional?.verifyFlyExport(jobRom.bytes, out, jobChanges);
     if(jobChanges.some(c=>c.kind==='effect')){const parsed=rom.parseRom(out);verifyWind(jobChanges,(path,member)=>rom.readMember(out,parsed,path,member));}
     const save = async bytes => {
       const result = await saveBytes(named.name, bytes, extension, named.validPickerName);
       reportHandoff(extension, result, () => effectiveAssetIds(jobChanges, jobRom.bytes, jobRom.R));
-      if (result && out.length > jobRom.bytes.length) {
+      if (result && relocated) toast(ft('repairedRanges').replace('{count}', relocated));
+      else if (result && out.length > jobRom.bytes.length) {
         toast(ft('expandedBW').replace('{size}', mb(out.length)));
       }
     };

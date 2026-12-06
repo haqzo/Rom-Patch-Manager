@@ -214,7 +214,7 @@ function protectedRomRanges(src, R, dsi) {
   const twl = dsi ? declared([[0x1c0, 0x1cc], [0x1d0, 0x1dc], [0x1e8, 0x1ec],
     [0x220, 0x224], [0x228, 0x22c]]) : [];
   const ntrDigest = dsi ? declared([[0x1e0, 0x1e4]]) : [];
-  return { fixed, twl, ntrDigest };
+  return { fixed, twl, ntrDigest, headerEnd };
 }
 
 const ROM_ALIGNMENT = 0x200;
@@ -259,7 +259,7 @@ function canAppendDsi(src, R) {
 export function buildRom(src, writes, { onProgress } = {}) {
   const R = parseRom(src);
   const dsi = (src[0x12] & 2) !== 0;
-  const { fixed, twl, ntrDigest } = protectedRomRanges(src, R, dsi);
+  const { fixed, twl, ntrDigest, headerEnd } = protectedRomRanges(src, R, dsi);
   const allocationRanges = fixed.concat(twl, ntrDigest);
   if (R.h.used > src.length) fail('BAD_ROM_RANGE', 'The ROM used size exceeds the input.');
   const [fatStart, fatSize] = R.h.fat;
@@ -288,12 +288,17 @@ export function buildRom(src, writes, { onProgress } = {}) {
     const intersects = ([a, b]) => a < b && s < e && s < b && a < e;
     const sourceFile = src.subarray(s, e);
     const overlapsTwl = twl.some(intersects);
-    // Older RPM output can already have an archive in the TWL region. Move an
-    // intact, unaliased BW NARC out without writing any bytes in its old extent.
-    const recoverable = overlapsTwl && R.headerOk && R.game?.family === 'bw' && R.lang && R.lang !== 'ko' &&
+    const overlapsFixed = fixed.some(intersects);
+    // Two recoverable kinds of overlap, both produced by earlier builds of this tool:
+    // a BW archive parked in the TWL region, and an archive dropped into the blank tail of a
+    // range the header declares (0x1F0/0x1F8). Both are intact NARCs, so write the new data
+    // somewhere safe and leave the old extent untouched — the ROM comes out self-consistent
+    // instead of being refused forever.
+    const recoverable = (overlapsTwl || overlapsFixed) && s >= headerEnd && R.headerOk &&
+      R.game?.family === 'bw' && R.lang && R.lang !== 'ko' &&
       parseNarc(sourceFile) && (!g.whole || parseNarc(g.whole));
-    if (fixed.some(intersects) || R.files.some((range, other) => id !== other && intersects(range)) ||
-        (overlapsTwl && !recoverable)) {
+    if (R.files.some((range, other) => id !== other && intersects(range)) ||
+        (overlapsTwl || overlapsFixed) && !recoverable) {
       fail('FILE_OVERLAP', `The ROM allocation for "${path}" overlaps another ROM range.`, { path });
     }
     let data = g.whole || sourceFile;
@@ -328,7 +333,7 @@ export function buildRom(src, writes, { onProgress } = {}) {
     }
     newFiles.set(id, data);
     report.push({ path, id, oldSize: e - s, newSize: data.length, members: [...g.members.keys()], whole: !!g.whole,
-      ...(overlapsTwl ? { preserveOldRange: true } : {}) });
+      ...(overlapsTwl || overlapsFixed ? { preserveOldRange: true, movedFrom: s } : {}) });
   }
 
   // The recorded filesystem tail is only a search hint, especially in DSi-enhanced ROMs.
