@@ -180,3 +180,11 @@ body:not([data-catalog-density="auto"])[data-catalog-density] :is(#panel,#region
  .filter-bar .discovery-explainer{display:none}
  .filter-bar:has(.advanced-filters[open]) .discovery-explainer{display:block}
 }
+
+/* Automatic catalog activity — compact, readable, independent of selection state. */
+.discovery-new{color:var(--green);background:rgba(79,214,139,.13)}
+.discovery-updated{color:var(--cyan);background:var(--cyan-soft)}
+.group-activity{font-size:11px;color:var(--cyan);white-space:normal}
+.catalog-news{margin-bottom:12px}.catalog-news-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:5px}
+.catalog-news-list button{display:flex;align-items:center;gap:6px;flex-wrap:wrap;text-align:start}.catalog-news-list button>span:first-child{flex:1;min-width:80px}.catalog-news-list small{color:var(--muted)}
+.seg button[data-activity=new]::after,.seg button[data-activity=updated]::after{content:'';display:inline-block;width:6px;height:6px;margin-inline-start:5px;border-radius:50%;background:var(--green);vertical-align:middle}.seg button[data-activity=updated]::after{background:var(--cyan)}

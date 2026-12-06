@@ -1,7 +1,7 @@
 import { submissionHandoff } from './community-handoff.js';
 import { categoryButtons } from './category-nav.js';
 import { initWorkspaceLayout } from './workspace-layout.js';
-import { labels as discoveryLabels, usage, recordExports, recentDate, densityControl, initDensity, badges, overviewHtml } from './catalog-discovery.js';
+import { labels as discoveryLabels, usage, recordExports, densityControl, initDensity, badges, overviewHtml, activityStatus, activityMetadata } from './catalog-discovery.js';
 import { effectiveAssetIds } from './core/handoffs.js';
 import { createRomWorkspace } from './core/workspace.js';
 import { creatorKinds, makeCreatorSubmission } from './core/creator-submission.js';
@@ -598,10 +598,21 @@ function renderOverview(head,body){
  head.innerHTML='<div><h2>'+esc(L(discoveryLabels.overview))+'</h2><p>'+esc(L(discoveryLabels.overviewHint))+'</p></div>';
  const cats=visibleCats().map(c=>({id:c.id,name:L(c.name),hint:L(c.hint),icon:c.icon,
  count:c.id==='battle'?S.lib.battle.scenes.filter(shown).length:c.id==='platforms'?(S.lib.platforms?.models||[]).filter(shown).length:S.lib.items.filter(i=>i.cat===c.id&&shown(i)).length}));
+
+ const recent=[];
+ for(const cat of cats){
+   const entries=cat.id==='battle'?S.lib.battle.scenes:cat.id==='platforms'?(S.lib.platforms?.models||[]):S.lib.items.filter(i=>i.cat===cat.id);
+   const changed=entries.filter(shown).map(a=>({a,meta:catalogMetadata(a.id),status:activityStatus(catalogMetadata(a.id))})).filter(x=>x.status);
+   const n=changed.filter(x=>x.status==='new').length,u=changed.length-n;
+   cat.activity=[n?n+' '+L(discoveryLabels.new):'',u?u+' '+L(discoveryLabels.updated):''].filter(Boolean).join(' · ');
+   for(const x of changed)recent.push({...x,tab:cat.id,date:x.status==='new'?x.meta.added:x.meta.updated});
+ }
+ recent.sort((a,b)=>b.date.localeCompare(a.date)||String(L(a.a.name)).localeCompare(String(L(b.a.name))));
+ const news=recent.length?'<section class="panel catalog-news"><h3>'+esc(L(discoveryLabels.whatsNew))+'</h3><div class="catalog-news-list">'+recent.slice(0,12).map(x=>'<button type="button" class="ghost small" data-overview-tab="'+esc(x.tab)+'" data-news-status="'+esc(x.status)+'"><span>'+esc(L(x.a.name))+'</span><span class="discovery-badge discovery-'+x.status+'">'+esc(L(discoveryLabels[x.status]))+'</span><small>'+esc(x.date)+'</small></button>').join('')+'</div></section>':'';
  cats.push({id:'presets',name:ft('presetsLoadouts'),icon:'star'},{id:'import',name:t('yourFiles'),icon:'upload'});
  if(S.dev)cats.push({id:'dev',name:'Dev',icon:'box'});
- body.innerHTML=overviewHtml(cats,L,esc,icon)+'<p class="fine">'+esc(L(discoveryLabels.info))+'</p>';
- for(const b of body.querySelectorAll('[data-overview-tab]'))b.onclick=()=>document.querySelector('[data-tab="'+CSS.escape(b.dataset.overviewTab)+'"]')?.click();
+ body.innerHTML=news+overviewHtml(cats,L,esc,icon)+'<p class="fine">'+esc(L(discoveryLabels.info))+'</p>';
+ for(const b of body.querySelectorAll('[data-overview-tab]'))b.onclick=()=>{document.querySelector('[data-tab="'+CSS.escape(b.dataset.overviewTab)+'"]')?.click();if(b.dataset.newsStatus&&S.tab===b.dataset.overviewTab){S.filter.activity=b.dataset.newsStatus;renderPanel();}};
 }
 
 function renderPanel(keepScroll = false) {
@@ -716,7 +727,7 @@ function filterBar(list) {
     ${select('by', t('by'), [['', t('everyone')], ...people.map(p => [p, authorName(p)])])}
     ${select('source', xt('source'), [all, ...['team','community','unknown'].map(key => [key, xt(key)])])}
     ${select('order', xt('order'), [['',xt('defaultOrder')],['name',xt('nameOrder')],['added',xt('recentAdded')],['updated',xt('recentUpdated')],['usage',L(discoveryLabels.most)]])}
-    ${select('activity',L(discoveryLabels.discovery),[all,['new',L(discoveryLabels.recent)],['used',L(discoveryLabels.used)]])}
+    ${select('activity',L(discoveryLabels.discovery),[all,['new',L(discoveryLabels.recent)],['updated',L(discoveryLabels.updated)],['used',L(discoveryLabels.used)]])}
     ${select('verification',L(discoveryLabels.verification),[all,['certified',L(discoveryLabels.certified)],['unverified',L(discoveryLabels.unverified)]])}
     ${S.tab==='surf'?select('appearance',L(discoveryLabels.appearance),[all,['variants',L(discoveryLabels.variants)]]):''}
     ${check('selectedOnly')}
@@ -727,7 +738,7 @@ function filterBar(list) {
     ${['battle','platforms'].includes(S.tab) ? `<button class="ghost small" data-group-bulk="expand">${esc(xt('expandAll'))}</button>
       <button class="ghost small" data-group-bulk="collapse">${esc(xt('collapseAll'))}</button><button class="ghost small" data-group-bulk="reset">${esc(xt('resetGroups'))}</button>` : ''}</div></details><p class="fine discovery-explainer">${esc(L(discoveryLabels.info))}</p></div>`;
 }
-function catalogMetadata(id) { return S.lib.experience?.metadata?.[id]; }
+function catalogMetadata(id) { return activityMetadata(S.lib,id); }
 function attribution(id) {
   const { source = 'unknown', added, updated, revision, testing, certification } = catalogMetadata(id) || {};
   if (source === 'unknown') return '';
@@ -754,8 +765,14 @@ function applyFilter(body) {
     grids.add(c.parentElement);
     total++;
     const id=cardId(c),meta=catalogMetadata(id);
-    const host=c.querySelector('.meta');if(host){let b=host.querySelector('.discovery-meta');if(!b){b=document.createElement('div');b.className='discovery-meta';host.append(b);}b.innerHTML=badges(id,meta,L,esc);b.hidden=!b.innerHTML;}
-    c.hidden = !((!f.activity||(f.activity==='new'?recentDate(meta?.added):usage(id)>0)) && (!f.verification||(f.verification==='certified'?S.certified?.has(id):!S.certified?.has(id))) && (!f.appearance||!!groupFor(S.lib,id)) && (!f.by || c.dataset.by === f.by) &&
+    const status=activityStatus(meta);
+    const variants=[...c.querySelectorAll('[data-appearance-form],[data-bg-form]')].map(b=>({button:b,id:b.dataset.appearanceForm||b.dataset.bgForm}));
+    for(const v of variants){const state=activityStatus(catalogMetadata(v.id));v.button.dataset.activity=state;}
+    const variantNew=variants.some(v=>v.id!==id&&v.button.dataset.activity==='new');
+    const variantUpdated=variants.some(v=>v.id!==id&&v.button.dataset.activity==='updated');
+    c.dataset.activity=status||(variantNew?'new-variant':variantUpdated?'updated':'');
+    const host=c.querySelector('.meta');if(host){let b=host.querySelector('.discovery-meta');if(!b){b=document.createElement('div');b.className='discovery-meta';host.append(b);}b.innerHTML=badges(id,meta,L,esc)+(!status&&variantNew?'<span class="discovery-badge discovery-new">'+esc(L(discoveryLabels.newVariant))+'</span>':!status&&variantUpdated?'<span class="discovery-badge discovery-updated">'+esc(L(discoveryLabels.updated))+'</span>':'');b.hidden=!b.innerHTML;}
+    c.hidden = !((!f.activity||(f.activity==='new'?status==='new'||variantNew:f.activity==='updated'?status==='updated'||variantUpdated:usage(id)>0)) && (!f.verification||(f.verification==='certified'?S.certified?.has(id):!S.certified?.has(id))) && (!f.appearance||!!groupFor(S.lib,id)) && (!f.by || c.dataset.by === f.by) &&
       (!f.source || (catalogMetadata(c.dataset.id || c.dataset.platformModel || c.dataset.platformSet)?.source || 'unknown') === f.source) &&
       (!f.selectedOnly || c.classList.contains('sel')) && (!f.compatibleOnly || c.dataset.compatible === 'true') &&
       (!f.kind || c.dataset.kind === f.kind) && (!f.number || c.dataset.number === f.number) && (!f.variant || c.dataset.variant === f.variant) &&
@@ -773,6 +790,13 @@ function applyFilter(body) {
       return dates || Number(a.dataset.catalogOrder) - Number(b.dataset.catalogOrder);
     });
     if (cards.some((card, index) => card !== sorted[index])) grid.append(...sorted);
+  }
+  for(const group of body.querySelectorAll('[data-catalog-group]')){
+    const cards=[...group.querySelectorAll('.card[data-activity]')];
+    const n=cards.filter(c=>['new','new-variant'].includes(c.dataset.activity)).length,u=cards.filter(c=>c.dataset.activity==='updated').length;
+    const summary=group.querySelector('summary');let label=summary.querySelector('.group-activity');
+    if(!label){label=document.createElement('span');label.className='group-activity';summary.querySelector('[data-group-count]').after(label);}
+    label.textContent=[n?n+' '+L(discoveryLabels.new):'',u?u+' '+L(discoveryLabels.updated):''].filter(Boolean).join(' · ');label.hidden=!label.textContent;
   }
   const criteria = Object.entries(f).filter(([key, value]) => key !== 'order' && (key === 'q' ? q.length : value));
   updateBattleGroups(body, criteria.length ? JSON.stringify(criteria.sort()) : '');
