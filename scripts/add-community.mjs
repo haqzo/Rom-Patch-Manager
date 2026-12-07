@@ -165,7 +165,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const p = path.join(OUT, 'library.json');
   const lib = JSON.parse(fs.readFileSync(p, 'utf8'));
   const n = await addCommunity(lib);
-  if (process.env.GITHUB_ACTIONS === 'true' || process.argv.includes('--activity')) {
+  if ((process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_WORKSPACE &&
+       fs.realpathSync(process.cwd()) === fs.realpathSync(process.env.GITHUB_WORKSPACE)) || process.argv.includes('--activity')) {
     const { generateCatalogActivity } = await import('./catalog-activity.mjs');
     lib.activity = generateCatalogActivity();
     console.log('Catalog activity: '+Object.keys(lib.activity).length+' recently changed assets');
