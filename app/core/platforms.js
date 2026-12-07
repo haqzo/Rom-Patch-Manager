@@ -81,11 +81,13 @@ export function modelFile(model, member, lib) {
     ?.writes.find(write => write.path === PLATFORM_PATH && write.member === member)?.file || null;
 }
 
-export function cleanPlatformPicks(values, lib) {
+export function cleanPlatformPicks(values, lib, customs = {}) {
   return Object.fromEntries(Object.entries(values || {}).filter(([key, choice]) => {
     const member = Number(key);
     if (!validMember(member) || String(member) !== key || !choice) return false;
     if (choice.kind === 'keep' || choice.kind === 'stock') return true;
+    // A custom disc lives in this tab's memory until the patch is built; it needs its bytes.
+    if (choice.kind === 'custom') return !!(choice.id && customs[choice.id]?.bytes?.length);
     return choice.kind === 'model' && !!modelFile(lib.platforms?.models.find(model => model.id === choice.id), member, lib);
   }));
 }
@@ -99,10 +101,15 @@ export function platformAssignments(picks, lib) {
     out.set(w.member, { kind: 'inherit', file: w.file, set });
   }
   const overrides = picks.platforms || {};
-  const clean = cleanPlatformPicks(overrides, lib);
+  const customs = picks.platformCustoms || {};
+  const clean = cleanPlatformPicks(overrides, lib, customs);
   if (Object.keys(clean).length !== Object.keys(overrides).length) throw new Error('Invalid platform assignment');
   for (const [key, choice] of Object.entries(clean)) {
     const member = Number(key);
+    if (choice.kind === 'custom') {
+      out.set(member, { kind: 'custom', custom: customs[choice.id], model: null, file: null });
+      continue;
+    }
     const model = choice.kind === 'model' ? lib.platforms.models.find(model => model.id === choice.id) : null;
     out.set(member, { kind: choice.kind, model, file: modelFile(model, member, lib) });
   }
@@ -121,12 +128,14 @@ export function platformProblems(picks, lib, target, stock) {
 export function platformWrites(picks, lib, getFile, { target, stock } = {}) {
   const groups = new Map();
   for (const [member, a] of [...platformAssignments(picks, lib)].sort(([a], [b]) => a - b)) {
-    const key = a.kind === 'inherit' ? 'item:' + a.set.id : 'platform:' + (a.model?.id || a.kind);
+    const key = a.kind === 'inherit' ? 'item:' + a.set.id :
+      a.kind === 'custom' ? 'platform:custom:' + a.custom.id : 'platform:' + (a.model?.id || a.kind);
     if (!groups.has(key)) groups.set(key, { key, kind: a.set ? 'item' : 'platform', cat: 'platforms',
-      item: a.set, model: a.model, assignment: a.kind, members: [], writes: [] });
+      item: a.set, model: a.model, custom: a.custom, assignment: a.kind, members: [], writes: [] });
     const group = groups.get(key);
     group.members.push(member);
-    const bytes = a.file ? getFile(a.file) : a.kind === 'stock' ? stock?.models[member] : null;
+    const bytes = a.kind === 'custom' ? a.custom.bytes :
+      a.file ? getFile(a.file) : a.kind === 'stock' ? stock?.models[member] : null;
     if (bytes && !modelHeader(bytes)) throw new Error(`Invalid platform model for #${member}`);
     if (bytes && (!target || (target.valid.includes(member) && !rom.bytesEqual(target.models[member], bytes))))
       group.writes.push({ path: PLATFORM_PATH, member, data: bytes });

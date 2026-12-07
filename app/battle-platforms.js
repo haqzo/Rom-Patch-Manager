@@ -33,8 +33,13 @@ export function platformModelFamily(m) {
   if (m.empty || m.id === 'platform-transparent') return 'hidden';
   return legacyFamilies[m.id.replace(/^platform-pixel-/,'')] || 'other';
 }
+// Transparent & hidden leads the design families: it is the one group people reach for when
+// they want the disc gone, so it sits directly under the "整套" group instead of near the end.
+const leadFamilies = [
+  {id:'hidden', name:{en:'Transparent & hidden',zh:'透明与隐藏',es:'Transparente y oculto'},
+    note:{en:'Hides the two discs under the Pokémon during battle.',zh:'隐藏战斗时精灵脚下的两个圆盘',es:'Oculta los dos discos bajo el Pokémon en combate.'}},
+];
 const extraFamilies = [
-  {id:'hidden', name:{en:'Transparent & hidden',zh:'透明与隐藏',es:'Transparente y oculto'}},
   {id:'other', name:{en:'Other designs',zh:'其他设计',es:'Otros diseños'}},
 ];
 
@@ -52,12 +57,12 @@ export function memberRanges(members) {
   return runs.map(([first, last]) => first === last ? `#${first}` : `#${first}–#${last}`).join(', ');
 }
 export const assignmentState = (assignment) => ({
-  inherit: 'bpInherited', model: 'bpOverride', keep: 'bpKeep', stock: 'bpStock',
+  inherit: 'bpInherited', model: 'bpOverride', custom: 'bpOverride', keep: 'bpKeep', stock: 'bpStock',
 })[assignment?.kind] || 'bpUnchanged';
 
 export function groupAssignment(members, assignments) {
   const entries = members.map(member => assignments.get(member));
-  const signature = a => [a?.kind, a?.file, a?.set?.id, a?.model?.id].join('|');
+  const signature = a => [a?.kind, a?.file, a?.set?.id, a?.model?.id, a?.custom?.id].join('|');
   return entries.every(a => signature(a) === signature(entries[0]))
     ? { mixed: false, assignment: entries[0] } : { mixed: true };
 }
@@ -102,7 +107,8 @@ export function platformPicker(body, C) {
     return name ? line(t('bpSuggested') + ' ' + name) : '';
   };
   const assignmentLabel = (a, member) => [
-    t(assignmentState(a)), a?.model ? L(a.model.name) : a?.set ? L((knownModel(a.file, member) || a.set).name) : null,
+    t(assignmentState(a)),
+    a?.custom ? L(a.custom.name) : a?.model ? L(a.model.name) : a?.set ? L((knownModel(a.file, member) || a.set).name) : null,
   ].filter(Boolean).join(' · ');
   const current = member => target && available.includes(member) ?
     `<button type="button" class="link" data-bp="current-${member}">${esc(t('bpPreviewCurrent'))}</button>` : '';
@@ -116,9 +122,10 @@ export function platformPicker(body, C) {
     const installed = S.scan?.platforms[first];
     const effectiveModel = a?.file ? a.model || knownModel(a.file, first) :
       a?.kind === 'stock' ? null : lib.platforms.models.find(m => m.id === installed?.id);
-    const usable = a?.kind === 'stock' ? !!S.stockPlatforms && available.includes(first) :
+    const usable = a?.kind === 'custom' ? true : a?.kind === 'stock' ? !!S.stockPlatforms && available.includes(first) :
       !!a?.file || !!target?.valid.includes(first);
-    const photo = effectiveModel?.empty || !usable || hasThumb(effectiveModel?.id) ? '' :
+    const photo = a?.kind === 'custom' ? 'custom:' + a.custom.id :
+      effectiveModel?.empty || !usable || hasThumb(effectiveModel?.id) ? '' :
       a?.file ? 'file:' + a.file : (a?.kind === 'stock' ? 'stock:' : 'rom:') + first;
     const mini = effectiveModel?.empty ? esc(t('bpIntentionalEmpty')) :
       hasThumb(effectiveModel?.id) ? thumb(effectiveModel.id, 'disc') : icon('disc', 'glyph');
@@ -165,7 +172,7 @@ export function platformPicker(body, C) {
   const sets = lib.items.filter(it => it.cat === 'platforms' && !it.archived);
   const models = lib.platforms.models.filter(m => !m.archived)
     .sort((a, b) => authorName(a.by).localeCompare(authorName(b.by)));
-  const allFamilies = [...PLATFORM_FAMILIES, ...extraFamilies];
+  const allFamilies = [...leadFamilies, ...PLATFORM_FAMILIES, ...extraFamilies];
   const activeFamily = allFamilies.some(f => f.id === S.platformFamily) ? S.platformFamily : '';
   const shownModels = activeFamily ? models.filter(m => platformModelFamily(m) === activeFamily) : models;
   // Preserve all A–F/G designs, but browse in stable numeric member/variant order within each family.
@@ -253,7 +260,7 @@ export function platformPicker(body, C) {
         const id = hasThumb(item.id) ? item.id : models.find(model => model.file === file && hasThumb(model.id))?.id;
         return id && { id, file };
       }, hasThumb, thumb, 'disc'))}
-    ${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => ({ id: 'platform:' + f.id, title: L(f.name) }), modelCard, esc, cards =>
+    ${allFamilies.map(f => battleLibraryGroups(sortedModels.filter(m => platformModelFamily(m) === f.id), () => ({ id: 'platform:' + f.id, title: L(f.name), ...(f.note ? { note: L(f.note) } : {}) }), modelCard, esc, cards =>
       representativeThumbs(cards, model => !model.empty && ({ id:model.id, file:model.file }), hasThumb, thumb, 'disc'))).join('')}
     <p class="muted" id="fempty" hidden>${esc(t('noMatch'))}</p>`;
 
@@ -270,6 +277,7 @@ export function platformPicker(body, C) {
     const members = card.dataset.group == null ? [Number(card.dataset.member)] : GROUPS[Number(card.dataset.group)];
     activateCard(card, () => {
       const remove = members.every(member => S.selPlatforms.has(member));
+      if (!remove && C.needRom?.()) return;
       for (const member of members) {
         if (remove) S.selPlatforms.delete(member); else S.selPlatforms.add(member);
       }
@@ -296,6 +304,8 @@ export function platformPicker(body, C) {
       return;
     }
     if (action === 'donor') return chooseDonor();
+    // Selecting a platform model or set records a change: hold it until a base ROM is open.
+    if ((['all', 'keep', 'stock'].includes(action) || action.startsWith('model-') || action.startsWith('set-')) && C.needRom?.()) return;
     if (action === 'all') S.selPlatforms = new Set(available);
     if (action === 'none') S.selPlatforms.clear();
     if (action === 'members' || action === 'groups') S.platformRaw = action === 'members';
@@ -321,6 +331,9 @@ export function platformPicker(body, C) {
       if (id) S.picks.items.platforms = id;
       else { delete S.picks.items.platforms; S.picks.platforms = {}; S.selPlatforms.clear(); }
     }
+    // Custom discs live only while a member still points at them.
+    const used = new Set(Object.values(S.picks.platforms || {}).filter(c => c?.kind === 'custom').map(c => c.id));
+    for (const id of Object.keys(S.picks.platformCustoms || {})) if (!used.has(id)) delete S.picks.platformCustoms[id];
     update(b);
   };
 }

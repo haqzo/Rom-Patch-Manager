@@ -7209,6 +7209,7 @@
   "779d4ee0f99eac40.nsbmd": "45036:0FC0E82B",
   "77dd8cda41a51523.nsbmd": "16092:397765CE",
   "77f20c4c2fe5a091.nsbmd": "35664:5B231207",
+  "7869c31574c129b8.nsbmd": "104528:57FED1D4",
   "78b410dfcabe1dc5.nsbmd": "41008:19A4F437",
   "78dca3e9a9660b66.nsbmd": "34896:4653B747",
   "79aee12083c38216.nsbmd": "433216:8060964B",
@@ -7364,6 +7365,7 @@
   "b827a80afac6dd01.nsbmd": "16996:C16A8049",
   "b850164667960c38.nsbmd": "20348:83C3077D",
   "b8925cdbd8dd75d3.nsbmd": "43760:63417694",
+  "b9216afb27a054b7.nsbmd": "100976:E0B7F994",
   "b942952c37c0eeb9.nsbmd": "43912:7A941325",
   "b994ce2b9a82bf5b.nsbmd": "30672:1B205BFF",
   "ba074139e04e4578.nsbca": "77592:8536246A",
@@ -12414,7 +12416,85 @@
      "es": "Extraído de Pokémon Negro 2."
     }
    }
-  ]
+  ],
+ "templates": [
+  {
+   "id": "diy-disc",
+   "by": "MaToRiuKo",
+   "file": "7869c31574c129b8.nsbmd",
+   "name": {
+    "en": "3D disc",
+    "zh": "立体圆盘",
+    "es": "Disco 3D"
+   },
+   "desc": {
+    "en": "Same size as the official disc, with extra curvature for a rounder look — same thickness as before.",
+    "zh": "与官方圆盘尺寸相同，增加了弧度，显得更加圆滑，保持相同的厚度。",
+    "es": "Mismo tamaño que el disco oficial, con más curvatura para verse más redondeado y el mismo grosor."
+   },
+   "sizes": [
+    512,
+    256,
+    128,
+    64,
+    32,
+    16,
+    8
+   ],
+   "defaultSize": 256,
+   "slots": [
+    {
+     "tex": "tp512_png",
+     "name": {
+      "en": "Disc picture",
+      "zh": "圆盘贴图",
+      "es": "Imagen del disco"
+     },
+     "width": 512,
+     "height": 512,
+     "colors": 256
+    }
+   ]
+  },
+  {
+   "id": "diy-disc-flat",
+   "by": "MaToRiuKo",
+   "file": "b9216afb27a054b7.nsbmd",
+   "name": {
+    "en": "Flat plate",
+    "zh": "单面圆平台",
+    "es": "Plato plano"
+   },
+   "desc": {
+    "en": "Same size as the official disc, but a single face laid flat on the ground, with no thickness.",
+    "zh": "与官方圆盘尺寸相同，只有单面叠在地面上，没有厚度。",
+    "es": "Mismo tamaño que el disco oficial, pero una sola cara plana sobre el suelo, sin grosor."
+   },
+   "sizes": [
+    512,
+    256,
+    128,
+    64,
+    32,
+    16,
+    8
+   ],
+   "defaultSize": 256,
+   "slots": [
+    {
+     "tex": "tp512_png",
+     "name": {
+      "en": "Disc picture",
+      "zh": "圆盘贴图",
+      "es": "Imagen del disco"
+     },
+     "width": 512,
+     "height": 512,
+     "colors": 256
+    }
+   ]
+  }
+ ]
  },
  "experience": {
   "version": 1,

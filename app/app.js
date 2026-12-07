@@ -27,7 +27,8 @@ import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatib
   platformAssignments, cleanPlatformPicks, platformProblems } from './core/platforms.js';
 import { ModelViewer, loadModel } from './viewer.js';
 import { checkModel, isFlyModel } from './core/check.js';
-import { buildFromTemplate, legalSizes, indexImage, ditherProfile } from './core/bgtemplate.js';
+import { buildFromTemplate, legalSizes, pickSize, indexImage, ditherProfile } from './core/bgtemplate.js';
+import { buildDisc, discTemplateInfo, DISC_SIZES } from './core/platform-template.js';
 import { imageFit } from './core/image-fit.js';
 import { groupFor, textureBase, groupedSurfItems, DEFAULT_APPEARANCES } from './core/appearance-groups.js';
 import { inspectTextures, composeWind, verifyWind, hideWindTextures, reconstructSameLayout, applyTextureBlock } from './core/nitro/texture-edit.js';
@@ -84,9 +85,11 @@ const S = {
   fps: new Map(),
   rom: null, // { bytes, R, info, name }
   scan: null,
-  picks: { items: {}, battle: {}, platforms: {}, extras: [], custom: [] },
+  picks: { items: {}, battle: {}, platforms: {}, extras: [], custom: [], platformCustoms: {} },
   selPlatforms: new Set(),
   platformRaw: true,
+  // Battle disc creator: one picture, one size, applied to the selected members.
+  bpd: { open: false, shape: 'solid', size: 256, colors: 16, img: null, options: { mode: 'cover', zoom: 1, x: 0.5, y: 0.5, flip: false } },
   stockPlatforms: null,
   planError: null,
   tab: 'surf',
@@ -363,7 +366,8 @@ function rememberQueue() {
   if (entry.family === 'bw') {
     // Replace-on-edit containers reference private imported asset bytes without copying them.
     entry.queue = { picks: { items: { ...S.picks.items }, battle: { ...S.picks.battle },
-      platforms: { ...S.picks.platforms }, extras: [...S.picks.extras], custom: [...S.picks.custom], ...(S.picks.effects ? {effects:{...S.picks.effects}} : {}) },
+      platforms: { ...S.picks.platforms }, extras: [...S.picks.extras], custom: [...S.picks.custom],
+      platformCustoms: { ...S.picks.platformCustoms }, ...(S.picks.effects ? {effects:{...S.picks.effects}} : {}) },
       tab: S.tab, slots: [...S.selSlots], platforms: [...S.selPlatforms],
       donor: S.stockPlatforms !== S.rom?.platformProfile ? S.stockPlatforms : null };
   } else entry.queue = regional.captureWorkspaceQueue();
@@ -428,6 +432,8 @@ async function loadWorkspaceFile(file, existing, previous) {
   if (entry.queue) {
     const { picks, tab, slots, platforms, donor } = entry.queue;
     S.picks = picks;
+    // Queues saved before custom discs existed have no container for them yet.
+    S.picks.platformCustoms ||= {};
     appearanceDraft=Object.create(null);
     // External donors already retain only copied models. The source CRC is
     // checked above before restoring its verified donor and selections.
@@ -652,6 +658,7 @@ function renderPanel(keepScroll = false) {
       preview: previewPlatform, thumb: thumbHtml,
       hasThumb: id => S.lib.thumbs?.includes(id) || !!S.dev?.thumbUrl(id), filterBar, filterKey, xt, attribution });
     wireFilter(body);
+    wireBpd(body);
     loadVisiblePlatformPictures(body);
     S.dev?.decorate(cat.id, head, body);
     return;
@@ -1405,6 +1412,7 @@ async function prepareLoadout(record, mode) {
     checkCurrent();
     ++planRevision;
     S.picks = picks;
+    S.picks.platformCustoms ||= {};
     appearanceDraft=Object.create(null);
     S.changes = changes;
     S.planError = null;
@@ -1492,6 +1500,7 @@ function bgLabel(key) {return L({
  x:{en:'Horizontal',es:'Horizontal',zh:'水平'},
  y:{en:'Vertical',es:'Vertical',zh:'垂直'},
  flip:{en:'Flip horizontally',es:'Voltear horizontalmente',zh:'水平翻转'},
+ reset:{en:'Reset fit',es:'Restablecer ajuste',zh:'重置'},
  clear:{en:'Clear gallery',es:'Vaciar galería',zh:'清空图片库'},
  warp:{en:'Image curve compensation',es:'Compensación de curva',zh:'图片弯曲对冲'},
  warpAmount:{en:'Bend',es:'Curvatura',zh:'弯曲度'},
@@ -1512,8 +1521,30 @@ function bgLabel(key) {return L({
  quantColors:{en:'{n} colours',es:'{n} colores',zh:'{n} 色'},
  quantHint:{en:'Wheel to zoom, drag to pan. This is exactly what the ROM will get — same palette, same dithering.',es:'Rueda para acercar, arrastra para mover. Esto es exactamente lo que recibirá la ROM: misma paleta, mismo tramado.',zh:'滚轮缩放，拖动平移。这里就是 ROM 实际拿到的像素：同一套调色板、同一种抖动。'},
  quantClose:{en:'Close',es:'Cerrar',zh:'关闭'},
- quantToggle:{en:'Click to switch between the quantised result and your original picture',es:'Clic para alternar entre el resultado cuantizado y tu imagen original',zh:'点击切换：量化结果 / 原图'}
+ quantToggle:{en:'Click to switch between the quantised result and your original picture',es:'Clic para alternar entre el resultado cuantizado y tu imagen original',zh:'点击切换：量化结果 / 原图'},
+ clear:{en:'Clear gallery',es:'Vaciar galería',zh:'清空图片库'}
  }[key]);}
+const FIT_FIELDS = [['zoom', 1, 3, .1], ['x', 0, 1, .05], ['y', 0, 1, .05]];
+const FIT_SPEC = { zoom: { min: 1, max: 3, step: .1, pmin: 100, pmax: 300, pstep: 10 }, x: { min: 0, max: 1, step: .05, pmin: 0, pmax: 100, pstep: 5 }, y: { min: 0, max: 1, step: .05, pmin: 0, pmax: 100, pstep: 5 } };
+/** Percent typed in the little box -> value the picture is drawn with, snapped to the slider step. */
+function fitValue(key, pct) {
+  const s = FIT_SPEC[key];
+  const p = Math.max(s.pmin, Math.min(s.pmax, Math.round(pct / s.pstep) * s.pstep));
+  return { pct: p, value: Number((p / 100).toFixed(4)) };
+}
+let pendingFitFocus = null;
+function restoreFitFocus() {
+  const want = pendingFitFocus; pendingFitFocus = null;
+  if (!want) return;
+  const el = document.querySelector(`[data-${want.prefix}-num="${want.key}"]${want.tex ? `[data-tex="${want.tex}"]` : ''}`);
+  if (!el) return;
+  el.focus();
+  try { el.select(); } catch {}
+}
+function flipHtml(prefix, attrs, o, hasImg) {
+  return `<label class="bgt-flip"><input type="checkbox" data-${prefix}-opt="flip" ${attrs} ${o.flip ? 'checked' : ''} ${hasImg ? '' : 'disabled'}> ${esc(bgLabel('flip'))}</label>`;
+}
+
 /* Arc-lower compensation. The two tables are the measured sag profile of a horizontal
    Arc at bend 50, sampled across the width and normalised to the centre column: the upper
    profile from the middle grid line, the lower one from the bottom edge. The sides open up
@@ -1551,6 +1582,13 @@ function arcWarp(data, w, h, amount, mode) {
     }
   }
   return out;
+}
+function fitRowHtml(prefix, attrs, o, hasImg) {
+  const off = !hasImg || o.mode === 'stretch';
+  const cells = FIT_FIELDS.map(([k]) => { const s = FIT_SPEC[k];
+    return `<label class="field bgt-scale"><span>${esc(bgLabel(k))}</span><div class="scale-line"><input type="range" data-${prefix}-opt="${k}" ${attrs} min="${s.min}" max="${s.max}" step="${s.step}" value="${o[k]}" ${off ? 'disabled' : ''}><span class="num-box"><input type="number" data-${prefix}-num="${k}" ${attrs} min="${s.pmin}" max="${s.pmax}" step="${s.pstep}" value="${Math.round(o[k] * 100)}" inputmode="numeric" ${off ? 'disabled' : ''}></span><span class="pct">%</span></div></label>`;
+  }).join('');
+  return `<div class="row bgt-fit"><button type="button" class="ghost small bgt-reset" data-${prefix}-reset ${attrs} ${hasImg ? '' : 'disabled'} title="${esc(bgLabel('reset'))}"><span aria-hidden="true">↺</span>${esc(bgLabel('reset'))}</button>${cells}</div>`;
 }
 function warpHtml(prefix, attrs, o, hasImg) {
   const on = !!o.warp, off = hasImg ? '' : 'disabled';
@@ -1599,13 +1637,13 @@ async function readPicture(file,sl,options={}) {
  const bmp=await createImageBitmap(file);
  try {
    if(!bmp.width||!bmp.height||bmp.width*bmp.height>24000000)throw Error('Image exceeds 24 megapixels.');
-   const legal=legalSizes(sl.width,sl.height);
-   const target=legal.find(z=>z.width===Number(options.width))||legal.find(z=>z.width<=bmp.width&&z.height<=bmp.height)||legal[legal.length-1];
+   const legal=legalSizes(sl.width,sl.height,options.maxShrink??16);
+   const target=pickSize(legal,bmp.width,bmp.height,options.width);
    const {width:w,height:h}=target;
    const opts={mode:'cover',zoom:1,x:.5,y:.5,flip:false,warp:false,warpAmount:50,warpMode:'crop',ditherMode:'light',...options,width:w};
    const c=document.createElement('canvas');c.width=w;c.height=h;
    const g=c.getContext('2d');g.imageSmoothingQuality='high';
-   if(opts.mode==='contain'){g.fillStyle='#000';g.fillRect(0,0,w,h);}
+   if(opts.mode==='contain'&&opts.fill!==false){g.fillStyle='#000';g.fillRect(0,0,w,h);}
    const rect=imageFit(bmp.width,bmp.height,w,h,opts);
    if(opts.flip){g.translate(w,0);g.scale(-1,1);}
    g.drawImage(bmp,rect.x,rect.y,rect.w,rect.h);
@@ -1615,7 +1653,7 @@ async function readPicture(file,sl,options={}) {
      const bent=arcWarp(rgba,w,h,opts.warpAmount,opts.warpMode);
      if(bent!==rgba){rgba=bent;g.putImageData(new ImageData(rgba,w,h),0,0);}
    }
-   return {name:file.name,width:w,height:h,rgba,url:c.toDataURL('image/png'),resized:w!==bmp.width||h!==bmp.height?`${bmp.width}×${bmp.height}`:'',source:file,options:opts};
+   return {name:file.name,width:w,height:h,rgba,url:c.toDataURL('image/png'),resized:w!==bmp.width||h!==bmp.height?{from:`${bmp.width}×${bmp.height}`,up:w*h>bmp.width*bmp.height}:null,source:file,options:opts};
  }finally{bmp.close();}
 }
 async function bgtModel() {
@@ -1823,6 +1861,198 @@ function wireBgt() {
   };
 }
 
+// ---- make your own battle disc from a picture (MaToRiuKo's disc template)
+// Two shapes share one builder: a closed round slab (default) and a single ground-facing face.
+const bpdShape = () => (S.bpd.shape === 'flat' ? 'flat' : 'solid');
+const bpdTpl = () => {
+  const list = S.lib.platforms?.templates || [];
+  const want = bpdShape() === 'flat' ? 'diy-disc-flat' : 'diy-disc';
+  return list.find((x) => x.id === want) || list.find((x) => x.id === 'diy-disc') || list[0];
+};
+/** The two shape cards, each with its own one-line description (appearance only). */
+function bpdShapeHtml() {
+  const hasFlat = (S.lib.platforms?.templates || []).some((x) => x.id === 'diy-disc-flat');
+  const cur = bpdShape();
+  const card = (id, labelKey, descKey) => {
+    const on = cur === id;
+    return `<button type="button" class="shape-card${on ? ' on' : ''}" data-bpd-shape="${id}" aria-pressed="${on}"><b>${esc(bpdLabel(labelKey))}</b><span>${esc(bpdLabel(descKey))}</span></button>`;
+  };
+  return `<div class="shape-row">${card('solid', 'shapeSolid', 'shapeSolidDesc')}${hasFlat ? card('flat', 'shapeFlat', 'shapeFlatDesc') : ''}</div>`;
+}
+function bpdLabel(key, vars) {
+  const s = L({
+    title:{en:'Your own battle disc',es:'Tu propio disco de combate',zh:'自定义战斗圆盘'},
+    shape:{en:'Shape',es:'Forma',zh:'形状'},
+    shapeSolid:{en:'3D disc',es:'Disco 3D',zh:'立体圆盘'},
+    shapeSolidDesc:{en:'Same size as the official disc, with extra curvature for a rounder look — same thickness as before.',es:'Mismo tamaño que el disco oficial, con más curvatura para verse más redondeado y el mismo grosor.',zh:'与官方圆盘尺寸相同，增加了弧度，显得更加圆滑，保持相同的厚度。'},
+    shapeFlat:{en:'Flat plate',es:'Plato plano',zh:'单面圆平台'},
+    shapeFlatDesc:{en:'Same size as the official disc, but a single face laid flat on the ground, with no thickness.',es:'Mismo tamaño que el disco oficial, pero una sola cara plana sobre el suelo, sin grosor.',zh:'与官方圆盘尺寸相同，只有单面叠在地面上，没有厚度。'},
+    hint:{en:'Import a picture. It is cropped to a square, scaled to a size the game accepts and baked into an empty disc model. Transparent pixels stay transparent in game (no half-transparency: alpha under 50% disappears).',es:'Importa una imagen: se recorta a un cuadrado, se escala a un tamaño que el juego acepta y se hornea en un disco vacío. Los píxeles transparentes siguen transparentes (sin semitransparencia: alfa bajo 50% desaparece).',zh:'导入一张图片，自动裁成正方形并缩到游戏支持的尺寸，写进一个空圆盘模型。透明像素在游戏里也是透明（没有半透明：透明度低于 50% 的像素会完全消失）。'},
+    picture:{en:'Disc picture',es:'Imagen del disco',zh:'圆盘贴图'},
+    pick:{en:'Choose a picture',es:'Elegir una imagen',zh:'选择图片'},
+    sizes:{en:'The game accepts 512/256/128/64/32/16/8. Smaller is lighter; 256 is the default.',es:'El juego acepta 512/256/128/64/32/16/8. Más pequeño pesa menos; 256 por defecto.',zh:'游戏可识别 512/256/128/64/32/16/8。越小体积越轻，默认 256。'},
+    made:{en:'Built disc: {w}×{w} · {colors} colours · {size} KB',es:'Disco generado: {w}×{w} · {colors} colores · {size} KB',zh:'已生成：{w}×{w} · {colors} 色 · {size} KB'},
+    transparent:{en:'has transparency',es:'con transparencia',zh:'含透明'},
+    opaque:{en:'fully opaque',es:'totalmente opaco',zh:'完全不透明'},
+    apply:{en:'Apply to selected targets',es:'Aplicar a los destinos',zh:'应用到所选目标'},
+    needTarget:{en:'Tick the discs above first.',es:'Primero marca los discos de arriba.',zh:'先在上面勾选目标圆盘。'},
+    applied:{en:'Custom disc applied.',es:'Disco personalizado aplicado.',zh:'已应用自定义圆盘。'},
+    noPicture:{en:'Choose a picture first.',es:'Elige una imagen primero.',zh:'请先选择图片。'},
+  }[key]);
+  return vars ? Object.entries(vars).reduce((a, [k, v]) => a.replaceAll('{' + k + '}', v), s) : s;
+}
+function bpdOptionsHtml(im) {
+  const o = S.bpd.options;
+  return `<div class="row"><label class="field"><span>${esc(bgLabel('mode'))}</span><select data-bpd-opt="mode" ${im ? '' : 'disabled'}>${['cover','contain','stretch'].map((v) => `<option value="${v}" ${o.mode === v ? 'selected' : ''}>${esc(bgLabel(v))}</option>`).join('')}</select></label>${flipHtml('bpd', '', o, !!im)}</div>${fitRowHtml('bpd', '', o, !!im)}`;
+}
+function bpdHtml() {
+  const tp = bpdTpl();
+  if (!tp) return '';
+  const B = S.bpd;
+  const info = tp.sizes?.length ? { sizes: tp.sizes, width: tp.slots[0]?.width || 512 } : null;
+  const sizes = info?.sizes || DISC_SIZES;
+  const im = B.img;
+  return `<details class="bgt panel" id="bpd" ${B.open ? 'open' : ''}><summary><b>${esc(bpdLabel('title'))}</b> <span class="muted">— ${esc(t('by'))} ${esc(authorName(tp.by))}</span></summary>
+    <p class="muted" style="margin:6px 0 4px">${esc(bpdLabel('hint'))}</p>
+    ${bpdShapeHtml()}
+    <div class="bgt-slots"><div class="bgt-slot"><div class="bgt-pic">${im ? `<img src="${im.url}" alt="">` : `<span class="muted">${esc(bpdLabel('noPicture'))}</span>`}</div>
+      <div><b>${esc(bpdLabel('picture'))}</b> <span class="muted">${info?.width || 512}×${tp.slots[0]?.height || 512}</span>
+        <div class="muted small">${esc(bpdLabel('sizes'))}</div>
+        <div class="row"><button class="secondary small" id="bpdPick">${esc(bpdLabel('pick'))}</button>
+          ${im ? `<button class="ghost small" id="bpdUnpic">${esc(t('remove'))}</button>` : ''}
+          <label class="field inline"><span>${esc(bgLabel('resolution'))}</span><select id="bpdSize">${sizes.map((n) => `<option value="${n}" ${n === B.size ? 'selected' : ''}>${n}×${n}</option>`).join('')}</select></label>
+          <label class="field inline"><span>${esc(t('bgtColors'))}</span><select id="bpdColors">${[16, 256].map((n) => `<option value="${n}" ${B.colors === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+        ${im ? `<div class="small">${esc(im.name)} · ${im.width}×${im.height}${im.resized ? ` <span class="warn">(${esc(t(im.resized.up ? 'bgtUpscaled' : 'bgtResized').replace('{a}', im.resized.from))})</span>` : ''}</div>` : ''}
+        ${B.built ? `<div class="small">${esc(bpdLabel('made', { w: B.built.width, colors: B.built.colors, size: (B.built.bytes.length / 1024).toFixed(1) }))} · ${esc(bpdLabel(B.built.transparent ? 'transparent' : 'opaque'))}</div>` : ''}
+        ${bpdOptionsHtml(im)}</div></div></div>
+    <div class="row"><button class="ghost" id="bpdPrev" ${im ? '' : 'disabled'}>${icon('eye')}${esc(t('preview'))}</button>
+      <button class="primary" id="bpdUse" ${im && S.selPlatforms.size ? '' : 'disabled'}>${esc(bpdLabel('apply'))} (${S.selPlatforms.size})</button>
+      ${!S.selPlatforms.size ? `<span class="muted small">${esc(bpdLabel('needTarget'))}</span>` : ''}</div></details>`;
+}
+let bpdRevision = 0;
+async function bpdPicture(file, overrides = {}, follow = false) {
+  const tp = bpdTpl();
+  if (!tp) return;
+  const rev = ++bpdRevision;
+  try {
+    const sl = tp.slots[0];
+    const opts = { ...S.bpd.options, ...overrides };
+    // A fresh import takes the picture's own size (closest legal one when it is not a slot
+    // size); a redraw after picking a resolution from the list keeps that resolution.
+    const sized = follow ? undefined : (overrides.width ?? S.bpd.size);
+    const im = await readPicture(file, { width: sl.width || 512, height: sl.height || 512 }, { ...opts, width: sized, fill: false, maxShrink: 64 });
+    if (rev !== bpdRevision) return;
+    S.bpd.source = file;
+    S.bpd.options = { ...opts, mode: im.options.mode, zoom: im.options.zoom, x: im.options.x, y: im.options.y, flip: im.options.flip };
+    S.bpd.size = im.width;
+    S.bpd.img = im;
+    S.bpd.built = null;
+  } catch (e) { if (rev === bpdRevision) toast(e.message, 'bad'); }
+  if (rev === bpdRevision) { renderPanel(true); restoreFitFocus(); }
+}
+
+async function bpdBuild() {
+  const tp = bpdTpl(), im = S.bpd.img;
+  if (!tp || !im) throw new Error(bpdLabel('noPicture'));
+  const tpl = await loadFile(tp.file);
+  const built = buildDisc(tpl, { width: im.width, height: im.height, rgba: im.rgba, colors: S.bpd.colors });
+  S.bpd.built = built;
+  return built;
+}
+/** Drop custom discs no member points at any more. */
+function prunePlatformCustoms() {
+  const used = new Set(Object.values(S.picks.platforms || {}).filter((c) => c?.kind === 'custom').map((c) => c.id));
+  for (const id of Object.keys(S.picks.platformCustoms || {})) if (!used.has(id)) delete S.picks.platformCustoms[id];
+}
+function wireBpd(body) {
+  const lib = body.querySelector('#bpLibrary');
+  if (!lib) return;
+  lib.insertAdjacentHTML('beforebegin', bpdHtml());
+  const d = $('bpd');
+  if (!d) return;
+  const B = S.bpd;
+  d.ontoggle = () => { B.open = d.open; };
+  for (const b of d.querySelectorAll('[data-bpd-shape]')) b.onclick = async () => {
+    const next = b.dataset.bpdShape === 'flat' ? 'flat' : 'solid';
+    if (bpdShape() === next) return;
+    B.shape = next; B.built = null;
+    if (B.source) await bpdPicture(B.source); else renderPanel(true);
+  };
+  $('bpdPick').onclick = async () => {
+    const [f] = await platform.pickFiles({ accept: 'image/png,image/jpeg,image/webp,image/gif,image/bmp' });
+    if (f) await bpdPicture(f, {}, true);
+  };
+  $('bpdUnpic')?.addEventListener('click', () => { ++bpdRevision; B.img = null; B.built = null; B.source = null; renderPanel(true); });
+  $('bpdSize').onchange = async (e) => {
+    B.size = +e.target.value; B.built = null;
+    if (B.source) await bpdPicture(B.source, { width: B.size }); else renderPanel(true);
+  };
+  $('bpdColors').onchange = (e) => { B.colors = +e.target.value; B.built = null; renderPanel(true); };
+  for (const input of d.querySelectorAll('[data-bpd-opt]')) {
+    const key = input.dataset.bpdOpt;
+    if (input.type === 'range' && FIT_SPEC[key]) {
+      const num = d.querySelector(`[data-bpd-num="${key}"]`);
+      if (num) input.oninput = () => { num.value = String(Math.round(Number(input.value) * 100)); };
+    }
+    input.onchange = async () => {
+      const v = input.type === 'checkbox' ? input.checked : key === 'mode' ? input.value : Number(input.value);
+      B.built = null;
+      if (B.source) await bpdPicture(B.source, { [key]: v }); else { B.options[key] = v; renderPanel(true); }
+    };
+  }
+  for (const box of d.querySelectorAll('[data-bpd-num]')) {
+    const key = box.dataset.bpdNum;
+    const range = d.querySelector(`[data-bpd-opt="${key}"]`);
+    box.oninput = () => { if (range && box.value !== '') range.value = String(fitValue(key, +box.value).value); };
+    box.onchange = async () => {
+      const cur = (B.img ? B.img.options : B.options)[key];
+      const typed = Number(box.value);
+      const next = fitValue(key, box.value !== '' && Number.isFinite(typed) ? typed : cur * 100);
+      box.value = String(next.pct); if (range) range.value = String(next.value);
+      B.built = null;
+      pendingFitFocus = { prefix: 'bpd', key };
+      if (B.source) await bpdPicture(B.source, { [key]: next.value });
+      else { B.options[key] = next.value; renderPanel(true); restoreFitFocus(); }
+    };
+  }
+  for (const b of d.querySelectorAll('[data-bpd-reset]')) b.onclick = async () => {
+    if (!B.img) return;
+    B.built = null;
+    if (B.source) await bpdPicture(B.source, { zoom: 1, x: .5, y: .5, flip: false });
+    else { B.options = { ...B.options, zoom: 1, x: .5, y: .5, flip: false }; renderPanel(true); }
+  };
+  $('bpdPrev').onclick = async () => {
+    busy(t('building')); await tick();
+    try {
+      const built = await bpdBuild();
+      busy('');
+      openViewer({ title: bpdLabel('title'), model: built.bytes, anim: null, kind: 'object', fileBase: 'my-disc' });
+    } catch (e) { busy(''); toast(`${t('error')}: ${e.message || e}`, 'bad'); }
+  };
+  $('bpdUse').onclick = async () => {
+    if (typeof needsRom === 'function' && needsRom()) return;
+    const members = [...S.selPlatforms].sort((a, b) => a - b);
+    if (!members.length) { toast(bpdLabel('needTarget'), 'warn'); return; }
+    busy(t('building')); await tick();
+    try {
+      const built = await bpdBuild();
+      const id = 'disc' + Date.now().toString(36);
+      const label = `${built.width}×${built.width}`;
+      const flat = bpdShape() === 'flat';
+      S.picks.platformCustoms[id] = {
+        id, width: built.width, colors: built.colors, transparent: built.transparent, bytes: built.bytes,
+        name: flat
+          ? { en: `My flat plate ${label}`, zh: `我的单面圆平台 ${label}`, es: `Mi plato plano ${label}` }
+          : { en: `My disc ${label}`, zh: `我的圆盘 ${label}`, es: `Mi disco ${label}` },
+      };
+      for (const m of members) S.picks.platforms[m] = { kind: 'custom', id };
+      prunePlatformCustoms();
+      busy(''); toast(bpdLabel('applied'), 'ok');
+      await updatePlatformPanel();
+    } catch (e) { busy(''); toast(`${t('error')}: ${e.message || e}`, 'bad'); }
+  };
+}
+
 // ---------------------------------------------------------------- battle platforms
 function updateScan() {
   const { bytes, R, platformProfile } = S.rom;
@@ -1882,6 +2112,7 @@ function loadVisiblePlatformPictures(body) {
     const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
     try {
       const bytes = kind === 'file' ? await loadFile(id) :
+        kind === 'custom' ? S.picks.platformCustoms?.[id]?.bytes :
         (kind === 'stock' ? S.stockPlatforms : S.rom?.platformProfile)?.models[Number(id)];
       if (!bytes || !picture.isConnected) return;
       const url = platformPhoto(bytes);
@@ -1991,7 +2222,9 @@ async function previewPlatform(action, setMember, referenceSet) {
       empty = ['disc-none', 'disc-transparent'].includes(set.id);
     } else {
       const assignment = a.get(member);
-      if (action.startsWith('effective-') && assignment?.kind === 'stock') {
+      if (action.startsWith('effective-') && assignment?.kind === 'custom' && assignment.custom) {
+        bytes = assignment.custom.bytes; label = L(assignment.custom.name); local = true;
+      } else if (action.startsWith('effective-') && assignment?.kind === 'stock') {
         bytes = S.stockPlatforms?.models[member];
         label = t('bpStock'); local = true; compare = true;
       } else if (action.startsWith('effective-') && assignment?.file) {
@@ -2171,10 +2404,10 @@ function changeView(c) {
   const lib = S.lib;
   if (c.kind === 'platform' || c.cat === 'platforms') {
     const model = c.item || c.model;
-    const state = c.item ? 'bpInherited' : c.model ? 'bpOverride' : assignmentState({ kind: c.assignment });
+    const state = c.item ? 'bpInherited' : c.custom || c.model ? 'bpOverride' : assignmentState({ kind: c.assignment });
     return { thumb: model?.empty ? null : model?.id, glyph: 'disc',
-      title: model ? L(model.name) : t(state),
-      sub: `${model ? t(state) + ' · ' : ''}${memberRanges(c.members)} · ${nFiles(c.writes.length)}` };
+      title: c.custom ? L(c.custom.name) : model ? L(model.name) : t(state),
+      sub: `${model || c.custom ? t(state) + ' · ' : ''}${memberRanges(c.members)} · ${nFiles(c.writes.length)}` };
   }
   if (c.kind === 'effect') return {glyph:'spark',title:appearanceLabel('wind'),sub:nFiles(c.expected.length)};
   if (c.kind === 'item') {
@@ -2760,7 +2993,7 @@ async function boot() {
   });
   $('saveNds').onclick = () => exportRom(false);
   $('saveBps').onclick = () => exportRom(true);
-  $('clearAll').onclick = async () => { S.picks = { items: {}, battle: {}, platforms: {}, extras: [], custom: [] }; S.selPlatforms.clear(); renderPanel(); await refreshChanges(); };
+  $('clearAll').onclick = async () => { S.picks = { items: {}, battle: {}, platforms: {}, extras: [], custom: [], platformCustoms: {} }; S.selPlatforms.clear(); renderPanel(true); await refreshChanges(); };
   $('vClose').onclick = closeViewer;
   $('viewerModal').onclick = (e) => { if (e.target === $('viewerModal')) closeViewer(); };
   $('aboutBtn').onclick = () => ($('aboutModal').hidden = false);

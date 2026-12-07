@@ -523,3 +523,24 @@ button.danger:hover { background: rgba(255, 90, 90, .12); }
 .top .regional-top label { min-width:0; }
 .top :is(button,select,a.ghost) { min-height:2.45rem; }
 @media (max-width:680px) { .top-right { justify-content:flex-start; } }
+
+/* custom battle disc: fit controls and shape picker */
+.bgt-fit { align-items: flex-end; gap: 8px 12px; }
+.num-box { display: inline-flex; align-items: center; flex: 0 0 auto; padding: 0 1px 0 4px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.num-box input[type="number"] { width: 42px; padding: 5px 0; border: 0; background: transparent; text-align: right; font: inherit; font-variant-numeric: tabular-nums; }
+.num-box input[type="number"]::-webkit-outer-spin-button,
+.num-box input[type="number"]::-webkit-inner-spin-button { opacity: 1; height: 17px; margin: 0 0 0 3px; }
+.scale-line .pct { font-size: 11px; color: var(--muted); line-height: 1; margin-left: -1px; }
+.num-box:focus-within { border-color: var(--cyan); }
+.bgt-reset { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 9px 10px; line-height: 1; font-size: 12.5px; white-space: nowrap; }
+.bgt-reset:disabled { opacity: .4; }
+.bgt-flip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.shape-row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 10px; }
+.shape-card { flex:1 1 0; min-width:168px; text-align:left; padding:8px 10px; border-radius:10px; border:1px solid var(--line);
+  background:var(--raised); color:var(--text); font:inherit; cursor:pointer; transition:border-color .12s, background .12s; }
+.shape-card b { display:block; font-size:13px; margin-bottom:3px; }
+.shape-card span { display:block; font-size:11.5px; line-height:1.45; color:var(--muted); }
+.shape-card:hover { border-color:#3b4b6e; }
+.shape-card.on { border-color:var(--cyan); background:var(--cyan-soft); box-shadow:0 0 0 1px var(--cyan) inset; }
+.shape-card.on span { color:var(--text); }
+@media (max-width:680px) { .shape-card { flex:1 1 100%; min-width:0; } }
