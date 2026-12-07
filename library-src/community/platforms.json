@@ -4311,81 +4311,81 @@
     }
   ],
   "templates": [
-   {
-    "id": "diy-disc",
-    "by": "MaToRiuKo",
-    "file": "7869c31574c129b8.nsbmd",
-    "name": {
-     "en": "3D disc",
-     "zh": "立体圆盘",
-     "es": "Disco 3D"
-    },
-    "desc": {
-     "en": "Same size as the official disc, with extra curvature for a rounder look — same thickness as before.",
-     "zh": "与官方圆盘尺寸相同，增加了弧度，显得更加圆滑，保持相同的厚度。",
-     "es": "Mismo tamaño que el disco oficial, con más curvatura para verse más redondeado y el mismo grosor."
-    },
-    "sizes": [
-     512,
-     256,
-     128,
-     64,
-     32,
-     16,
-     8
-    ],
-    "defaultSize": 256,
-    "slots": [
-     {
-      "tex": "tp512_png",
+    {
+      "id": "diy-disc",
+      "by": "MaToRiuKo",
+      "file": "disc-solid.nsbmd",
       "name": {
-       "en": "Disc picture",
-       "zh": "圆盘贴图",
-       "es": "Imagen del disco"
+        "en": "3D disc",
+        "zh": "立体圆盘",
+        "es": "Disco 3D"
       },
-      "width": 512,
-      "height": 512,
-      "colors": 256
-     }
-    ]
-   },
-   {
-    "id": "diy-disc-flat",
-    "by": "MaToRiuKo",
-    "file": "b9216afb27a054b7.nsbmd",
-    "name": {
-     "en": "Flat plate",
-     "zh": "单面圆平台",
-     "es": "Plato plano"
+      "desc": {
+        "en": "Same size as the official disc, with extra curvature for a rounder look — same thickness as before.",
+        "zh": "与官方圆盘尺寸相同，增加了弧度，显得更加圆滑，保持相同的厚度。",
+        "es": "Mismo tamaño que el disco oficial, con más curvatura para verse más redondeado y el mismo grosor."
+      },
+      "sizes": [
+        512,
+        256,
+        128,
+        64,
+        32,
+        16,
+        8
+      ],
+      "defaultSize": 256,
+      "slots": [
+        {
+          "tex": "tp512_png",
+          "name": {
+            "en": "Disc picture",
+            "zh": "圆盘贴图",
+            "es": "Imagen del disco"
+          },
+          "width": 512,
+          "height": 512,
+          "colors": 256
+        }
+      ]
     },
-    "desc": {
-     "en": "Same size as the official disc, but a single face laid flat on the ground, with no thickness.",
-     "zh": "与官方圆盘尺寸相同，只有单面叠在地面上，没有厚度。",
-     "es": "Mismo tamaño que el disco oficial, pero una sola cara plana sobre el suelo, sin grosor."
-    },
-    "sizes": [
-     512,
-     256,
-     128,
-     64,
-     32,
-     16,
-     8
-    ],
-    "defaultSize": 256,
-    "slots": [
-     {
-      "tex": "tp512_png",
+    {
+      "id": "diy-disc-flat",
+      "by": "MaToRiuKo",
+      "file": "disc-flat.nsbmd",
       "name": {
-       "en": "Disc picture",
-       "zh": "圆盘贴图",
-       "es": "Imagen del disco"
+        "en": "Flat plate",
+        "zh": "单面圆平台",
+        "es": "Plato plano"
       },
-      "width": 512,
-      "height": 512,
-      "colors": 256
-     }
-    ]
-   }
+      "desc": {
+        "en": "Same size as the official disc, but a single face laid flat on the ground, with no thickness.",
+        "zh": "与官方圆盘尺寸相同，只有单面叠在地面上，没有厚度。",
+        "es": "Mismo tamaño que el disco oficial, pero una sola cara plana sobre el suelo, sin grosor."
+      },
+      "sizes": [
+        512,
+        256,
+        128,
+        64,
+        32,
+        16,
+        8
+      ],
+      "defaultSize": 256,
+      "slots": [
+        {
+          "tex": "tp512_png",
+          "name": {
+            "en": "Disc picture",
+            "zh": "圆盘贴图",
+            "es": "Imagen del disco"
+          },
+          "width": 512,
+          "height": 512,
+          "colors": 256
+        }
+      ]
+    }
   ]
 }

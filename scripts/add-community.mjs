@@ -101,6 +101,11 @@ export async function addCommunity(lib, out = OUT) {
       const file = m.file?.startsWith('lib:') ? m.file.slice(4) : m.file ? put(m.file) : null;
       return { ...m, ...(file ? { file } : {}) };
     }) };
+    // disc templates: a full model whose single 512x512 texture is swapped for the user's picture
+    if (P.templates?.length) lib.platforms.templates = P.templates.map((t) => {
+      const file = t.file?.startsWith('lib:') ? t.file.slice(4) : put(t.file);
+      return { ...t, file };
+    });
   }
   // dev-mode edits (edits.json): item / scene / category edits, archive + remove, order, previews, presets
   const ep = path.join(SRC, 'edits.json');
@@ -140,6 +145,7 @@ export async function addCommunity(lib, out = OUT) {
     if (m.file) usedPlatform.add(m.file);
     if (m.set && !lib.items.some(it => it.id === m.set && it.cat === 'platforms')) throw new Error(`Missing platform set ${m.set}`);
   }
+  for (const t of lib.platforms?.templates || []) usedPlatform.add(t.file);
   for (const f of usedPlatform) {
     if (path.basename(f) !== f || !lib.files[f]) throw new Error(`Missing required platform file ${f}`);
     const data = new Uint8Array(fs.readFileSync(path.join(out, 'files', f)));
