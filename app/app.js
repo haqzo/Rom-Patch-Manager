@@ -27,7 +27,7 @@ import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatib
   platformAssignments, cleanPlatformPicks, platformProblems } from './core/platforms.js';
 import { ModelViewer, loadModel } from './viewer.js';
 import { checkModel, isFlyModel } from './core/check.js';
-import { buildFromTemplate, legalSizes } from './core/bgtemplate.js';
+import { buildFromTemplate, legalSizes, indexImage, ditherProfile } from './core/bgtemplate.js';
 import { imageFit } from './core/image-fit.js';
 import { groupFor, textureBase, groupedSurfItems, DEFAULT_APPEARANCES } from './core/appearance-groups.js';
 import { inspectTextures, composeWind, verifyWind, hideWindTextures, reconstructSameLayout, applyTextureBlock } from './core/nitro/texture-edit.js';
@@ -1492,14 +1492,87 @@ function bgLabel(key) {return L({
  x:{en:'Horizontal',es:'Horizontal',zh:'水平'},
  y:{en:'Vertical',es:'Vertical',zh:'垂直'},
  flip:{en:'Flip horizontally',es:'Voltear horizontalmente',zh:'水平翻转'},
- clear:{en:'Clear gallery',es:'Vaciar galería',zh:'清空图片库'}
+ clear:{en:'Clear gallery',es:'Vaciar galería',zh:'清空图片库'},
+ warp:{en:'Image curve compensation',es:'Compensación de curva',zh:'图片弯曲对冲'},
+ warpAmount:{en:'Bend',es:'Curvatura',zh:'弯曲度'},
+ warpMode:{en:'Compensation',es:'Compensación',zh:'对冲方式'},
+ warpCrop:{en:'Crop the overflow',es:'Recortar el sobrante',zh:'裁掉溢出'},
+ warpFit:{en:'Fit back to size',es:'Escalar al tamaño original',zh:'缩放回原尺寸'},
+ warpNote:{en:'The no-floor template is carried by a curved surface, so a flat picture ends up slightly bent. Tick this to pre-bend it the other way.',es:'La plantilla sin suelo se apoya en una superficie curva, así que una imagen plana acaba algo curvada. Marca esto para precurvarla al revés.',zh:'无地板模板的承载面是弧面，平直图片盖上去会略微弯曲。勾选后给原图预加反向弯曲来抵消。'},
+ warpCropHint:{en:'Whatever overflows the canvas is cut off; canvas and resolution stay the same. The picture appears about 1.4× larger and the bottom ~30% is cropped.',es:'Lo que sobresale del lienzo se recorta; el lienzo y la resolución no cambian. La imagen se ve unas 1,4× más grande y se pierde el ~30% inferior.',zh:'变形后超出画布的部分直接裁掉，画布与分辨率保持不变；画面会放大约 1.4 倍，底部约 30% 被裁掉。'},
+ warpFitHint:{en:'The bent result is scaled back to the original size. Nothing is lost, but the picture appears slightly smaller.',es:'El resultado curvado se escala al tamaño original. No se pierde nada, pero la imagen se ve algo más pequeña.',zh:'变形结果整体缩回原尺寸；内容完整不丢失，但画面会略缩小。'},
+ dither:{en:'Dithering',es:'Tramado',zh:'抖动'},
+ ditherNone:{en:'None',es:'Ninguno',zh:'无'},
+ ditherLight:{en:'Light',es:'Ligero',zh:'轻'},
+ ditherStandard:{en:'Standard',es:'Estándar',zh:'标准'},
+ ditherHint:{en:'Dithering breaks the leftover quantisation error into fine grain so gradients stop banding. None stays perfectly clean but bands; Light uses a regular grid and leaves almost no speckle; Standard diffuses the error for the smoothest gradient but shows visible grain.',es:'El tramado convierte el error de cuantización restante en grano fino para que los degradados no se escalonen. Ninguno queda limpio pero con bandas; Ligero usa una trama regular y casi no deja motas; Estándar difunde el error para el degradado más suave pero muestra grano visible.',zh:'抖动把量化后剩余的色差打散成细颗粒，避免渐变区出现阶梯色带。「无」画面最干净但会有色带；「轻」用规则网点，几乎不留脏点；「标准」用误差扩散，过渡最平滑，但会留下可见颗粒。'},
+ quantZoom:{en:'Inspect the quantised pixels at 1:1',es:'Ver los píxeles cuantizados a 1:1',zh:'放大看量化后的真实像素'},
+ quantTitle:{en:'Quantised preview',es:'Vista cuantizada',zh:'量化预览'},
+ quantOrig:{en:'Original',es:'Original',zh:'原图'},
+ quantColors:{en:'{n} colours',es:'{n} colores',zh:'{n} 色'},
+ quantHint:{en:'Wheel to zoom, drag to pan. This is exactly what the ROM will get — same palette, same dithering.',es:'Rueda para acercar, arrastra para mover. Esto es exactamente lo que recibirá la ROM: misma paleta, mismo tramado.',zh:'滚轮缩放，拖动平移。这里就是 ROM 实际拿到的像素：同一套调色板、同一种抖动。'},
+ quantClose:{en:'Close',es:'Cerrar',zh:'关闭'},
+ quantToggle:{en:'Click to switch between the quantised result and your original picture',es:'Clic para alternar entre el resultado cuantizado y tu imagen original',zh:'点击切换：量化结果 / 原图'}
  }[key]);}
+/* Arc-lower compensation. The two tables are the measured sag profile of a horizontal
+   Arc at bend 50, sampled across the width and normalised to the centre column: the upper
+   profile from the middle grid line, the lower one from the bottom edge. The sides open up
+   as the sag grows, so the two differ. ARC_SAG is the bottom-centre drop per unit height. */
+const ARC_TOP = [0, .129, .248, .362, .457, .548, .633, .705, .767, .824, .871, .910, .948, .971, .986, 1, 1, .986, .971, .948, .910, .871, .824, .767, .705, .633, .548, .457, .362, .248, .129, 0];
+const ARC_BOT = [0, .144, .270, .380, .479, .568, .649, .719, .780, .833, .880, .918, .946, .970, .988, 1, 1, .988, .970, .946, .918, .880, .833, .780, .719, .649, .568, .479, .380, .270, .144, 0];
+const ARC_SAG = 0.418;
+const ARC_TPL = 'bgt-screen';
+function arcShape(tbl, t) {
+  const n = tbl.length - 1;
+  const f = Math.max(0, Math.min(1, t)) * n;
+  const i = Math.floor(f), fr = f - i;
+  return tbl[Math.min(i, n)] * (1 - fr) + tbl[Math.min(i + 1, n)] * fr;
+}
+/** Pre-bend the picture the opposite way, so the curved template surface bends it back flat. */
+function arcWarp(data, w, h, amount, mode) {
+  const k = ARC_SAG * (Math.max(0, Math.min(100, Number(amount) || 0)) / 50);
+  if (!(k > 1e-4) || w < 2 || h < 2) return data;
+  const scale = mode === 'fit' ? 1 + k : 1;
+  const out = new Uint8ClampedArray(data.length);
+  for (let y = 0; y < h; y++) {
+    const mix = Math.max(0, Math.min(1, (y / (h - 1)) * 2 - 1));
+    for (let x = 0; x < w; x++) {
+      const t = x / (w - 1);
+      const sag = arcShape(ARC_TOP, t) * (1 - mix) + arcShape(ARC_BOT, t) * mix;
+      const src = (y * scale) / (1 + k * sag);
+      const p = (y * w + x) * 4;
+      out[p + 3] = 255;
+      if (src < 0 || src > h - 1) continue;      // outside the picture: stays black
+      const y0 = src | 0, fy = src - y0, y1 = y0 + 1 < h ? y0 + 1 : y0;
+      const a = (y0 * w + x) * 4, b = (y1 * w + x) * 4;
+      out[p] = data[a] * (1 - fy) + data[b] * fy;
+      out[p + 1] = data[a + 1] * (1 - fy) + data[b + 1] * fy;
+      out[p + 2] = data[a + 2] * (1 - fy) + data[b + 2] * fy;
+    }
+  }
+  return out;
+}
+function warpHtml(prefix, attrs, o, hasImg) {
+  const on = !!o.warp, off = hasImg ? '' : 'disabled';
+  const amount = Math.round(Number(o.warpAmount ?? 50));
+  const mode = o.warpMode === 'fit' ? 'fit' : 'crop';
+  return `<div class="row bgt-warp"><label class="bgt-warp-toggle"><input type="checkbox" data-${prefix}-opt="warp" ${attrs} ${on ? 'checked' : ''} ${off}> <b>${esc(bgLabel('warp'))}</b></label><span class="bgt-warp-text">${esc(bgLabel('warpNote'))}</span></div>
+    ${on ? `<div class="row bgt-warp-body"><label class="field bgt-scale"><span>${esc(bgLabel('warpAmount'))}</span><div class="scale-line"><input type="range" data-${prefix}-opt="warpAmount" ${attrs} min="0" max="100" step="5" value="${amount}" ${off}><span class="warp-val">${amount}</span></div></label><label class="field"><span>${esc(bgLabel('warpMode'))}</span><select data-${prefix}-opt="warpMode" ${attrs} ${off}><option value="crop" ${mode === 'crop' ? 'selected' : ''}>${esc(bgLabel('warpCrop'))}</option><option value="fit" ${mode === 'fit' ? 'selected' : ''}>${esc(bgLabel('warpFit'))}</option></select></label></div>
+      <p class="fine">${esc(bgLabel(mode === 'fit' ? 'warpFitHint' : 'warpCropHint'))}</p>` : ''}`;
+}
+/** Palette dithering picker. Only offered alongside an imported picture; the template
+ *  default (no picture yet) is handled inside bgtemplate.js. */
+function ditherHtml(attrs, o) {
+ const cur = o.ditherMode || 'light';
+ const names = { none: 'ditherNone', light: 'ditherLight', standard: 'ditherStandard' };
+ return `<div class="bgt-dither"><label class="field"><span>${esc(bgLabel('dither'))}</span><select data-bgt-opt="ditherMode" ${attrs}>${['none', 'light', 'standard'].map((v) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${esc(bgLabel(names[v]))}</option>`).join('')}</select></label></div><p class="fine bgt-dither-hint">${esc(bgLabel('ditherHint'))}</p>`;
+}
 function bgtOptionsHtml(sl,im){
  const gallery=S.bgt.gallery;
  const sel=gallery.length?`<label class="field"><span>${esc(bgLabel('gallery'))}</span><select data-gallery-slot="${esc(sl.tex)}"><option value="">—</option>${gallery.map((f,i)=>`<option value="${i}">${esc(f.name)}</option>`).join('')}</select></label>`:'';
  if(!im)return sel;
  const attrs=`data-tex="${esc(sl.tex)}"`;
- return `${sel}<div class="row"><label class="field"><span>${esc(bgLabel('resolution'))}</span><select data-bgt-opt="width" ${attrs}>${legalSizes(sl.width,sl.height).map(z=>`<option value="${z.width}" ${z.width===im.width?'selected':''}>${z.width}×${z.height}</option>`).join('')}</select></label><label class="field"><span>${esc(bgLabel('mode'))}</span><select data-bgt-opt="mode" ${attrs}>${['cover','contain','stretch'].map(v=>`<option value="${v}" ${im.options.mode===v?'selected':''}>${esc(bgLabel(v))}</option>`).join('')}</select></label></div><div class="row">${[['zoom',1,3,.1],['x',0,1,.05],['y',0,1,.05]].map(([k,min,max,step])=>`<label class="field"><span>${esc(bgLabel(k))}</span><input type="range" data-bgt-opt="${k}" ${attrs} min="${min}" max="${max}" step="${step}" value="${im.options[k]}" ${im.options.mode==='stretch'?'disabled':''}></label>`).join('')}<label><input type="checkbox" data-bgt-opt="flip" ${attrs} ${im.options.flip?'checked':''}> ${esc(bgLabel('flip'))}</label></div>`;
+ return `${sel}<div class="row"><label class="field"><span>${esc(bgLabel('resolution'))}</span><select data-bgt-opt="width" ${attrs}>${legalSizes(sl.width,sl.height).map(z=>`<option value="${z.width}" ${z.width===im.width?'selected':''}>${z.width}×${z.height}</option>`).join('')}</select></label><label class="field"><span>${esc(bgLabel('mode'))}</span><select data-bgt-opt="mode" ${attrs}>${['cover','contain','stretch'].map(v=>`<option value="${v}" ${im.options.mode===v?'selected':''}>${esc(bgLabel(v))}</option>`).join('')}</select></label></div><div class="row">${[['zoom',1,3,.1],['x',0,1,.05],['y',0,1,.05]].map(([k,min,max,step])=>`<label class="field"><span>${esc(bgLabel(k))}</span><input type="range" data-bgt-opt="${k}" ${attrs} min="${min}" max="${max}" step="${step}" value="${im.options[k]}" ${im.options.mode==='stretch'?'disabled':''}></label>`).join('')}<label><input type="checkbox" data-bgt-opt="flip" ${attrs} ${im.options.flip?'checked':''}> ${esc(bgLabel('flip'))}</label></div>${ditherHtml(attrs, im.options)}${bgtTpl()?.id === ARC_TPL ? warpHtml('bgt', attrs, im.options, true) : ''}`;
 }
 function bgtHtml() {
   const T = S.lib.templates || [];
@@ -1510,7 +1583,7 @@ function bgtHtml() {
     <p class="bgt-note">${esc(L({en:'Generated against battle view 50. If the picture is not fully visible, raise the battle view.',zh:'以50战斗视野为基准生成。假如图片显示不完全，请调高战斗视野。',es:'Generado con vista de combate 50. Si la imagen no se ve completa, sube la vista de combate.'}))}</p>    <div class="row"><label class="field"><span>${esc(t('bgtTemplate'))}</span><select id="bgtTpl">${T.map((x) => `<option value="${esc(x.id)}" ${x.id === tp.id ? 'selected' : ''}>${esc(L(x.name))}</option>`).join('')}</select></label></div>
     <div class="row"><b>${esc(bgLabel('gallery'))}</b><button type="button" class="ghost small" id="bgtClearGallery" ${B.gallery.length?'':'disabled'}>${esc(bgLabel('clear'))}</button></div><p class="fine">${esc(bgLabel('galleryHint'))}</p>
     <div class="bgt-slots">${tp.slots.map((sl) => { const im = B.imgs[sl.tex]; const sizes = legalSizes(sl.width, sl.height).map((z) => `${z.width}×${z.height}`).join(', ');
-      return `<div class="bgt-slot"><div class="bgt-pic">${im ? `<img src="${im.url}" alt="">` : `<span class="muted">${esc(t('bgtKeep'))}</span>`}</div>
+      return `<div class="bgt-slot"><div class="bgt-pic${im ? ' has-pic' : ''}">${im ? `<img src="${im.url}" alt=""><canvas class="bgt-quant" data-tex="${esc(sl.tex)}" hidden></canvas><button type="button" class="bgt-zoom" data-quant-zoom="${esc(sl.tex)}" title="${esc(bgLabel('quantZoom'))}" aria-label="${esc(bgLabel('quantZoom'))}">⤢</button>` : `<span class="muted">${esc(t('bgtKeep'))}</span>`}</div>
         <div><b>${esc(L(sl.name))}</b> <span class="muted">${sl.width}×${sl.height}</span>
           <div class="muted small">${esc(t('bgtSizes'))}: ${esc(sizes)}</div>
           ${im ? `<div class="small">${esc(im.name)} · ${im.width}×${im.height}${im.resized ? ` <span class="warn">(${esc(t('bgtResized').replace('{a}', im.resized))})</span>` : ''}</div>` : ''}
@@ -1529,7 +1602,7 @@ async function readPicture(file,sl,options={}) {
    const legal=legalSizes(sl.width,sl.height);
    const target=legal.find(z=>z.width===Number(options.width))||legal.find(z=>z.width<=bmp.width&&z.height<=bmp.height)||legal[legal.length-1];
    const {width:w,height:h}=target;
-   const opts={mode:'cover',zoom:1,x:.5,y:.5,flip:false,...options,width:w};
+   const opts={mode:'cover',zoom:1,x:.5,y:.5,flip:false,warp:false,warpAmount:50,warpMode:'crop',ditherMode:'light',...options,width:w};
    const c=document.createElement('canvas');c.width=w;c.height=h;
    const g=c.getContext('2d');g.imageSmoothingQuality='high';
    if(opts.mode==='contain'){g.fillStyle='#000';g.fillRect(0,0,w,h);}
@@ -1537,7 +1610,12 @@ async function readPicture(file,sl,options={}) {
    if(opts.flip){g.translate(w,0);g.scale(-1,1);}
    g.drawImage(bmp,rect.x,rect.y,rect.w,rect.h);
    g.setTransform(1,0,0,1,0,0);
-   return {name:file.name,width:w,height:h,rgba:g.getImageData(0,0,w,h).data,url:c.toDataURL('image/png'),resized:w!==bmp.width||h!==bmp.height?`${bmp.width}×${bmp.height}`:'',source:file,options:opts};
+   let rgba=g.getImageData(0,0,w,h).data;
+   if(opts.warp){
+     const bent=arcWarp(rgba,w,h,opts.warpAmount,opts.warpMode);
+     if(bent!==rgba){rgba=bent;g.putImageData(new ImageData(rgba,w,h),0,0);}
+   }
+   return {name:file.name,width:w,height:h,rgba,url:c.toDataURL('image/png'),resized:w!==bmp.width||h!==bmp.height?`${bmp.width}×${bmp.height}`:'',source:file,options:opts};
  }finally{bmp.close();}
 }
 async function bgtModel() {
@@ -1563,11 +1641,153 @@ function wirePictureInputs(d,B,tp){
    if(f&&bgtTpl()?.id===tp.id)await setPic(b.dataset.pic,f,{},true);
  };
  for(const s of d.querySelectorAll('[data-gallery-slot]'))s.onchange=()=>{if(s.value!=='')void setPic(s.dataset.gallerySlot,B.gallery[Number(s.value)]);};
- for(const input of d.querySelectorAll('[data-bgt-opt]'))input.onchange=()=>{
-   const tex=input.dataset.tex,im=B.imgs[tex];if(!im)return;
-   const key=input.dataset.bgtOpt,v=input.type==='checkbox'?input.checked:key==='mode'?input.value:Number(input.value);
-   void setPic(tex,im.source,{...im.options,[key]:v});
- };
+ for(const input of d.querySelectorAll('[data-bgt-opt]')){
+   const key=input.dataset.bgtOpt;
+   if(key==='warpAmount'){
+     const lbl=input.parentElement?.querySelector('.warp-val');
+     if(lbl)input.oninput=()=>{lbl.textContent=input.value;};
+   }
+   input.onchange=()=>{
+     const tex=input.dataset.tex,im=B.imgs[tex];if(!im)return;
+     const v=input.type==='checkbox'?input.checked:(key==='mode'||key==='warpMode'||key==='ditherMode')?input.value:Number(input.value);
+     void setPic(tex,im.source,{...im.options,[key]:v});
+   };
+ }
+}
+// ---- live quantisation preview -----------------------------------------------------
+// The strip thumbnail and the 1:1 inspector both run the same indexImage()+
+// ditherProfile() pair that buildFromTemplate() uses, so what you see is what the ROM gets.
+const quantCache = new Map();
+const quantIds = new WeakMap();
+let quantIdSeq = 0, quantTimer = 0, quantRun = 0;
+
+function quantColorsOf(tex) {
+  const tp = bgtTpl();
+  return S.bgt.colors[tex] || tp?.slots.find((x) => x.tex === tex)?.colors || 256;
+}
+function quantKeyOf(tex, im, colors) {
+  let id = quantIds.get(im);
+  if (!id) quantIds.set(im, id = ++quantIdSeq);
+  const p = ditherProfile(im);
+  return `${id}|${tex}|${colors}|${p.mode}|${p.amount}`;
+}
+function quantCanvasFor(tex, im, colors) {
+  const key = quantKeyOf(tex, im, colors);
+  const hit = quantCache.get(key);
+  if (hit) return hit;
+  const q = indexImage(im, colors, ditherProfile(im));
+  const { width: w, height: h, rgba } = im;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const id = g.createImageData(w, h), d = id.data;
+  for (let i = 0, n = w * h; i < n; i++) {
+    const j = i * 4, k = q.idx[i];
+    if (!k && rgba[j + 3] < 128) continue;
+    const p = q.palette[k] || [0, 0, 0];
+    d[j] = p[0]; d[j + 1] = p[1]; d[j + 2] = p[2]; d[j + 3] = 255;
+  }
+  g.putImageData(id, 0, 0);
+  quantCache.set(key, c);
+  if (quantCache.size > 8) quantCache.delete(quantCache.keys().next().value);
+  return c;
+}
+function scheduleQuant(delay = 200) { clearTimeout(quantTimer); quantTimer = setTimeout(paintQuant, delay); }
+function paintQuant() {
+  const run = ++quantRun;
+  const d = $('bgt');
+  if (!d || !bgtTpl()) return;
+  for (const cv of d.querySelectorAll('canvas.bgt-quant')) {
+    const tex = cv.dataset.tex, im = S.bgt.imgs[tex];
+    const pic = cv.closest('.bgt-pic');
+    if (!im) { cv.hidden = true; pic?.classList.remove('quant-ready'); continue; }
+    const src = quantCanvasFor(tex, im, quantColorsOf(tex));
+    if (run !== quantRun) return;
+    if (cv.width !== src.width || cv.height !== src.height) { cv.width = src.width; cv.height = src.height; }
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.drawImage(src, 0, 0);
+    cv.hidden = false;
+    pic?.classList.add('quant-ready');
+  }
+}
+const Q = { s: 1, x: 0, y: 0, drag: null, which: 'quant', tex: '', im: null, colors: 256 };
+function applyQuantView() {
+  const wrap = $('quantWrap');
+  if (!wrap) return;
+  wrap.style.transform = `translate(${Q.x}px, ${Q.y}px) scale(${Q.s})`;
+  const z = $('quantZoom');
+  if (z) z.textContent = `${Math.round(Q.s * 100)}%`;
+}
+function fitQuantView() {
+  const st = $('quantStage'), wrap = $('quantWrap');
+  if (!st || !wrap) return;
+  const w = wrap.offsetWidth || 1, h = wrap.offsetHeight || 1;
+  Q.s = 1;
+  Q.x = Math.max(8, (st.clientWidth - w) / 2);
+  Q.y = Math.max(8, (st.clientHeight - h) / 2);
+  applyQuantView();
+}
+function quantWhich(which) {
+  Q.which = which;
+  const o = $('quantOrig'), c = $('quantCanv');
+  if (o) o.hidden = which !== 'orig';
+  if (c) c.hidden = which !== 'quant';
+  for (const b of $('quantSeg')?.querySelectorAll('button') || []) b.classList.toggle('on', b.dataset.q === which);
+}
+function openQuant(tex) {
+  const im = S.bgt.imgs[tex];
+  if (!im) return;
+  Q.tex = tex; Q.im = im; Q.colors = quantColorsOf(tex); Q.drag = null;
+  const stage = $('quantStage');
+  stage.innerHTML = '<div class="quant-wrap" id="quantWrap"><img id="quantOrig" alt=""><canvas id="quantCanv"></canvas></div>';
+  $('quantOrig').src = im.url;
+  const src = quantCanvasFor(tex, im, Q.colors);
+  const cv = $('quantCanv');
+  cv.width = src.width; cv.height = src.height;
+  cv.getContext('2d').drawImage(src, 0, 0);
+  $('quantTitle').textContent = `${bgLabel('quantTitle')} · ${im.name}`;
+  const hint = $('quantHint');
+  if (hint) hint.textContent = bgLabel('quantHint');
+  $('quantSeg').innerHTML = `<button type="button" data-q="orig">${esc(bgLabel('quantOrig'))}</button><button type="button" data-q="quant">${esc(bgLabel('quantColors').replace('{n}', Q.colors))}</button>`;
+  for (const b of $('quantSeg').querySelectorAll('button')) b.onclick = () => quantWhich(b.dataset.q);
+  $('quantZoom').textContent = '';
+  $('quantModal').hidden = false;
+  quantWhich('quant');
+  fitQuantView();
+}
+function wireQuant() {
+  const modal = $('quantModal');
+  if (!modal || modal.dataset.wired) return;
+  modal.dataset.wired = '1';
+  const stage = $('quantStage');
+  $('quantClose').onclick = () => { modal.hidden = true; };
+  modal.onclick = (e) => { if (e.target === modal) modal.hidden = true; };
+  stage.addEventListener('wheel', (e) => {
+    if (modal.hidden) return;
+    e.preventDefault();
+    const r = stage.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    const next = Math.min(24, Math.max(0.1, Q.s * Math.exp(-e.deltaY * 0.0015)));
+    Q.x = px - (px - Q.x) * (next / Q.s);
+    Q.y = py - (py - Q.y) * (next / Q.s);
+    Q.s = next;
+    applyQuantView();
+  }, { passive: false });
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button || modal.hidden) return;
+    Q.drag = { px: e.clientX, py: e.clientY, ox: Q.x, oy: Q.y };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('dragging');
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!Q.drag) return;
+    Q.x = Q.drag.ox + (e.clientX - Q.drag.px);
+    Q.y = Q.drag.oy + (e.clientY - Q.drag.py);
+    applyQuantView();
+  });
+  const stop = () => { Q.drag = null; stage.classList.remove('dragging'); };
+  stage.addEventListener('pointerup', stop);
+  stage.addEventListener('pointercancel', stop);
 }
 function wireBgt() {
   const d = $('bgt'); if (!d) return;
@@ -1576,7 +1796,14 @@ function wireBgt() {
   $('bgtTpl').onchange = (e) => { ++pictureRevision; B.tpl = e.target.value; B.imgs = {}; B.colors = {}; renderPanel(true); };
   wirePictureInputs(d,B,tp);
   for (const b of d.querySelectorAll('[data-unpic]')) b.onclick = () => { ++pictureRevision; delete B.imgs[b.dataset.unpic]; renderPanel(true); };
-  for (const s of d.querySelectorAll('[data-col]')) s.onchange = () => { B.colors[s.dataset.col] = +s.value; };
+  for (const s of d.querySelectorAll('[data-col]')) s.onchange = () => { B.colors[s.dataset.col] = +s.value; scheduleQuant(0); };
+  for (const z of d.querySelectorAll('[data-quant-zoom]')) z.onclick = () => { wireQuant(); openQuant(z.dataset.quantZoom); };
+  for (const pic of d.querySelectorAll('.bgt-pic.has-pic')) {
+    pic.title = bgLabel('quantToggle');
+    pic.onclick = (e) => { if (e.target.closest('.bgt-zoom')) return; pic.classList.toggle('show-orig'); };
+  }
+  wireQuant();
+  scheduleQuant(120);
   $('bgtPrev').onclick = async () => {
     busy(t('building')); await tick();
     try { const model = await bgtModel(); busy(''); const m = [...S.selSlots][0] ?? 34; const slot = S.lib.battle.slots.find((x) => x.model === m);

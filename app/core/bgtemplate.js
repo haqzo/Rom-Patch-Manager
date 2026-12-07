@@ -47,14 +47,15 @@ export function parseTemplate(data) {
   };
 }
 
-/** Sizes allowed for a texture slot: template size / 1, 2, 4, 8, 16 (never bigger, never under 8 px). */
-export function legalSizes(w, h) {
+/** Sizes allowed for a texture slot: template size / 1, 2, 4, 8, 16… (never bigger, never under 8 px).
+ *  `maxShrink` caps the divisor; backgrounds keep 16, the disc template asks for 64 so 512 can go down to 8. */
+export function legalSizes(w, h, maxShrink = 16) {
   const out = [];
-  for (const k of [1, 2, 4, 8, 16]) { if (w % k || h % k || w / k < 8 || h / k < 8) break; out.push({ k, width: w / k, height: h / k }); }
+  for (const k of [1, 2, 4, 8, 16, 32, 64]) { if (k > maxShrink) break; if (w % k || h % k || w / k < 8 || h / k < 8) break; out.push({ k, width: w / k, height: h / k }); }
   return out;
 }
-export function checkSize(w, h, iw, ih) {
-  if (legalSizes(w, h).some((s) => s.width === iw && s.height === ih)) return { ok: true };
+export function checkSize(w, h, iw, ih, maxShrink = 16) {
+  if (legalSizes(w, h, maxShrink).some((s) => s.width === iw && s.height === ih)) return { ok: true };
   return { ok: false, reason: iw > w || ih > h ? 'tooBig' : 'badSize' };
 }
 /** Nearest legal size with the same aspect ratio, never upscaling. */
@@ -68,6 +69,21 @@ export function nearestLegal(w, h, iw, ih) {
     if (!best || d < best.d) best = { d, ...s };
   }
   return best ? { width: best.width, height: best.height } : { width: w, height: h };
+}
+
+/**
+ * Slot size to draw a picture at. An explicit request (the resolution the user picked) wins,
+ * then an exact match, then the closest legal size — upscaling included, so a 1000px picture
+ * lands on 512 and a 20px one on 16 instead of being blown up to the full slot.
+ */
+export function pickSize(legal, iw, ih, forcedWidth) {
+  const forced = forcedWidth == null || forcedWidth === '' ? null : legal.find((z) => z.width === Number(forcedWidth));
+  if (forced) return forced;
+  const exact = legal.find((z) => z.width === iw && z.height === ih);
+  if (exact) return exact;
+  let best = null;
+  for (const z of legal) { const d = Math.abs(z.width - iw) + Math.abs(z.height - ih); if (!best || d < best.d) best = { d, z }; }
+  return best ? best.z : legal[legal.length - 1];
 }
 
 // ---------------------------------------------------------------- quantization
@@ -98,10 +114,25 @@ function medianCut(hist, k) {
 
 /**
  * Image → palette indices. Index 0 is always transparent on the DS, so colours start at 1:
- * 16 → 15 usable colours, 256 → 255. Few colours: exact; many: median cut + Floyd–Steinberg.
+ * 16 → 15 usable colours, 256 → 255. Few colours: exact; many: median cut, then optionally
+ * Floyd–Steinberg. Dithering is what makes photos* look close on a 16-colour palette, but it
+ * throws its residue into whatever palette entry sits nearest, so pictures made of a few flat
+ * colours (a disc) get stray specks of the wrong colour — pass dither:false for those.
  */
-export function indexImage(img, colors) {
+const BAYER8 = [
+  0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26,
+  12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+  3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25,
+  15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21,
+].map((v) => (v + 0.5) / 64 - 0.5);
+const clamp8 = (v) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v));
+
+export function indexImage(img, colors, { dither = true, mode, amount = 1 } = {}) {
   const { width: w, height: h, rgba } = img;
+  // 'none' keeps flat areas perfectly clean, 'ordered' throws a regular 8x8 grid of
+  // sub-step offsets (no stray specks, mild), 'diffuse' is Floyd–Steinberg.
+  const dmode = mode || (dither === false ? 'none' : 'diffuse');
+  const amt = Math.max(0, Math.min(1, Number.isFinite(Number(amount)) ? Number(amount) : 1));
   const k = colors - 1, n = w * h;
   const idx = new Uint8Array(n);
   const hist = new Map();
@@ -131,13 +162,34 @@ export function indexImage(img, colors) {
       cache.set(key, bi); return bi;
     };
     const err = new Float32Array(n * 3);
+    if (dmode === 'none' || amt <= 0) {
+      for (let i = 0; i < n; i++) {
+        if (rgba[i * 4 + 3] < 128) continue;
+        idx[i] = nearest(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]) + 1;
+      }
+      const palette = [[0, 0, 0], ...pal];
+      while (palette.length < colors) palette.push([0, 0, 0]);
+      return { idx, palette: palette.slice(0, colors), transparent };
+    }
+    if (dmode === 'ordered') {
+      const step = 8 * amt;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (rgba[i * 4 + 3] < 128) continue;
+        const o = BAYER8[(y & 7) * 8 + (x & 7)] * step;
+        idx[i] = nearest(clamp8(rgba[i * 4] + o), clamp8(rgba[i * 4 + 1] + o), clamp8(rgba[i * 4 + 2] + o)) + 1;
+      }
+      const palette = [[0, 0, 0], ...pal];
+      while (palette.length < colors) palette.push([0, 0, 0]);
+      return { idx, palette: palette.slice(0, colors), transparent };
+    }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = y * w + x;
       if (rgba[i * 4 + 3] < 128) continue;
       const r = Math.max(0, Math.min(255, rgba[i * 4] + err[i * 3])), g = Math.max(0, Math.min(255, rgba[i * 4 + 1] + err[i * 3 + 1])), b = Math.max(0, Math.min(255, rgba[i * 4 + 2] + err[i * 3 + 2]));
       const j = nearest(r | 0, g | 0, b | 0); idx[i] = j + 1;
       const e = [r - pal[j][0], g - pal[j][1], b - pal[j][2]];
-      const spread = (dx, dy, f) => { const xx = x + dx, yy = y + dy; if (xx < 0 || xx >= w || yy >= h) return; const t = yy * w + xx; for (let c = 0; c < 3; c++) err[t * 3 + c] += e[c] * f; };
+      const spread = (dx, dy, f) => { const xx = x + dx, yy = y + dy; if (xx < 0 || xx >= w || yy >= h) return; const t = yy * w + xx; for (let c = 0; c < 3; c++) err[t * 3 + c] += e[c] * f * amt; };
       spread(1, 0, 7 / 16); spread(-1, 1, 3 / 16); spread(0, 1, 5 / 16); spread(1, 1, 1 / 16);
     }
   }
@@ -154,26 +206,57 @@ function encodePixels(idx, w, h, bpp) {
   return out;
 }
 
+/**
+ * Offsets inside MDL0 (relative) of the material TEXIMAGE width/height pair holding the given
+ * texture size. The engine samples a texture against this pair, not against the TEX0 record,
+ * so it has to follow the picture whenever the texture block is rebuilt at another size.
+ */
+export function materialTexSizePositions(mdl, width, height) {
+  const hits = [];
+  for (let p = 0; p + 4 <= mdl.length; p += 2) if (u16(mdl, p) === width && u16(mdl, p + 2) === height) hits.push(p);
+  return hits;
+}
+
 // ---------------------------------------------------------------- rebuild
 /**
  * Build a new model from the template. images: { textureName: {width,height,rgba, colors?} }.
  * Textures without an image keep their original pixels and palette.
  */
-export function buildFromTemplate(templateBytes, images = {}) {
+/**
+ * Named dither presets for the import UI. `dither: false` still wins for callers that
+ * only pass the legacy boolean (the disc/platform templates do exactly that).
+ */
+export const DITHER_PROFILES = {
+  none: { mode: 'none', amount: 0 },
+  light: { mode: 'ordered', amount: 0.45 },
+  standard: { mode: 'diffuse', amount: 0.6 },
+  strong: { mode: 'diffuse', amount: 1 },
+};
+export function ditherProfile(img) {
+  // The import panel keeps the choice inside img.options; buildFromTemplate spreads the entry
+  // ({...im, colors}), so both spots have to be read or every picture silently falls back.
+  const preset = DITHER_PROFILES[img?.ditherMode] || DITHER_PROFILES[img?.options?.ditherMode];
+  if (preset) return preset;
+  if (img?.dither === false || img?.options?.dither === false) return DITHER_PROFILES.none;
+  return DITHER_PROFILES.strong;
+}
+
+export function buildFromTemplate(templateBytes, images = {}, { maxShrink = 16 } = {}) {
   const T = parseTemplate(templateBytes);
   const data = T.data;
   if(!Object.keys(images).length) return templateBytes.slice();
-  if(T.textures.some(x=>!x.bpp)) throw new Error('Unsupported template texture encoding');
+  if(T.textures.some(x=>!x.bpp && !images[x.name])) throw new Error('Unsupported template texture encoding');
   const texs = T.textures.map((x, i) => {
     const img = images[x.name];
     if (img) {
-      const c = checkSize(x.width, x.height, img.width, img.height);
+      const c = checkSize(x.width, x.height, img.width, img.height, maxShrink);
       if (!c.ok) throw Object.assign(new Error(`${x.name}: ${img.width}×${img.height} is not allowed (template ${x.width}×${x.height}).`), { code: c.reason });
       const colors = img.colors || (x.bpp === 8 ? 256 : 16);
       const bpp = colors <= 16 ? 4 : 8;
-      const q = indexImage(img, colors);
+      const q = indexImage(img, colors, ditherProfile(img));
       return { name: x.name, width: img.width, height: img.height, fmt: bpp === 4 ? 3 : 4, transparent: q.transparent > 0, pixels: encodePixels(q.idx, img.width, img.height, bpp), pal: q.palette.map(rgb555), extra: T.extras[i] };
     }
+    if (!x.bpp) throw new Error(`${x.name}: unsupported template texture encoding (keep the original pixels is only possible for 2/4/8 bpp)`);
     const need = (x.width * x.height * x.bpp) >> 3;
     const pixels = data.slice(T.tda + x.offset, T.tda + x.offset + need);
     let pj = T.palettes.findIndex((p) => p.name === x.name || p.name === x.name + '_pl' || p.name.includes(x.name));
@@ -208,7 +291,16 @@ export function buildFromTemplate(templateBytes, images = {}) {
     const we = Math.round(Math.log2(x.width / 8)), he = Math.round(Math.log2(x.height / 8));
     w16(out, entriesAt + 8 * i, x.off >> 3);
     w16(out, entriesAt + 8 * i + 2, (we << 4) | (he << 7) | (x.fmt << 10) | (x.transparent ? 8192 : 0));
-    out.set(x.extra.subarray(0, 4), entriesAt + 8 * i + 4);
+    // The 4 bytes after the texture parameter hold a second copy of the texture's pixel
+    // size: u16 = size | size<<11, u16 = 0x8000 | size>>5. Copying them from the template
+    // leaves a 512-sized hint behind, so the game keeps normalising UVs against 512 and the
+    // shrunken picture is sampled as the top-left quarter (256) or sixteenth (128).
+    if (x.width === x.height) {
+      w16(out, entriesAt + 8 * i + 4, (x.width | ((x.width << 11) & 0xffff)) & 0xffff);
+      w16(out, entriesAt + 8 * i + 6, (0x8000 | ((x.height >> 5) & 0x7fff)) & 0xffff);
+    } else {
+      out.set(x.extra.subarray(0, 4), entriesAt + 8 * i + 4);
+    }
     w16(out, palEntriesAt + 4 * i, x.palOff >> 3);
   });
   w32(out, 0x04, len);
@@ -220,7 +312,20 @@ export function buildFromTemplate(templateBytes, images = {}) {
   for (const o of [0x24, 0x28, 0x38]) w32(out, o, pda);
   w32(out, 0x30, palSize >> 3);          // palette data size (likewise)
 
+  // The material inside MDL0 carries its own TEXIMAGE width/height pair (two consecutive
+  // u16s). That pair is what the game samples against, the TEX0 record only describes the
+  // stored block: leaving the template's 512 there makes the engine normalise UVs against 512,
+  // so a 256 picture shows as its top-left half, a 128 one as a quarter, and at 64 it samples
+  // straight past the end of the pixel block and the whole disc turns invisible.
   const mdl = T.mdl0.slice();
+  texs.forEach((x, i) => {
+    const o = T.textures[i];
+    if (!images[x.name] || (o.width === x.width && o.height === x.height)) return;
+    const hits = materialTexSizePositions(mdl, o.width, o.height);
+    if (hits.length !== 1) return;
+    w16(mdl, hits[0], x.width);
+    w16(mdl, hits[0] + 2, x.height);
+  });
   w32(mdl, 4, mdl.length);
   const total = 0x10 + 8 + mdl.length + out.length;
   const res = new Uint8Array(total);

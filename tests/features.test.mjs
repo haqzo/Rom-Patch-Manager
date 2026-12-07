@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as rom from '../app/core/rom.js';
 import { changesFor, overlaps, sizeGrowth, scanInstalled } from '../app/core/plan.js';
-import { buildFromTemplate, parseTemplate, checkSize, nearestLegal, indexImage } from '../app/core/bgtemplate.js';
+import { buildFromTemplate, parseTemplate, checkSize, nearestLegal, indexImage, materialTexSizePositions } from '../app/core/bgtemplate.js';
 import { checkModel } from '../app/core/check.js';
 import { GROUPS, SLOT, MEMBERS, PLATFORM_PATH, LOOKUP_PATH, inspectPlatforms, donorCompatible, modelFile,
   platformAssignments, platformProblems } from '../app/core/platforms.js';
@@ -100,8 +100,16 @@ test('template backgrounds: rebuilt model is valid and only the chosen slots cha
     for (let i = 0; i < img.width * img.height; i++) img.rgba.set([(i * 13) & 255, (i >> 3) & 255, 128, 255], i * 4);
     const model = buildFromTemplate(tpl, { [sl.tex]: img });
     assert.deepEqual(checkModel(model).errors, [], tp.id);
-    assert.ok(rom.bytesEqual(parseTemplate(model).mdl0.subarray(8), parseTemplate(tpl).mdl0.subarray(8)), 'geometry untouched');
-    const t = parseTemplate(model).textures.find((x) => x.name === sl.tex);
+    const tplT = parseTemplate(tpl), gotT = parseTemplate(model);
+    // Geometry is never touched. The one thing that must follow the picture is the material's
+    // TEXIMAGE width/height pair: the engine samples against it, so leaving the template's
+    // original size there keeps the old normalisation and crops the shrunken picture.
+    const allowed = new Set();
+    for (const at of materialTexSizePositions(tplT.mdl0, sl.width, sl.height)) for (let k = 0; k < 4; k++) allowed.add(at + k);
+    const moved = [];
+    for (let i = 8; i < gotT.mdl0.length; i++) if (gotT.mdl0[i] !== tplT.mdl0[i] && !allowed.has(i)) moved.push(i);
+    assert.deepEqual(moved, [], `${tp.id}: only the material texture size may follow the picture`);
+    const t = gotT.textures.find((x) => x.name === sl.tex);
     assert.equal(t.width, img.width, 'declared size follows the picture');
     const src = fakeRom();
     const { rom: out } = rom.buildRom(src, [34, 36].map((m) => ({ path: 'a/0/1/1', member: m, data: model })));
