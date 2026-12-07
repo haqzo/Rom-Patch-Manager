@@ -200,20 +200,34 @@ export function magic(b) {
 function protectedRomRanges(src, R, dsi) {
   const headerEnd = Math.max(dsi ? 0x1000 : 0x200, u32(src, 0x84));
   const banner = u32(src, 0x68);
-  const bannerSize = dsi && u32(src, 0x208) || ({2: 0x940, 3: 0xa40, 0x103: 0x23c0}[u16(src, banner)] || 0x840);
+  // 0x208 only holds a banner length on a ROM that really fills in the DSi area. A ROM that
+  // merely carries the NDSi-enhanced unit flag leaves digests there, and reading them as a
+  // length produced a 3.2 GB range that walked straight past EOF. Trust the field only
+  // inside the plausible band, otherwise fall back to the banner version table.
+  const bannerDeclared = dsi ? u32(src, 0x208) : 0;
+  const bannerSize = (bannerDeclared >= 0x840 && bannerDeclared <= 0x8000 ? bannerDeclared : 0)
+    || ({2: 0x940, 3: 0xa40, 0x103: 0x23c0}[banner ? u16(src, banner) : 0] || 0x840);
   const bounds = ([start, length]) => {
-    const end = start + length;
-    if (end > src.length) fail('BAD_ROM_RANGE', 'A ROM header range points outside the input.');
-    return [start, end];
+    if (start >= src.length) fail('BAD_ROM_RANGE', 'A ROM header range starts outside the input.');
+    // A field whose length runs past EOF is treated as ending at EOF: those bytes cannot
+    // exist, so exporting should not be refused for an unused trailer alone.
+    return [start, Math.min(start + length, src.length)];
   };
   const declared = fields => fields.map(([offset, size]) => [u32(src, offset), u32(src, size)])
     .filter(([, length]) => length).map(bounds);
   const fixed = [[0, headerEnd], R.h.fnt, R.h.fat, ...(banner ? [[banner, bannerSize]] : [])].map(bounds);
   fixed.push(...declared([[0x20, 0x2c], [0x30, 0x3c], [0x50, 0x54], [0x58, 0x5c], [0x160, 0x164]]));
-  if (dsi) fixed.push(...declared([[0x1f0, 0x1f4], [0x1f8, 0x1fc]]));
-  const twl = dsi ? declared([[0x1c0, 0x1cc], [0x1d0, 0x1dc], [0x1e8, 0x1ec],
+  // A dump can advertise NDSi support in the unit code while the extension area holds
+  // digests instead of ranges (common on re-dumps). A DSi field only means something when
+  // it points past the header, and a field left at 0/1 must not drag a 16 MB "range" over
+  // the FAT, so unusable fields are dropped rather than trusted.
+  const dsiExt = dsi && [0x1c0, 0x1d0, 0x1f0, 0x1f8, 0x220, 0x228].some((o) => u32(src, o) >= 0x1000);
+  const dsiDeclared = fields => fields.map(([offset, size]) => [u32(src, offset), u32(src, size)])
+    .filter(([off, length]) => length && off >= 0x1000).map(bounds);
+  if (dsiExt) fixed.push(...dsiDeclared([[0x1f0, 0x1f4], [0x1f8, 0x1fc]]));
+  const twl = dsiExt ? dsiDeclared([[0x1c0, 0x1cc], [0x1d0, 0x1dc], [0x1e8, 0x1ec],
     [0x220, 0x224], [0x228, 0x22c]]) : [];
-  const ntrDigest = dsi ? declared([[0x1e0, 0x1e4]]) : [];
+  const ntrDigest = dsiExt ? dsiDeclared([[0x1e0, 0x1e4]]) : [];
   return { fixed, twl, ntrDigest, headerEnd };
 }
 
