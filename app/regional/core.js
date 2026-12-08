@@ -1,5 +1,6 @@
 /* Experimental regional routing. No ROM assets bundled. */
 import * as rom from '../core/rom.js';
+import * as kanban from '../core/kanban.js';
 import { paletteBytes } from './palette.js';
 export const FAMILIES = Object.freeze(['bw','platinum','hgss','firered','emerald']);
 const LANG={O:'en',E:'en',P:'en',D:'de',F:'fr',S:'es',I:'it',J:'ja'};
@@ -42,6 +43,26 @@ export async function inspectGen4(src,meta){
   return {id,route,profile,R};
 }
 export async function buildGen4(){throw new Error('Native Gen IV Surf writes disabled: PokeMMO resource use is not verified');}
+/* Platinum map texture editing. Only the wild-area self-portrait signboard face
+   ("kao_kanban") is writable; every other map texture stays read-only. */
+export const KANBAN_TARGET = Object.freeze({path:kanban.KANBAN_PATH,member:kanban.KANBAN_MEMBER,texture:kanban.KANBAN_TEXTURE,palette:kanban.KANBAN_PALETTE,size:kanban.KANBAN_SIZE});
+export function inspectPlatinumKanban(src){
+  const id=classify(src);requireThat(id?.family==='platinum'&&id.supportedLanguage,'Not a supported Platinum ROM language');
+  requireThat(src.length===134217728&&src[0x12]===0,'Unexpected Platinum ROM size or unit');
+  // A stale header CRC is normal on a ROM another tool already patched; the export rewrites it.
+  const R=rom.parseRom(src);
+  requireThat(R.paths.has(kanban.KANBAN_PATH),'This ROM has no Sinnoh map texture archive');
+  const N=rom.parseNarc(rom.readFile(src,R,kanban.KANBAN_PATH));
+  requireThat(N&&N.members.length>kanban.KANBAN_MEMBER,'Unexpected map texture archive');
+  const layout=kanban.readKanban(N.members[kanban.KANBAN_MEMBER]);
+  return {id,R,layout,headerOk:R.headerOk};
+}
+/* Quantise the imported image and rebuild entry 12 with the same untouched blocks.
+   Returns the write record plus what the UI reports before exporting. */
+export function buildPlatinumKanban(src,rgba,size){
+  inspectPlatinumKanban(src);
+  return kanban.buildEntry(src,rgba,{size});
+}
 export async function inspectGba(src,meta){
   const id=classify(src),spec=id&&meta.gba[id.family];requireThat(id?.supportedLanguage&&id.format==='gba'&&spec,'Unsupported GBA game/language');
   requireThat(src.length===16*1024*1024&&src[0xb2]===0x96,'Unexpected GBA ROM size or fixed header byte');let check=0;for(let i=0xa0;i<=0xbc;i++)check=(check-src[i])&255;requireThat(((check-0x19)&255)===src[0xbd],'Invalid GBA header checksum');

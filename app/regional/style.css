@@ -49,9 +49,79 @@
   background:repeating-conic-gradient(#1b2431 0% 25%,#223042 0% 50%) 50%/16px 16px}
 @media (max-width:820px){.regional-import .import-grid{flex-wrap:wrap}}
 
+/* Sinnoh map edits: the signboard editor keeps its own 256 × 256 preview box. */
+.regional-import .live-frame.kanban canvas{width:256px;height:256px}
+.regional-import .import-live{max-width:256px}
+.regional-import .live-frame.kanban{border-radius:8px}
+.regional-import .live-frame.kanban::after{display:none}
+/* Reference chips above the 256 × 256 preview: board / wireframe pick one, person is extra. */
+.regional-import .import-live .live-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
+.regional-import .import-live .live-chip{min-width:0;margin:0;padding:6px 8px;font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.regional-import .import-live .live-chip[aria-pressed="true"]{border-color:#6f8fc4;background:#24354f;color:#e3ecff}
+.regional-import .import-live .live-export{margin:0;padding:6px 8px;font-size:12px;grid-column:1/-1}
+/* Caveat line under the 256 × 256 preview: the preview is reference only, never exported. */
+.regional-import .import-live .kanban-note{margin:8px 0 4px;font-size:11px;line-height:1.5;color:#8fa2bd;text-align:left;max-width:256px;white-space:normal;overflow-wrap:anywhere}
+/* The fine print under the preview hugs the canvas width instead of running across the whole column. */
+.regional-import .import-live > p.fine{max-width:256px;white-space:normal;overflow-wrap:anywhere}
+.kanban-export-dialog .kanban-layers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+.kanban-export-dialog .kanban-layers .ghost[aria-pressed="true"]{border-color:#6f8fc4;background:#24354f;color:#e3ecff}
+.kanban-export-dialog .kanban-sizes{display:flex;gap:10px;justify-content:center;margin:8px 0 14px}
+/* Category heading above the signboard options (finished boards first, then the custom card). */
+.kanban-block .kanban-cat{font-size:13px;font-weight:600;letter-spacing:.02em;color:#d7e0ee;margin:0 0 10px}
+/* Category header: one line that folds the whole photo-board block away. */
+.kanban-block .kanban-cat-toggle{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:11px 14px;font:inherit;font-size:13px;font-weight:600;letter-spacing:.02em;text-align:left;color:#d7e0ee;background:#121a26;border:1px solid var(--line,#344359);border-radius:8px;cursor:pointer}
+.kanban-block .kanban-cat-toggle:hover{border-color:#6f8fc4;background:#16202e}
+.kanban-block .kanban-cat-toggle:disabled{cursor:default;opacity:.55}
+.kanban-block .kanban-cat-toggle .kanban-cat-title{flex:none}
+.kanban-block .kanban-cat-toggle .kanban-cat-source{flex:1 1 auto;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.kanban-block .kanban-cat-toggle .kanban-bar-arrow{flex:none;width:16px;text-align:center;font-size:13px;color:#a9b5c8}
+.kanban-block .kanban-options{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+/* Custom board entry: a fold-out bar under the finished boards, like the battle-background block. */
+.kanban-block .kanban-custom{margin-top:14px}
+.kanban-block .kanban-bar{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:11px 14px;font:inherit;font-size:13px;text-align:left;color:#d7e0ee;background:#121a26;border:1px solid var(--line,#344359);border-radius:8px;cursor:pointer}
+.kanban-block .kanban-bar:hover{border-color:#6f8fc4;background:#16202e}
+.kanban-block .kanban-bar:disabled{cursor:default;opacity:.55}
+.kanban-block .kanban-bar .kanban-bar-label{font-weight:600;flex:none}
+/* The author credit sits next to the label, the way the battle-background summary shows it. */
+.kanban-block .kanban-bar .kanban-bar-by{flex:none;font-size:12px;font-weight:400;color:#8b98ab;letter-spacing:0}
+.kanban-block .kanban-bar .kanban-bar-arrow{margin-left:auto}
+.kanban-block .kanban-bar .kanban-bar-source{flex:1 1 auto;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kanban-block .kanban-bar .kanban-bar-arrow{flex:none;width:16px;text-align:center;font-size:13px;color:#a9b5c8}
+.kanban-block .kanban-custom.open .kanban-bar{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;background:#16202e}
+.kanban-block .kanban-custom.open .kanban-panel{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.regional-card .thumb .glyph{width:56px;height:56px;color:#4a6390}
+/* Signboard card sample image. */
+.regional-card .thumb img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;padding:4px}
+
+
 /* 64x96 rider template download: sits at the right end of the surf tab row */
 .regional-tabbar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 .7rem 0 .8rem}
 .regional-tabbar>.tabs.category-nav{flex:1 1 auto;min-width:0;border-bottom:0;padding-left:0}
 .regional-tabbar>.regional-template-btn{flex:none;margin-left:auto;font-size:12px;padding:6px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .regional-tabbar>.regional-template-btn svg{width:16px;height:16px;flex:none}
 @media (max-width:680px){.regional-tabbar{padding-left:.45rem}.regional-tabbar>.regional-template-btn{margin-left:0}}
+/* Signboard panel is a fold-out details: badge on the card / summary, apply row at the bottom. */
+.kanban-block .kanban-panel{margin-top:12px}
+.kanban-panel.regional-import{padding:14px 16px 16px}
+.kanban-panel.regional-import .kanban-apply{display:flex;align-items:center;gap:10px;margin-top:10px}
+.regional-card .kanban-badge, .kanban-panel summary .kanban-badge{display:inline-block;font-size:11px;color:#8fd6a8;border:1px solid #33583f;border-radius:4px;padding:1px 6px;margin-left:6px}
+.regional-card .kanban-badge{margin:4px 0 0}
+
+.regional-content .cat-head p{max-width:100%}
+
+/* Assembly mode + head cut-outs: two mode chips, four position chips, one shared slider. */
+.kanban-panel .kanban-build{margin:12px 0 4px}
+.kanban-panel .kanban-build h4{margin:10px 0 6px}
+.kanban-panel .kanban-modes{display:flex;gap:8px}
+.kanban-panel .kanban-modes .ghost{flex:1 1 0;min-width:0;margin:0;padding:6px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kanban-panel .kanban-modes .ghost[aria-pressed="true"], .kanban-panel .kanban-holes .ghost[aria-pressed="true"]{border-color:#6f8fc4;background:#24354f;color:#e3ecff}
+.kanban-panel .kanban-holes{display:flex;gap:8px}
+/* Small caption right above the 1–4 position chips. */
+.kanban-panel .kanban-holes-sub{margin:0 0 6px;font-size:12px;line-height:1.5;color:#8fa2bd}
+.kanban-panel .kanban-holes .ghost{flex:1 1 0;min-width:0;margin:0;padding:6px 0;font-size:13px}
+.kanban-panel .kanban-hole-size{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.kanban-panel .kanban-hole-size label{flex:none;font-size:12px;color:#9fb0c6}
+.kanban-panel .kanban-hole-size input[type="range"]{flex:1 1 auto;min-width:0;accent-color:#6f8fc4}
+.kanban-panel .kanban-hole-size input[type="number"]{flex:none;width:64px;padding:4px 6px;background:#1b2431;border:1px solid #344359;border-radius:6px;color:#eef3fc;font:inherit}
+.kanban-panel .kanban-hole-size .unit{flex:none;font-size:12px;color:#9fb0c6}
+

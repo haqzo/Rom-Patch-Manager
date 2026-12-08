@@ -309,6 +309,361 @@ const rows = {
     "Local sprite sheet",
     "Hoja de sprites local",
     "本地精灵图"
+  ],
+  "mapEdits": [
+    "Map edits",
+    "Edición de mapas",
+    "地图修改"
+  ],
+  "mapKanban": [
+    "Photo signboard",
+    "Cartel de fotos",
+    "拍照看板"
+  ],
+  "kanbanCustom": [
+    "Custom",
+    "Personalizado",
+    "自定义"
+  ],
+  "kanbanCustomBoard": [
+    "Custom photo board",
+    "Tablero de fotos personalizado",
+    "自定义拍照看板"
+  ],
+  "kanbanBoardName": [
+    "Photo board: {name}",
+    "Cartel de fotos: {name}",
+    "拍照看板：{name}"
+  ],
+  "mapScope": [
+    "This build opens the signboard (kanban) first. The rest of the map textures are not wired in yet and will follow in later builds.",
+    "Esta versión abre primero el cartel (kanban). El resto de texturas del mapa aún no está conectado y llegará en versiones posteriores.",
+    "本版本先开放「拍照看板」的写入，其余地图贴图尚未接入，后续版本会陆续加入。"
+  ],
+  "kanbanDesc": [
+    "Import your own picture to replace the photo standee of Sinnoh. The retail board is 64 × 64; 64 × 64, 128 × 128 and 256 × 256 are all accepted here.",
+    "Importa tu propia imagen para sustituir el cartel fotográfico de Sinnoh. El cartel original es de 64 × 64; aquí se aceptan 64 × 64, 128 × 128 y 256 × 256.",
+    "导入自定义图片，替换神奥野原市的拍照立牌。原版牌面 64×64，此处可替换为 64×64、128×128、256×256 3 种分辨率。"
+  ],
+  "kanbanModeTitle": [
+    "Board assembly",
+    "Montaje del cartel",
+    "牌面拼装"
+  ],
+  "kanbanModeFull": [
+    "Replace the whole image",
+    "Sustituir la imagen completa",
+    "整张替换"
+  ],
+  "kanbanModeFrame": [
+    "Replace the frame picture only",
+    "Sustituir solo la foto del marco",
+    "只换画框内图片"
+  ],
+  "kanbanModeHint": [
+    "Frame mode stretches the import into the 224 × 144 picture area. The frame, the stand and everything outside keep the original board, so its transparent parts stay transparent.",
+    "El modo marco ajusta la imagen al área de 224 × 144. El marco, el soporte y todo lo de fuera conservan el cartel original, así que lo transparente sigue transparente.",
+    "画框模式把导入图拉伸进 224×144 的图片区，外框、底座和框外一切保持原版牌面，原版透明的地方也保持透明。"
+  ],
+  "kanbanHolesTitle": [
+    "Cut out the faces of the people behind the board",
+    "Recortar las caras de las personas detrás del cartel",
+    "抠出拍照板后方人物脸部位置"
+  ],
+  "kanbanHolesPositions": [
+    "Character positions",
+    "Posiciones de los personajes",
+    "人物站位"
+  ],
+  "kanbanHoleLabel": [
+    "Head position {n}",
+    "Posición de cabeza {n}",
+    "头部位置 {n}"
+  ],
+  "kanbanHoleSize": [
+    "Hole diameter",
+    "Diámetro del hueco",
+    "洞口直径"
+  ],
+  "kanbanHoleHint": [
+    "0–{n} px at this image resolution, 0 punches nothing. All four face positions share one diameter.",
+    "0–{n} px en esta resolución, 0 no recorta. Las cuatro posiciones de cara comparten un diámetro.",
+    "按当前图片分辨率 0–{n} px，0 表示不抠；四个脸部位置共用同一个直径。"
+  ],
+  "kanbanStats": [
+    "Colours in the image",
+    "Colores de la imagen",
+    "图像颜色统计"
+  ],
+  "kanbanCounts": [
+    "Written as {n} palette entries (index 0 is the transparent key).",
+    "Se escriben {n} entradas de paleta (el índice 0 es la clave transparente).",
+    "写入 {n} 个色板条目（0 号为透明键色）。"
+  ],
+  "kanbanExact": [
+    "{n} colours — fits the 255-colour limit, nothing is reduced.",
+    "{n} colores — caben en el límite de 255, no se reduce nada.",
+    "{n} 色 — 未超过 255 色上限，无需减色。"
+  ],
+  "kanbanReduced": [
+    "{n} colours detected — reduced to {m} automatically.",
+    "Se detectaron {n} colores — se reducen a {m} automáticamente.",
+    "检测到 {n} 色，已自动减到 {m} 色。"
+  ],
+  "kanbanEmpty": [
+    "Import a PNG to see the exact indices and palette that will be written.",
+    "Importa un PNG para ver los índices y la paleta exactos que se escribirán.",
+    "导入 PNG 后这里会显示真正写进 ROM 的索引与色板。"
+  ],
+  "kanbanPick": [
+    "Import signboard PNG",
+    "Importar PNG del cartel",
+    "导入牌面 PNG"
+  ],
+  "kanbanNative": [
+    "Native face: 64 × 64, 16 colours, 2,048 bytes. Replacement: 256 × 256, 8bpp, 65,536 bytes.",
+    "Cara original: 64 × 64, 16 colores, 2.048 bytes. Sustitución: 256 × 256, 8bpp, 65.536 bytes.",
+    "原版牌面：64 × 64、16 色、2,048 字节；替换后：256 × 256、8bpp、65,536 字节。"
+  ],
+  "kanbanRemove": [
+    "Remove this image",
+    "Quitar esta imagen",
+    "移除这张图"
+  ],
+  "kanbanApply": [
+    "Apply",
+    "Aplicar",
+    "应用"
+  ],
+  "kanbanCollapse": [
+    "Collapse",
+    "Contraer",
+    "收起"
+  ],
+  "kanbanPending": [
+    "Imported — press Apply to keep it.",
+    "Importado: pulsa Aplicar para conservarlo.",
+    "已导入，点「应用」才会生效。"
+  ],
+  "kanbanApplied": [
+    "Signboard applied.",
+    "Cartel aplicado.",
+    "已应用牌面。"
+  ],
+  "kanbanAppliedNote": [
+    "Applied. It is written when you export the ROM.",
+    "Aplicado. Se escribe al exportar la ROM.",
+    "已应用，导出测试 ROM 时写入。"
+  ],
+  "kanbanAppliedBadge": [
+    "Applied",
+    "Aplicado",
+    "已修改"
+  ],
+  "kanbanExportHint": [
+    "The export writes a full ROM with the rebuilt archive. Keep the original file.",
+    "La exportación escribe una ROM completa con el archivo reconstruido. Conserva el archivo original.",
+    "导出会写出整份 ROM（含重建的压缩包），请保留原始文件。"
+  ],
+  "kanbanExport": [
+    "Export",
+    "Exportar",
+    "导出"
+  ],
+  "kanbanExportLayer": [
+    "What to export",
+    "Qué exportar",
+    "导出内容"
+  ],
+  "kanbanExportSize": [
+    "Resolution",
+    "Resolución",
+    "导出分辨率"
+  ],
+  "kanbanLayerBoard": [
+    "Board artwork (current)",
+    "Cartel actual",
+    "牌面（当前图）"
+  ],
+  "kanbanLayerOriginal": [
+    "Original board",
+    "Cartel original",
+    "原始排面"
+  ],
+  "kanbanLayerWire": [
+    "Wireframe",
+    "Estructura",
+    "线框"
+  ],
+  "kanbanLayerCharacter": [
+    "Character",
+    "Personaje",
+    "人物"
+  ],
+  "templateOriginal": [
+    "Original board example template",
+    "Plantilla de ejemplo del cartel original",
+    "原始排面示例模板"
+  ],
+  "templateWire": [
+    "Wireframe example template",
+    "Plantilla de ejemplo de estructura",
+    "线框示例模板"
+  ],
+  "templateCharacter": [
+    "Character placement example template",
+    "Plantilla de ejemplo de posición del personaje",
+    "人物站位示例模板"
+  ],
+  "cancel": [
+    "Cancel",
+    "Cancelar",
+    "取消"
+  ],
+  "kanbanOverlay": [
+    "Overlay the original board",
+    "Superponer el cartel original",
+    "叠加原始牌面预览"
+  ],
+  "kanbanWireframe": [
+    "Overlay the wireframe range",
+    "Superponer el rango de estructura",
+    "叠加线框范围预览"
+  ],
+  "kanbanCharacter": [
+    "Overlay the character preview",
+    "Superponer la vista del personaje",
+    "叠加人物预览"
+  ],
+  "kanbanCharacterTop": [
+    "Character on top",
+    "Personaje encima",
+    "人物层置顶"
+  ],
+  "kanbanOverlayMissing": [
+    "The reference layer failed to load.",
+    "No se pudo cargar la capa de referencia.",
+    "叠加参考层加载失败。"
+  ],
+  "liveHintKanban": [
+    "Imports render with the exact RGB555 palette and indices written to the ROM; turn on the original-board overlay to see the built-in pristine board.",
+    "Las importaciones se renderizan con la paleta RGB555 y los índices exactos que se escriben en la ROM; activa la superposición del cartel original para ver el cartel incluido.",
+    "导入的图按真正写进 ROM 的 RGB555 色板与索引渲染；点「叠加原始牌面预览」可显示内置的原版牌面。"
+  ],
+  "kanbanPreviewNote": [
+    "The preview never travels with the export; it is visual reference only.",
+    "La vista previa nunca acompaña la exportación; es solo referencia visual.",
+    "预览不会跟随一起导出，只提供视觉参考。"
+  ],
+  "platinumReady": [
+    "Platinum ROM recognised; only the signboard export is enabled.",
+    "ROM Platino reconocida; solo la exportación del cartel está habilitada.",
+    "已识别白金 ROM；目前只放开立牌牌面导出。"
+  ],
+  "errOpenRom": [
+    "Open a supported Platinum ROM first.",
+    "Abre primero una ROM de Platino compatible.",
+    "请先打开一个受支持的白金 ROM。"
+  ],
+  "errPng": [
+    "Choose a PNG file.",
+    "Elige un archivo PNG.",
+    "请选择 PNG 文件。"
+  ],
+  "errPngSize": [
+    "PNG is too large (8 MB max).",
+    "El PNG es demasiado grande (máximo 8 MB).",
+    "PNG 太大（上限 8 MB）。"
+  ],
+  "errRefMissing": [
+    "A reference layer failed to load. Reopen the page.",
+    "No se pudo cargar una capa de referencia. Vuelve a abrir la página.",
+    "参考图层加载失败，请刷新页面。"
+  ],
+  "errOriginMissing": [
+    "The built-in original board failed to load. Reopen the page.",
+    "No se pudo cargar el cartel original incluido. Vuelve a abrir la página.",
+    "内置原始排面加载失败，请刷新页面。"
+  ],
+  "errEncode": [
+    "PNG encoding failed.",
+    "No se pudo codificar el PNG.",
+    "PNG 编码失败。"
+  ],
+  "errExportSize": [
+    "Unsupported export size.",
+    "Tamaño de exportación no compatible.",
+    "不支持的导出分辨率。"
+  ],
+  "errHeader": [
+    "The exported ROM failed its header check.",
+    "La ROM exportada no pasó la verificación de cabecera.",
+    "导出 ROM 头部校验失败。"
+  ],
+  "errArchiveCount": [
+    "The exported archive changed its entry count.",
+    "El archivo exportado cambió su número de entradas.",
+    "导出后压缩包条目数量发生变化。"
+  ],
+  "errReadback": [
+    "The exported signboard does not read back.",
+    "El cartel exportado no coincide al releerlo.",
+    "导出的牌面回读不一致。"
+  ],
+  "errEntry": [
+    "Export changed archive entry #{n}, which must stay untouched.",
+    "La exportación modificó la entrada #{n}, que debe quedar intacta.",
+    "导出改动了第 {n} 项（本应保持不变）。"
+  ],
+  "errCancelled": [
+    "Cancelled — nothing was written.",
+    "Cancelado: no se escribió nada.",
+    "已取消，未写入。"
+  ],
+  "errLanguage": [
+    "This ROM language is not supported for the signboard edit.",
+    "El idioma de esta ROM no está admitido para editar el cartel.",
+    "该 ROM 的语言不支持立牌替换。"
+  ],
+  "errRomSize": [
+    "Unexpected ROM size or unit. A 128 MB Platinum ROM is required.",
+    "Tamaño o unidad de ROM inesperados. Se requiere una ROM de Platino de 128 MB.",
+    "ROM 尺寸/单位不符（需要 128 MB 的白金 ROM）。"
+  ],
+  "errNoArchive": [
+    "This ROM has no Sinnoh map texture archive.",
+    "Esta ROM no tiene el archivo de texturas del mapa de Sinnoh.",
+    "这个 ROM 里找不到神奥地图贴图包。"
+  ],
+  "errArchiveShape": [
+    "The map texture archive has an unexpected layout.",
+    "El archivo de texturas del mapa tiene una estructura inesperada.",
+    "地图贴图包结构异常。"
+  ],
+  "errNoTexture": [
+    "This archive has no kao_kanban texture.",
+    "Este archivo no tiene la textura kao_kanban.",
+    "这个贴图包里没有 kao_kanban 纹理。"
+  ],
+  "errNoPalette": [
+    "This archive has no kao_kanban_pl palette.",
+    "Este archivo no tiene la paleta kao_kanban_pl.",
+    "这个贴图包里没有 kao_kanban_pl 色板。"
+  ],
+  "errNoOpaque": [
+    "The image has no opaque pixels.",
+    "La imagen no tiene píxeles opacos.",
+    "这张图没有不透明像素。"
+  ],
+  "errBoardSize": [
+    "Unsupported board size {n}.",
+    "Tamaño de cartel no compatible: {n}.",
+    "不支持的牌面尺寸 {n}。"
+  ],
+  "errTex0": [
+    "No TEX0 block in this map texture entry.",
+    "Esta entrada de textura no tiene bloque TEX0.",
+    "这一项贴图里没有 TEX0 块。"
   ]
 };
 const locales = ["en","es","zh"];
