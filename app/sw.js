@@ -3,7 +3,7 @@
  * immediately), cached copy when offline. Library files never change (named by
  * content hash): cache first, and all of them are cached in the background after install.
  */
-const VERSION = 'rpm-kanban-20261209b';
+const VERSION = 'rpm-kanban-20261209c';
 const SHELL = ['./', 'index.html', 'styles.css?v=20261207a', 'workspace-layout.css', 'workspace-layout.js', 'catalog-discovery.js', 'app.js?v=20261207a', 'i18n.js', 'platform.js', 'battle-platforms.js', 'battle-cards.js', 'core/platforms.js', 'viewer.js', 'dev.js', 'dev-library.js', 'core/rom.js', 'core/kanban.js', 'core/plan.js', 'core/check.js', 'core/bgtemplate.js', 'core/platform-template.js', 'core/image-fit.js', 'core/edits.js', 'core/a115patch.js', 'tpl_a115_25.nsbmd',
   'core/nitro/index.js', 'core/nitro/reader.js', 'core/nitro/sniff.js', 'core/nitro/tex0.js', 'core/nitro/texture-edit.js', 'core/nitro/texture-pack.js', 'core/appearance-groups.js', 'core/nitro/bmd0.js', 'core/nitro/bca0.js',
   'core/nitro/pose.js', 'core/nitro/mesh.js', 'core/nitro/dsRender.js', 'core/nitro/references.js',

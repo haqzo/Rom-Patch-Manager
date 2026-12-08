@@ -3552,6 +3552,64 @@
    "sources": [
     "community/Mega_Charizard_X_Shiny_Model.nsbmd"
    ]
+  },
+  {
+   "id": "fly-transparent",
+   "cat": "fly",
+   "name": {
+    "en": "Transparent Fly (invisible flyer)",
+    "zh": "透明飞翔（隐藏小鸟）",
+    "es": "Vuelo transparente (volador invisible)"
+   },
+   "by": "MaToRiuKo",
+   "linked": {
+    "en": "Hides the little bird model that shows up while flying",
+    "zh": "隐藏飞翔时的小鸟模型",
+    "es": "Oculta el pequeño pájaro que aparece al volar"
+   },
+   "desc": {
+    "en": "Only the textures of the five flyer models are cleared to fully transparent; models, skeleton, UV and animations are untouched, so the file lengths stay identical.",
+    "zh": "只把 5 个飞翔者模型的贴图清成全透明，模型、骨骼、UV 与动画完全不动，文件长度不变。",
+    "es": "Solo las texturas de los cinco modelos de vuelo se dejan totalmente transparentes; modelos, esqueleto, UV y animaciones no se tocan."
+   },
+   "writes": [
+    {
+     "path": "a/1/1/5",
+     "member": 58,
+     "file": "d73d01467ae9657f.nsbmd"
+    },
+    {
+     "path": "a/1/1/5",
+     "member": 66,
+     "file": "c5c5fcc882909f72.nsbmd"
+    },
+    {
+     "path": "a/1/1/5",
+     "member": 103,
+     "file": "60f50baa16af1378.nsbmd"
+    },
+    {
+     "path": "a/1/1/5",
+     "member": 107,
+     "file": "08d4cf715f4cac91.nsbmd"
+    },
+    {
+     "path": "a/1/1/5",
+     "member": 111,
+     "file": "ce90867e7999614d.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "d73d01467ae9657f.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Transparent_Fly_58.nsbmd",
+    "community/Transparent_Fly_66.nsbmd",
+    "community/Transparent_Fly_103.nsbmd",
+    "community/Transparent_Fly_107.nsbmd",
+    "community/Transparent_Fly_111.nsbmd"
+   ]
   }
  ],
  "battle": {
@@ -6947,6 +7005,7 @@
   "082aed53cccea89a.nsbmd": "53144:5C7290C6",
   "08a89429e1ab03a2.nsbmd": "36400:4811AC77",
   "08ba3192054a26a7.nsbmd": "464592:9DE8A3E2",
+  "08d4cf715f4cac91.nsbmd": "27600:ACA1BB82",
   "09cdd11df1d5dc0a.nsbmd": "19596:E0122AF9",
   "0ba9c78f67b14119.nsbmd": "2248:0484E7BC",
   "0bee15d8de88dc65.nsbmd": "40912:DD8C0DF6",
@@ -7159,6 +7218,7 @@
   "6016ce3949f2d5ee.nsbmd": "24276:5F438D92",
   "60dba8c87493841a.nsbmd": "2408:CADD9F0B",
   "60e581952d5006e4.nsbca": "148:E6D60617",
+  "60f50baa16af1378.nsbmd": "27600:F15321A3",
   "60fa593c6d962adb.nsbmd": "43056:C7754C62",
   "61059ea7831bdb6e.nsbmd": "5576:4F42D13F",
   "618b2be41ab9df94.nsbmd": "1968:82AB965D",
@@ -7395,6 +7455,7 @@
   "c48b25d1f5f8d276.nsbmd": "34864:DBA4319D",
   "c4dd201f5ee01e41.nsbmd": "308400:431021C4",
   "c573bc5d65ef2087.nsbmd": "9584:800F8831",
+  "c5c5fcc882909f72.nsbmd": "28132:59C6D95C",
   "c676fcd22fd6f789.nsbca": "332:F75701CE",
   "c687904fcfe5ac77.nsbmd": "2432:D9ED3A00",
   "c7356a546f20e7f3.nsbmd": "2708:112F2757",
@@ -7415,6 +7476,7 @@
   "cdc5d7ebf9e2514b.nsbmd": "6696:EA448FB1",
   "cdc5dae593cf8ac0.nsbmd": "9584:26B3B58D",
   "ce0582957d99019b.nsbca": "77596:7FC621D4",
+  "ce90867e7999614d.nsbmd": "28132:86A49EAA",
   "cec0478649f1a5c5.nsbmd": "22128:D3BFCD68",
   "cf3c99be41e819a4.nsbmd": "400880:66C9A2AF",
   "cf3da94db1abc0ec.nsbmd": "37616:BEFC392D",
@@ -7430,6 +7492,7 @@
   "d599f172c6772c2d.nsbca": "35200:16EFE155",
   "d605b037e32a55fd.nsbmd": "8056:626FD7E7",
   "d6cfbede14578093.nsbmd": "37328:469F05E9",
+  "d73d01467ae9657f.nsbmd": "27600:D533F03D",
   "d793855554d30c84.nsbmd": "42512:2C59D758",
   "d7a85d3516ac9fbd.nsbmd": "22520:17B551F7",
   "d7c4c1d6f96d3778.nsbmd": "2248:C90107E9",
