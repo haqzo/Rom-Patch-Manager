@@ -409,7 +409,7 @@ export function initRegional(ctx){
     const native=kanbanDraft?.native??K.KANBAN_SIZE;
     const holeMax=K.holeRange(native), holeShown=K.holeValue(native,build?build.diameter:K.HOLE_DEFAULT);
     const assembly=!sheet||!build?'':`<div class="kanban-build">
-      <h4>${esc(t('kanbanModeTitle'))}</h4><div class="kanban-modes"><button class="ghost small" data-build-mode="full" aria-pressed="${build.mode==='full'}" ${locked?'disabled':''}>${esc(t('kanbanModeFull'))}</button><button class="ghost small" data-build-mode="frame" aria-pressed="${build.mode==='frame'}" ${locked?'disabled':''}>${esc(t('kanbanModeFrame'))}</button></div>
+      <h4>${esc(t('kanbanModeTitle'))}</h4><div class="kanban-modes"><button class="ghost small" data-build-mode="frame" aria-pressed="${build.mode==='frame'}" ${locked?'disabled':''}>${esc(t('kanbanModeFrame'))}</button><button class="ghost small" data-build-mode="full" aria-pressed="${build.mode==='full'}" ${locked?'disabled':''}>${esc(t('kanbanModeFull'))}</button></div>
       <p class="fine">${esc(t('kanbanModeHint'))}</p>
       <h4>${esc(t('kanbanHolesTitle'))}</h4><p class="kanban-holes-sub">${esc(t('kanbanHolesPositions'))}</p><div class="kanban-holes">${K.HOLE_CENTRES.map(c=>`<button class="ghost small" data-hole="${c.position}" aria-pressed="${build.holes.includes(c.position)}" aria-label="${esc(t('kanbanHoleLabel').replace('{n}',String(c.position)))}" ${locked?'disabled':''}>${c.position}</button>`).join('')}</div>
       <div class="kanban-hole-size"><label for="rKanbanHole">${esc(t('kanbanHoleSize'))}</label><input type="range" id="rKanbanHole" min="0" max="${holeMax}" step="1" value="${holeShown}" ${locked?'disabled':''}><input type="number" id="rKanbanHoleNum" min="0" max="${holeMax}" step="1" value="${holeShown}" aria-label="${esc(t('kanbanHoleSize'))}" ${locked?'disabled':''}><span class="unit">px</span></div>
@@ -578,9 +578,12 @@ export function initRegional(ctx){
       const {rgba,native}=await readKanbanPng(file);
       // Keep the untouched import next to the composed result: changing the mode or a cut-out
       // re-composes from art, so a 40 px hole can still be widened back without loss.
-      // Mode and cut-outs describe how the picture is placed, so a new import keeps them.
-      const prior=kanbanDraft?.build||selection?.build||null;
-      const build=prior?{mode:prior.mode,holes:[...prior.holes],diameter:prior.diameter}:{mode:'full',holes:[],diameter:K.HOLE_DEFAULT};
+      // A fresh picture goes into the picture area by default: the frame, the pins and the stand
+      // stay the original board art, so an import only replaces what is inside the frame.
+      // Mode and cut-outs are kept only for a running custom draft (or a custom pick), never
+      // inherited from a finished board — those arrive whole and must not drag the default with them.
+      const prior=kanbanDraft?.build||(selection?.choice==='custom'?selection.build:null);
+      const build=prior?{mode:prior.mode,holes:[...prior.holes],diameter:prior.diameter}:{mode:'frame',holes:[],diameter:K.HOLE_DEFAULT};
       const built=await composeSheet(rgba,build,native);
       // A fresh import is a draft: the card and the ROM only change when 应用 is pressed.
       kanbanDraft={name:file.name,art:rgba,rgba:built.rgba,sheet:built.sheet,native,build};
