@@ -442,11 +442,11 @@
       {
         "path": "a/0/7/5",
         "member": 49,
-        "file": "Mantine_Model.nsbmd"
+        "file": "Mantine_Model_Fixed.nsbmd"
       }
     ],
     "view": {
-      "model": "Mantine_Model.nsbmd",
+      "model": "Mantine_Model_Fixed.nsbmd",
       "kind": "object"
     }
   },

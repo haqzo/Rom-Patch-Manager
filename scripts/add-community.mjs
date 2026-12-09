@@ -154,6 +154,12 @@ export async function addCommunity(lib, out = OUT) {
   }
   // only ship files something still uses
   const used = new Set(usedPlatform);
+  // A texture variant is rebuilt at load time from its base model. That base
+  // can stop being the normal catalog model without becoming unused.
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join('app', 'appearance', 'manifest.json'), 'utf8'));
+    for (const pack of Object.values(manifest.packs || {})) if (pack?.base) used.add(pack.base);
+  } catch { /* no texture manifest */ }
   for (const it of lib.items) { it.writes.forEach((w) => used.add(w.file)); if (it.view) { used.add(it.view.model); if (it.view.anim) used.add(it.view.anim); } }
   for (const sc of lib.battle.scenes) { used.add(sc.model); if (sc.anim) used.add(sc.anim); }
   for (const st of lib.battle.sets) st.extras.forEach((w) => used.add(w.file));
