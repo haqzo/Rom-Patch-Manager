@@ -33,7 +33,7 @@ export function representativeThumbs(items, resolve, hasThumb, thumb, glyph) {
     const reference = resolve(item);
     if (!reference || seen.has(reference.file) || !hasThumb(reference.id)) continue;
     seen.add(reference.file);
-    pictures.push(thumb(reference.id, glyph));
+    pictures.push(thumb(reference.id, glyph).replace('loading="lazy"', 'loading="eager"'));
     if (pictures.length === 5) break;
   }
   return pictures.join('');
