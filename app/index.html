@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141c2c">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=20261209a">
+<link rel="stylesheet" href="styles.css?v=20261210v">
 <link rel="stylesheet" href="regional/style.css">
 <link rel="stylesheet" href="workspace-layout.css">
 </head>
@@ -88,6 +88,67 @@
   <div class="quant-stage" id="quantStage"></div>
   <p class="modal-hint" id="quantHint"></p>
 </div></div>
+<div class="modal" id="toneModal" hidden>
+  <div class="modal-card tone-card" role="dialog" aria-modal="true" aria-labelledby="toneTitle">
+    <div class="viewer-head">
+      <div class="tone-heading"><h3 id="toneTitle">改变颜色</h3><span class="fine" id="toneSub"></span></div>
+      <button class="icon-btn" id="toneClose" type="button">✕</button>
+    </div>
+    <div class="tone-body">
+      <div class="tone-stage"><canvas id="toneCanvas"></canvas><span class="tone-live" data-tone-label="preview">实时预览</span></div>
+      <aside class="tone-side">
+        <div class="tone-modebar" id="toneModeBar" role="group">
+          <button class="tone-mode on" id="toneModeHue" type="button" data-tone-mode="hue" aria-pressed="true"><span data-tone-label="modeHue">色相</span></button>
+          <button class="tone-mode" id="toneModePick" type="button" data-tone-mode="pick" aria-pressed="false"><span data-tone-label="modePick">取色换色</span></button>
+        </div>
+        <div class="tone-panel" id="toneHuePanel">
+          <div class="tone-hue-label"><span data-tone-label="hue">色相</span><span class="tone-hue-value"><input id="toneHueNum" class="tone-hue-num" type="text" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" aria-label="色相角度"><span class="tone-hue-deg" aria-hidden="true">°</span><span class="tone-hue-steps"><button id="toneHueUp" class="tone-step" type="button" aria-label="色相加 1 度">▲</button><button id="toneHueDown" class="tone-step" type="button" aria-label="色相减 1 度">▼</button></span></span></div>
+          <input id="toneHue" type="range" min="-180" max="180" step="1" value="0">
+          <div class="tone-scales"><span>-180°</span><span>0</span><span>+180°</span></div>
+        </div>
+        <div class="tone-pick-panel" id="tonePickPanel" hidden>
+          <div class="tone-pick-head"><span data-tone-label="source">源色</span><button class="ghost small" id="tonePickArm" type="button" data-tone-label="pickArm">吸管取色</button></div>
+          <div class="tone-source-row"><span class="tone-swatch is-empty" id="toneSourceSwatch" aria-hidden="true"></span><span class="fine" id="toneSourceHex" data-tone-label="sourceEmpty">点击左侧模型上的颜色</span></div>
+          <p class="fine tone-pick-hint" id="tonePickHint"></p>
+          <div class="tone-neutral-box" id="toneNeutralBox" hidden>
+            <div class="tone-neutral-title" data-tone-label="neutralMatch">灰色匹配</div>
+            <div class="tone-modebar" id="toneNeutralBar">
+              <button class="tone-mode on" id="toneNeutralBand" type="button" data-tone-label="neutralBand" aria-pressed="true">灰度带</button>
+              <button class="tone-mode" id="toneNeutralExact" type="button" data-tone-label="neutralExact" aria-pressed="false">精确条目</button>
+            </div>
+            <p class="fine" id="toneNeutralHint"></p>
+          </div>
+          <div class="tone-pick-head"><span data-tone-label="target">目标色</span><span class="tone-target-hex" id="toneTargetHex">#FF66CC</span></div>
+          <div class="tone-target-row"><input class="tone-color-input" id="toneTargetColor" type="color" value="#ff66cc"><span class="fine" data-tone-label="targetHint">点色块选择要换成什么颜色</span></div>
+          <div class="tone-tolerance-box" id="toneToleranceBox">
+          <div class="tone-hue-label"><span id="toneToleranceLabel" data-tone-label="tolerance">匹配容差</span><span class="tone-hue-value"><input id="toneToleranceNum" class="tone-hue-num" type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" aria-label="匹配容差角度"><span class="tone-hue-deg" id="toneToleranceUnit" aria-hidden="true">°</span><span class="tone-hue-steps"><button id="toneToleranceUp" class="tone-step" type="button" aria-label="容差加 1 度">▲</button><button id="toneToleranceDown" class="tone-step" type="button" aria-label="容差减 1 度">▼</button></span></span></div>
+          <input id="toneTolerance" type="range" min="0" max="60" step="1" value="20" aria-label="匹配容差">
+          <div class="tone-scales"><span id="toneScaleMin">0°</span><span id="toneScaleMid">30°</span><span id="toneScaleMax">60°</span></div>
+          </div>
+          <label class="tone-check"><input id="tonePreserve" type="checkbox" checked><span data-tone-label="preserve">保留明暗</span></label>
+          <p class="fine tone-pick-info" id="tonePickInfo"></p>
+          <div class="tone-edits" id="toneEditList" hidden>
+            <div class="tone-edit-head"><span data-tone-label="edits">本次改色</span><span id="toneEditCount"></span></div>
+            <p class="fine tone-edit-hint" data-tone-label="editHint">再取一色会自动加入这里。</p>
+            <div class="tone-edit-items" id="toneEditItems"></div>
+          </div>
+        </div>
+        <fieldset class="tone-scope"><legend data-tone-label="scopeTitle">调色范围</legend>
+          <label><input type="radio" name="toneScope" value="all" checked><span data-tone-label="scopeAll">全部贴图（默认）</span></label>
+          <label><input type="radio" name="toneScope" value="body" id="toneBodyScope"><span data-tone-label="scopeBody">只改身体贴图</span></label>
+        </fieldset>
+        <p class="fine" id="toneInfo"></p>
+        <p class="tone-apply-hint" id="toneApplyHint"></p>
+        <div class="tone-actions">
+          <button class="ghost small" id="toneReset" type="button" data-tone-label="reset">重置</button>
+          <button class="ghost small" id="toneCancel" type="button" data-tone-label="cancel">取消</button>
+          <button class="primary" id="toneApply" type="button">应用到冲浪槽位</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="busy" hidden>
   <div class="modal-card busy-card"><div class="spinner"></div><p id="busyText"></p></div>
 </div>
@@ -138,6 +199,6 @@
 
 <div class="toasts" id="toasts"></div>
 <input type="file" id="fileInput" hidden>
-<script type="module" src="app.js?v=20261209a"></script>
+<script type="module" src="app.js?v=20261210v"></script>
 </body>
 </html>

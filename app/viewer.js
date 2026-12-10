@@ -132,7 +132,7 @@ export class ModelViewer {
     this.buf = { pos: gl.createBuffer(), uv: gl.createBuffer(), col: gl.createBuffer(), bb: gl.createBuffer() };
     this.tex = new Map();
     this.cam = { yaw: 0.6, pitch: 0.3, zoom: 1 };
-    this.frame = 0; this.playing = false; this.loaded = null; this.mesh = null;
+    this.frame = 0; this.playing = false; this.loaded = null; this.mesh = null; this.flat = false;
     this._raf = 0;
     if (interactive) this._bind();
     this._ro = new ResizeObserver(() => this.draw()); this._ro.observe(canvas);
@@ -154,6 +154,19 @@ export class ModelViewer {
   }
 
   resetCamera() { this.cam = this.kind === 'scene' ? { yaw: 0, pitch: 0.2, zoom: 5 } : { yaw: 0.6, pitch: 0.3, zoom: 1 }; }
+
+  /** Read the rendered pixel under a client-space point (used by the eyedropper). */
+  sampleColor(clientX, clientY) {
+    const c = this.canvas;
+    const rect = c.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const px = Math.floor((clientX - rect.left) * c.width / rect.width);
+    const py = Math.floor((clientY - rect.top) * c.height / rect.height);
+    if (px < 0 || py < 0 || px >= c.width || py >= c.height) return null;
+    const buf = new Uint8Array(4);
+    this.gl.readPixels(px, c.height - py - 1, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, buf);
+    return [buf[0], buf[1], buf[2], buf[3]];
+  }
 
   /** kind: 'object' (surf, fly …: orbit around it) or 'scene' (battle background: look from inside). */
   show(loaded, kind = 'object') {
@@ -271,7 +284,7 @@ export class ModelViewer {
       const rules = N.dsMaterialRules(m);
       gl.uniform1f(u.uAlpha, rules.alpha);
       gl.uniform1i(u.uMode, rules.mode === 'decal' ? 1 : 0);
-      gl.uniform1i(u.uLit, b.lit ? 1 : 0);
+      gl.uniform1i(u.uLit, b.lit && !this.flat ? 1 : 0);
       return true;
     };
     const visible = this.mesh.batches.filter((b) => { const r = N.dsMaterialRules(materials[b.material]); return r.surface && !r.wire; });

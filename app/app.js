@@ -32,6 +32,7 @@ import { buildDisc, discTemplateInfo, DISC_SIZES } from './core/platform-templat
 import { imageFit } from './core/image-fit.js';
 import { groupFor, textureBase, groupedSurfItems, DEFAULT_APPEARANCES } from './core/appearance-groups.js';
 import { inspectTextures, composeWind, verifyWind, hideWindTextures, reconstructSameLayout, applyTextureBlock } from './core/nitro/texture-edit.js';
+import { inspectTone, recolorModelPalettes, recolorModelPaletteFamily, recolorModelPaletteNeutral, recolorModelPaletteExact } from './core/nitro/palette-tone.js';
 import { platform } from './platform.js';
 import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115patch.js';
 
@@ -45,6 +46,75 @@ const appearanceLabel = key => L({
   shiny:{en:'Shiny',es:'Variocolor',zh:'异色'},
   previewWind:{en:'Preview wind removal',es:'Vista previa sin viento',zh:'预览隐藏风效'}
 }[key]);
+const toneLabel = key => L({
+  appearance:{en:'Appearance',es:'Apariencia',zh:'外观'},
+  button:{en:'Change colour',es:'Cambiar color',zh:'改变颜色'},
+  buttonHint:{en:'Drag the hue and preview the result live',es:'Arrastra el tono y previsualiza en vivo',zh:'拖动色相，实时预览调色效果'},
+  title:{en:'Change colour',es:'Cambiar color',zh:'改变颜色'},
+  preview:{en:'Live preview',es:'Vista previa en vivo',zh:'实时预览'},
+  modeTitle:{en:'Tone mode',es:'Modo de color',zh:'调色模式'},
+  modeHue:{en:'Hue',es:'Tono',zh:'色相'},
+  modePick:{en:'Pick & replace',es:'Tomar y cambiar',zh:'取色换色'},
+  source:{en:'Source',es:'Color origen',zh:'源色'},
+  sourceEmpty:{en:'Click a colour on the model',es:'Haz clic en un color del modelo',zh:'点击左侧模型上的颜色'},
+  pickArm:{en:'Eyedropper',es:'Cuentagotas',zh:'吸管取色'},
+  pickArmAgain:{en:'Pick another colour',es:'Tomar otro color',zh:'再取一色'},
+  pickCancel:{en:'Stop picking',es:'Dejar de tomar',zh:'取消取色'},
+  pickArmed:{en:'Click the model on the left to sample a colour.',es:'Haz clic en el modelo de la izquierda para tomar un color.',zh:'点左侧模型取色。'},
+  pickIdle:{en:'Pick another colour to add this one, or choose a target colour.',es:'Toma otro color para añadir este, o elige el color destino.',zh:'再取一色会把当前改色加入本次，或直接选目标色。'},
+  target:{en:'Target',es:'Color destino',zh:'目标色'},
+  targetHint:{en:'Pick the colour to replace it with',es:'Elige el color de reemplazo',zh:'点色块选择要换成什么颜色'},
+  tolerance:{en:'Match tolerance',es:'Tolerancia',zh:'匹配容差'},
+  toleranceInput:{en:'Match tolerance in degrees',es:'Tolerancia en grados',zh:'匹配容差角度'},
+  toleranceUp:{en:'Increase tolerance by 1 degree',es:'Aumentar la tolerancia 1 grado',zh:'容差加 1 度'},
+  toleranceDown:{en:'Decrease tolerance by 1 degree',es:'Reducir la tolerancia 1 grado',zh:'容差减 1 度'},
+  edits:{en:'Recolours in this pass',es:'Cambios de color en este lote',zh:'本次改色'},
+  editHint:{en:'Pick another colour and it is added here automatically.',es:'Toma otro color y se añade aquí automáticamente.',zh:'再取一色会自动加入这里。'},
+  editRemove:{en:'Remove this recolour',es:'Quitar este cambio de color',zh:'移除这条改色'},
+  preserve:{en:'Keep shading',es:'Conservar sombras',zh:'保留明暗'},
+  pickInfo:{en:'{n} palette shades matched',es:'{n} tonos de paleta coinciden',zh:'命中 {n} 个色阶'},
+  pickNoMatch:{en:'No colours matched. Try a wider tolerance.',es:'Ningún color coincide. Prueba más tolerancia.',zh:'没有匹配到颜色，试试调高容差。'},
+  pickNoSource:{en:'Pick a colour on the model first.',es:'Primero toma un color en el modelo.',zh:'先在左侧模型上取一个颜色。'},
+  pickNeutral:{en:'That colour is too close to white or grey; click a coloured part.',es:'Ese color es casi blanco o gris; elige una parte con color.',zh:'这个颜色太接近白或灰，请点模型的彩色部分。'},
+  neutralMatch:{en:'Grey match',es:'Coincidencia de grises',zh:'灰色匹配'},
+  neutralBand:{en:'Luma band',es:'Banda de luminancia',zh:'灰度带'},
+  neutralExact:{en:'Exact entry',es:'Entrada exacta',zh:'精确条目'},
+  neutralBandHint:{en:'Match greys with nearby luminance and keep the original light/dark ramp.',es:'Coincide con grises de luminancia cercana y conserva el degradado original.',zh:'匹配亮度相近的灰色，保留原来的明暗层次。'},
+  neutralExactHint:{en:'Change only the palette entry you clicked; no nearby spread.',es:'Cambia solo la entrada de paleta en la que hiciste clic; sin expansión cercana.',zh:'只改点中的这一个调色板条目，不向邻近色阶扩散。'},
+  neutralRange:{en:'Luma range',es:'Rango de luminancia',zh:'亮度范围'},
+  editExact:{en:'Exact',es:'Exacto',zh:'精确'},
+  pickBackground:{en:'No model colour here; click on the model.',es:'Ahí no hay color del modelo; haz clic sobre el modelo.',zh:'这里没有模型颜色，请点在模型上。'},
+  invalidSource:{en:'Invalid source colour.',es:'Color de origen no válido.',zh:'源色无效。'},
+  invalidTarget:{en:'Invalid target colour.',es:'Color destino no válido.',zh:'目标色无效。'},
+  sourceNoHue:{en:'That colour has no usable hue.',es:'Ese color no tiene un tono utilizable.',zh:'这个颜色没有可用的色相。'},
+  hue:{en:'Hue',es:'Tono',zh:'色相'},
+  hueInput:{en:'Hue angle',es:'Ángulo de tono',zh:'色相角度'},
+  hueUp:{en:'Increase hue by 1 degree',es:'Aumentar el tono 1 grado',zh:'色相加 1 度'},
+  hueDown:{en:'Decrease hue by 1 degree',es:'Reducir el tono 1 grado',zh:'色相减 1 度'},
+  scopeTitle:{en:'Tone scope',es:'Alcance del tono',zh:'调色范围'},
+  scopeAll:{en:'All textures (default)',es:'Todas las texturas (predeterminado)',zh:'全部贴图（默认）'},
+  scopeBody:{en:'Body texture only',es:'Solo textura del cuerpo',zh:'只改身体贴图'},
+  reset:{en:'Reset',es:'Restablecer',zh:'重置'},
+  close:{en:'Close',es:'Cerrar',zh:'关闭'},
+  cancel:{en:'Cancel',es:'Cancelar',zh:'取消'},
+  apply:{en:'Apply to {slot}',es:'Aplicar al {slot}',zh:'应用到{slot}'},
+  surfSlot:{en:'surf slot',es:'slot de surf',zh:'冲浪槽位'},
+  flySlot:{en:'fly slot',es:'slot de vuelo',zh:'飞翔槽位'},
+  selectFirst:{en:'Select this model on its card first.',es:'Primero selecciona este modelo en su tarjeta.',zh:'请先在卡片上选中这个模型。'},
+  applied:{en:'Toned',es:'Tonalizado',zh:'已调色'},
+  appliedToast:{en:'Tone applied to the current {slot}.',es:'Tono aplicado al {slot} actual.',zh:'已应用到当前{slot}。'},
+  resetToast:{en:'Original colours restored.',es:'Se restauraron los colores originales.',zh:'已恢复原始配色。'},
+  noBody:{en:'This model has no eye texture; only whole-model toning is available.',es:'Este modelo no tiene textura de ojos; solo se puede tonar el modelo completo.',zh:'该模型没有眼睛贴图，只能整体调色。'},
+  shared:{en:'Body and eye textures share a palette; body toning will also affect the eyes.',es:'El cuerpo y los ojos comparten una paleta; el tono del cuerpo también afectará a los ojos.',zh:'身体和眼睛贴图共用调色板，改身体会连带影响眼睛。'},
+  allInfo:{en:'{t} textures · {p} palettes',es:'{t} texturas · {p} paletas',zh:'{t} 张贴图 · {p} 个调色板'},
+  bodyInfo:{en:'{b} body palettes',es:'{b} paletas del cuerpo',zh:'{b} 个身体调色板'},
+  multi:{en:'{n} models in this item',es:'{n} modelos en este objeto',zh:'该道具含 {n} 个模型'},
+}[key]);
+const toneFmt = (key, values) => toneLabel(key).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
+const toneStates = new Map();
+const TONE_TARGET_DEFAULT = { r: 255, g: 102, b: 204 };
+const TONE_TOLERANCE_DEFAULT = 20;
+const TN = { open: false, itemId: null, cat: null, it: null, targets: [], models: [], anim: null, info: null, originals: new Map(), viewer: null, hue: 0, scope: 'all', mode: 'hue', neutralMode: 'band', edits: [], source: null, target: { ...TONE_TARGET_DEFAULT }, tolerance: TONE_TOLERANCE_DEFAULT, preserve: true, pickArmed: false, pickStart: null, lastMatch: 0, raf: 0 };
 let appearanceDraft = Object.create(null);
 const xt = key => experienceText(getLang(), key);
 const tick = () => new Promise((r) => setTimeout(r, 30));
@@ -683,7 +753,7 @@ function renderPanel(keepScroll = false) {
     c.onkeydown = event => {
       if (event.target === c && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); c.click(); }
     };
-    c.onclick = (e) => { if (e.target.closest('.peek,[data-appearance-form]')) return; toggleItem(cat.id, c.dataset.id); };
+    c.onclick = (e) => { if (e.target.closest('.peek,[data-appearance-form],[data-tone-item]')) return; toggleItem(cat.id, c.dataset.id); };
     c.querySelector('.peek')?.addEventListener('click', (e) => { e.stopPropagation(); previewItem(c.dataset.id); });
   }
   for(const button of body.querySelectorAll('[data-appearance-form]'))button.onclick=e=>{
@@ -692,6 +762,9 @@ function renderPanel(keepScroll = false) {
     const selected=S.picks.items[cat.id];
     if(selected!==id){S.picks.items[cat.id]=id;void refreshChanges();}
     const scroll=$('panel').scrollTop;renderPanel();$('panel').scrollTop=scroll;
+  };
+  for(const button of body.querySelectorAll('[data-tone-item]'))button.onclick=e=>{
+    e.stopPropagation();void openTonePanel(button.dataset.toneItem);
   };
   S.dev?.decorate(cat.id, head, body);
   body.querySelector('[data-id="fly-no-effects"] .dev-pen')?.remove();
@@ -839,17 +912,18 @@ function wireFilter(body) {
 }
 
 function appearanceControls(it){
- if(!['surf','fly'].includes(it.cat))return '';
- const g=groupFor(S.lib,it.id);if(!g)return '';
- const forms=[{id:g.base,name:{en:'Normal',es:'Normal',zh:'普通'}},...g.variants];
- return `<div class="seg" aria-label="${esc(L({en:'Appearance',es:'Apariencia',zh:'外观'}))}">${forms.map(v=>`<button type="button" class="${it.id===v.id?'on':''}" aria-pressed="${it.id===v.id}" data-appearance-form="${esc(v.id)}">${esc(L(v.name))}</button>`).join('')}</div>`;
+ const g=groupFor(S.lib,it.id);
+ const forms=g?[{id:g.base,name:{en:'Normal',es:'Normal',zh:'普通'}},...g.variants]:[];
+ const seg=forms.length?`<div class="seg" aria-label="${esc(toneLabel('appearance'))}">${forms.map(v=>`<button type="button" class="${it.id===v.id?'on':''}" aria-pressed="${it.id===v.id}" data-appearance-form="${esc(v.id)}">${esc(L(v.name))}</button>`).join('')}</div>`:'';
+ const tone=toneEligible(it)?`<button type="button" class="tone-btn" data-tone-item="${esc(it.id)}" title="${esc(toneLabel('buttonHint'))}"><span class="tone-dot" aria-hidden="true"></span>${esc(toneLabel('button'))}</button>`:'';
+ return seg||tone?`<div class="appearance-row">${seg}${tone}</div>`:'';
 }
 function itemCard(it, cat) {
   const sel = S.picks.items[cat.id] === it.id;
   const inRom = it.id === 'fly-no-effects' ? regional?.flyInstalled() : S.scan?.items[cat.id] === it.id;
   return `<div class="card ${sel ? 'sel' : ''}" data-id="${esc(it.id)}" data-f="${esc(filterKey(it))}" data-by="${esc(it.by)}" role="button" tabindex="0" aria-pressed="${sel}">
     <div class="thumb" ${it.virtualOf?`data-appearance-photo="${esc(it.id)}"`:''}>${it.virtualOf?icon(cat.icon,'glyph'):thumbHtml(it.id, cat.icon)}
-      <div class="flag">${sel ? `<span class="pill sel">${icon('check')}${esc(t('selected'))}</span>` : ''}${inRom ? `<span class="pill in">${esc(t('installed'))}</span>` : ''}${it.archived ? '<span class="pill">Archived</span>' : ''}</div>
+      <div class="flag">${sel ? `<span class="pill sel">${icon('check')}${esc(t('selected'))}</span>` : ''}${inRom ? `<span class="pill in">${esc(t('installed'))}</span>` : ''}${toneEligible(it) && toneStates.has(it.id) ? `<span class="pill tone">${esc(toneLabel('applied'))}</span>` : ''}${it.archived ? '<span class="pill">Archived</span>' : ''}</div>
       ${it.view ? `<button class="peek" title="${esc(t('preview'))}" aria-label="${esc(t('preview'))}">${icon('eye')}</button>` : ''}</div>
     <div class="meta"><div class="name">${esc(L(it.name))}</div><div class="by">${esc(t('by'))} ${esc(authorName(it.by))}${attribution(it.id)}</div>
       ${it.desc ? `<div class="note">${esc(L(it.desc))}</div>` : ''}
@@ -864,6 +938,632 @@ async function toggleItem(cat, id) {
   $('panel').scrollTop = scroll;
   if (focused) $('panel').querySelector(`[data-id="${CSS.escape(id)}"]:not([hidden])`)?.focus({ preventScroll: true });
   await refreshChanges();
+}
+
+// ---------------------------------------------------------------- surf / fly tone editor
+function toneEligible(it) {
+  return !!it
+    && (it.cat === 'surf' || it.cat === 'fly')
+    && it.id !== 'fly-transparent'
+    && (it.writes || []).some((w) => /\.nsbmd$/i.test(w.file));
+}
+function toneTargets(it) {
+  const seen = new Map();
+  for (const w of (it.writes || [])) if (/\.nsbmd$/i.test(w.file) && !seen.has(w.file)) seen.set(w.file, w);
+  return [...seen.values()];
+}
+function tonePrimary(it) {
+  const targets = toneTargets(it);
+  if (!targets.length) return null;
+  return targets.find((w) => w.file === it.view?.model) || targets[0];
+}
+function toneErrorMessage(e) {
+  const msg = e?.message || String(e || '');
+  const unsupported = msg.match(/^Unsupported texture format (.+)$/);
+  if (unsupported) return t('toneUnsupported').replace('{fmt}', unsupported[1]);
+  const pickKey = {
+    'Invalid source colour': 'invalidSource',
+    'Invalid target colour': 'invalidTarget',
+    'Source colour has no hue': 'sourceNoHue',
+  }[msg];
+  if (pickKey) return toneLabel(pickKey);
+  const key = {
+    'Texture/palette count mismatch': 'toneTexturePaletteMismatch',
+    'Palette table is too small': 'tonePaletteTooSmall',
+    'Overlapping palette tables': 'tonePaletteOverlap',
+    'Invalid model': 'toneInvalidModel',
+    'Invalid hue': 'toneInvalidHue',
+    'No body palette in this model': 'toneNoBody',
+    'No palette in this model': 'toneNoPalette',
+    'Ambiguous shared palette size': 'toneAmbiguous',
+  }[msg];
+  return key ? t(key) : msg;
+}
+function toneInfoText() {
+  const info = TN.info;
+  const bits = [toneFmt('allInfo', { t: info.textures.length, p: info.palettes })];
+  if (info.bodyPalettes) bits.push(toneFmt('bodyInfo', { b: info.bodyPalettes }));
+  if (info.bodyShared) bits.push(toneLabel('shared'));
+  else if (!info.bodyPalettes) bits.push(toneLabel('noBody'));
+  return bits.join(' · ');
+}
+function formatHue(n) { return `${n > 0 ? '+' : ''}${n}`; }
+function parseHueText(raw) {
+  const s = String(raw ?? '').trim().replace(/°/g, '').replace(/\s+/g, '');
+  if (!/^[+-]?\d{1,3}$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+function toneHex(c) {
+  const h = (v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0))).toString(16).padStart(2, '0');
+  return `#${h(c.r)}${h(c.g)}${h(c.b)}`.toUpperCase();
+}
+function toneRgbFromHex(value) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(value ?? '').trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function toneSaturation(r, g, b) {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+  if (max === min) return 0;
+  const l = (max + min) / 2, d = max - min;
+  return l > 0.5 ? d / (2 - max - min) : d / (max + min);
+}
+function toneColorCopy(value) {
+  if (!value) return null;
+  const rgb = [value.r, value.g, value.b].map(Number);
+  if (!rgb.every((v) => Number.isFinite(v))) return null;
+  return { r: Math.max(0, Math.min(255, Math.round(rgb[0]))), g: Math.max(0, Math.min(255, Math.round(rgb[1]))), b: Math.max(0, Math.min(255, Math.round(rgb[2]))) };
+}
+function toneEditCopy(edit) {
+  const source = toneColorCopy(edit?.source);
+  const target = toneColorCopy(edit?.target);
+  if (!source || !target) return null;
+  const neutral = toneSaturation(source.r, source.g, source.b) < 0.06;
+  const mode = edit?.mode === 'exact' || edit?.mode === 'neutral' || edit?.mode === 'hue'
+    ? edit.mode
+    : (neutral ? 'neutral' : 'hue');
+  return {
+    source,
+    target,
+    tolerance: Math.max(0, Math.min(60, Math.round(Number(edit?.tolerance ?? TONE_TOLERANCE_DEFAULT)))),
+    preserve: edit?.preserve !== false,
+    mode,
+  };
+}
+function toneCurrentEdit() {
+  if (!TN.source) return null;
+  const neutral = toneSaturation(TN.source.r, TN.source.g, TN.source.b) < 0.06;
+  return {
+    source: toneColorCopy(TN.source),
+    target: toneColorCopy(TN.target),
+    tolerance: TN.tolerance,
+    preserve: TN.preserve,
+    mode: neutral ? (TN.neutralMode === 'exact' ? 'exact' : 'neutral') : 'hue',
+  };
+}
+function tonePickOperations() {
+  const ops = TN.edits.map(toneEditCopy).filter(Boolean);
+  if (TN.source) {
+    const current = toneCurrentEdit();
+    if (current) ops.push(current);
+  }
+  return ops;
+}
+function recolorToneOperation(bytes, op, scope) {
+  const options = {
+    source: op.source,
+    target: op.target,
+    tolerance: op.tolerance,
+    preserveShade: op.preserve,
+    scope,
+  };
+  if (op.mode === 'exact') return recolorModelPaletteExact(bytes, options);
+  if (op.mode === 'neutral') return recolorModelPaletteNeutral(bytes, options);
+  return recolorModelPaletteFamily(bytes, options);
+}
+function tonePickSequence(bytes, ops, scope) {
+  let out = bytes;
+  let matched = 0;
+  let changedPalettes = 0;
+  for (const op of ops) {
+    const result = recolorToneOperation(out, op, scope);
+    out = result.bytes;
+    matched += result.matched;
+    changedPalettes += result.changedPalettes;
+  }
+  return { bytes: out, matched, changedPalettes };
+}
+function commitToneEdit() {
+  const edit = toneCurrentEdit();
+  if (!edit) return false;
+  TN.edits.push(edit);
+  TN.source = null;
+  TN.lastMatch = null;
+  return true;
+}
+function renderToneEditList() {
+  const box = $('toneEditList'), items = $('toneEditItems'), count = $('toneEditCount');
+  if (!box || !items) return;
+  if (TN.mode !== 'pick' || !TN.edits.length) {
+    box.hidden = true;
+    items.replaceChildren();
+    if (count) count.textContent = '';
+    return;
+  }
+  box.hidden = false;
+  if (count) count.textContent = String(TN.edits.length);
+  items.replaceChildren();
+  TN.edits.forEach((edit, index) => {
+    const item = document.createElement('div');
+    item.className = 'tone-edit-item';
+    const src = document.createElement('span');
+    src.className = 'tone-edit-swatch';
+    src.style.background = toneHex(edit.source);
+    const arrow = document.createElement('span');
+    arrow.className = 'tone-edit-arrow';
+    arrow.textContent = '→';
+    const dst = document.createElement('span');
+    dst.className = 'tone-edit-swatch';
+    dst.style.background = toneHex(edit.target);
+    const meta = document.createElement('span');
+    meta.className = 'tone-edit-meta';
+    meta.textContent = edit.mode === 'exact'
+      ? toneLabel('editExact')
+      : `${edit.tolerance}${edit.mode === 'neutral' ? '%' : '°'}`;
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'tone-edit-del';
+    del.textContent = '×';
+    del.setAttribute('aria-label', toneLabel('editRemove'));
+    del.onclick = () => {
+      TN.edits.splice(index, 1);
+      TN.lastMatch = null;
+      updateToneUI();
+      scheduleTonePreview();
+    };
+    item.append(src, arrow, dst, meta, del);
+    items.append(item);
+  });
+}
+function updateTonePickInfo() {
+  const el = $('tonePickInfo');
+  if (!el) return;
+  if (!TN.source) el.textContent = '';
+  else if (TN.lastMatch === null) el.textContent = '';
+  else if (TN.lastMatch > 0) el.textContent = toneFmt('pickInfo', { n: TN.lastMatch });
+  else el.textContent = toneLabel('pickNoMatch');
+}
+function setToneMode(mode) {
+  TN.mode = mode === 'pick' ? 'pick' : 'hue';
+  TN.pickArmed = TN.mode === 'pick' && !TN.source;
+  TN.pickStart = null;
+  updateToneUI();
+  scheduleTonePreview();
+}
+function setToneNeutralMode(mode) {
+  TN.neutralMode = mode === 'exact' ? 'exact' : 'band';
+  TN.lastMatch = null;
+  updateToneUI();
+  scheduleTonePreview();
+}
+function armTonePick() {
+  if (TN.mode !== 'pick') return;
+  TN.pickStart = null;
+  if (TN.pickArmed) {
+    TN.pickArmed = false;
+    updateToneUI();
+    return;
+  }
+  if (TN.source) {
+    commitToneEdit();
+    TN.pickArmed = true;
+    updateToneUI();
+    scheduleTonePreview();
+    return;
+  }
+  TN.pickArmed = true;
+  updateToneUI();
+}
+function pickToneColor(clientX, clientY) {
+  if (!TN.viewer) return;
+  const px = TN.viewer.sampleColor(clientX, clientY);
+  if (!px) { toast(toneLabel('pickBackground'), 'warn'); return; }
+  const [r, g, b, a] = px;
+  if (a < 8 || Math.max(Math.abs(r - 11), Math.abs(g - 14), Math.abs(b - 20)) <= 10) {
+    toast(toneLabel('pickBackground'), 'warn');
+    return;
+  }
+  TN.source = { r, g, b };
+  TN.pickArmed = false;
+  TN.lastMatch = null;
+  updateToneUI();
+  scheduleTonePreview();
+}
+function resetToneValues() {
+  TN.hue = 0;
+  TN.scope = 'all';
+  TN.edits = [];
+  TN.source = null;
+  TN.target = { ...TONE_TARGET_DEFAULT };
+  TN.tolerance = TONE_TOLERANCE_DEFAULT;
+  TN.preserve = true;
+  TN.neutralMode = 'band';
+  TN.pickArmed = TN.mode === 'pick';
+  TN.pickStart = null;
+  TN.lastMatch = null;
+  updateToneUI();
+  scheduleTonePreview();
+}
+function updateToneHueButtons() {
+  $('toneHueUp').disabled = TN.hue >= 180;
+  $('toneHueDown').disabled = TN.hue <= -180;
+}
+function setToneHue(value, source = 'range') {
+  const next = Math.max(-180, Math.min(180, Math.round(Number(value) || 0)));
+  TN.hue = next;
+  $('toneHue').value = String(next);
+  if (source !== 'num') $('toneHueNum').value = formatHue(next);
+  updateToneHueButtons();
+  scheduleTonePreview();
+}
+function normalizeToneHueInput() {
+  const parsed = parseHueText($('toneHueNum').value);
+  if (parsed === null) $('toneHueNum').value = formatHue(TN.hue);
+  else setToneHue(parsed, 'normalize');
+}
+function stepToneHue(delta) {
+  setToneHue(TN.hue + delta, 'step');
+}
+function parseToneToleranceText(raw) {
+  const s = String(raw ?? '').trim().replace(/°/g, '').replace(/\s+/g, '');
+  if (!/^\d{1,3}$/.test(s)) return null;
+  return Number(s);
+}
+function updateToneToleranceButtons() {
+  $('toneToleranceUp').disabled = TN.tolerance >= 60;
+  $('toneToleranceDown').disabled = TN.tolerance <= 0;
+}
+function setToneTolerance(value, source = 'range') {
+  const next = Math.max(0, Math.min(60, Math.round(Number(value) || 0)));
+  TN.tolerance = next;
+  $('toneTolerance').value = String(next);
+  if (source !== 'num') $('toneToleranceNum').value = String(next);
+  updateToneToleranceButtons();
+  TN.lastMatch = null;
+  updateTonePickInfo();
+  scheduleTonePreview();
+}
+function normalizeToneToleranceInput() {
+  const parsed = parseToneToleranceText($('toneToleranceNum').value);
+  if (parsed === null) $('toneToleranceNum').value = String(TN.tolerance);
+  else setToneTolerance(parsed, 'normalize');
+}
+function stepToneTolerance(delta) {
+  setToneTolerance(TN.tolerance + delta, 'step');
+}
+function updateToneUI() {
+  $('toneTitle').textContent = `${toneLabel('title')} · ${L(TN.it.name)}`;
+  const members = TN.targets.map((w) => `#${w.member}`).join(' / ');
+  $('toneSub').textContent = `${toneLabel('preview')} · ${members}`;
+  const pick = TN.mode === 'pick';
+  $('toneModeBar').setAttribute('aria-label', toneLabel('modeTitle'));
+  $('toneModeHue').classList.toggle('on', !pick);
+  $('toneModePick').classList.toggle('on', pick);
+  $('toneModeHue').setAttribute('aria-pressed', String(!pick));
+  $('toneModePick').setAttribute('aria-pressed', String(pick));
+  $('toneHuePanel').hidden = pick;
+  $('tonePickPanel').hidden = !pick;
+  $('toneCanvas').classList.toggle('tone-pick-cursor', pick && TN.pickArmed);
+  if (TN.viewer) {
+    const flat = pick && TN.pickArmed;
+    if (TN.viewer.flat !== flat) { TN.viewer.flat = flat; TN.viewer.draw(); }
+  }
+  $('toneHue').value = String(TN.hue);
+  $('toneHueNum').value = formatHue(TN.hue);
+  updateToneHueButtons();
+  $('toneTargetColor').value = toneHex(TN.target).toLowerCase();
+  $('toneTargetHex').textContent = toneHex(TN.target);
+  $('toneTolerance').value = String(TN.tolerance);
+  $('toneToleranceNum').value = String(TN.tolerance);
+  updateToneToleranceButtons();
+  $('tonePreserve').checked = TN.preserve;
+  const neutral = !!TN.source && toneSaturation(TN.source.r, TN.source.g, TN.source.b) < 0.06;
+  $('toneNeutralBox').hidden = !(pick && neutral);
+  $('toneNeutralBand').classList.toggle('on', TN.neutralMode !== 'exact');
+  $('toneNeutralExact').classList.toggle('on', TN.neutralMode === 'exact');
+  $('toneNeutralBand').setAttribute('aria-pressed', String(TN.neutralMode !== 'exact'));
+  $('toneNeutralExact').setAttribute('aria-pressed', String(TN.neutralMode === 'exact'));
+  $('toneNeutralHint').textContent = toneLabel(TN.neutralMode === 'exact' ? 'neutralExactHint' : 'neutralBandHint');
+  $('toneToleranceBox').hidden = !!(pick && neutral && TN.neutralMode === 'exact');
+  $('toneToleranceUnit').textContent = neutral ? '%' : '°';
+  $('toneToleranceLabel').textContent = toneLabel(neutral ? 'neutralRange' : 'tolerance');
+  $('toneScaleMin').textContent = neutral ? '0%' : '0°';
+  $('toneScaleMid').textContent = neutral ? '30%' : '30°';
+  $('toneScaleMax').textContent = neutral ? '60%' : '60°';
+  $('toneTolerance').setAttribute('aria-label', neutral ? toneLabel('neutralRange') : toneLabel('tolerance'));
+  $('toneToleranceNum').setAttribute('aria-label', neutral ? toneLabel('neutralRange') : toneLabel('toleranceInput'));
+  $('tonePickArm').textContent = TN.pickArmed ? toneLabel('pickCancel') : (TN.source ? toneLabel('pickArmAgain') : toneLabel('pickArm'));
+  $('tonePickArm').setAttribute('aria-pressed', String(TN.pickArmed));
+  $('tonePickHint').textContent = TN.pickArmed ? toneLabel('pickArmed') : (TN.source ? toneLabel('pickIdle') : '');
+  const sourceSwatch = $('toneSourceSwatch');
+  if (TN.source) {
+    sourceSwatch.classList.remove('is-empty');
+    sourceSwatch.style.background = toneHex(TN.source);
+    $('toneSourceHex').textContent = toneHex(TN.source);
+  } else {
+    sourceSwatch.classList.add('is-empty');
+    sourceSwatch.style.background = '';
+    $('toneSourceHex').textContent = toneLabel('sourceEmpty');
+  }
+  updateTonePickInfo();
+  for (const input of document.querySelectorAll('input[name=toneScope]')) input.checked = input.value === TN.scope;
+  $('toneBodyScope').disabled = !TN.info.bodyPalettes;
+  $('toneInfo').textContent = toneInfoText();
+  $('toneApply').textContent = toneFmt('apply', { slot: toneLabel(TN.cat === 'fly' ? 'flySlot' : 'surfSlot') });
+  const selected = S.picks.items[TN.cat] === TN.itemId;
+  $('toneApply').disabled = !selected;
+  $('toneApplyHint').textContent = selected ? '' : toneLabel('selectFirst');
+  renderToneEditList();
+}
+function renderTonePreview() {
+  if (!TN.viewer || !TN.primary) return;
+  let bytes = TN.primary.original;
+  if (TN.mode === 'hue') {
+    TN.lastMatch = null;
+    if (TN.hue) bytes = recolorModelPalettes(TN.primary.original, TN.hue, TN.scope).bytes;
+  } else {
+    const ops = tonePickOperations();
+    let lastMatch = null;
+    if (ops.length) {
+      let chain = TN.primary.original;
+      for (let i = 0; i < ops.length; i++) {
+        const result = recolorToneOperation(chain, ops[i], TN.scope);
+        chain = result.bytes;
+        if (TN.source && i === ops.length - 1) lastMatch = result.matched;
+      }
+      bytes = chain;
+    }
+    TN.lastMatch = lastMatch;
+  }
+  updateTonePickInfo();
+  const loaded = loadModel(bytes, TN.anim);
+  const cam = { ...TN.viewer.cam };
+  const wasPlaying = TN.viewer.playing;
+  TN.viewer.pause();
+  TN.viewer.show(loaded, 'object');
+  TN.viewer.cam = cam;
+  TN.viewer.draw();
+  if (wasPlaying || (TN.anim && loaded.anim?.frames > 1)) TN.viewer.play();
+}
+function scheduleTonePreview() {
+  if (TN.raf) clearTimeout(TN.raf);
+  TN.raf = setTimeout(() => {
+    TN.raf = 0;
+    try { renderTonePreview(); } catch (e) { toast(toneErrorMessage(e), 'bad'); }
+  }, 0);
+}
+async function openTonePanel(itemId) {
+  const it = S.lib?.items.find((x) => x.id === itemId);
+  if (!toneEligible(it)) return;
+  const cat = it.cat;
+  if (S.picks.items[cat] !== itemId && S.rom) {
+    await toggleItem(cat, itemId);
+    if (S.picks.items[cat] !== itemId) return;
+  }
+  const write = tonePrimary(it);
+  if (!write) { toast(t('noPreview'), 'warn'); return; }
+  const targets = toneTargets(it);
+  const saved = toneStates.get(itemId);
+  const originals = new Map();
+  const infos = new Map();
+  let primaryOriginal = saved?.originals.get(write.file) || null;
+  if (!primaryOriginal) primaryOriginal = await loadFile(write.file);
+  const info = inspectTone(primaryOriginal);
+  if (!info.palettedOnly) { toast(t('toneUnsupported').replace('{fmt}', info.formats.join(', ')), 'bad'); return; }
+  originals.set(write.file, primaryOriginal);
+  infos.set(write.file, info);
+  for (const target of targets) {
+    if (target.file === write.file) continue;
+    let original = saved?.originals.get(target.file) || null;
+    if (!original) original = await loadFile(target.file);
+    const targetInfo = inspectTone(original);
+    if (!targetInfo.palettedOnly) { toast(t('toneUnsupported').replace('{fmt}', targetInfo.formats.join(', ')), 'bad'); return; }
+    originals.set(target.file, original);
+    infos.set(target.file, targetInfo);
+  }
+  TN.open = true;
+  TN.itemId = itemId;
+  TN.cat = cat;
+  TN.it = it;
+  TN.targets = targets.map((target) => ({ ...target, original: originals.get(target.file), info: infos.get(target.file) }));
+  TN.primary = { file: write.file, member: write.member, original: primaryOriginal, info };
+  TN.info = info;
+  TN.originals = originals;
+  TN.anim = it.view?.anim ? await loadFile(it.view.anim) : null;
+  TN.hue = saved?.hue ?? 0;
+  TN.scope = saved?.scope === 'body' && info.bodyPalettes ? 'body' : 'all';
+  TN.mode = saved?.mode === 'pick' ? 'pick' : 'hue';
+  TN.edits = Array.isArray(saved?.edits) ? saved.edits.map(toneEditCopy).filter(Boolean) : [];
+  TN.source = toneColorCopy(saved?.source);
+  TN.target = toneColorCopy(saved?.target) || { ...TONE_TARGET_DEFAULT };
+  TN.tolerance = Math.max(0, Math.min(60, Number(saved?.tolerance ?? TONE_TOLERANCE_DEFAULT)));
+  TN.preserve = saved?.preserve !== false;
+  TN.neutralMode = saved?.neutralMode === 'exact' ? 'exact' : 'band';
+  TN.pickArmed = TN.mode === 'pick' && !TN.source;
+  TN.pickStart = null;
+  TN.lastMatch = null;
+  $('toneModal').hidden = false;
+  if (!TN.viewer) TN.viewer = new ModelViewer($('toneCanvas'), { background: [0.045, 0.055, 0.08, 1] });
+  updateToneUI();
+  renderTonePreview();
+  // The tone card is narrower than the full viewer; pull back once so the whole sprite is visible.
+  TN.viewer.cam.zoom = 0.72;
+  TN.viewer.draw();
+  if (TN.anim) TN.viewer.play();
+}
+function closeTone() {
+  if (TN.viewer) TN.viewer.pause();
+  if (TN.raf) { clearTimeout(TN.raf); TN.raf = 0; }
+  $('toneModal').hidden = true;
+  TN.open = false;
+  TN.itemId = null;
+  TN.cat = null;
+  TN.targets = [];
+  TN.it = null;
+  TN.primary = null;
+  TN.originals = new Map();
+  TN.mode = 'hue';
+  TN.edits = [];
+  TN.source = null;
+  TN.target = { ...TONE_TARGET_DEFAULT };
+  TN.tolerance = TONE_TOLERANCE_DEFAULT;
+  TN.preserve = true;
+  TN.neutralMode = 'band';
+  TN.pickArmed = false;
+  TN.pickStart = null;
+  TN.lastMatch = null;
+}
+async function applyTone() {
+  if (!TN.it || S.picks.items[TN.cat] !== TN.itemId) { toast(toneLabel('selectFirst'), 'warn'); return; }
+  try {
+    const pick = TN.mode === 'pick';
+    const ops = pick ? tonePickOperations() : [];
+    const reset = pick ? ops.length === 0 : Math.round(TN.hue) === 0;
+    if (reset) {
+      for (const [file, bytes] of TN.originals) S.files.set(file, bytes);
+      toneStates.delete(TN.itemId);
+      toast(toneLabel('resetToast'), 'ok');
+    } else if (pick) {
+      let matched = 0;
+      const outputs = [];
+      for (const target of TN.targets) {
+        const scope = TN.scope === 'body' && target.info?.bodyPalettes ? 'body' : 'all';
+        const result = tonePickSequence(target.original, ops, scope);
+        matched += result.matched;
+        outputs.push([target.file, result.bytes]);
+      }
+      if (!matched) { toast(toneLabel('pickNoMatch'), 'warn'); return; }
+      for (const [file, bytes] of outputs) S.files.set(file, bytes);
+      const last = ops[ops.length - 1];
+      toneStates.set(TN.itemId, {
+        cat: TN.cat, mode: TN.mode, hue: TN.hue, scope: TN.scope,
+        edits: ops.map(toneEditCopy).filter(Boolean), source: null,
+        target: { ...last.target }, tolerance: last.tolerance, preserve: last.preserve,
+        neutralMode: TN.neutralMode,
+        originals: new Map(TN.originals),
+      });
+      toast(toneFmt('appliedToast', { slot: toneLabel(TN.cat === 'fly' ? 'flySlot' : 'surfSlot') }), 'ok');
+    } else {
+      for (const target of TN.targets) {
+        const scope = TN.scope === 'body' && target.info?.bodyPalettes ? 'body' : 'all';
+        const result = recolorModelPalettes(target.original, TN.hue, scope);
+        S.files.set(target.file, result.bytes);
+      }
+      toneStates.set(TN.itemId, { cat: TN.cat, mode: TN.mode, hue: TN.hue, scope: TN.scope, originals: new Map(TN.originals) });
+      toast(toneFmt('appliedToast', { slot: toneLabel(TN.cat === 'fly' ? 'flySlot' : 'surfSlot') }), 'ok');
+    }
+    closeTone();
+    renderPanel();
+    await refreshChanges();
+  } catch (e) { toast(toneErrorMessage(e), 'bad'); }
+}
+function clearToneStates() {
+  for (const state of toneStates.values()) for (const [file, bytes] of state.originals) S.files.set(file, bytes);
+  toneStates.clear();
+}
+function applyToneLabels() {
+  for (const el of document.querySelectorAll('[data-tone-label]')) el.textContent = toneLabel(el.dataset.toneLabel);
+  $('toneClose')?.setAttribute('aria-label', toneLabel('close'));
+  $('toneModeBar')?.setAttribute('aria-label', toneLabel('modeTitle'));
+  $('toneNeutralBar')?.setAttribute('aria-label', toneLabel('neutralMatch'));
+  $('toneHueNum')?.setAttribute('aria-label', toneLabel('hueInput'));
+  $('toneHueUp')?.setAttribute('aria-label', toneLabel('hueUp'));
+  $('toneHueDown')?.setAttribute('aria-label', toneLabel('hueDown'));
+  $('toneTargetColor')?.setAttribute('aria-label', toneLabel('target'));
+  $('toneTolerance')?.setAttribute('aria-label', toneLabel('tolerance'));
+  $('toneToleranceNum')?.setAttribute('aria-label', toneLabel('toleranceInput'));
+  $('toneToleranceUp')?.setAttribute('aria-label', toneLabel('toleranceUp'));
+  $('toneToleranceDown')?.setAttribute('aria-label', toneLabel('toleranceDown'));
+}
+function initToneTool() {
+  applyToneLabels();
+  $('toneHue').oninput = () => setToneHue(Number($('toneHue').value), 'range');
+  $('toneHueNum').oninput = () => {
+    const parsed = parseHueText($('toneHueNum').value);
+    if (parsed !== null) setToneHue(parsed, 'num');
+  };
+  $('toneHueNum').onchange = normalizeToneHueInput;
+  $('toneHueNum').onblur = normalizeToneHueInput;
+  $('toneHueNum').onkeydown = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); normalizeToneHueInput(); $('toneHueNum').blur(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); stepToneHue(1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); stepToneHue(-1); }
+  };
+  $('toneHueUp').onclick = () => stepToneHue(1);
+  $('toneHueDown').onclick = () => stepToneHue(-1);
+  $('toneModeHue').onclick = () => setToneMode('hue');
+  $('toneModePick').onclick = () => setToneMode('pick');
+  $('toneNeutralBand').onclick = () => setToneNeutralMode('band');
+  $('toneNeutralExact').onclick = () => setToneNeutralMode('exact');
+  $('tonePickArm').onclick = armTonePick;
+  $('toneTargetColor').oninput = () => {
+    const c = toneRgbFromHex($('toneTargetColor').value);
+    if (!c) return;
+    TN.target = c;
+    TN.lastMatch = null;
+    $('toneTargetHex').textContent = toneHex(c);
+    updateTonePickInfo();
+    scheduleTonePreview();
+  };
+  $('toneTolerance').oninput = () => setToneTolerance(Number($('toneTolerance').value), 'range');
+  $('toneToleranceNum').oninput = () => {
+    const parsed = parseToneToleranceText($('toneToleranceNum').value);
+    if (parsed !== null) setToneTolerance(parsed, 'num');
+  };
+  $('toneToleranceNum').onchange = normalizeToneToleranceInput;
+  $('toneToleranceNum').onblur = normalizeToneToleranceInput;
+  $('toneToleranceNum').onkeydown = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); normalizeToneToleranceInput(); $('toneToleranceNum').blur(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); stepToneTolerance(1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); stepToneTolerance(-1); }
+  };
+  $('toneToleranceUp').onclick = () => stepToneTolerance(1);
+  $('toneToleranceDown').onclick = () => stepToneTolerance(-1);
+  $('tonePreserve').onchange = () => {
+    TN.preserve = $('tonePreserve').checked;
+    TN.lastMatch = null;
+    updateTonePickInfo();
+    scheduleTonePreview();
+  };
+  for (const input of document.querySelectorAll('input[name=toneScope]')) input.onchange = () => {
+    TN.scope = input.value === 'body' ? 'body' : 'all';
+    TN.lastMatch = null;
+    scheduleTonePreview();
+  };
+  $('toneReset').onclick = resetToneValues;
+  $('toneClose').onclick = closeTone;
+  $('toneCancel').onclick = closeTone;
+  $('toneApply').onclick = () => { void applyTone(); };
+  $('toneModal').onclick = (e) => { if (e.target === $('toneModal')) closeTone(); };
+  const stage = $('toneCanvas');
+  stage.addEventListener('pointerdown', (e) => {
+    if (!TN.open || TN.mode !== 'pick' || !TN.pickArmed) return;
+    e.preventDefault();
+    e.stopPropagation();
+    TN.pickStart = { x: e.clientX, y: e.clientY };
+  }, true);
+  stage.addEventListener('pointerup', (e) => {
+    if (!TN.pickStart) return;
+    const start = TN.pickStart;
+    TN.pickStart = null;
+    e.preventDefault();
+    e.stopPropagation();
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 4) pickToneColor(e.clientX, e.clientY);
+  }, true);
+  stage.addEventListener('pointercancel', () => { TN.pickStart = null; }, true);
 }
 
 // ---------------------------------------------------------------- battle backgrounds
@@ -2979,9 +3679,10 @@ async function boot() {
     },
     download: (name, json) => saveBytes(name, new TextEncoder().encode(json), 'json') });
   regional.render();
-  $('lang').onchange = (e) => { setLang(e.target.value); $('reviewExport').textContent = xt('review'); applyStatic(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
+  $('lang').onchange = (e) => { setLang(e.target.value); $('reviewExport').textContent = xt('review'); applyStatic(); applyToneLabels(); if (TN.open) updateToneUI(); renderRom(); renderPanel(); renderChanges(); regional.render(); };
   $('reviewExport').textContent = xt('review');
   initDensity();
+  initToneTool();
   const workspaceLayout = initWorkspaceLayout({getLang});
   $('reviewExport').onclick = () => {
     workspaceLayout.open();
@@ -2993,12 +3694,12 @@ async function boot() {
   });
   $('saveNds').onclick = () => exportRom(false);
   $('saveBps').onclick = () => exportRom(true);
-  $('clearAll').onclick = async () => { S.picks = { items: {}, battle: {}, platforms: {}, extras: [], custom: [], platformCustoms: {} }; S.selPlatforms.clear(); renderPanel(true); await refreshChanges(); };
+  $('clearAll').onclick = async () => { clearToneStates(); closeTone(); S.picks = { items: {}, battle: {}, platforms: {}, extras: [], custom: [], platformCustoms: {} }; S.selPlatforms.clear(); renderPanel(true); await refreshChanges(); };
   $('vClose').onclick = closeViewer;
   $('viewerModal').onclick = (e) => { if (e.target === $('viewerModal')) closeViewer(); };
   $('aboutBtn').onclick = () => ($('aboutModal').hidden = false);
   $('aboutClose').onclick = () => ($('aboutModal').hidden = true);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('viewerModal').hidden) closeViewer(); $('aboutModal').hidden = true; } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('viewerModal').hidden) closeViewer(); if (!$('toneModal').hidden) closeTone(); $('aboutModal').hidden = true; } });
   // a .nds dropped anywhere opens it
   document.addEventListener('dragover', (e) => e.preventDefault());
   document.addEventListener('drop', async (e) => {
