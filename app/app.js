@@ -21,7 +21,7 @@ let regional = null;
 import { t, L, setLang, getLang, LANGS, authorName } from './i18n.js';
 import * as rom from './core/rom.js';
 import { changesFor, overlaps, sizeGrowth, scanInstalled } from './core/plan.js';
-import { battleGroup, battleSlotCard, battleLibraryCard, battleLibraryGroups, representativeThumbs, updateBattleGroups, wireBattleGroups } from './battle-cards.js';
+import { battleGroup, battleSlotCard, battleLibraryCard, battleLibraryGroups, representativeThumbs, updateBattleGroups, wireBattleGroups } from './battle-cards.js?v=20261211battle4';
 import { platformModelMember, platformModelVariant, platformPicker, platformName, memberRanges, assignmentState } from './battle-platforms.js';
 import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatible, modelFile,
   platformAssignments, cleanPlatformPicks, platformProblems } from './core/platforms.js';

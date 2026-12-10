@@ -39,24 +39,41 @@ export function representativeThumbs(items, resolve, hasThumb, thumb, glyph) {
   return pictures.join('');
 }
 
-export function battleGroup(id, title, cards, count, esc, previews = '', note = '', defaultOpen = false) {
+export function battleGroup(id, title, cards, count, esc, previews = '', note = '', defaultOpen = false, children = '', nested = false) {
   const open = groupState().has(id) ? !!groupState().get(id) : defaultOpen;
-  return `<details class="fgroup catalog-group" data-catalog-group="${esc(id)}" data-group-default="${defaultOpen ? 1 : 0}" ${open ? 'open' : ''}>
+  return `<details class="fgroup catalog-group${nested ? ' catalog-subgroup' : ''}" data-catalog-group="${esc(id)}"${nested ? ' data-subgroup="1"' : ''} data-group-default="${defaultOpen ? 1 : 0}" ${open ? 'open' : ''}>
     <summary class="group-title"><span class="group-chevron" aria-hidden="true">⌄</span>
       <span>${esc(title)}${note ? `<span class="group-note">${esc(note)}</span>` : ''}</span><span class="group-count" data-group-count>${count}</span>
       ${previews ? `<span class="group-previews" aria-hidden="true">${previews}</span>` : ''}</summary>
-    <div class="grid">${cards}</div></details>`;
+    <div class="grid">${cards}</div>${children}</details>`;
 }
 
 export function battleLibraryGroups(items, groupFor, render, esc, preview = () => '') {
   const groups = new Map();
+  const node = (id, title, note) => {
+    if (!groups.has(id)) groups.set(id, { title, cards: [], note: note || '', children: new Map() });
+    const group = groups.get(id);
+    if (title) group.title = title;
+    if (note) group.note = note;
+    return group;
+  };
   for (const item of items) {
-    const { id, title, note } = groupFor(item);
-    if (!groups.has(id)) groups.set(id, { title, cards: [], note: note || '' });
-    groups.get(id).cards.push(item);
+    const { id, title, note, parent, order } = groupFor(item);
+    if (parent) {
+      const outer = node(parent.id, parent.title, parent.note);
+      if (!outer.children.has(id)) outer.children.set(id, { title, cards: [], note: note || '', order: order || 0 });
+      outer.children.get(id).cards.push(item);
+    } else {
+      node(id, title, note).cards.push(item);
+    }
   }
-  return [...groups].map(([id, { title, cards, note }]) =>
-    battleGroup(id, title, cards.map(render).join(''), cards.length, esc, preview(cards), note)).join('');
+  return [...groups].map(([id, { title, cards, note, children }]) => {
+    const nested = [...children].sort((a, b) => a[1].order - b[1].order).map(([childId, child]) =>
+      battleGroup(childId, child.title, child.cards.map(render).join(''), child.cards.length, esc,
+        preview(child.cards), child.note, false, '', true)).join('');
+    const all = cards.concat(...[...children].map(child => child[1].cards));
+    return battleGroup(id, title, cards.map(render).join(''), cards.length, esc, preview(all), note, false, nested);
+  }).join('');
 }
 
 export function wireBattleGroups(body) {
