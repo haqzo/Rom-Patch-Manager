@@ -2041,7 +2041,249 @@
       },
       "by": "MaToRiuKo",
       "model": "mato-bg/Restaurant_67_Model.nsbmd",
-      "anim": "mato-bg/Restaurant_67_Anim.nsbca"
+      "anim": "mato-bg/Restaurant_67_Anim.nsbca",
+      "group": "abstract"
+    },
+    {
+      "id": "bg-rainbow-meadow",
+      "name": {
+        "en": "Rainbow Meadow",
+        "zh": "彩虹草地",
+        "es": "Pradera del arcoíris"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "mato-bg/Rainbow_Meadow_Model.nsbmd",
+      "anim": "mato-bg/Rainbow_Meadow_Anim.nsbca",
+      "desc": {
+        "en": "A background from Pokémon X/Y. The static version swaps the model only and leaves the slot animation alone.",
+        "zh": "来自宝可梦XY的背景。静态版只替换模型，不动槽位原有骨骼动画。",
+        "es": "Un fondo de Pokémon X/Y. La versión estática solo cambia el modelo y deja la animación del hueco intacta."
+      }
+    },
+    {
+      "id": "bg-journey-mine",
+      "name": {
+        "en": "Underground Mine",
+        "zh": "地下矿洞",
+        "es": "Mina subterránea"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-mine.nsbmd",
+      "anim": "journey/bg-journey-mine.nsbca",
+      "desc": {
+        "en": "Journey series. Explore the mine with a Drilbur.",
+        "zh": "旅途系列。与螺钉地鼠探索矿洞。",
+        "es": "Serie Viaje. Explora la mina con un Drilbur."
+      },
+      "group": "journey"
+    },
+    {
+      "id": "bg-journey-gym",
+      "name": {
+        "en": "Nacrene Gym",
+        "zh": "帆巴道馆",
+        "es": "Gimnasio de Nacrene"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-gym.nsbmd",
+      "anim": "journey/bg-journey-gym.nsbca",
+      "desc": {
+        "en": "Journey series. Battle aboard the Driftveil Gym lift.",
+        "zh": "旅途系列。在帆巴道馆升降机器中体验战斗。",
+        "es": "Serie Viaje. Lucha en el ascensor del Gimnasio de Fayenza."
+      },
+      "group": "journey"
+    },
+    {
+      "id": "bg-journey-road",
+      "name": {
+        "en": "Roadside Battle",
+        "zh": "公路对战",
+        "es": "Combate en la carretera"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-road.nsbmd",
+      "anim": "journey/bg-journey-road.nsbca",
+      "desc": {
+        "en": "Journey series. Tour the scenery from the moving truck.",
+        "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+        "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+      },
+      "group": "journey"
+    },
+    {
+      "id": "bg-journey-road-night",
+      "name": {
+        "en": "Roadside Battle (Night)",
+        "zh": "公路对战·晚",
+        "es": "Combate en la carretera (noche)"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-road-night.nsbmd",
+      "anim": "journey/bg-journey-road-night.nsbca",
+      "desc": {
+        "en": "Journey series. Tour the scenery from the moving truck.",
+        "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+        "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+      },
+      "group": "journey",
+      "virtualOf": "bg-journey-road"
+    },
+    {
+      "id": "bg-journey-sea",
+      "name": {
+        "en": "Seaside Battle",
+        "zh": "海上对战",
+        "es": "Combate en el mar"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-sea.nsbmd",
+      "anim": "journey/bg-journey-sea.nsbca",
+      "desc": {
+        "en": "Journey series. Take in the sea view from the ship's deck.",
+        "zh": "旅途系列。在轮船甲板上观赏海景。",
+        "es": "Serie Viaje. Contempla el mar desde la cubierta del barco."
+      },
+      "group": "journey"
+    },
+    {
+      "id": "bg-journey-sea-night",
+      "name": {
+        "en": "Seaside Battle (Night)",
+        "zh": "海上对战·晚",
+        "es": "Combate en el mar (noche)"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-sea-night.nsbmd",
+      "anim": "journey/bg-journey-sea-night.nsbca",
+      "desc": {
+        "en": "Journey series. Take in the sea view from the ship's deck.",
+        "zh": "旅途系列。在轮船甲板上观赏海景。",
+        "es": "Serie Viaje. Contempla el mar desde la cubierta del barco."
+      },
+      "group": "journey",
+      "virtualOf": "bg-journey-sea"
+    },
+    {
+      "id": "bg-journey-road-su",
+      "name": {
+        "en": "Roadside Battle · Summer",
+        "zh": "公路对战·夏",
+        "es": "Combate en la carretera · verano"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-road-su.nsbmd",
+      "anim": "journey/bg-journey-road.nsbca",
+      "desc": {
+        "en": "Journey series. Tour the scenery from the moving truck.",
+        "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+        "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+      },
+      "group": "journey",
+      "virtualOf": "bg-journey-road"
+    },
+    {
+      "id": "bg-journey-road-au",
+      "name": {
+        "en": "Roadside Battle · Autumn",
+        "zh": "公路对战·秋",
+        "es": "Combate en la carretera · otoño"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-road-au.nsbmd",
+      "anim": "journey/bg-journey-road.nsbca",
+      "desc": {
+        "en": "Journey series. Tour the scenery from the moving truck.",
+        "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+        "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+      },
+      "group": "journey",
+      "virtualOf": "bg-journey-road"
+    },
+    {
+      "id": "bg-journey-road-wi",
+      "name": {
+        "en": "Roadside Battle · Winter",
+        "zh": "公路对战·冬",
+        "es": "Combate en la carretera · invierno"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-road-wi.nsbmd",
+      "anim": "journey/bg-journey-road.nsbca",
+      "desc": {
+        "en": "Journey series. Tour the scenery from the moving truck.",
+        "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+        "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+      },
+      "group": "journey",
+      "virtualOf": "bg-journey-road"
+    },
+    {
+      "id": "bg-journey-road-night-su",
+      "name": {
+        "en": "Roadside Battle · Summer (Night)",
+        "zh": "公路对战·夏（晚）",
+        "es": "Combate en la carretera · verano (noche)"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-road-night-su.nsbmd",
+      "anim": "journey/bg-journey-road-night.nsbca",
+      "desc": {
+        "en": "Journey series. Tour the scenery from the moving truck.",
+        "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+        "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+      },
+      "group": "journey",
+      "virtualOf": "bg-journey-road"
+    },
+    {
+      "id": "bg-journey-road-night-au",
+      "name": {
+        "en": "Roadside Battle · Autumn (Night)",
+        "zh": "公路对战·秋（晚）",
+        "es": "Combate en la carretera · otoño (noche)"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-road-night-au.nsbmd",
+      "anim": "journey/bg-journey-road-night.nsbca",
+      "desc": {
+        "en": "Journey series. Tour the scenery from the moving truck.",
+        "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+        "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+      },
+      "group": "journey",
+      "virtualOf": "bg-journey-road"
+    },
+    {
+      "id": "bg-journey-road-night-wi",
+      "name": {
+        "en": "Roadside Battle · Winter (Night)",
+        "zh": "公路对战·冬（晚）",
+        "es": "Combate en la carretera · invierno (noche)"
+      },
+      "by": "MaToRiuKo",
+      "preview": true,
+      "model": "journey/bg-journey-road-night-wi.nsbmd",
+      "anim": "journey/bg-journey-road-night.nsbca",
+      "desc": {
+        "en": "Journey series. Tour the scenery from the moving truck.",
+        "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+        "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+      },
+      "group": "journey",
+      "virtualOf": "bg-journey-road"
     }
   ],
   "sets": [
@@ -2626,6 +2868,123 @@
             "en": "B",
             "zh": "光效地平",
             "es": "B"
+          }
+        }
+      ]
+    },
+    {
+      "base": "bg-journey-road",
+      "buttons": "labels",
+      "label": {
+        "en": "Time",
+        "zh": "时间",
+        "es": "Hora"
+      },
+      "axes": [
+        {
+          "key": "time",
+          "label": {
+            "en": "Time",
+            "zh": "时间",
+            "es": "Hora"
+          },
+          "values": [
+            {
+              "value": "day",
+              "label": {
+                "en": "Day",
+                "zh": "早",
+                "es": "Día"
+              }
+            },
+            {
+              "value": "night",
+              "label": {
+                "en": "Night",
+                "zh": "晚",
+                "es": "Noche"
+              }
+            }
+          ]
+        },
+        {
+          "key": "season",
+          "label": {
+            "en": "Season",
+            "zh": "季节",
+            "es": "Estación"
+          },
+          "values": [
+            {
+              "value": "spring",
+              "label": {
+                "en": "Spring",
+                "zh": "春",
+                "es": "Primavera"
+              }
+            },
+            {
+              "value": "summer",
+              "label": {
+                "en": "Summer",
+                "zh": "夏",
+                "es": "Verano"
+              }
+            },
+            {
+              "value": "autumn",
+              "label": {
+                "en": "Autumn",
+                "zh": "秋",
+                "es": "Otoño"
+              }
+            },
+            {
+              "value": "winter",
+              "label": {
+                "en": "Winter",
+                "zh": "冬",
+                "es": "Invierno"
+              }
+            }
+          ]
+        }
+      ],
+      "combos": [
+        [
+          "bg-journey-road",
+          "bg-journey-road-su",
+          "bg-journey-road-au",
+          "bg-journey-road-wi"
+        ],
+        [
+          "bg-journey-road-night",
+          "bg-journey-road-night-su",
+          "bg-journey-road-night-au",
+          "bg-journey-road-night-wi"
+        ]
+      ]
+    },
+    {
+      "base": "bg-journey-sea",
+      "label": {
+        "en": "Day",
+        "zh": "早",
+        "es": "Día"
+      },
+      "buttons": "labels",
+      "variants": [
+        {
+          "id": "bg-journey-sea-night",
+          "label": {
+            "en": "Night",
+            "zh": "晚",
+            "es": "Noche"
+          },
+          "name": {
+            "en": "Seaside Battle (Night)",
+            "zh": "海上对战·晚",
+            "es": "Combate en el mar (noche)"
           }
         }
       ]

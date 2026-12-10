@@ -166,6 +166,11 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 /* Scene forms are one letter each; nine of them must still fit on one line. */
 .card .seg.forms { flex-wrap: wrap; gap: 1px; }
 .card .seg.forms button { padding: 3px 3px; min-width: 16px; font-size: 11px; letter-spacing: 0; }
+/* Two-axis scene picker: time and season stay independent; the axis name must not wrap. */
+.card .scene-axes { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.card .seg.forms.axis { display: inline-flex; width: fit-content; align-items: center; }
+.card .seg.forms.axis .axis-name { flex: none; padding: 0 4px 0 2px; font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.card .seg.forms.axis button { padding: 3px 6px; min-width: 22px; }
 /* Small amber advisory text: group header hint and background-builder baseline note. */
 .group-title .group-note { color: var(--amber); font-size: 12px; font-weight: 500; margin-left: 8px; }
 .bgt-note { color: var(--amber); font-size: 12.5px; margin: 0 0 10px; }

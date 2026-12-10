@@ -276,9 +276,26 @@ function sceneFormGroup(lib,id){
   const groups=lib?.battle?.sceneGroups;
   if(!Array.isArray(groups))return null;
   for(const g of groups){
+    if(Array.isArray(g.axes)&&Array.isArray(g.combos)){
+      const ids=g.combos.flat();
+      if(g.base===id||ids.includes(id)){
+        const forms=ids.map(formId=>{const scene=lib.battle.scenes.find(x=>x.id===formId);return {id:formId,label:scene?.name||{en:formId}};});
+        return {base:g.base,forms,label:g.label,axes:g.axes,combos:g.combos,buttons:g.buttons};
+      }
+      continue;
+    }
     const forms=[{id:g.base,label:g.label},...(g.variants||[]).map(v=>({id:v.id,label:v.label||v.name}))];
-    if(g.base===id||forms.some(f=>f.id===id))return {base:g.base,forms,label:g.label};
+    if(g.base===id||forms.some(f=>f.id===id))return {base:g.base,forms,label:g.label,buttons:g.buttons};
   }
+  return null;
+}
+function sceneAxesGroup(lib,id){
+  const form=sceneFormGroup(lib,id);
+  if(!form?.axes)return null;
+  return {base:form.base,axes:form.axes,combos:form.combos,memberIds:[...new Set(form.combos.flat())]};
+}
+function sceneComboAt(group,id){
+  for(let t=0;t<group.combos.length;t++){const s=group.combos[t].indexOf(id);if(s>=0)return [t,s];}
   return null;
 }
 
@@ -1704,10 +1721,27 @@ function renderBattle(body) {
   }).filter((s) => !S.staticOnly || !isAnimated(s));
   const matching = s => [...S.selSlots].every(m => sceneDestinations(s).includes(m));
   const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
-  const groupFor = sc => sc.group === 'pkwd' ? { id: 'bg-group:pkwd', title: L({ en: 'Pokéwood stages', zh: '宝可梦好莱坞', es: 'Escenarios de Pokéwood' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) }
-    : sc.group === 'bw2base' ? { id: 'bg-group:bw2base', title: L({ en: 'Black 2 base battle fields', zh: '黑白二基础战斗背景', es: 'Campos base de Negro 2' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) }
-    : sc.set ? { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set }
-    : { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' };
+  const isGen6Static = sc => !sc.anim && (/^gn6-/.test(sc.id || '') || /X\/Y|X／Y|XY/.test(`${sc.desc?.zh || ''} ${sc.desc?.en || ''}`));
+  const UNOVA_CHAMP = new Set(['bg-e4-ghost', 'bg-e4-dark', 'bg-e4-fighting', 'bg-e4-psychic', 'bg-alder']);
+  const OTHER_FIELDS = new Set(['bg-paldea-field', 'bg-red-battle-room', 'bg-blue-battle-room', 'bg-pvz-lawn']);
+  const subFor = sc => {
+    if (sc.group === 'journey') return { id: 'bg-journey', order: 5, title: L({ en: 'Journey', zh: '旅途', es: 'Viaje' }), note: L({ en: 'Fully looping animated battle backgrounds. Caution if prone to motion sickness or 3D discomfort.', zh: '全循环动态战斗背景，晕动症晕3D谨慎使用', es: 'Fundos de combate animados en bucle. Precaución si sufres mareos o incomodidad con el 3D.' }) };
+    if (sc.group === 'abstract') return { id: 'bg-abstract', order: 6, title: L({ en: 'Abstract', zh: '抽象', es: 'Abstracto' }) };
+    if (sc.group || sc.set) return null;
+    if (UNOVA_CHAMP.has(sc.id)) return { id: 'bg-unova-champ', order: 1, title: L({ en: 'Unova Champion & Elite Four', zh: '合众冠军天王背景', es: 'Campeón y Alto Mando de Teselia' }) };
+    if (OTHER_FIELDS.has(sc.id)) return { id: 'bg-other', order: 2, title: L({ en: 'Other battle fields', zh: '其他战斗背景', es: 'Otros campos de batalla' }) };
+    if (isGen6Static(sc) || sc.id === 'bg-rainbow-meadow') return { id: 'bg-gen6', order: 3, title: L({ en: 'Gen 6 battle fields', zh: '六代战斗背景', es: 'Campos de batalla de la 6.ª gen.' }), note: L({ en: 'X/Y · ORAS · includes Rainbow Meadow', zh: 'X/Y · ORAS · 含彩虹草地', es: 'X/Y · ORAS · incluye Pradera Arcoíris' }) };
+    if ((sc.by || '') === 'MaToRiuKo') return { id: 'bg-legend', order: 4, title: L({ en: 'Legendary battle fields', zh: '传说战斗背景', es: 'Campos de batalla legendarios' }) };
+    return null;
+  };
+  const groupFor = sc => {
+    const sub = subFor(sc);
+    if (sub) return { ...sub, id: `${sub.id}:${sc.by || ''}`, parent: { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' } };
+    if (sc.group === 'pkwd') return { id: 'bg-group:pkwd', title: L({ en: 'Pokéwood stages', zh: '宝可梦好莱坞', es: 'Escenarios de Pokéwood' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) };
+    if (sc.group === 'bw2base') return { id: 'bg-group:bw2base', title: L({ en: 'Black 2 base battle fields', zh: '黑白二基础战斗背景', es: 'Campos base de Negro 2' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) };
+    if (sc.set) return { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set };
+    return { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' };
+  };
   const selWarn = [...S.selSlots].some((m) => B.slots.find((s) => s.model === m)?.warn);
   body.innerHTML = `
     <div class="battle-bar">
@@ -1755,7 +1789,22 @@ function renderBattle(body) {
     };
     const suggest = c.querySelector('[data-suggest-slots]');
     if (suggest) suggest.onclick = e => { e.stopPropagation(); S.selSlots = new Set(sceneDestinations(sceneById(c.dataset.id))); S.battleRecommended = false; renderPanel(true); };
-    for(const button of c.querySelectorAll('[data-bg-form]'))button.onclick=e=>{e.stopPropagation();const base=button.dataset.bgBase,form=button.dataset.bgForm;appearanceDraft[base]=form;const group=sceneFormGroup(S.lib,base);const members=(group?group.forms.map(f=>f.id):[base,shinyByBase.get(base)]).filter(Boolean);let touched=false;for(const [slot,a] of Object.entries(S.picks.battle))if(members.includes(a.scene)){S.picks.battle[slot]={...a,scene:form};touched=true;}renderPanel(true);if(touched)void refreshChanges();};
+    for(const button of c.querySelectorAll('[data-bg-form]'))button.onclick=e=>{e.stopPropagation();const base=button.dataset.bgBase,form=button.dataset.bgForm;appearanceDraft[base]=form;const group=sceneFormGroup(S.lib,base);const members=(group?group.forms.map(f=>f.id):[base,shinyByBase.get(base)]).filter(Boolean);let touched=false;for(const [slot,a] of Object.entries(S.picks.battle))if(members.includes(a.scene)){S.picks.battle[slot]={...a,scene:form};touched=true;}renderPanel(true);if(touched)void refreshChanges();else if(S.selSlots.size)void assignScene(form);};
+    for(const button of c.querySelectorAll('[data-bg-axis]'))button.onclick=e=>{
+      e.stopPropagation();
+      const base=button.dataset.bgBase,axis=+button.dataset.bgAxis,index=+button.dataset.axisIndex;
+      const group=sceneAxesGroup(S.lib,base);if(!group)return;
+      const picked=Object.values(S.picks.battle).map(a=>a?.scene).find(id=>group.memberIds.includes(id));
+      const current=picked||appearanceDraft[base]||base;
+      const at=sceneComboAt(group,current)||[0,0];
+      const next=[at[0],at[1]];next[axis]=index;
+      const target=group.combos[next[0]][next[1]];
+      appearanceDraft[base]=target;
+      let touched=false;
+      for(const [slot,a] of Object.entries(S.picks.battle))if(group.memberIds.includes(a.scene)){S.picks.battle[slot]={...a,scene:target};touched=true;}
+      renderPanel(true);
+      if(touched)void refreshChanges();else if(S.selSlots.size)void assignScene(target);
+    };
     c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
   }
 }
@@ -1782,14 +1831,24 @@ function slotTile(s) {
 
 function sceneCard(s) {
   const baseId=s.virtualOf||s.id,shinyId=shinyByBase.get(baseId);
-  const form=sceneFormGroup(S.lib,baseId);
+  const axes=sceneAxesGroup(S.lib,baseId);
+  const form=axes?null:sceneFormGroup(S.lib,baseId);
   const segs=form
-    ?form.forms.map((f,i)=>({id:f.id,text:String.fromCharCode(65+i),title:L(f.label)||String.fromCharCode(65+i)}))
+    ?form.forms.map((f,i)=>({id:f.id,text:form.buttons==='labels'?(L(f.label)||String.fromCharCode(65+i)):String.fromCharCode(65+i),title:L(f.label)||String.fromCharCode(65+i)}))
     :shinyId?[{id:baseId,text:appearanceLabel('normal'),title:appearanceLabel('normal')},{id:shinyId,text:L(shinyLabelByBase.get(baseId)),title:L(shinyLabelByBase.get(baseId))}]:null;
   const current=segs?.find(x=>x.id===s.id);
-  const formControls=segs?`<div class="seg${form?' forms':''}">${segs.map(x=>`<button type="button" class="${s.id===x.id?'on':''}" aria-pressed="${s.id===x.id}" title="${esc(x.title)}" data-bg-base="${esc(baseId)}" data-bg-form="${esc(x.id)}">${esc(x.text)}</button>`).join('')}</div>
-    ${form?`<div class="note" data-form-label>${esc(current?current.title:'')}</div>`:''}`:'';
-  const used = Object.values(S.picks.battle).filter((a) => a.scene === s.id).length;
+  const appliedForm=segs?(Object.values(S.picks.battle).map(a=>a?.scene).find(id=>segs.some(x=>x.id===id))||s.id):null;
+  const memberIds=axes?axes.memberIds:segs?segs.map(x=>x.id):[s.id];
+  let formControls='';
+  if(axes){
+    const active=sceneComboAt(axes,s.id)||[0,0];
+    formControls=`<div class="scene-axes">${axes.axes.map((axis,ai)=>`<div class="seg forms axis"><span class="axis-name">${esc(L(axis.label))}</span>${axis.values.map((v,vi)=>`<button type="button" class="${active[ai]===vi?'on':''}" aria-pressed="${active[ai]===vi}" data-bg-base="${esc(baseId)}" data-bg-axis="${ai}" data-axis-index="${vi}">${esc(L(v.label))}</button>`).join('')}</div>`).join('')}</div>
+      <div class="note" data-axis-label>${esc(axes.axes.map((a,ai)=>L(a.values[active[ai]].label)).join(' · '))}</div>`;
+  }else if(segs){
+    formControls=`<div class="seg${form?' forms':''}">${segs.map(x=>`<button type="button" class="${appliedForm===x.id?'on':''}" aria-pressed="${appliedForm===x.id}" title="${esc(x.title)}" data-bg-base="${esc(baseId)}" data-bg-form="${esc(x.id)}">${esc(x.text)}</button>`).join('')}</div>
+    ${form?`<div class="note" data-form-label>${esc(current?current.title:'')}</div>`:''}`;
+  }
+  const used = Object.values(S.picks.battle).filter((a) => memberIds.includes(a.scene)).length;
   const destinations = sceneDestinations(s);
   const native = destinations.map(m => `#${m} ${slotName(m)}`).filter(Boolean);
   const animated = isAnimated(s);
