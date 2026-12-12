@@ -143,3 +143,7 @@ ROM_MODIFIED=… ROM_EN=… ROM_ES=… ROM_WHITE=… npm test   # plus real-ROM 
   Pokémon and all related models are © Nintendo / Game Freak / The Pokémon Company.
 
 Only use creators' mods with their permission. No ROMs are included or distributed.
+
+## Development reminder
+
+See the [BW2 release compatibility checklist](docs/research/BW2-RELEASE-CHECKLIST.md) before release-related development.
