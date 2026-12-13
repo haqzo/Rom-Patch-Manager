@@ -1,7 +1,9 @@
 {
   "version": 1,
   "items": {
-    "disc-none": { "archived": true },
+    "disc-none": {
+      "archived": true
+    },
     "surf-kyogre": {
       "desc": {
         "en": "From Pokémon X/Y's Kyogre.",
@@ -84,17 +86,184 @@
         "es": "Naiwa"
       },
       "desc": {
-        "zh": "似龙非龙，似蛙非蛙。"
+        "en": "Neither dragon nor frog.",
+        "zh": "似龙非龙，似蛙非蛙。",
+        "es": "Ni dragón ni rana."
       }
     },
     "surf-xianxia-sword": {
       "desc": {
-        "zh": "今朝剑指叠云处。"
+        "en": "Today the sword points where the clouds gather.",
+        "zh": "今朝剑指叠云处。",
+        "es": "Hoy la espada apunta donde se acumulan las nubes."
       }
     }
   },
   "scenes": {
-    "bg-pkwd-field10b": { "archived": true }
+    "bg-pkwd-field10b": {
+      "archived": true
+    },
+    "gn6-01-ice-cave": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-02-humid-cave": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-03-earth-cave": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-04-forest": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-05-grassland": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-06-night-grassland": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-07-grass-field-spring": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-08-grass-field-summer": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-09-grass-field-autumn": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-10-grass-field-winter": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-11-desert": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-12-desert-oras": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-13-beach": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-14-night-beach": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-15-sea-surface-oras": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-16-deep-sea": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-17-city": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-18-night-city": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-19-aquacorde-town": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-20-battle-maison": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-21-sky-pillar": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-22-korrina-gym": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    },
+    "gn6-23-wallace-gym": {
+      "desc": {
+        "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+        "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+        "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+      }
+    }
   },
   "remove": [
     "disc-none-classic",
@@ -102,7 +271,169 @@
   ],
   "categories": {},
   "categoryOrder": [],
-  "order": {},
+  "order": {
+    "battle": [
+      "bg-rainbow-meadow",
+      "bg-n-castle",
+      "bg-pwt",
+      "bg-distortion-giratina",
+      "bg-alder",
+      "bg-groudon-lava",
+      "bg-champion-mirror",
+      "bg-champion",
+      "bg-e4-ghost",
+      "bg-e4-dark",
+      "bg-e4-fighting",
+      "bg-forest-celebi-mew",
+      "bg-lugia-temple",
+      "bg-e4-psychic",
+      "bg-radiant-chamber",
+      "bg-n-room",
+      "bg-blue-pvp",
+      "bg-bw2-normal-gym",
+      "bg-paldea-field",
+      "gn6-01-ice-cave",
+      "gn6-02-humid-cave",
+      "gn6-03-earth-cave",
+      "gn6-04-forest",
+      "gn6-05-grassland",
+      "gn6-06-night-grassland",
+      "gn6-07-grass-field-spring",
+      "gn6-08-grass-field-summer",
+      "gn6-09-grass-field-autumn",
+      "gn6-10-grass-field-winter",
+      "gn6-11-desert",
+      "gn6-12-desert-oras",
+      "gn6-13-beach",
+      "gn6-14-night-beach",
+      "gn6-15-sea-surface-oras",
+      "gn6-16-deep-sea",
+      "gn6-17-city",
+      "gn6-18-night-city",
+      "gn6-19-aquacorde-town",
+      "gn6-20-battle-maison",
+      "gn6-21-sky-pillar",
+      "gn6-22-korrina-gym",
+      "gn6-23-wallace-gym",
+      "bg-red-battle-room",
+      "bg-blue-battle-room",
+      "bg-dragonspiral-rayquaza",
+      "bg-skyarrow-kyogre",
+      "bg-champion-training",
+      "bg-simple-spring",
+      "bg-simple-summer",
+      "bg-simple-autumn",
+      "bg-simple-winter",
+      "bg-grid-grass",
+      "bg-grid-grey-arena",
+      "bg-grid-trick-room",
+      "bg-pkwd-field00",
+      "bg-pkwd-field01",
+      "bg-pkwd-field01-b",
+      "bg-pkwd-field01-c",
+      "bg-pkwd-field01-d",
+      "bg-pkwd-field01-e",
+      "bg-pkwd-field02",
+      "bg-pkwd-field02-b",
+      "bg-pkwd-field02-c",
+      "bg-pkwd-field02-d",
+      "bg-pkwd-field02-e",
+      "bg-pkwd-field02-f",
+      "bg-pkwd-field02-g",
+      "bg-pkwd-field02-h",
+      "bg-pkwd-field02-i",
+      "bg-pkwd-field03",
+      "bg-pkwd-field03-b",
+      "bg-pkwd-field03-c",
+      "bg-pkwd-field03-d",
+      "bg-pkwd-field03-e",
+      "bg-pkwd-field03-f",
+      "bg-pkwd-field03-g",
+      "bg-pkwd-field03-h",
+      "bg-pkwd-field04",
+      "bg-pkwd-field04-b",
+      "bg-pkwd-field05",
+      "bg-pkwd-field05-b",
+      "bg-pkwd-field05-c",
+      "bg-pkwd-field05-d",
+      "bg-pkwd-field06",
+      "bg-pkwd-field06-b",
+      "bg-pkwd-field06-c",
+      "bg-pkwd-field06-d",
+      "bg-pkwd-field08",
+      "bg-pkwd-field08-b",
+      "bg-pkwd-field08-c",
+      "bg-pkwd-field08-d",
+      "bg-pkwd-field09",
+      "bg-pkwd-field09-b",
+      "bg-pkwd-field09-c",
+      "bg-pkwd-field09-d",
+      "bg-pkwd-field09-e",
+      "bg-pkwd-field10b",
+      "bg-pkwd-field10",
+      "bg-pkwd-field10-b",
+      "bg-pkwd-field10-c",
+      "bg-pkwd-field10-d",
+      "bg-pkwd-field10-e",
+      "bg-pkwd-field11",
+      "bg-pkwd-field11-b",
+      "bg-pkwd-field11-c",
+      "bg-pkwd-field11-d",
+      "bg-pkwd-field11-e",
+      "bg-pkwd-field13",
+      "bg-pkwd-field13-b",
+      "bg-pkwd-field13-c",
+      "bg-bw2base-bg01",
+      "bg-bw2base-bg02",
+      "bg-bw2base-bg02-b",
+      "bg-bw2base-bg02-c",
+      "bg-bw2base-bg02-d",
+      "bg-bw2base-bg03",
+      "bg-bw2base-bg04",
+      "bg-bw2base-bg04-b",
+      "bg-bw2base-bg04-c",
+      "bg-bw2base-bg04-d",
+      "bg-bw2base-bg05",
+      "bg-bw2base-bg06",
+      "bg-bw2base-bg07",
+      "bg-bw2base-bg08",
+      "bg-bw2base-bg09",
+      "bg-bw2base-bg10",
+      "bg-bw2base-bg11",
+      "bg-bw2base-bg14",
+      "bg-bw2base-bg15",
+      "bg-bw2base-bg16",
+      "bg-bw2base-bg17",
+      "bg-bw2base-bg18",
+      "bg-bw2base-bg20",
+      "bg-bw2base-bg21",
+      "bg-bw2base-bg22",
+      "bg-bw2base-bg23",
+      "bg-bw2base-bg24",
+      "bg-bw2base-bg25",
+      "bg-bw2base-bg26",
+      "bg-bw2base-bg27",
+      "bg-bw2base-bg28",
+      "bg-bw2base-bg29",
+      "bg-bw2base-bg30",
+      "bg-bw2base-bg31",
+      "bg-bw2base-bg31-b",
+      "bg-journey-mine",
+      "bg-journey-gym",
+      "bg-journey-road",
+      "bg-journey-road-night",
+      "bg-journey-sea",
+      "bg-journey-sea-night",
+      "bg-67-restaurant",
+      "bg-pvz-lawn",
+      "bg-journey-road-su",
+      "bg-journey-road-au",
+      "bg-journey-road-wi",
+      "bg-journey-road-night-su",
+      "bg-journey-road-night-au",
+      "bg-journey-road-night-wi"
+    ]
+  },
   "previews": {
     "surf-transparent": "previews/surf-transparent.jpg",
     "surf-starmie": "previews/surf-starmie.jpg",
@@ -111,79 +442,240 @@
   "presets": [
     {
       "id": "official-haqzo-wailmer",
-      "name": { "en": "Haqzo’s Surf · Wailmer", "es": "Surf de Haqzo · Wailmer", "zh": "Haqzo 的冲浪 · 吼吼鲸" },
+      "name": {
+        "en": "Haqzo’s Surf · Wailmer",
+        "es": "Surf de Haqzo · Wailmer",
+        "zh": "Haqzo 的冲浪 · 吼吼鲸"
+      },
       "featured": true,
       "by": "Haqzo",
-      "items": { "surf": "surf-wailmer" }
+      "items": {
+        "surf": "surf-wailmer"
+      }
     },
     {
       "id": "official-matoriuko-transparent-surf",
-      "name": { "en": "MaToRiuKo’s Surf · Transparent", "es": "Surf de MaToRiuKo · Transparente", "zh": "MaToRiuKo 的冲浪 · 透明模型" },
+      "name": {
+        "en": "MaToRiuKo’s Surf · Transparent",
+        "es": "Surf de MaToRiuKo · Transparente",
+        "zh": "MaToRiuKo 的冲浪 · 透明模型"
+      },
       "featured": true,
       "by": "MaToRiuKo",
-      "items": { "surf": "surf-transparent" }
+      "items": {
+        "surf": "surf-transparent"
+      }
     }
   ],
   "appearanceGroups": [
     {
       "base": "surf-mantine",
       "variants": [
-        { "id": "surf-mantine-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "异色" } }
+        {
+          "id": "surf-mantine-shiny",
+          "kind": "texture",
+          "name": {
+            "en": "Shiny",
+            "es": "Variocolor",
+            "zh": "异色"
+          }
+        }
       ]
     },
     {
       "base": "surf-starmie",
       "variants": [
-        { "id": "surf-starmie-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" } }
+        {
+          "id": "surf-starmie-shiny",
+          "kind": "texture",
+          "name": {
+            "en": "Shiny",
+            "es": "Variocolor",
+            "zh": "闪光"
+          }
+        }
       ]
     },
     {
       "base": "surf-groudon",
       "variants": [
-        { "id": "surf-groudon-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" } }
+        {
+          "id": "surf-groudon-shiny",
+          "kind": "texture",
+          "name": {
+            "en": "Shiny",
+            "es": "Variocolor",
+            "zh": "闪光"
+          }
+        }
       ]
     },
     {
       "base": "surf-dudunsparce",
       "variants": [
-        { "id": "surf-dudunsparce-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" } }
+        {
+          "id": "surf-dudunsparce-shiny",
+          "kind": "texture",
+          "name": {
+            "en": "Shiny",
+            "es": "Variocolor",
+            "zh": "闪光"
+          }
+        }
       ]
     },
     {
       "base": "surf-mega-charizard-x",
       "variants": [
-        { "id": "surf-mega-charizard-x-shiny", "kind": "texture", "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" } }
+        {
+          "id": "surf-mega-charizard-x-shiny",
+          "kind": "texture",
+          "name": {
+            "en": "Shiny",
+            "es": "Variocolor",
+            "zh": "闪光"
+          }
+        }
       ]
     },
     {
       "base": "surf-minecraft-boat",
       "variants": [
-        { "id": "surf-minecraft-boat-acacia", "kind": "texture", "name": { "en": "Acacia", "es": "Acacia", "zh": "金合欢木" } },
-        { "id": "surf-minecraft-boat-birch", "kind": "texture", "name": { "en": "Birch", "es": "Abedul", "zh": "白桦木" } },
-        { "id": "surf-minecraft-boat-cherry", "kind": "texture", "name": { "en": "Cherry", "es": "Cerezo", "zh": "樱花木" } },
-        { "id": "surf-minecraft-boat-dark-oak", "kind": "texture", "name": { "en": "Dark Oak", "es": "Roble oscuro", "zh": "深色橡木" } },
-        { "id": "surf-minecraft-boat-jungle", "kind": "texture", "name": { "en": "Jungle", "es": "Jungla", "zh": "丛林木" } },
-        { "id": "surf-minecraft-boat-mangrove", "kind": "texture", "name": { "en": "Mangrove", "es": "Mangle", "zh": "红树木" } },
-        { "id": "surf-minecraft-boat-pale-oak", "kind": "texture", "name": { "en": "Pale Oak", "es": "Roble pálido", "zh": "苍白橡木" } }
+        {
+          "id": "surf-minecraft-boat-acacia",
+          "kind": "texture",
+          "name": {
+            "en": "Acacia",
+            "es": "Acacia",
+            "zh": "金合欢木"
+          }
+        },
+        {
+          "id": "surf-minecraft-boat-birch",
+          "kind": "texture",
+          "name": {
+            "en": "Birch",
+            "es": "Abedul",
+            "zh": "白桦木"
+          }
+        },
+        {
+          "id": "surf-minecraft-boat-cherry",
+          "kind": "texture",
+          "name": {
+            "en": "Cherry",
+            "es": "Cerezo",
+            "zh": "樱花木"
+          }
+        },
+        {
+          "id": "surf-minecraft-boat-dark-oak",
+          "kind": "texture",
+          "name": {
+            "en": "Dark Oak",
+            "es": "Roble oscuro",
+            "zh": "深色橡木"
+          }
+        },
+        {
+          "id": "surf-minecraft-boat-jungle",
+          "kind": "texture",
+          "name": {
+            "en": "Jungle",
+            "es": "Jungla",
+            "zh": "丛林木"
+          }
+        },
+        {
+          "id": "surf-minecraft-boat-mangrove",
+          "kind": "texture",
+          "name": {
+            "en": "Mangrove",
+            "es": "Mangle",
+            "zh": "红树木"
+          }
+        },
+        {
+          "id": "surf-minecraft-boat-pale-oak",
+          "kind": "texture",
+          "name": {
+            "en": "Pale Oak",
+            "es": "Roble pálido",
+            "zh": "苍白橡木"
+          }
+        }
+      ]
+    },
+    {
+      "base": "title-legendary",
+      "variants": [
+        {
+          "id": "title-legendary-shiny",
+          "kind": "texture",
+          "name": {
+            "en": "Shiny",
+            "es": "Variocolor",
+            "zh": "闪光"
+          }
+        }
       ]
     }
   ],
   "experience": {
     "version": 1,
     "metadata": {
-      "surf-wailmer": { "source": "team" },
-      "surf-gyarados": { "source": "team" },
-      "surf-transparent": { "source": "team" },
-      "surf-starmie": { "source": "team" },
-      "surf-mantine": { "source": "community" },
-      "surf-mantine-shiny": { "source": "community" },
-      "disc-pixel-set": { "source": "team", "updated": "2026-11-30" },
-      "disc-terrain-expanded-a": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
-      "disc-terrain-expanded-b": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
-      "disc-terrain-expanded-c": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
-      "disc-terrain-expanded-d": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
-      "disc-terrain-expanded-e": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" },
-      "disc-terrain-expanded-f": { "source": "team", "added": "2026-11-28", "updated": "2026-11-30" }
+      "surf-wailmer": {
+        "source": "team"
+      },
+      "surf-gyarados": {
+        "source": "team"
+      },
+      "surf-transparent": {
+        "source": "team"
+      },
+      "surf-starmie": {
+        "source": "team"
+      },
+      "surf-mantine": {
+        "source": "community"
+      },
+      "surf-mantine-shiny": {
+        "source": "community"
+      },
+      "disc-pixel-set": {
+        "source": "team",
+        "updated": "2026-11-30"
+      },
+      "disc-terrain-expanded-a": {
+        "source": "team",
+        "added": "2026-11-28",
+        "updated": "2026-11-30"
+      },
+      "disc-terrain-expanded-b": {
+        "source": "team",
+        "added": "2026-11-28",
+        "updated": "2026-11-30"
+      },
+      "disc-terrain-expanded-c": {
+        "source": "team",
+        "added": "2026-11-28",
+        "updated": "2026-11-30"
+      },
+      "disc-terrain-expanded-d": {
+        "source": "team",
+        "added": "2026-11-28",
+        "updated": "2026-11-30"
+      },
+      "disc-terrain-expanded-e": {
+        "source": "team",
+        "added": "2026-11-28",
+        "updated": "2026-11-30"
+      },
+      "disc-terrain-expanded-f": {
+        "source": "team",
+        "added": "2026-11-28",
+        "updated": "2026-11-30"
+      }
     }
   }
 }

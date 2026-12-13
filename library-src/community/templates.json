@@ -1,15 +1,121 @@
 [
   {
-    "id": "bgt-floor", "by": "MaToRiuKo", "file": "templates/battle_bg_template_with_floor.nsbmd",
-    "name": { "en": "Floor + backdrop", "zh": "有地板（地板 + 背景）", "es": "Suelo + fondo" },
+    "id": "bgt-floor",
+    "by": "MaToRiuKo",
+    "file": "templates/battle_bg_template_with_floor.nsbmd",
+    "name": {
+      "en": "Floor + backdrop",
+      "zh": "有地板（地板 + 背景）",
+      "es": "Suelo + fondo"
+    },
     "slots": [
-      { "tex": "cs1_png", "name": { "en": "Floor", "zh": "地板", "es": "Suelo" } },
-      { "tex": "_024_png", "name": { "en": "Backdrop", "zh": "背景", "es": "Fondo" } }
+      {
+        "tex": "cs1_png",
+        "name": {
+          "en": "Floor",
+          "zh": "地板",
+          "es": "Suelo"
+        }
+      },
+      {
+        "tex": "_024_png",
+        "name": {
+          "en": "Backdrop",
+          "zh": "背景",
+          "es": "Fondo"
+        }
+      }
     ]
   },
   {
-    "id": "bgt-screen", "by": "MaToRiuKo", "file": "templates/battle_bg_template_no_floor.nsbmd",
-    "name": { "en": "One full picture (no floor)", "zh": "无地板（整张画面）", "es": "Una imagen completa (sin suelo)" },
-    "slots": [ { "tex": "_11_png", "name": { "en": "Picture", "zh": "画面", "es": "Imagen" } } ]
+    "id": "bgt-screen",
+    "by": "MaToRiuKo",
+    "file": "templates/battle_bg_template_no_floor.nsbmd",
+    "name": {
+      "en": "One full picture (no floor)",
+      "zh": "无地板（整张画面）",
+      "es": "Una imagen completa (sin suelo)"
+    },
+    "slots": [
+      {
+        "tex": "_11_png",
+        "name": {
+          "en": "Picture",
+          "zh": "画面",
+          "es": "Imagen"
+        }
+      }
+    ]
+  },
+  {
+    "id": "surf-platform",
+    "kind": "surf",
+    "by": "MaToRiuKo",
+    "file": "templates/surf_platform.nsbmd",
+    "name": {
+      "en": "Surf platform template",
+      "zh": "冲浪平台模板",
+      "es": "Plantilla de plataforma de surf"
+    },
+    "desc": {
+      "en": "Flat 20×20 platform with one 512×512 indexed texture. Replace the picture and keep the shape.",
+      "zh": "20×20 平面平台，单张 512×512 索引色贴图。换图不换形状。",
+      "es": "Plataforma plana de 20×20 con una textura indexada de 512×512. Cambia la imagen, no la forma."
+    },
+    "slots": [
+      {
+        "tex": "tp512_png",
+        "name": {
+          "en": "Platform picture",
+          "zh": "平台图片",
+          "es": "Imagen de la plataforma"
+        }
+      }
+    ]
+  },
+  {
+    "id": "surf-board",
+    "kind": "surf",
+    "by": "MaToRiuKo",
+    "file": "templates/surf_board.nsbmd",
+    "name": {
+      "en": "Custom surfboard template",
+      "zh": "自定义冲浪板模板",
+      "es": "Plantilla de tabla de surf personalizada"
+    },
+    "desc": {
+      "en": "3D surfboard template with three replaceable textures: deck, rail and logo. Swap any of them, tint each one separately, or use the template art untouched.",
+      "zh": "立体冲浪板模板，板面、板缘、标志三张贴图都可单独替换或调色；也可以完全不改，直接使用模板自带贴图。",
+      "es": "Plantilla 3D de tabla de surf con tres texturas sustituibles: cubierta, borde y logo. Cambia cualquiera, tiñe cada una por separado o usa el arte original."
+    },
+    "slots": [
+      {
+        "tex": "surf_deck_png",
+        "name": {
+          "en": "Surfboard deck",
+          "zh": "冲浪板板面",
+          "es": "Cubierta de la tabla"
+        },
+        "preview": "library/previews/surf-deck.png"
+      },
+      {
+        "tex": "surf_rail_png",
+        "name": {
+          "en": "Surfboard rail",
+          "zh": "冲浪板板缘",
+          "es": "Borde de la tabla"
+        },
+        "preview": "library/previews/surf-rail.png"
+      },
+      {
+        "tex": "_56MATORIUKO_png",
+        "name": {
+          "en": "Surfboard logo",
+          "zh": "冲浪板标志",
+          "es": "Logo de la tabla"
+        },
+        "preview": "library/previews/surf-logo.png"
+      }
+    ]
   }
 ]
