@@ -28,6 +28,13 @@
       "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" }
     },
     {
+      "id": "surf-kyogre-big-shiny",
+      "of": "surf-kyogre-big",
+      "set": "kyogre-shiny",
+      "map": { "st1_png": "st1", "st2_png": "st2", "st3_png": "st3" },
+      "name": { "en": "Shiny", "es": "Variocolor", "zh": "闪光" }
+    },
+    {
       "id": "fly-legendary-shiny",
       "of": "fly-legendary",
       "set": "rayquaza-shiny",

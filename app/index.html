@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141c2c">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=20261211battle5">
+<link rel="stylesheet" href="styles.css?v=20261213a">
 <link rel="stylesheet" href="regional/style.css">
 <link rel="stylesheet" href="workspace-layout.css">
 </head>
@@ -32,7 +32,7 @@
     </div>
   </header>
 
-  <aside class="side" id="romSidebar" aria-label="ROM workspace">
+  <aside class="side" id="romSidebar" data-xt-aria="workspace">
     <section class="panel rom" id="romCard"></section>
     <section class="panel" id="romWorkspace" hidden></section>
     <section class="panel changes">
@@ -53,11 +53,11 @@
 
   <main class="content">
     <nav class="tabs" id="tabs"></nav>
-    <aside id="catalogAnnouncements" class="catalog-announcements" hidden aria-label="Announcements"></aside>
+    <aside id="catalogAnnouncements" class="catalog-announcements" hidden data-t-aria="announcements"></aside>
     <div class="cat-head" id="catHead"></div>
     <div class="panel-body" id="panel"></div>
   </main>
-  <button type="button" id="workspaceShade" aria-label="Close ROM workspace" hidden></button>
+  <button type="button" id="workspaceShade" data-t-aria="closeWorkspace" hidden></button>
   <button type="button" class="primary" id="reviewExport" hidden></button>
 </div>
 
@@ -70,8 +70,12 @@
         <button class="ghost small" id="vCompare"></button>
         <button class="ghost small" id="vAttach"></button>
         <button class="ghost small" id="vExport"></button>
-        <button class="icon-btn" id="vClose" aria-label="Close">✕</button>
+        <button class="icon-btn" id="vClose" data-t-aria="close">✕</button>
       </div>
+    </div>
+    <div class="viewer-ref" id="vRefBar" hidden>
+      <span id="vRefLabel"></span>
+      <div class="seg" id="vRefMode"></div>
     </div>
     <div class="viewer-stage" id="viewerStage"></div>
     <div class="viewer-foot">
@@ -83,11 +87,21 @@
   </div>
 </div>
 
-<div class="modal" id="quantModal" hidden><div class="quant-card">
-  <div class="viewer-head"><h3 id="quantTitle">量化预览</h3><div class="viewer-tools"><div class="seg" id="quantSeg"></div><span class="hint" id="quantZoom"></span><button class="icon-btn" id="quantClose" aria-label="关闭">✕</button></div></div>
-  <div class="quant-stage" id="quantStage"></div>
-  <p class="modal-hint" id="quantHint"></p>
-</div></div>
+<div class="modal" id="quantModal" hidden>
+  <div class="modal-card quant-card">
+    <div class="viewer-head">
+      <h3 id="quantTitle"></h3>
+      <div class="viewer-tools">
+        <div class="seg" id="quantSeg"></div>
+        <span class="frame-no" id="quantZoom"></span>
+        <button class="icon-btn" id="quantClose" data-t-aria="close">✕</button>
+      </div>
+    </div>
+    <div class="quant-stage" id="quantStage"></div>
+    <div class="viewer-foot"><span class="hint" id="quantHint"></span></div>
+  </div>
+</div>
+
 <div class="modal" id="toneModal" hidden>
   <div class="modal-card tone-card" role="dialog" aria-modal="true" aria-labelledby="toneTitle">
     <div class="viewer-head">
@@ -185,7 +199,7 @@
       <p id="localActual" hidden></p>
       <details id="localUsage" hidden><summary>Effective asset usage</summary><ul id="localAssetCounts"></ul></details>
     </form>
-    <button class="primary" id="aboutClose">OK</button>
+    <button class="primary" id="aboutClose" data-t="ok">OK</button>
   </div>
 </div>
 
@@ -199,6 +213,24 @@
 
 <div class="toasts" id="toasts"></div>
 <input type="file" id="fileInput" hidden>
-<script type="module" src="app.js?v=20261211battle5"></script>
+<script type="module" src="app.js?v=20261213a"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

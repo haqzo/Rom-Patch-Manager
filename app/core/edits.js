@@ -23,7 +23,7 @@ export function normalizeEdits(e) {
 }
 
 const ITEM_FIELDS = ['cat', 'name', 'by', 'desc', 'linked', 'view'];
-const SCENE_FIELDS = ['name', 'by', 'desc', 'modelOnly', 'native'];
+const SCENE_FIELDS = ['name', 'by', 'desc', 'modelOnly', 'native', 'modes'];
 const BUILT_IN = new Set(['surf','fly','battle','platforms','hmbg','title','world']);
 const ARCHIVES = new Set(['a/0/7/5','a/0/1/1','a/1/1/5','a/1/6/0','a/1/5/7']);
 export function safeRelativeRef(value) {

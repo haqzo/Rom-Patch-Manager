@@ -6,6 +6,7 @@ import * as rom from '../core/rom.js';
 import {tr,localized} from './strings.js';
 import * as K from '../core/kanban.js';
 import {authorName} from '../i18n.js';
+import {experienceText} from '../experience-text.js';
 import {buildPaletteLossy,waterReport,paletteCss,applyShinyMap} from './palette.js';
 const META_URL=new URL('./profiles.json',import.meta.url),LAPRAS_URL=new URL('./lapras-riderless.png',import.meta.url),RIDER_URL=new URL('./rider-preview.png',import.meta.url),RIDER_ONLY_URL=new URL('./rider-only.png',import.meta.url),MODELS_URL=new URL('./models.json',import.meta.url),KANBAN_SAMPLE_URL=new URL('./kanban-sample.png',import.meta.url).href;
 // Pristine signboard plus the two guide layers shipped with the build.
@@ -61,7 +62,7 @@ function drawSprite(canvas,indices,palette){canvas.width=64;canvas.height=96;con
 function overlayRider(canvas,rgba,keyWhite){if(!rgba)return;const ctx=canvas.getContext('2d',{willReadFrequently:true}),im=ctx.getImageData(0,0,64,96),d=im.data;for(let i=0;i<d.length;i+=4){const a=rgba[i+3];if(!a)continue;const r=rgba[i],g=rgba[i+1],b=rgba[i+2];if(keyWhite&&r>250&&g>250&&b>250)continue;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;}ctx.putImageData(im,0,0);}
 export function initRegional(ctx){
   const {S,getLang,L,renderBW,clearBW,openFile,loadFile,saveBytes,openViewer,toast,checkModel}=ctx;
-  const t=k=>tr(k,getLang()),label=f=>tr(LABEL_KEYS[f]||f,getLang());let family='bw',src=null,info=null,sourceName='',failure='',selection=null,tab='surf',query='',creator='',activity='',locked=false,operation=0,metaPromise=null,rgbaPromise=null,riderRgba=null,riderKeyWhite=false,showRider=readFlag(RIDER_ONLY_ID),catalog=[],catalogPromise=null;
+  const t=k=>tr(k,getLang()),label=f=>tr(LABEL_KEYS[f]||f,getLang()),workspaceName=()=>experienceText(getLang(),'workspace');let family='bw',src=null,info=null,sourceName='',failure='',selection=null,tab='surf',query='',creator='',activity='',locked=false,operation=0,metaPromise=null,rgbaPromise=null,riderRgba=null,riderKeyWhite=false,showRider=readFlag(RIDER_ONLY_ID),catalog=[],catalogPromise=null;
   const laprasItem = () => ({ id: 'lapras-2d', name: localized('lapras'), by: 'Haqzo', image: LAPRAS_URL.href });
   const activeFR=()=>C.libraryMode(family)==='experimental';
   const flyPictures=new WeakMap();
@@ -161,7 +162,7 @@ export function initRegional(ctx){
     const patchable=activeFR()&&!!src&&!!info&&!failure&&!!selection&&!locked;
     const entries=C.regionalSurfEntries(family,laprasItem(),catalog);
     const status=src?(failure?t('blocked'):activeFR()?t('spriteCheck'):t('inspectionHeader')):t('browse');
-    const basePanel=`<aside class="regional-side" id="regionalSidebar" aria-label="ROM workspace"><section class="panel"><h2>${esc(label(family))}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section><section class="panel" id="regionalWorkspace" hidden></section>`;
+    const basePanel=`<aside class="regional-side" id="regionalSidebar" aria-label="${esc(workspaceName())}"><section class="panel"><h2>${esc(label(family))}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section><section class="panel" id="regionalWorkspace" hidden></section>`;
     // Sinnoh keeps its native models read-only; the map-edit module is the only writable path.
     if(family==='platinum'){renderPlatinum();return;}
     if(!activeFR()){
@@ -433,7 +434,7 @@ export function initRegional(ctx){
     const active=sheet?t('kanbanBoardName').replace('{name}',boardName):'';
     const detail=sheet&&isCustomBoard?selection.name||'':'';
     const status=src?(failure?t('blocked'):t('platinumReady')):t('browse');
-    const side=`<aside class="regional-side" id="regionalSidebar" aria-label="ROM workspace">
+    const side=`<aside class="regional-side" id="regionalSidebar" aria-label="${esc(workspaceName())}">
       <section class="panel"><h2>${esc(label(family))}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section>
       ${sheet?`<section class="panel"><h2>${esc(t('chosen'))}</h2><p>${esc(active)}</p>${detail?`<p class="muted small">${esc(detail)}</p>`:''}<button class="ghost small" id="rClear" ${locked?'disabled':''}>${esc(t('clear'))}</button></section>`:''}
       <section class="panel export"><button class="primary big" id="rSave" ${kanbanPatchable()?'':'disabled'}>${esc(t('saveRom'))}</button><p class="fine">${esc(t('kanbanExportHint'))}</p></section>

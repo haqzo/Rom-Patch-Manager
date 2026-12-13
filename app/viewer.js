@@ -92,6 +92,34 @@ export function loadModel(modelBytes, animBytes = null) {
   return { bmd, model: bmd.models[0], anim, textures: decodeTextures(modelBytes, bmd) };
 }
 
+/**
+ * Preview-only copy of a BMD0 whose palette colour 0 is transparent.
+ * Keeps every other palette entry (including the black outline at index 1) opaque,
+ * so the reference model can sit over the platform without a black matte.
+ */
+export function color0Transparent(modelBytes) {
+  const out = new Uint8Array(modelBytes);
+  try {
+    const r = new N.Reader(out);
+    if (r.ascii(0, 4) !== 'BMD0') return out;
+    const count = r.u16(0x0e);
+    let tex0 = null;
+    for (let i = 0; i < Math.min(count, 8); i++) {
+      const off = r.u32(0x10 + 4 * i);
+      if (r.ascii(off, 4) === 'TEX0') { tex0 = off; break; }
+    }
+    if (tex0 == null) return out;
+    const dict = N.readDict(r, tex0 + 0x3c, 4);
+    for (let i = 0; i < dict.count; i++) {
+      const e = dict.entry(i);
+      let v = r.u16(e + 2) | (1 << 13);
+      out[e + 2] = v & 0xff;
+      out[e + 3] = (v >> 8) & 0xff;
+    }
+  } catch { /* leave bytes untouched if this is not a BMD0 */ }
+  return out;
+}
+
 export function meshAt(loaded, frame) {
   const pose = N.evaluatePose(loaded.model, loaded.anim, frame, { ignoreVerticalOffset: false });
   return N.buildPosedMesh(loaded.model, pose, { skipHidden: true });
@@ -131,6 +159,8 @@ export class ModelViewer {
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     this.buf = { pos: gl.createBuffer(), uv: gl.createBuffer(), col: gl.createBuffer(), bb: gl.createBuffer() };
     this.tex = new Map();
+    this.refTex = new Map();
+    this.ref = null; this.refMode = 'off'; this.refAlpha = 0.65; this.refMesh = null;
     this.cam = { yaw: 0.6, pitch: 0.3, zoom: 1 };
     this.frame = 0; this.playing = false; this.loaded = null; this.mesh = null; this.flat = false;
     this._raf = 0;
@@ -168,12 +198,11 @@ export class ModelViewer {
     return [buf[0], buf[1], buf[2], buf[3]];
   }
 
-  /** kind: 'object' (surf, fly …: orbit around it) or 'scene' (battle background: look from inside). */
-  show(loaded, kind = 'object') {
+  _uploadTex(loaded, map) {
     const gl = this.gl;
-    this.loaded = loaded; this.kind = kind;
-    for (const t of this.tex.values()) gl.deleteTexture(t);
-    this.tex.clear();
+    for (const t of map.values()) gl.deleteTexture(t);
+    map.clear();
+    if (!loaded) return;
     for (const [name, t] of loaded.textures) {
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -181,8 +210,15 @@ export class ModelViewer {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, t.width, t.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, t.rgba);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-      this.tex.set(name, tex);
+      map.set(name, tex);
     }
+  }
+
+  /** kind: 'object' (surf, fly …: orbit around it) or 'scene' (battle background: look from inside). */
+  show(loaded, kind = 'object', opts = {}) {
+    const gl = this.gl;
+    this.loaded = loaded; this.kind = kind;
+    this._uploadTex(loaded, this.tex);
     this.frame = 0;
     this.mesh = meshAt(loaded, 0);
     this.box = robustBox(this.mesh);
@@ -194,12 +230,40 @@ export class ModelViewer {
         for (let i = 0; i < 3; i++) { this.box.min[i] = Math.min(this.box.min[i], b.min[i]); this.box.max[i] = Math.max(this.box.max[i], b.max[i]); }
       }
     }
+    this.baseBox = { min: [...this.box.min], max: [...this.box.max] };
+    this.setReference(opts.reference || null, opts.referenceMode || 'off', opts.referenceAlpha ?? 0.65, false);
     this.resetCamera();
+    if (this.refMode !== 'off' && kind === 'object') {
+      this.cam.yaw = this.refMode === 'side' ? Math.PI / 2 : 0;
+      this.cam.pitch = 0.22;
+      this.cam.zoom = 0.9;
+    }
     this.draw();
   }
 
+  setReference(reference, mode = 'off', alpha = 0.65, redraw = true) {
+    this.ref = reference || null;
+    this.refMode = mode || 'off';
+    this.refAlpha = Math.max(0, Math.min(1, alpha));
+    this._uploadTex(this.ref, this.refTex);
+    this.refMesh = this.ref ? meshAt(this.ref, 0) : null;
+    this.refBox = this.refMesh ? robustBox(this.refMesh) : null;
+    this.applyBox();
+    if (redraw) this.draw();
+  }
+
+  applyBox() {
+    if (!this.baseBox) return;
+    this.box = { min: [...this.baseBox.min], max: [...this.baseBox.max] };
+    if (this.refMode !== 'off' && this.refBox) {
+      for (let i = 0; i < 3; i++) { this.box.min[i] = Math.min(this.box.min[i], this.refBox.min[i]); this.box.max[i] = Math.max(this.box.max[i], this.refBox.max[i]); }
+    }
+  }
+
+  setReferenceMode(mode, resetCam = true) { this.refMode = mode || 'off'; this.applyBox(); if (resetCam) this.resetCamera(); this.draw(); }
+
   /** Re-frame the camera on the current pose. */
-  fit() { if (this.mesh) { this.box = robustBox(this.mesh); this.draw(); } }
+  fit() { if (this.baseBox) { this.applyBox(); this.draw(); } }
 
   get frames() { return this.loaded?.anim?.frames || 0; }
 
@@ -265,14 +329,15 @@ export class ModelViewer {
     gl.uniformMatrix4fv(u.uMv, false, view);
     gl.uniform1i(u.uTex, 0);
     gl.activeTexture(gl.TEXTURE0);
-    const materials = this.loaded.model.materials;
-    const setMat = (b) => {
-      const m = materials[b.material];
+    const setMatFor = (loaded, texMap, alphaScale, b, opts = {}) => {
+      const m = loaded.model.materials[b.material];
       const front = m ? m.renderFront : true, back = m ? m.renderBack : false;
       if (!front && !back) return false;
-      if (front && back) gl.disable(gl.CULL_FACE); else { gl.enable(gl.CULL_FACE); gl.cullFace(front ? gl.BACK : gl.FRONT); }
-      const td = m?.texture ? this.loaded.textures.get(m.texture) : null;
-      const tex = m?.texture ? this.tex.get(m.texture) : null;
+      if (opts.doubleSided) gl.disable(gl.CULL_FACE);
+      else if (front && back) gl.disable(gl.CULL_FACE);
+      else { gl.enable(gl.CULL_FACE); gl.cullFace(front ? gl.BACK : gl.FRONT); }
+      const td = m?.texture ? loaded.textures.get(m.texture) : null;
+      const tex = m?.texture ? texMap.get(m.texture) : null;
       gl.uniform1i(u.uUseTex, tex && td ? 1 : 0);
       if (tex && td) {
         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -282,24 +347,50 @@ export class ModelViewer {
         gl.uniform2f(u.uTexSize, td.width, td.height);
       }
       const rules = N.dsMaterialRules(m);
-      gl.uniform1f(u.uAlpha, rules.alpha);
+      gl.uniform1f(u.uAlpha, rules.alpha * alphaScale);
       gl.uniform1i(u.uMode, rules.mode === 'decal' ? 1 : 0);
-      gl.uniform1i(u.uLit, b.lit && !this.flat ? 1 : 0);
+      gl.uniform1i(u.uLit, b.lit && !this.flat && !opts.unlit ? 1 : 0);
       return true;
     };
-    const visible = this.mesh.batches.filter((b) => { const r = N.dsMaterialRules(materials[b.material]); return r.surface && !r.wire; });
+    const depthOf = (b) => { let z = 0; for (let i = 0; i < b.vertices; i += 3) z += view[2] * b.positions[i * 3] + view[6] * b.positions[i * 3 + 1] + view[10] * b.positions[i * 3 + 2] + view[14]; return b.vertices ? z / (b.vertices / 3) : 0; };
+    const surface = (loaded, b) => { const r = N.dsMaterialRules(loaded.model.materials[b.material]); return r.surface && !r.wire; };
+    const visible = this.mesh.batches.filter((b) => surface(this.loaded, b));
     gl.disable(gl.BLEND);
     gl.uniform1i(u.uPass, 0);
-    for (const b of visible) if (setMat(b)) { this._upload(b); gl.drawArrays(gl.TRIANGLES, 0, b.vertices); }
-    const depth = (b) => { let z = 0; for (let i = 0; i < b.vertices; i += 3) z += view[2] * b.positions[i * 3] + view[6] * b.positions[i * 3 + 1] + view[10] * b.positions[i * 3 + 2] + view[14]; return b.vertices ? z / (b.vertices / 3) : 0; };
-    const back = visible.map((b) => ({ b, z: depth(b) })).sort((p, q) => p.z - q.z);
+    for (const b of visible) if (setMatFor(this.loaded, this.tex, 1, b)) { this._upload(b); gl.drawArrays(gl.TRIANGLES, 0, b.vertices); }
+    const back = visible.map((b) => ({ b, z: depthOf(b) })).sort((p, q) => p.z - q.z);
     gl.enable(gl.BLEND);
     gl.uniform1i(u.uPass, 1);
     for (const { b } of back) {
-      const r = N.dsMaterialRules(materials[b.material]);
-      if (!setMat(b)) continue;
+      const r = N.dsMaterialRules(this.loaded.model.materials[b.material]);
+      if (!setMatFor(this.loaded, this.tex, 1, b)) continue;
       gl.depthMask(r.depthWriteTranslucent);
       this._upload(b); gl.drawArrays(gl.TRIANGLES, 0, b.vertices);
+    }
+    // Reference layer: separate model, same camera, never written into the export.
+    if (this.refMesh && this.refMode !== 'off') {
+      const refSide = /zuoyou|tlzb/;
+      const refFrontBack = /qian|hou|tlz|tlh/;
+      const pick = (b) => {
+        const m = this.ref.model.materials[b.material] || {};
+        const key = `${m.name || ''} ${m.texture || ''}`.toLowerCase();
+        if (this.refMode === 'side') return refSide.test(key);
+        if (this.refMode === 'frontback') return !refSide.test(key) && refFrontBack.test(key);
+        return false;
+      };
+      const refVisible = this.refMesh.batches.filter((b) => surface(this.ref, b) && pick(b));
+      const refBack = refVisible.map((b) => ({ b, z: depthOf(b) })).sort((p, q) => p.z - q.z);
+      gl.enable(gl.BLEND);
+      gl.depthMask(false);
+      gl.uniform1i(u.uPass, 2);
+      for (const { b } of refBack) {
+        // Respect the model's own single-sided material flags. The character
+        // reference is built from four one-sided sheets, so drawing it
+        // double-sided would show the front sheet from behind and the back
+        // sheet through the front.
+        if (!setMatFor(this.ref, this.refTex, this.refAlpha, b, { unlit: true })) continue;
+        this._upload(b); gl.drawArrays(gl.TRIANGLES, 0, b.vertices);
+      }
     }
     gl.depthMask(true);
   }
@@ -309,6 +400,7 @@ export class ModelViewer {
     this._ro.disconnect();
     const gl = this.gl;
     for (const t of this.tex.values()) gl.deleteTexture(t);
+    for (const t of this.refTex.values()) gl.deleteTexture(t);
     for (const b of Object.values(this.buf)) gl.deleteBuffer(b);
     gl.deleteProgram(this.prog);
     gl.getExtension('WEBGL_lose_context')?.loseContext();

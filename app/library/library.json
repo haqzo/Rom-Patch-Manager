@@ -399,7 +399,9 @@
     "Surf Models/Xianxia Flying Sword.nsbmd"
    ],
    "desc": {
-    "zh": "今朝剑指叠云处。"
+    "en": "Today the sword points where the clouds gather.",
+    "zh": "今朝剑指叠云处。",
+    "es": "Hoy la espada apunta donde se acumulan las nubes."
    }
   },
   {
@@ -1699,7 +1701,9 @@
     "community/Nailong_Model.nsbmd"
    ],
    "desc": {
-    "zh": "似龙非龙，似蛙非蛙。"
+    "en": "Neither dragon nor frog.",
+    "zh": "似龙非龙，似蛙非蛙。",
+    "es": "Ni dragón ni rana."
    }
   },
   {
@@ -3554,6 +3558,61 @@
    ]
   },
   {
+   "id": "title-legendary-shiny",
+   "cat": "title",
+   "name": {
+    "en": "Shiny Groudon, Kyogre & Rayquaza",
+    "zh": "闪光固拉多、盖欧卡与烈空坐",
+    "es": "Groudon, Kyogre y Rayquaza variocolor"
+   },
+   "by": "MaToRiuKo",
+   "desc": {
+    "en": "Shiny palette swap of the title screen showcase; geometry, layout and the credit plate are untouched.",
+    "zh": "标题画面三神展示的闪光配色版；几何、布局与署名板均未改动。",
+    "es": "Recolor variocolor de la pantalla de título; geometría, disposición y placa de créditos intactas."
+   },
+   "writes": [
+    {
+     "path": "a/1/6/0",
+     "member": 227,
+     "file": "6dfe72c9ace9af93.nsbmd"
+    },
+    {
+     "path": "a/1/6/0",
+     "member": 230,
+     "file": "6dfe72c9ace9af93.nsbmd"
+    },
+    {
+     "path": "a/1/6/0",
+     "member": 232,
+     "file": "2928a378683e59d5.nsbmd"
+    },
+    {
+     "path": "a/1/6/0",
+     "member": 235,
+     "file": "6dfe72c9ace9af93.nsbmd"
+    },
+    {
+     "path": "a/1/6/0",
+     "member": 238,
+     "file": "6dfe72c9ace9af93.nsbmd"
+    },
+    {
+     "path": "a/1/6/0",
+     "member": 240,
+     "file": "2928a378683e59d5.nsbmd"
+    }
+   ],
+   "view": {
+    "model": "2928a378683e59d5.nsbmd",
+    "kind": "object"
+   },
+   "sources": [
+    "community/Legendary_Title_Watermark.nsbmd",
+    "community/Legendary_Title_Shiny_Model.nsbmd"
+   ]
+  },
+  {
    "id": "fly-transparent",
    "cat": "fly",
    "name": {
@@ -3844,6 +3903,30 @@
    }
   ],
   "scenes": [
+   {
+    "id": "bg-rainbow-meadow",
+    "name": {
+     "en": "Rainbow Meadow",
+     "zh": "彩虹草地",
+     "es": "Pradera del arcoíris"
+    },
+    "by": "MaToRiuKo",
+    "model": "b4dda0d8d467761d.nsbmd",
+    "anim": "6cb170e2ac632de2.nsbca",
+    "desc": {
+     "en": "A background from Pokémon X/Y. The static version swaps the model only and leaves the slot animation alone.",
+     "zh": "来自宝可梦XY的背景。静态版只替换模型，不动槽位原有骨骼动画。",
+     "es": "Un fondo de Pokémon X/Y. La versión estática solo cambia el modelo y deja la animación del hueco intacta."
+    },
+    "modes": [
+     "animated",
+     "static"
+    ],
+    "sources": [
+     "community/mato-bg/Rainbow_Meadow_Model.nsbmd",
+     "community/mato-bg/Rainbow_Meadow_Anim.nsbca"
+    ]
+   },
    {
     "id": "bg-n-castle",
     "name": {
@@ -4167,9 +4250,9 @@
     "model": "48d9f4e7710a0365.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_01_Ice_Cave_Model.nsbmd"
@@ -4186,9 +4269,9 @@
     "model": "bb04f627a91af04c.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_02_Humid_Cave_Model.nsbmd"
@@ -4205,9 +4288,9 @@
     "model": "41dbba65b70fa15e.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_03_Earth_Cave_Model.nsbmd"
@@ -4224,9 +4307,9 @@
     "model": "9ef7886ed37259c0.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_04_Forest_Model.nsbmd"
@@ -4243,9 +4326,9 @@
     "model": "656fb60e5a4a3a89.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_05_Grassland_Model.nsbmd"
@@ -4262,9 +4345,9 @@
     "model": "c3a6c45420a99618.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_06_Night_Grassland_Model.nsbmd"
@@ -4281,9 +4364,9 @@
     "model": "e163ec70184fbe17.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_07_Grass_Field_Spring_Model.nsbmd"
@@ -4300,9 +4383,9 @@
     "model": "f1a9d0be29896d4b.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_08_Grass_Field_Summer_Model.nsbmd"
@@ -4319,9 +4402,9 @@
     "model": "f23728d284c63407.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_09_Grass_Field_Autumn_Model.nsbmd"
@@ -4338,9 +4421,9 @@
     "model": "e880dc13ad949759.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_10_Grass_Field_Winter_Model.nsbmd"
@@ -4357,9 +4440,9 @@
     "model": "06b89906f86d0c1e.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_11_Desert_Model.nsbmd"
@@ -4376,9 +4459,9 @@
     "model": "0eb30a5a96a4d302.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_12_Desert_ORAS_Model.nsbmd"
@@ -4395,9 +4478,9 @@
     "model": "f05976ead8f8dc1e.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_13_Beach_Model.nsbmd"
@@ -4414,9 +4497,9 @@
     "model": "9153ee6a4bee2c70.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_14_Night_Beach_Model.nsbmd"
@@ -4433,9 +4516,9 @@
     "model": "63af1bfb5a576fdf.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_15_Sea_Surface_ORAS_Model.nsbmd"
@@ -4452,9 +4535,9 @@
     "model": "f9a0d74b9442be6b.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_16_Deep_Sea_Model.nsbmd"
@@ -4471,9 +4554,9 @@
     "model": "ea85ad5ef25580ea.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_17_City_Model.nsbmd"
@@ -4490,9 +4573,9 @@
     "model": "85d0ed080d7f7e80.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_18_Night_City_Model.nsbmd"
@@ -4509,9 +4592,9 @@
     "model": "6fcd992b86529b28.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_19_Aquacorde_Town_Model.nsbmd"
@@ -4528,9 +4611,9 @@
     "model": "2263993ef5b6536a.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_20_Battle_Maison_Model.nsbmd"
@@ -4547,9 +4630,9 @@
     "model": "b50f651af3e4f448.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_21_Sky_Pillar_Model.nsbmd"
@@ -4566,9 +4649,9 @@
     "model": "5860b102dddc498f.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_22_Korrina_Gym_Model.nsbmd"
@@ -4585,9 +4668,9 @@
     "model": "112fe9e9fd46eb85.nsbmd",
     "modelOnly": true,
     "desc": {
-     "en": "Base art from PhoenixOfLight92's original images, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
-     "zh": "底图素材来自 PhoenixOfLight92原图进行256色适配重绘。使用无地板模板换图生成。",
-     "es": "Arte base de las imagenes originales de PhoenixOfLight92, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
+     "en": "Base art from Pokémon Showdown, redrawn for 256-colour index adaptation. Built by swapping textures into the floorless battle-background template.",
+     "zh": "底图素材来自 Pokémon Showdown，进行 256 色适配重绘。使用无地板模板换图生成。",
+     "es": "Arte base de Pokémon Showdown, redibujado para la adaptacion a 256 colores. Creado sustituyendo las texturas en la plantilla de fondo de combate sin suelo."
     },
     "sources": [
      "community/gen6-bg/Gen6_23_Wallace_Gym_Model.nsbmd"
@@ -6342,22 +6425,131 @@
     ]
    },
    {
-    "id": "bg-pvz-lawn",
+    "id": "bg-journey-mine",
     "name": {
-     "en": "Plants vs. Zombies lawn",
-     "zh": "植物大战僵尸草地",
-     "es": "Césped de Plantas contra Zombis"
+     "en": "Underground Mine",
+     "zh": "地下矿洞",
+     "es": "Mina subterránea"
     },
     "by": "MaToRiuKo",
-    "model": "1b940d020f3ae637.nsbmd",
-    "modelOnly": true,
+    "group": "journey",
+    "model": "ca9c8b3467eb6d67.nsbmd",
+    "anim": "dfaf13f3581a7dff.nsbca",
     "desc": {
-     "en": "From Plants vs. Zombies. Picture provided by 冬凛.",
-     "zh": "来自植物大战僵尸，图片由冬凛提供。",
-     "es": "De Plantas contra Zombis. Imagen proporcionada por 冬凛."
+     "en": "Journey series. Explore the mine with a Drilbur.",
+     "zh": "旅途系列。与螺钉地鼠探索矿洞。",
+     "es": "Serie Viaje. Explora la mina con un Drilbur."
     },
     "sources": [
-     "community/mato-bg/PvZ_Lawn.nsbmd"
+     "community/journey/bg-journey-mine.nsbmd",
+     "community/journey/bg-journey-mine.nsbca"
+    ]
+   },
+   {
+    "id": "bg-journey-gym",
+    "name": {
+     "en": "Nacrene Gym",
+     "zh": "帆巴道馆",
+     "es": "Gimnasio de Nacrene"
+    },
+    "by": "MaToRiuKo",
+    "group": "journey",
+    "model": "9948db7059c3841a.nsbmd",
+    "anim": "757b69850fb6d40b.nsbca",
+    "desc": {
+     "en": "Journey series. Battle aboard the Driftveil Gym lift.",
+     "zh": "旅途系列。在帆巴道馆升降机器中体验战斗。",
+     "es": "Serie Viaje. Lucha en el ascensor del Gimnasio de Fayenza."
+    },
+    "sources": [
+     "community/journey/bg-journey-gym.nsbmd",
+     "community/journey/bg-journey-gym.nsbca"
+    ]
+   },
+   {
+    "id": "bg-journey-road",
+    "name": {
+     "en": "Roadside Battle",
+     "zh": "公路对战",
+     "es": "Combate en la carretera"
+    },
+    "by": "MaToRiuKo",
+    "group": "journey",
+    "model": "0b3a73530666c7f8.nsbmd",
+    "anim": "1208acb3fb517263.nsbca",
+    "desc": {
+     "en": "Journey series. Tour the scenery from the moving truck.",
+     "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+     "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+    },
+    "sources": [
+     "community/journey/bg-journey-road.nsbmd",
+     "community/journey/bg-journey-road.nsbca"
+    ]
+   },
+   {
+    "id": "bg-journey-road-night",
+    "name": {
+     "en": "Roadside Battle (Night)",
+     "zh": "公路对战·晚",
+     "es": "Combate en la carretera (noche)"
+    },
+    "by": "MaToRiuKo",
+    "group": "journey",
+    "model": "904fa8084bd7e32a.nsbmd",
+    "anim": "6a47ff7af063f5b2.nsbca",
+    "desc": {
+     "en": "Journey series. Tour the scenery from the moving truck.",
+     "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
+     "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
+    },
+    "virtualOf": "bg-journey-road",
+    "sources": [
+     "community/journey/bg-journey-road-night.nsbmd",
+     "community/journey/bg-journey-road-night.nsbca"
+    ]
+   },
+   {
+    "id": "bg-journey-sea",
+    "name": {
+     "en": "Seaside Battle",
+     "zh": "海上对战",
+     "es": "Combate en el mar"
+    },
+    "by": "MaToRiuKo",
+    "group": "journey",
+    "model": "c67cbb04607f3603.nsbmd",
+    "anim": "b029a338ebed3363.nsbca",
+    "desc": {
+     "en": "Journey series. Take in the sea view from the ship's deck.",
+     "zh": "旅途系列。在轮船甲板上观赏海景。",
+     "es": "Serie Viaje. Contempla el mar desde la cubierta del barco."
+    },
+    "sources": [
+     "community/journey/bg-journey-sea.nsbmd",
+     "community/journey/bg-journey-sea.nsbca"
+    ]
+   },
+   {
+    "id": "bg-journey-sea-night",
+    "name": {
+     "en": "Seaside Battle (Night)",
+     "zh": "海上对战·晚",
+     "es": "Combate en el mar (noche)"
+    },
+    "by": "MaToRiuKo",
+    "group": "journey",
+    "model": "8c4fab64b11d1820.nsbmd",
+    "anim": "ff819202771e8a89.nsbca",
+    "desc": {
+     "en": "Journey series. Take in the sea view from the ship's deck.",
+     "zh": "旅途系列。在轮船甲板上观赏海景。",
+     "es": "Serie Viaje. Contempla el mar desde la cubierta del barco."
+    },
+    "virtualOf": "bg-journey-sea",
+    "sources": [
+     "community/journey/bg-journey-sea-night.nsbmd",
+     "community/journey/bg-journey-sea-night.nsbca"
     ]
    },
    {
@@ -6377,151 +6569,22 @@
     ]
    },
    {
-    "id": "bg-rainbow-meadow",
+    "id": "bg-pvz-lawn",
     "name": {
-     "en": "Rainbow Meadow",
-     "zh": "彩虹草地",
-     "es": "Pradera del arcoíris"
+     "en": "Plants vs. Zombies lawn",
+     "zh": "植物大战僵尸草地",
+     "es": "Césped de Plantas contra Zombis"
     },
     "by": "MaToRiuKo",
-    "model": "b4dda0d8d467761d.nsbmd",
-    "anim": "6cb170e2ac632de2.nsbca",
+    "model": "1b940d020f3ae637.nsbmd",
+    "modelOnly": true,
     "desc": {
-     "en": "A background from Pokémon X/Y. The static version swaps the model only and leaves the slot animation alone.",
-     "zh": "来自宝可梦XY的背景。静态版只替换模型，不动槽位原有骨骼动画。",
-     "es": "Un fondo de Pokémon X/Y. La versión estática solo cambia el modelo y deja la animación del hueco intacta."
+     "en": "From Plants vs. Zombies. Picture provided by 冬凛.",
+     "zh": "来自植物大战僵尸，图片由冬凛提供。",
+     "es": "De Plantas contra Zombis. Imagen proporcionada por 冬凛."
     },
     "sources": [
-     "community/mato-bg/Rainbow_Meadow_Model.nsbmd",
-     "community/mato-bg/Rainbow_Meadow_Anim.nsbca"
-    ]
-   },
-   {
-    "id": "bg-journey-mine",
-    "name": {
-     "en": "Underground Mine",
-     "zh": "地下矿洞",
-     "es": "Mina subterránea"
-    },
-    "by": "MaToRiuKo",
-    "model": "a383fb7c94ee2a82.nsbmd",
-    "anim": "aaa1cdad84f86d7e.nsbca",
-    "desc": {
-     "en": "Journey series. Explore the mine with a Drilbur.",
-     "zh": "旅途系列。与螺钉地鼠探索矿洞。",
-     "es": "Serie Viaje. Explora la mina con un Drilbur."
-    },
-    "group": "journey",
-    "sources": [
-     "community/journey/bg-journey-mine.nsbmd",
-     "community/journey/bg-journey-mine.nsbca"
-    ]
-   },
-   {
-    "id": "bg-journey-gym",
-    "name": {
-     "en": "Nacrene Gym",
-     "zh": "帆巴道馆",
-     "es": "Gimnasio de Nacrene"
-    },
-    "by": "MaToRiuKo",
-    "model": "d1b2c008dd012167.nsbmd",
-    "anim": "811e1eb1d9732080.nsbca",
-    "desc": {
-     "en": "Journey series. Battle aboard the Driftveil Gym lift.",
-     "zh": "旅途系列。在帆巴道馆升降机器中体验战斗。",
-     "es": "Serie Viaje. Lucha en el ascensor del Gimnasio de Fayenza."
-    },
-    "group": "journey",
-    "sources": [
-     "community/journey/bg-journey-gym.nsbmd",
-     "community/journey/bg-journey-gym.nsbca"
-    ]
-   },
-   {
-    "id": "bg-journey-road",
-    "name": {
-     "en": "Roadside Battle",
-     "zh": "公路对战",
-     "es": "Combate en la carretera"
-    },
-    "by": "MaToRiuKo",
-    "model": "4995f76b0ab4db5f.nsbmd",
-    "anim": "f74505272e05b307.nsbca",
-    "desc": {
-     "en": "Journey series. Tour the scenery from the moving truck.",
-     "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
-     "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
-    },
-    "group": "journey",
-    "sources": [
-     "community/journey/bg-journey-road.nsbmd",
-     "community/journey/bg-journey-road.nsbca"
-    ]
-   },
-   {
-    "id": "bg-journey-road-night",
-    "name": {
-     "en": "Roadside Battle (Night)",
-     "zh": "公路对战·晚",
-     "es": "Combate en la carretera (noche)"
-    },
-    "by": "MaToRiuKo",
-    "model": "b0a407be15376930.nsbmd",
-    "anim": "aaeba5c9bf47398f.nsbca",
-    "desc": {
-     "en": "Journey series. Tour the scenery from the moving truck.",
-     "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
-     "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
-    },
-    "group": "journey",
-    "virtualOf": "bg-journey-road",
-    "sources": [
-     "community/journey/bg-journey-road-night.nsbmd",
-     "community/journey/bg-journey-road-night.nsbca"
-    ]
-   },
-   {
-    "id": "bg-journey-sea",
-    "name": {
-     "en": "Seaside Battle",
-     "zh": "海上对战",
-     "es": "Combate en el mar"
-    },
-    "by": "MaToRiuKo",
-    "model": "0a33c5b0b53b8ecf.nsbmd",
-    "anim": "74a220b4b8db8919.nsbca",
-    "desc": {
-     "en": "Journey series. Take in the sea view from the ship's deck.",
-     "zh": "旅途系列。在轮船甲板上观赏海景。",
-     "es": "Serie Viaje. Contempla el mar desde la cubierta del barco."
-    },
-    "group": "journey",
-    "sources": [
-     "community/journey/bg-journey-sea.nsbmd",
-     "community/journey/bg-journey-sea.nsbca"
-    ]
-   },
-   {
-    "id": "bg-journey-sea-night",
-    "name": {
-     "en": "Seaside Battle (Night)",
-     "zh": "海上对战·晚",
-     "es": "Combate en el mar (noche)"
-    },
-    "by": "MaToRiuKo",
-    "model": "f7fbf0ada79c0a19.nsbmd",
-    "anim": "f27a99b6178f8ba8.nsbca",
-    "desc": {
-     "en": "Journey series. Take in the sea view from the ship's deck.",
-     "zh": "旅途系列。在轮船甲板上观赏海景。",
-     "es": "Serie Viaje. Contempla el mar desde la cubierta del barco."
-    },
-    "group": "journey",
-    "virtualOf": "bg-journey-sea",
-    "sources": [
-     "community/journey/bg-journey-sea-night.nsbmd",
-     "community/journey/bg-journey-sea-night.nsbca"
+     "community/mato-bg/PvZ_Lawn.nsbmd"
     ]
    },
    {
@@ -6531,20 +6594,16 @@
      "zh": "公路对战·夏",
      "es": "Combate en la carretera · verano"
     },
-    "by": "MaToRiuKo",
-    "model": "1582e335afbd9a20.nsbmd",
-    "anim": "f74505272e05b307.nsbca",
     "desc": {
      "en": "Journey series. Tour the scenery from the moving truck.",
      "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
      "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
     },
+    "by": "MaToRiuKo",
     "group": "journey",
     "virtualOf": "bg-journey-road",
-    "sources": [
-     "community/journey/bg-journey-road-su.nsbmd",
-     "community/journey/bg-journey-road.nsbca"
-    ]
+    "model": "31f6625c10cfd75b.nsbmd",
+    "anim": "1208acb3fb517263.nsbca"
    },
    {
     "id": "bg-journey-road-au",
@@ -6553,20 +6612,16 @@
      "zh": "公路对战·秋",
      "es": "Combate en la carretera · otoño"
     },
-    "by": "MaToRiuKo",
-    "model": "06288a9ddfe9f32c.nsbmd",
-    "anim": "f74505272e05b307.nsbca",
     "desc": {
      "en": "Journey series. Tour the scenery from the moving truck.",
      "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
      "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
     },
+    "by": "MaToRiuKo",
     "group": "journey",
     "virtualOf": "bg-journey-road",
-    "sources": [
-     "community/journey/bg-journey-road-au.nsbmd",
-     "community/journey/bg-journey-road.nsbca"
-    ]
+    "model": "d5c19b0ca6377540.nsbmd",
+    "anim": "1208acb3fb517263.nsbca"
    },
    {
     "id": "bg-journey-road-wi",
@@ -6575,20 +6630,16 @@
      "zh": "公路对战·冬",
      "es": "Combate en la carretera · invierno"
     },
-    "by": "MaToRiuKo",
-    "model": "fb1d26c1b06e1c84.nsbmd",
-    "anim": "f74505272e05b307.nsbca",
     "desc": {
      "en": "Journey series. Tour the scenery from the moving truck.",
      "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
      "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
     },
+    "by": "MaToRiuKo",
     "group": "journey",
     "virtualOf": "bg-journey-road",
-    "sources": [
-     "community/journey/bg-journey-road-wi.nsbmd",
-     "community/journey/bg-journey-road.nsbca"
-    ]
+    "model": "e84f954718049423.nsbmd",
+    "anim": "1208acb3fb517263.nsbca"
    },
    {
     "id": "bg-journey-road-night-su",
@@ -6597,20 +6648,16 @@
      "zh": "公路对战·夏（晚）",
      "es": "Combate en la carretera · verano (noche)"
     },
-    "by": "MaToRiuKo",
-    "model": "b2cc0f81fb6fd607.nsbmd",
-    "anim": "aaeba5c9bf47398f.nsbca",
     "desc": {
      "en": "Journey series. Tour the scenery from the moving truck.",
      "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
      "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
     },
+    "by": "MaToRiuKo",
     "group": "journey",
     "virtualOf": "bg-journey-road",
-    "sources": [
-     "community/journey/bg-journey-road-night-su.nsbmd",
-     "community/journey/bg-journey-road-night.nsbca"
-    ]
+    "model": "a6b592812adea64d.nsbmd",
+    "anim": "6a47ff7af063f5b2.nsbca"
    },
    {
     "id": "bg-journey-road-night-au",
@@ -6619,20 +6666,16 @@
      "zh": "公路对战·秋（晚）",
      "es": "Combate en la carretera · otoño (noche)"
     },
-    "by": "MaToRiuKo",
-    "model": "5f3f5770cd41490a.nsbmd",
-    "anim": "aaeba5c9bf47398f.nsbca",
     "desc": {
      "en": "Journey series. Tour the scenery from the moving truck.",
      "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
      "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
     },
+    "by": "MaToRiuKo",
     "group": "journey",
     "virtualOf": "bg-journey-road",
-    "sources": [
-     "community/journey/bg-journey-road-night-au.nsbmd",
-     "community/journey/bg-journey-road-night.nsbca"
-    ]
+    "model": "1a8e17081fd43fa4.nsbmd",
+    "anim": "6a47ff7af063f5b2.nsbca"
    },
    {
     "id": "bg-journey-road-night-wi",
@@ -6641,20 +6684,16 @@
      "zh": "公路对战·冬（晚）",
      "es": "Combate en la carretera · invierno (noche)"
     },
-    "by": "MaToRiuKo",
-    "model": "26d9b0555d27bcb2.nsbmd",
-    "anim": "aaeba5c9bf47398f.nsbca",
     "desc": {
      "en": "Journey series. Tour the scenery from the moving truck.",
      "zh": "旅途系列。在运动的卡车上，参观沿途风景。",
      "es": "Serie Viaje. Disfruta del paisaje desde el camión en movimiento."
     },
+    "by": "MaToRiuKo",
     "group": "journey",
     "virtualOf": "bg-journey-road",
-    "sources": [
-     "community/journey/bg-journey-road-night-wi.nsbmd",
-     "community/journey/bg-journey-road-night.nsbca"
-    ]
+    "model": "b2d2c2cc0970ddc2.nsbmd",
+    "anim": "6a47ff7af063f5b2.nsbca"
    }
   ],
   "sets": [
@@ -7394,7 +7433,6 @@
   "04f89982a2beca49.nsbmd": "27888:4C633446",
   "057d7a2cbcb6a44a.nsbmd": "42544:230A0968",
   "05cc3ea47865da4f.nsbca": "8496:E76D9D10",
-  "06288a9ddfe9f32c.nsbmd": "374928:FD918974",
   "069ddc42f9471c2d.nsbmd": "132648:7668F8D1",
   "06b89906f86d0c1e.nsbmd": "1051492:5F271B6E",
   "076295e7d7e3ea3b.nsbmd": "3616:D0D06A90",
@@ -7406,7 +7444,6 @@
   "08ba3192054a26a7.nsbmd": "464592:9DE8A3E2",
   "08d4cf715f4cac91.nsbmd": "27600:ACA1BB82",
   "09cdd11df1d5dc0a.nsbmd": "19596:E0122AF9",
-  "0a33c5b0b53b8ecf.nsbmd": "520008:14F30FA8",
   "0ba9c78f67b14119.nsbmd": "2248:0484E7BC",
   "0bee15d8de88dc65.nsbmd": "40912:DD8C0DF6",
   "0bf577d5fbf615c8.nsbmd": "37584:D3D6F534",
@@ -7435,7 +7472,6 @@
   "151e1a827cc4aae4.nsbmd": "2708:34FF0F86",
   "15499cfd32587f4e.nsbmd": "22128:4FE6AEA6",
   "1575755e19c0f01c.nsbmd": "438672:BD5CF36A",
-  "1582e335afbd9a20.nsbmd": "374928:382C0306",
   "167cac6a2c325d72.nsbca": "120:01C8D47E",
   "170eeebe174d2b75.nsbmd": "22128:BCF4D047",
   "17de61a7a640a901.nsbmd": "34704:4EA7F3C1",
@@ -7450,7 +7486,6 @@
   "1a3716b8da89befc.nsbmd": "2248:5A7267E9",
   "1aa9ca24073d553d.nsbmd": "36104:8E0BA330",
   "1ae2ea9f23aa8724.nsbmd": "30384:C2DF1B08",
-  "1b940d020f3ae637.nsbmd": "399188:21770A82",
   "1bdea643744b69c1.nsbmd": "2248:2FCAE498",
   "1c3259d16a417c93.nsbmd": "37104:AC68E630",
   "1c5b5ac6592d5125.nsbmd": "64016:6759CC26",
@@ -7474,10 +7509,10 @@
   "2604682d3a2be931.nsbmd": "22128:507533CE",
   "2622f89d221986ac.nsbca": "112:2E1AFF70",
   "2637e8ef44299c93.nsbmd": "22128:902948DB",
-  "26d9b0555d27bcb2.nsbmd": "325948:C4F19920",
   "279e3e111b301345.nsbmd": "22128:5CF08A5A",
   "28d75fb73b9ba701.nsbmd": "13936:8D2D11B5",
   "29048375b46a2a3d.nsbmd": "308400:83027BE2",
+  "2928a378683e59d5.nsbmd": "1243216:65A75458",
   "2981d8d222a55867.nsbmd": "372880:34E83E43",
   "29bbb2d048b55a61.nsbmd": "43536:E8516890",
   "29e024eabdcac61a.nsbmd": "36912:87DFE058",
@@ -7487,7 +7522,6 @@
   "2b58e812b8f2b9b6.nsbmd": "59120:554B6B84",
   "2b61997cea3993d9.nsbmd": "2408:BE362EDD",
   "2cbeb1d202a4e25a.nsbmd": "34768:95997CF4",
-  "2d02998da970f22f.nsbmd": "433232:966CA2FD",
   "2d6f3bd77dc8e380.nsbmd": "8176:D3C8EC48",
   "2dd87953af928739.nsbmd": "4452:358B49DA",
   "2e08f99cc66f0710.nsbmd": "813124:7DE1A82C",
@@ -7548,7 +7582,6 @@
   "48d9f4e7710a0365.nsbmd": "1051492:436A4A8E",
   "491ae7bf91e2a18b.nsbmd": "37424:CC080E03",
   "496a90803435bcc7.nsbmd": "32304:BEFCB20B",
-  "4995f76b0ab4db5f.nsbmd": "374928:8AC61A3E",
   "49fd53a299f672b9.nsbmd": "19312:E9B82906",
   "4a735d42fc92b554.nsbmd": "834008:D8B35232",
   "4ab7b6dcc242c2af.nsbmd": "32336:20E7A467",
@@ -7589,7 +7622,6 @@
   "559dd45d1b1ae08a.nsbmd": "16784:FEA7CCE0",
   "55b8d4ebefa8e9af.nsbca": "540:1D1F1C28",
   "55faed7937b4b1c5.nsbmd": "9584:F53E74FA",
-  "56a78470c1678301.nsbmd": "953484:57649BAD",
   "5708bedddac9ef5e.nsbmd": "30704:AF1A5BB5",
   "571f7ee0358dc677.nsbmd": "29964:53E5DC88",
   "5815d1eb7b8c8a35.nsbmd": "88880:E7D46970",
@@ -7614,7 +7646,6 @@
   "5e6a5928eb8f6294.nsbmd": "22128:6F6257CB",
   "5f14c3f3aa0a648d.nsbmd": "18080:FE47AEF3",
   "5f2216d872c68bfb.nsbmd": "25888:EF927958",
-  "5f3f5770cd41490a.nsbmd": "325948:0C088F51",
   "5f65ca02aefb29f9.nsbmd": "13936:C07D7F2E",
   "5f890f77a463372d.nsbmd": "5252:02D416C4",
   "5fc642fe06f819f4.nsbmd": "22128:83E848FA",
@@ -7650,7 +7681,6 @@
   "6cab63a16eb9160b.nsbmd": "41328:62B32C92",
   "6cb170e2ac632de2.nsbca": "58928:AFD07DF9",
   "6d58c6bdde966992.nsbmd": "33200:3C2B260A",
-  "6d5d43c24d3db6cf.nsbca": "45264:53220620",
   "6dfe72c9ace9af93.nsbmd": "12976:43124597",
   "6e353b9c9115b47d.nsbmd": "2248:CAE28170",
   "6ed0f06bc6905f9f.nsbmd": "2408:397F4BA4",
@@ -7665,7 +7695,6 @@
   "733633f07d5a2804.nsbca": "11152:175C10B0",
   "74164b73ab8db5c1.nsbmd": "36976:63EB223E",
   "742b531179d8071a.nsbmd": "3584:925D5DCC",
-  "74a220b4b8db8919.nsbca": "426768:FC4DB530",
   "75ad433f427c459b.nsbmd": "52720:42AF8AAA",
   "75c3b14034ba33d8.nsbmd": "22128:F50082D3",
   "76284c65c411b562.nsbmd": "63568:4D053A1A",
@@ -7700,7 +7729,6 @@
   "7f90928c0c638f35.nsbmd": "16108:2381B6D0",
   "7fbfc2a358076d8e.nsbca": "120:4FE14F98",
   "80d51c9fc756228c.nsbmd": "45872:EFF92E14",
-  "811e1eb1d9732080.nsbca": "378128:E0C3625A",
   "825da5b228b5ab41.nsbmd": "41232:BF91AED1",
   "829fa3f77a3b38dd.nsbmd": "2408:58FF4293",
   "82e2a96ceee745bf.nsbmd": "40304:EEF8358C",
@@ -7788,7 +7816,6 @@
   "a2b882401ce94e0f.nsbmd": "30896:B0394A8D",
   "a31b3327f03000fe.nsbmd": "465328:27D16B94",
   "a32cb99699c39494.nsbmd": "50644:CA20B0A9",
-  "a383fb7c94ee2a82.nsbmd": "311076:87AB7A4D",
   "a386f9e19b96de8a.nsbca": "168:7BF36D09",
   "a3e88b0c3b8d5d58.nsbca": "12204:D5361202",
   "a42014dc38aa9e77.nsbmd": "141508:3446B6B3",
@@ -7801,8 +7828,6 @@
   "a89c95edd1932c90.nsbmd": "28828:250D5159",
   "a8a03ad276439802.nsbmd": "9764:562E071A",
   "a9306785ca53888f.nsbmd": "369808:D8AFE51C",
-  "aaa1cdad84f86d7e.nsbca": "484848:76C9EC8C",
-  "aaeba5c9bf47398f.nsbca": "104496:680FC61E",
   "ab733d10f24be734.nsbmd": "22608:F74BAE96",
   "abc927424bc8e3e2.nsbmd": "59848:5C372951",
   "ac62361e109e5a8e.nsbmd": "37648:89871F4C",
@@ -7815,13 +7840,11 @@
   "af73896ba3652a86.nsbmd": "33680:0F823289",
   "af82afc24004e04d.nsbmd": "10496:536CEEF9",
   "b08f032649a11b0c.nsbmd": "22128:1759838C",
-  "b0a407be15376930.nsbmd": "325948:B2AA8E2A",
   "b1324aaadc7d5151.nsbmd": "36304:76431CE2",
   "b1ce9d5934815056.nsbmd": "22128:D9FB7806",
   "b2170fd92c194828.nsbca": "168:41929E77",
   "b228e0ca9f49d860.nsbmd": "21520:88ADDC9D",
   "b28a853ab164b198.nsbca": "77616:17DAF13C",
-  "b2cc0f81fb6fd607.nsbmd": "325948:5CB6C519",
   "b3c3cab4b08b9050.nsbmd": "391920:2A8DE054",
   "b43f68594a61f5f7.nsbmd": "2248:5BDB1F6B",
   "b44debf3295477f4.nsbmd": "50388:F36DCE52",
@@ -7901,7 +7924,6 @@
   "d0709cb09404903a.nsbmd": "2408:04CC0897",
   "d180de9c4cd0723b.nsbca": "3560:2E08EA12",
   "d18394772e50f275.nsbmd": "22128:E4B68C2C",
-  "d1b2c008dd012167.nsbmd": "201012:FF7C493F",
   "d2e5e02ce9d2ee89.nsbmd": "22128:02309B34",
   "d3fe004c83e327a6.nsbmd": "5308:6224AFAD",
   "d599f172c6772c2d.nsbca": "35200:16EFE155",
@@ -7987,7 +8009,6 @@
   "f22dd08423e8bf21.nsbmd": "234672:725B1736",
   "f2355941ed83f427.nsbmd": "133904:31239BC9",
   "f23728d284c63407.nsbmd": "1051492:4C74BFF8",
-  "f27a99b6178f8ba8.nsbca": "426800:AF188DD3",
   "f32b26d450d64e68.nsbmd": "59536:584A6A29",
   "f33c01676041dec7.nsbmd": "34060:4D00C57A",
   "f35cd8b9017307c5.nsbmd": "2952:B6C6B2D0",
@@ -7996,15 +8017,12 @@
   "f625a738d7a7a881.nsbmd": "59120:0954E639",
   "f682881e51dedf94.nsbmd": "19612:7A197106",
   "f717c4d618502438.nsbmd": "22128:17AE7A21",
-  "f74505272e05b307.nsbca": "105552:65235BA8",
-  "f7fbf0ada79c0a19.nsbmd": "448692:0136DF7F",
   "f83df3eafa7018cd.nsbmd": "338176:309EEE05",
   "f91849a827c706d8.nsbmd": "13936:9E30DBBA",
   "f932a18a11e6f6c1.nsbmd": "26704:96DDCC06",
   "f9a0d74b9442be6b.nsbmd": "1051492:75C2CAD8",
   "fa2373b6aebddecc.nsbca": "8592:D94848F8",
   "fa7c0e30bb657120.nsbmd": "2408:FAF27F33",
-  "fb1d26c1b06e1c84.nsbmd": "374928:661A3390",
   "fc9c7bb9bfc8af25.nsbmd": "22128:77302530",
   "fd9d72407f22d752.nsbca": "8592:94541858",
   "fdd2856540205148.nsbmd": "22128:0E85DF85",
@@ -8012,7 +8030,29 @@
   "fe4d4df1d3efb27c.nsbca": "4560:3C435311",
   "ff752fc162b0360c.nsbmd": "36080:C9B82B19",
   "ff788cde860b280e.nsbmd": "29424:63BF4307",
-  "ff8968473e10ed0d.nsbca": "264:C2396890"
+  "ff8968473e10ed0d.nsbca": "264:C2396890",
+  "ca9c8b3467eb6d67.nsbmd": "311076:87AB7A4D",
+  "dfaf13f3581a7dff.nsbca": "484848:76C9EC8C",
+  "9948db7059c3841a.nsbmd": "201012:FF7C493F",
+  "757b69850fb6d40b.nsbca": "378128:E0C3625A",
+  "0b3a73530666c7f8.nsbmd": "374928:8AC61A3E",
+  "1208acb3fb517263.nsbca": "105552:65235BA8",
+  "904fa8084bd7e32a.nsbmd": "325948:B2AA8E2A",
+  "6a47ff7af063f5b2.nsbca": "104496:680FC61E",
+  "c67cbb04607f3603.nsbmd": "520008:14F30FA8",
+  "b029a338ebed3363.nsbca": "426768:FC4DB530",
+  "8c4fab64b11d1820.nsbmd": "448692:0136DF7F",
+  "ff819202771e8a89.nsbca": "426800:AF188DD3",
+  "56a78470c1678301.nsbmd": "953484:57649BAD",
+  "6d5d43c24d3db6cf.nsbca": "45264:53220620",
+  "1b940d020f3ae637.nsbmd": "399188:21770A82",
+  "31f6625c10cfd75b.nsbmd": "374928:382C0306",
+  "d5c19b0ca6377540.nsbmd": "374928:FD918974",
+  "e84f954718049423.nsbmd": "374928:661A3390",
+  "a6b592812adea64d.nsbmd": "325948:5CB6C519",
+  "1a8e17081fd43fa4.nsbmd": "325948:0C088F51",
+  "b2d2c2cc0970ddc2.nsbmd": "325948:C4F19920",
+  "2d02998da970f22f.nsbmd": "433232:966CA2FD"
  },
  "thumbs": [
   "bg-67-restaurant",
@@ -8506,6 +8546,7 @@
   "surf-xianxia-sword",
   "title-cynthia",
   "title-legendary",
+  "title-legendary-shiny",
   "world-ace-monument",
   "world-whitebeard-monument"
  ],
@@ -8564,6 +8605,89 @@
      "width": 1024,
      "height": 1024,
      "colors": 256
+    }
+   ]
+  },
+  {
+   "id": "surf-platform",
+   "kind": "surf",
+   "by": "MaToRiuKo",
+   "file": "2f0dbfec43015ab4.nsbmd",
+   "name": {
+    "en": "Surf platform template",
+    "zh": "冲浪平台模板",
+    "es": "Plantilla de plataforma de surf"
+   },
+   "desc": {
+    "en": "Flat 20×20 platform with one 512×512 indexed texture. Replace the picture and keep the shape.",
+    "zh": "20×20 平面平台，单张 512×512 索引色贴图。换图不换形状。",
+    "es": "Plataforma plana de 20×20 con una textura indexada de 512×512. Cambia la imagen, no la forma."
+   },
+   "slots": [
+    {
+     "tex": "tp512_png",
+     "name": {
+      "en": "Platform picture",
+      "zh": "平台图片",
+      "es": "Imagen de la plataforma"
+     },
+     "width": 512,
+     "height": 512,
+     "colors": 256
+    }
+   ]
+  },
+  {
+   "id": "surf-board",
+   "kind": "surf",
+   "by": "MaToRiuKo",
+   "file": "cbf39f2bb94704ba.nsbmd",
+   "name": {
+    "en": "Custom surfboard template",
+    "zh": "自定义冲浪板模板",
+    "es": "Plantilla de tabla de surf personalizada"
+   },
+   "desc": {
+    "en": "3D surfboard template with three replaceable textures: deck, rail and logo. Swap any of them, tint each one separately, or use the template art untouched.",
+    "zh": "立体冲浪板模板，板面、板缘、标志三张贴图都可单独替换或调色；也可以完全不改，直接使用模板自带贴图。",
+    "es": "Plantilla 3D de tabla de surf con tres texturas sustituibles: cubierta, borde y logo. Cambia cualquiera, tiñe cada una por separado o usa el arte original."
+   },
+   "slots": [
+    {
+     "tex": "surf_deck_png",
+     "name": {
+      "en": "Surfboard deck",
+      "zh": "冲浪板板面",
+      "es": "Cubierta de la tabla"
+     },
+     "width": 128,
+     "height": 128,
+     "colors": 256,
+     "preview": "library/previews/surf-deck.png"
+    },
+    {
+     "tex": "surf_rail_png",
+     "name": {
+      "en": "Surfboard rail",
+      "zh": "冲浪板板缘",
+      "es": "Borde de la tabla"
+     },
+     "width": 16,
+     "height": 16,
+     "colors": 16,
+     "preview": "library/previews/surf-rail.png"
+    },
+    {
+     "tex": "_56MATORIUKO_png",
+     "name": {
+      "en": "Surfboard logo",
+      "zh": "冲浪板标志",
+      "es": "Logo de la tabla"
+     },
+     "width": 256,
+     "height": 256,
+     "colors": 256,
+     "preview": "library/previews/surf-logo.png"
     }
    ]
   }
@@ -13186,6 +13310,1450 @@
      }
     }
    ]
+  },
+  {
+   "base": "title-legendary",
+   "variants": [
+    {
+     "id": "title-legendary-shiny",
+     "kind": "texture",
+     "name": {
+      "en": "Shiny",
+      "es": "Variocolor",
+      "zh": "闪光"
+     }
+    }
+   ]
   }
- ]
+ ],
+ "activity": {
+  "bg-bw2base-bg01": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg02": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg02-b": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg02-c": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg02-d": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg03": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg04": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg04-b": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg04-c": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg04-d": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg05": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg06": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg07": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg08": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg09": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg10": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg11": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg14": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg15": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg16": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg17": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg18": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg20": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg21": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg22": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg23": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg24": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg25": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg26": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg27": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg28": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg29": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg30": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg31": {
+   "added": "2026-12-05"
+  },
+  "bg-bw2base-bg31-b": {
+   "added": "2026-12-05"
+  },
+  "bg-grid-grass": {
+   "added": "2026-12-03"
+  },
+  "bg-grid-grey-arena": {
+   "added": "2026-12-03"
+  },
+  "bg-grid-trick-room": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field00": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field01": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field01-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field01-c": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field01-d": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field01-e": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field02": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field02-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field02-c": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field02-d": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field02-e": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field02-f": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field02-g": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field02-h": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field02-i": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field03": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field03-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field03-c": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field03-d": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field03-e": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field03-f": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field03-g": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field03-h": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field04": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field04-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field05": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field05-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field05-c": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field05-d": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field06": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field06-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field06-c": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field06-d": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field08": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field08-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field08-c": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field08-d": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field09": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field09-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field09-c": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field09-d": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field09-e": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field10": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field10-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field10-c": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field10-d": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field10-e": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field10b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field11": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field11-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field11-c": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field11-d": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field11-e": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field13": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field13-b": {
+   "added": "2026-12-05"
+  },
+  "bg-pkwd-field13-c": {
+   "added": "2026-12-05"
+  },
+  "bg-simple-autumn": {
+   "added": "2026-11-25"
+  },
+  "bg-simple-spring": {
+   "added": "2026-11-25"
+  },
+  "bg-simple-summer": {
+   "added": "2026-11-25"
+  },
+  "bg-simple-winter": {
+   "added": "2026-11-25"
+  },
+  "disc-pixel-set": {
+   "updated": "2026-11-30"
+  },
+  "disc-terrain-expanded-a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-30"
+  },
+  "disc-terrain-expanded-b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-30"
+  },
+  "disc-terrain-expanded-c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-30"
+  },
+  "disc-terrain-expanded-d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-30"
+  },
+  "disc-terrain-expanded-e": {
+   "added": "2026-11-28",
+   "updated": "2026-11-30"
+  },
+  "disc-terrain-expanded-f": {
+   "added": "2026-11-28",
+   "updated": "2026-11-30"
+  },
+  "disc-transparent": {
+   "updated": "2026-12-06"
+  },
+  "fr:lapras-2d": {
+   "added": "2026-12-01"
+  },
+  "fr:surf-anorith": {
+   "added": "2026-12-03",
+   "updated": "2026-12-03"
+  },
+  "fr:surf-buizel-2d": {
+   "added": "2026-12-03",
+   "updated": "2026-12-03"
+  },
+  "fr:surf-haunter": {
+   "added": "2026-12-03"
+  },
+  "fr:surf-kingler": {
+   "added": "2026-12-03"
+  },
+  "fr:surf-kyogre": {
+   "added": "2026-12-03",
+   "updated": "2026-12-06"
+  },
+  "fr:surf-lanturn": {
+   "added": "2026-12-03"
+  },
+  "fr:surf-latias": {
+   "added": "2026-12-03",
+   "updated": "2026-12-03"
+  },
+  "fr:surf-latios": {
+   "added": "2026-12-03",
+   "updated": "2026-12-03"
+  },
+  "fr:surf-lotad": {
+   "added": "2026-12-03"
+  },
+  "fr:surf-mantine": {
+   "added": "2026-12-03",
+   "updated": "2026-12-03"
+  },
+  "fr:surf-metagross": {
+   "added": "2026-12-03"
+  },
+  "fr:surf-starmie-2d": {
+   "added": "2026-12-03",
+   "updated": "2026-12-03"
+  },
+  "fr:surf-suicune": {
+   "added": "2026-12-03"
+  },
+  "fr:surf-surskit": {
+   "added": "2026-12-03"
+  },
+  "fr:surf-tangela": {
+   "added": "2026-12-03"
+  },
+  "platform-bw2-pkwd00": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-pkwd01": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage01": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage02a": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage02b": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage02c": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage02d": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage03": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage04": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage05d": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage05f": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage06d": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage06f": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage07d": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage07f": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage08": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage09": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage10": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage11": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage12": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage13": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage14": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage15": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage16": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage17": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage18": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage19": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage20": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage21": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage23ad": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage23af": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage23bd": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage23bf": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage23cd": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage23cf": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage23dd": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage23df": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage24d": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage24f": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage25d": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage25f": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage26": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage27d": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage27f": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage28": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage32": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage33": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage34": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage35": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage36d": {
+   "added": "2026-12-01"
+  },
+  "platform-bw2-stage36f": {
+   "added": "2026-12-01"
+  },
+  "platform-indoor-p04a": {
+   "added": "2026-11-30"
+  },
+  "platform-indoor-p04b": {
+   "added": "2026-11-30"
+  },
+  "platform-indoor-p04c": {
+   "added": "2026-11-30"
+  },
+  "platform-indoor-p04d": {
+   "added": "2026-11-30"
+  },
+  "platform-indoor-p04e": {
+   "added": "2026-11-30"
+  },
+  "platform-indoor-p04f": {
+   "added": "2026-11-30"
+  },
+  "platform-no-ground": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-autumn-grass": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-cave-pool": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-dirt-path": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-forest": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-green-grass": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-ice": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-light-path": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-pale-grass": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-paved": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-river": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-rocks-brown": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-rocks-grey": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-snow": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-snowy-grass": {
+   "added": "2026-11-27"
+  },
+  "platform-pixel-wood": {
+   "added": "2026-11-27"
+  },
+  "platform-terrain-p00a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p00b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p00c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p00d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p00e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p00f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p01a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p01b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p01c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p01d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p01e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p01f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p02a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p02b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p02c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p02d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p02e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p02f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p03a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p03b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p03c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p03d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p03e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p03f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p04a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p04b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p04c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p04d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p04e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p04f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p05a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p05b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p05c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p05d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p05e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p05f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p06a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p06b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p06c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p06d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p06e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p06f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p07a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p07b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p07c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p07d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p07e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p07f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p08a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p08b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p08c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p08d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p08e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p08f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p09a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p09b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p09c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p09d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p09e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p09f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p09g": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p10a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p10b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p10c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p10d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p10e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p10f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p10g": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p11a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p11b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p11c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p11d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p11e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p11f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p11g": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p12a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p12b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p12c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p12d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p12e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p12f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p12g": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p13a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p13b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p13c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p13d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p13e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p13f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p14a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p14b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p14c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p14d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p14e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p14f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p15a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p15b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p15c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p15d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p15e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p15f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p16a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p16b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p16c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p16d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p16e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p16f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p17a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p17b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p17c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p17d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p17e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p17f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p18a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p18b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p18c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p18d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p18e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p18f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p19a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p19b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p19c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p19d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p19e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p19f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p20a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p20b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p20c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p20d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p20e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p20f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p21a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p21b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p21c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p21d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p21e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p21f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p22a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p22b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p22c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p22d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p22e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p22f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p23a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p23b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p23c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p23d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p23e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p23f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p24a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p24b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p24c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p24d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p24e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p24f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p25a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p25b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p25c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p25d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p25e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p25f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p26a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p26b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p26c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p26d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p26e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p26f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p27a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p27b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p27c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p27d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p27e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p27f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p28a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p28b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p28c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p28d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p28e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p28f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p28g": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p29a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p29b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p29c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p29d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p29e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p29f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p29g": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p30a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p30b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p30c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p30d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p30e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p30f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p30g": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p31a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p31b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p31c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p31d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p31e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p31f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p31g": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p32a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p32b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p32c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p32d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p32e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p32f": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p32g": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p33a": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p33b": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p33c": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p33d": {
+   "added": "2026-11-28",
+   "updated": "2026-11-28"
+  },
+  "platform-terrain-p33e": {
+   "added": "2026-11-28"
+  },
+  "platform-terrain-p33f": {
+   "added": "2026-11-28"
+  },
+  "platform-transparent": {
+   "added": "2026-11-27",
+   "updated": "2026-12-06"
+  },
+  "surf-dudunsparce-shiny": {
+   "added": "2026-12-05"
+  },
+  "surf-groudon-shiny": {
+   "added": "2026-12-05"
+  },
+  "surf-mega-charizard-x-shiny": {
+   "added": "2026-12-05"
+  },
+  "surf-minecraft-boat-acacia": {
+   "added": "2026-12-05"
+  },
+  "surf-minecraft-boat-birch": {
+   "added": "2026-12-05"
+  },
+  "surf-minecraft-boat-cherry": {
+   "added": "2026-12-05"
+  },
+  "surf-minecraft-boat-dark-oak": {
+   "added": "2026-12-05"
+  },
+  "surf-minecraft-boat-jungle": {
+   "added": "2026-12-05"
+  },
+  "surf-minecraft-boat-mangrove": {
+   "added": "2026-12-05"
+  },
+  "surf-minecraft-boat-pale-oak": {
+   "added": "2026-12-05"
+  },
+  "surf-starmie-shiny": {
+   "added": "2026-12-05"
+  },
+  "bg-journey-road-su": {
+   "added": "2026-12-09"
+  },
+  "bg-journey-road-au": {
+   "added": "2026-12-09"
+  },
+  "bg-journey-road-wi": {
+   "added": "2026-12-09"
+  },
+  "bg-journey-road-night-su": {
+   "added": "2026-12-09"
+  },
+  "bg-journey-road-night-au": {
+   "added": "2026-12-09"
+  },
+  "bg-journey-road-night-wi": {
+   "added": "2026-12-09"
+  }
+ }
 }

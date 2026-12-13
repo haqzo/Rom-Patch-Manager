@@ -21,9 +21,10 @@ export function exportFilename(value, { extension, source, defaultStem }) {
 }
 
 export function exportDefault(source, family) {
-  const format = family === 'bw' ? 'nds' : 'gba';
-  const base = source.replace(family === 'bw' ? /\.nds$/i : /\.gba$/i, '');
-  const ending = family === 'bw' ? ' (modded)' : '-regional-surf-TEST';
+  const nds = family === 'bw' || family === 'platinum';
+  const format = nds ? 'nds' : 'gba';
+  const base = source.replace(nds ? /\.nds$/i : /\.gba$/i, '');
+  const ending = nds ? ' (modded)' : '-regional-surf-TEST';
   const candidate = base + ending;
   return exportFilename(candidate, { extension: format, source }).name ? candidate : 'ROM' + ending;
 }

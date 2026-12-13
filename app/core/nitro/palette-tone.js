@@ -194,6 +194,141 @@ export function recolorModelPalettes(modelBytes, hue, scope = 'all') {
 }
 
 /**
+ * Hue-shift only the named texture palettes. Used by the multi-slot surfboard:
+ * the deck, rail and logo can be swapped or tinted independently, while the
+ * texel indices and every MDL0 byte stay untouched.
+ * @param {Uint8Array} modelBytes
+ * @param {Record<string, number>} hues texture name → degrees (-180..180)
+ */
+export function recolorModelTexturePalettes(modelBytes, hues = {}) {
+  requireThat(modelBytes instanceof Uint8Array, 'Invalid model');
+  const p = inspectTextures(modelBytes);
+  requireThat(p.textures.length === p.palettes.length, 'Texture/palette count mismatch');
+  const out = new Uint8Array(modelBytes);
+  const seen = new Map();
+  let changedPalettes = 0;
+  for (let i = 0; i < p.textures.length; i++) {
+    const t = p.textures[i];
+    const raw = hues?.[t.name];
+    if (raw == null) continue;
+    const delta = Math.max(-180, Math.min(180, Number(raw)));
+    if (!Number.isFinite(delta) || delta === 0) continue;
+    requireThat(isPaletted(t.format), `Unsupported texture format ${t.format} (${t.name})`);
+    const pj = p.palettes.findIndex((x) => x.name === t.name || x.name === `${t.name}_pl` || x.name.includes(t.name));
+    const palette = p.palettes[pj >= 0 ? pj : i];
+    requireThat(palette, `Missing palette for ${t.name}`);
+    const prev = seen.get(palette.offset);
+    if (prev) {
+      requireThat(prev.delta === delta && prev.colors === PALETTE_COLORS[t.format], 'Conflicting hue for a shared palette');
+      continue;
+    }
+    seen.set(palette.offset, { delta, colors: PALETTE_COLORS[t.format] });
+    tonePalette(out, p.palData + palette.offset, delta, PALETTE_COLORS[t.format], t.color0Transparent);
+    changedPalettes += 1;
+  }
+  return { bytes: out, changedPalettes };
+}
+
+/**
+ * Apply one pick-and-replace operation to a single palette table.
+ * Mirrors recolorModelPaletteFamily/Neutral/Exact, but restricted to the
+ * palette owned by one named surfboard texture.
+ */
+function applyToneOperationToPalette(bytes, start, colors, skip0, op) {
+  const source = normalizedRgb(op?.source, 'source');
+  const target = normalizedRgb(op?.target, 'target');
+  const mode = op?.mode === 'exact' ? 'exact' : op?.mode === 'neutral' ? 'neutral' : 'hue';
+  const tolerance = Math.max(0, Math.min(60, Number(op?.tolerance ?? 20)));
+  const preserve = op?.preserve !== false;
+  const src = rgbToHsl(...source);
+  const dst = rgbToHsl(...target);
+  requireThat(mode !== 'hue' || src.s >= 0.06, 'Source colour has no hue');
+  const src555 = rgb555Value(source);
+  let matched = 0, changed = false;
+  for (let i = skip0 ? 1 : 0; i < colors; i++) {
+    const at = start + i * 2;
+    const v = bytes[at] | (bytes[at + 1] << 8);
+    const alpha = v & 0x8000;
+    const { h, s, l } = rgb555ToHsl(v);
+    if (mode === 'exact') {
+      if ((v & 0x7fff) !== src555) continue;
+    } else if (mode === 'neutral') {
+      if (s >= 0.08 || l < 0.03 || l > 0.97) continue;
+      if (Math.abs(l - src.l) > tolerance / 100 + 1e-9) continue;
+    } else {
+      if (s < 0.08 || l < 0.03 || l > 0.97) continue;
+      if (hueGap(h, src.h) > tolerance / 360) continue;
+    }
+    matched += 1;
+    const nextL = preserve ? l : dst.l;
+    const [r, g, b] = hslToRgb(dst.h, dst.s, nextL);
+    const next = rgb555Value([r * 255, g * 255, b * 255]) | alpha;
+    if (next !== v) {
+      bytes[at] = next & 0xff;
+      bytes[at + 1] = next >> 8;
+      changed = true;
+    }
+  }
+  return { matched, changed };
+}
+
+/**
+ * Pick-and-replace operations scoped by texture name. Each key in `edits`
+ * names one texture (deck/rail/logo) and holds the ordered operations for its
+ * palette. Shared palettes must receive identical operations, otherwise the
+ * call fails closed so one slot cannot silently recolour another slot.
+ * @param {Uint8Array} modelBytes
+ * @param {Record<string, Array<{source:{r:number,g:number,b:number},target:{r:number,g:number,b:number},tolerance?:number,preserve?:boolean,mode?:'hue'|'neutral'|'exact'}>>} edits
+ */
+export function recolorModelTexturePaletteEdits(modelBytes, edits = {}) {
+  requireThat(modelBytes instanceof Uint8Array, 'Invalid model');
+  const p = inspectTextures(modelBytes);
+  requireThat(p.textures.length === p.palettes.length, 'Texture/palette count mismatch');
+  const out = new Uint8Array(modelBytes);
+  const groups = new Map();
+  for (let i = 0; i < p.textures.length; i++) {
+    const t = p.textures[i];
+    const ops = edits?.[t.name];
+    if (!ops || !ops.length) continue;
+    requireThat(isPaletted(t.format), `Unsupported texture format ${t.format} (${t.name})`);
+    const palette = p.palettes[i];
+    requireThat(palette, `Missing palette for ${t.name}`);
+    const key = palette.offset;
+    let group = groups.get(key);
+    if (!group) group = { colors: PALETTE_COLORS[t.format], skip0: false, names: [] };
+    else requireThat(group.colors === PALETTE_COLORS[t.format], 'Ambiguous shared palette size');
+    group.names.push(t.name);
+    group.skip0 = group.skip0 || t.color0Transparent;
+    groups.set(key, group);
+  }
+  let matched = 0, changedPalettes = 0;
+  const matchedByTexture = Object.create(null);
+  for (const [off, group] of groups) {
+    // If a palette is shared, every texture using it must carry the same edits.
+    const namesWithOps = group.names.filter((name) => Array.isArray(edits?.[name]) && edits[name].length);
+    const owners = p.textures
+      .map((t, i) => ({ name: t.name, off: p.palettes[i]?.offset }))
+      .filter((t) => t.off === off)
+      .map((t) => t.name);
+    requireThat(namesWithOps.length === owners.length, 'Conflicting edits for a shared palette');
+    const first = edits[namesWithOps[0]];
+    const signature = JSON.stringify(first);
+    for (const name of namesWithOps.slice(1)) requireThat(JSON.stringify(edits[name]) === signature, 'Conflicting edits for a shared palette');
+    let paletteChanged = false;
+    let groupMatched = 0;
+    for (const op of first) {
+      const result = applyToneOperationToPalette(out, p.palData + off, group.colors, group.skip0, op);
+      matched += result.matched;
+      groupMatched += result.matched;
+      paletteChanged = paletteChanged || result.changed;
+    }
+    for (const name of namesWithOps) matchedByTexture[name] = (matchedByTexture[name] || 0) + groupMatched;
+    if (paletteChanged) changedPalettes += 1;
+  }
+  return { bytes: out, matched, changedPalettes, matchedByTexture };
+}
+
+/**
  * Replace one hue family with a target colour while keeping the authored
  * light-to-dark ramp. The lookup is palette-only: texel indices, geometry and
  * animation bytes are untouched.
