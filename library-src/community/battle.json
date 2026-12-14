@@ -2284,6 +2284,22 @@
       },
       "group": "journey",
       "virtualOf": "bg-journey-road"
+    },
+    {
+      "id": "bg-fish-tank",
+      "name": {
+        "en": "Fish Tank",
+        "zh": "鱼缸",
+        "es": "Pecera"
+      },
+      "by": "MaToRiuKo",
+      "model": "mato-bg/Fish_Tank_Model.nsbmd",
+      "anim": "mato-bg/Fish_Tank_Anim.nsbca",
+      "desc": {
+        "en": "An aquarium battle field with water, plants and fish, shipped with a looping animation.",
+        "zh": "水族馆风格战斗背景，有水体、水草和鱼群，带循环动画。",
+        "es": "Un campo de batalla de acuario con agua, plantas y peces, con animación en bucle."
+      }
     }
   ],
   "sets": [

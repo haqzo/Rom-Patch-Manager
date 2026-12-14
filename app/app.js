@@ -1141,7 +1141,7 @@ function renderBattle(body) {
   const list = S.battleRecommended && S.selSlots.size ? allScenes.filter(matching) : allScenes;
   const isGen6Static = sc => !sc.anim && (/^gn6-/.test(sc.id || '') || /X\/Y|X／Y|XY/.test(`${sc.desc?.zh || ''} ${sc.desc?.en || ''}`));
   const UNOVA_CHAMP = new Set(['bg-e4-ghost', 'bg-e4-dark', 'bg-e4-fighting', 'bg-e4-psychic', 'bg-alder']);
-  const OTHER_FIELDS = new Set(['bg-paldea-field', 'bg-red-battle-room', 'bg-blue-battle-room', 'bg-pvz-lawn']);
+  const OTHER_FIELDS = new Set(['bg-paldea-field', 'bg-red-battle-room', 'bg-blue-battle-room', 'bg-pvz-lawn', 'bg-fish-tank']);
   const subFor = sc => {
     if (sc.group === 'journey') return { id: 'bg-journey', order: 5, title: L({ en: 'Journey', zh: '旅途', es: 'Viaje' }), note: L({ en: 'Fully looping animated battle backgrounds. Caution if prone to motion sickness or 3D discomfort.', zh: '全循环动态战斗背景，晕动症晕3D谨慎使用', es: 'Fundos de combate animados en bucle. Precaución si sufres mareos o incomodidad con el 3D.' }) };
     if (sc.group === 'abstract') return { id: 'bg-abstract', order: 6, title: L({ en: 'Abstract', zh: '抽象', es: 'Abstracto' }) };
