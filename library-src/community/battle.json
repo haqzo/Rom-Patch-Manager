@@ -2296,10 +2296,15 @@
       "model": "mato-bg/Fish_Tank_Model.nsbmd",
       "anim": "mato-bg/Fish_Tank_Anim.nsbca",
       "desc": {
-        "en": "An aquarium battle field with water, plants and fish, shipped with a looping animation.",
-        "zh": "水族馆风格战斗背景，有水体、水草和鱼群，带循环动画。",
-        "es": "Un campo de batalla de acuario con agua, plantas y peces, con animación en bucle."
-      }
+        "en": "An aquarium battle field with water, plants and fish. The animated build loops 3202 frames; the static build freezes the slot animation too, so nothing moves.",
+        "zh": "水族馆风格战斗背景，有水体、水草和鱼群。动态版带 3202 帧循环动画；静态版会把槽位原有动画一起冻结，画面完全静止。",
+        "es": "Un campo de batalla de acuario con agua, plantas y peces. La versión animada repite 3202 fotogramas; la estática congela también la animación del hueco, así que nada se mueve."
+      },
+      "modes": [
+        "animated",
+        "static"
+      ],
+      "staticFreeze": true
     }
   ],
   "sets": [

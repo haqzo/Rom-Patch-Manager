@@ -20,6 +20,7 @@ let regional = null;
  */
 import { t, L, setLang, getLang, LANGS, authorName } from './i18n.js';
 import * as rom from './core/rom.js';
+import { freezeBca0 } from './core/freeze-anim.js';
 import { changesFor, overlaps, sizeGrowth, scanInstalled } from './core/plan.js';
 import { battleGroup, battleSlotCard, battleLibraryCard, battleLibraryGroups, representativeThumbs, updateBattleGroups, wireBattleGroups } from './battle-cards.js';
 import { platformModelMember, platformModelVariant, platformPicker, platformName, memberRanges, assignmentState } from './battle-platforms.js';
@@ -376,6 +377,22 @@ const platformContext = () => ({ target: S.rom?.platformProfile, stock: S.stockP
 async function makePlan(picks, lib, context, source) {
   await Promise.all(filesOfPicks(picks, lib).map(loadFile));
   const changes = changesFor(picks, lib, getFile, context);
+  // Scenes marked staticFreeze keep their "static" build from being animated by the slot's own
+  // bones: the slot animation is bound by node index, so it moves any model dropped into that
+  // slot. Freezing means the same animation with every object set to identity (same file size).
+  if (source?.bytes && source.R) {
+    for (const c of changes) {
+      if (c.kind !== 'scene' || c.mode !== 'model' || !c.scene?.staticFreeze) continue;
+      for (const m of c.slots) {
+        const slot = lib.battle.slots.find((x) => x.model === m);
+        if (!slot?.anim) continue;
+        let original = null;
+        try { original = rom.readMember(source.bytes, source.R, lib.battle.path, slot.anim); } catch { original = null; }
+        const frozen = original && freezeBca0(original);
+        if (frozen) c.writes.push({ path: lib.battle.path, member: slot.anim, data: frozen });
+      }
+    }
+  }
   const fly = await regional?.flyChange(picks, source);
   if (fly) changes.push(fly);
   regional?.assertFly(changes);
