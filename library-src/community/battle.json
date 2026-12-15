@@ -2321,7 +2321,8 @@
         "zh": "雨中漫步",
         "es": "Paseo bajo la lluvia"
       },
-      "preview": "in-game"
+      "preview": "in-game",
+      "group": "abstract"
     }
   ],
   "sets": [
