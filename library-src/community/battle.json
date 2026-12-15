@@ -2305,6 +2305,23 @@
         "static"
       ],
       "staticFreeze": true
+    },
+    {
+      "id": "bg-rain-trex",
+      "name": {
+        "en": "Milk Frog Rain T-Rex",
+        "zh": "奶蛙雨中霸王龙",
+        "es": "Ranita de leche: T-Rex bajo la lluvia"
+      },
+      "by": "MaToRiuKo",
+      "model": "mato-bg/Milk_Frog_Rain_T_Rex_Model.nsbmd",
+      "anim": "mato-bg/Milk_Frog_Rain_T_Rex_Anim.nsbca",
+      "desc": {
+        "en": "Walking in the Rain",
+        "zh": "雨中漫步",
+        "es": "Paseo bajo la lluvia"
+      },
+      "preview": "in-game"
     }
   ],
   "sets": [
