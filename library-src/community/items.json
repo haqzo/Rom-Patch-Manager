@@ -1929,5 +1929,31 @@
       "model": "Mega_Charizard_X_Shiny_Model.nsbmd",
       "kind": "object"
     }
+  },
+  {
+    "id": "surf-christmas-sleigh",
+    "cat": "surf",
+    "name": {
+      "en": "Christmas Sleigh",
+      "zh": "圣诞雪橇",
+      "es": "Trineo navideño"
+    },
+    "by": "MaToRiuKo",
+    "desc": {
+      "en": "A Christmas sleigh surf model: one 512×512 texture, about 9,861 triangles.",
+      "zh": "圣诞雪橇造型的冲浪模型，一张 512×512 贴图，约 9,861 面。",
+      "es": "Un trineo navideño como modelo de surf: una textura de 512×512 y unos 9.861 triángulos."
+    },
+    "writes": [
+      {
+        "path": "a/0/7/5",
+        "member": 49,
+        "file": "Christmas_Sleigh_Model.nsbmd"
+      }
+    ],
+    "view": {
+      "model": "Christmas_Sleigh_Model.nsbmd",
+      "kind": "object"
+    }
   }
 ]
