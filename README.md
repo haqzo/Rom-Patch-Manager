@@ -8,11 +8,11 @@ A browser tool for customizing PokeMMO ROM visuals, made by **Haqzo & MaToRiuKo*
 UI in English, 简体中文 and Español. Works on Windows, Linux and Mac. Your ROM never leaves your computer:
 everything runs inside the browser.
 
-[![Release downloads](https://img.shields.io/github/downloads/haqzo/Rom-Patch-Manager/total?style=flat-square)](https://github.com/haqzo/Rom-Patch-Manager/releases) [![Stars](https://img.shields.io/github/stars/haqzo/Rom-Patch-Manager?style=flat-square)](https://github.com/haqzo/Rom-Patch-Manager/stargazers) [![Open web app](https://img.shields.io/badge/app-open%20in%20browser-38c6e8?style=flat-square)](https://haqzo.github.io/Rom-Patch-Manager/)
+[![Pages deployment](https://img.shields.io/github/deployments/haqzo/Rom-Patch-Manager/github-pages?style=flat-square&label=deployment)](https://github.com/haqzo/Rom-Patch-Manager/deployments) [![Latest deployment time](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fhaqzo%2FRom-Patch-Manager%2Fdeployments%3Fenvironment%3Dgithub-pages%26per_page%3D1&query=%24%5B0%5D.created_at&label=latest%20deployment%20%28UTC%29&color=38c6e8&style=flat-square)](https://github.com/haqzo/Rom-Patch-Manager/deployments) [![Stars](https://img.shields.io/github/stars/haqzo/Rom-Patch-Manager?style=flat-square)](https://github.com/haqzo/Rom-Patch-Manager/stargazers) [![Open web app](https://img.shields.io/badge/app-open%20in%20browser-38c6e8?style=flat-square)](https://haqzo.github.io/Rom-Patch-Manager/)
 
 [Open ROM Patch Manager](https://haqzo.github.io/Rom-Patch-Manager/) · [Download source ZIP](https://github.com/haqzo/Rom-Patch-Manager/archive/refs/heads/main.zip) · [How to use](#use-it) · [Screenshots and previews](#whats-in-it) · [Latest update](#december-5-2026--appearance-and-battle-library-update) · [Report an issue](https://github.com/haqzo/Rom-Patch-Manager/issues)
 
-*Release-download counts only cover GitHub release assets, not browser usage or source ZIP downloads.*
+[Deployment history — dates and status](https://github.com/haqzo/Rom-Patch-Manager/deployments)
 
 ![ROM Patch Manager — example Surf library layout](screenshots/1.1.0/app-7-rom-open.jpg)
 
