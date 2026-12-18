@@ -1,4 +1,6 @@
-# Rom Patch Manager
+<h1 align="center">
+  <img src="docs/branding/readme-header.png" alt="ROM Patch Manager — Haqzo & MaToRiuKo" width="760">
+</h1>
 
 **Open your ROM → pick what you want → preview it → save a new `.nds` or a `.bps`.**
 
@@ -6,9 +8,13 @@ A browser tool for customizing PokeMMO ROM visuals, made by **Haqzo & MaToRiuKo*
 UI in English, 简体中文 and Español. Works on Windows, Linux and Mac. Your ROM never leaves your computer:
 everything runs inside the browser.
 
-![ROM Patch Manager — example Surf library layout](screenshots/1.1.0/app-7-rom-open.jpg)
+[![Release downloads](https://img.shields.io/github/downloads/haqzo/Rom-Patch-Manager/total?style=flat-square)](https://github.com/haqzo/Rom-Patch-Manager/releases) [![Stars](https://img.shields.io/github/stars/haqzo/Rom-Patch-Manager?style=flat-square)](https://github.com/haqzo/Rom-Patch-Manager/stargazers) [![Open web app](https://img.shields.io/badge/app-open%20in%20browser-38c6e8?style=flat-square)](https://haqzo.github.io/Rom-Patch-Manager/)
 
-**Explore the tool:** [Open ROM Patch Manager](https://haqzo.github.io/Rom-Patch-Manager/) · [Screenshots and previews](#whats-in-it) · [Latest update](#december-5-2026--appearance-and-battle-library-update) · [What's new in 1.2.0](#new-in-120)
+[Open ROM Patch Manager](https://haqzo.github.io/Rom-Patch-Manager/) · [Download source ZIP](https://github.com/haqzo/Rom-Patch-Manager/archive/refs/heads/main.zip) · [How to use](#use-it) · [Screenshots and previews](#whats-in-it) · [Latest update](#december-5-2026--appearance-and-battle-library-update) · [Report an issue](https://github.com/haqzo/Rom-Patch-Manager/issues)
+
+*Release-download counts only cover GitHub release assets, not browser usage or source ZIP downloads.*
+
+![ROM Patch Manager — example Surf library layout](screenshots/1.1.0/app-7-rom-open.jpg)
 
 <!-- showcase-refresh-2026-12-05 -->
 
