@@ -39,6 +39,8 @@ import { listPictures as listGallery, addPicture as addGalleryPicture, readPictu
 import { groupFor, textureBase, groupedSurfItems, DEFAULT_APPEARANCES } from './core/appearance-groups.js';
 import { inspectTextures, composeWind, verifyWind, hideWindTextures, reconstructSameLayout, applyTextureBlock } from './core/nitro/texture-edit.js';
 import { inspectTone, recolorModelPalettes, recolorModelPaletteFamily, recolorModelPaletteNeutral, recolorModelPaletteExact, recolorModelTexturePalettes, recolorModelTexturePaletteEdits } from './core/nitro/palette-tone.js';
+import { inspectBgTone, recolorBgTextures, convertBg4x4To256, applyBgPaletteEdits } from './core/nitro/bg-tone.js';
+import { BG_TONE_SCOPE } from './data/bg-tone-scope.js';
 import { platform } from './platform.js';
 import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115patch.js';
 
@@ -121,7 +123,6 @@ let appearanceDraft = Object.create(null);
 const xt = key => experienceText(getLang(), key);
 const tick = () => new Promise((r) => setTimeout(r, 30));
 const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
-const SOFT_LIMIT = 25 * 1048576; // MaToRiuKo tested 24.8 MB of extra data loading fine in game (Nov 2026)
 const nFiles = (n) => `${n} ${n === 1 ? t('memberOne') : t('membersCount')}`;
 
 const ICON = {
@@ -183,6 +184,33 @@ const S = {
 /* Session-only surf tone edits. The original model bytes are kept here so the
  * palette work can be undone without touching the shared library file on disk. */
 const toneStates = new Map();
+/* Session-only battle-background colour edits: sceneId -> { hues, original }. */
+const bgToneStates = new Map();
+const BG = { open: false, sceneId: null, scene: null, original: null, info: null, rows: [], hues: {}, anim: null, viewer: null, raf: 0, frame: 0, playing: false, pRaf: 0,
+  mode: 'hue', edits: [], source: null, target: { r: 255, g: 102, b: 204 }, tolerance: 20, preserve: true, neutralMode: 'band', pickArmed: false, pickStart: null, lastMatch: null, pickTarget: 'all' };
+const bgToneLabel = (key) => L({
+  title:{en:'Change colour',es:'Cambiar color',zh:'改变颜色'},
+  preview:{en:'Live preview',es:'Vista previa en vivo',zh:'实时预览'},
+  play:{en:'Play',es:'Reproducir',zh:'播放'},
+  pause:{en:'Pause',es:'Pausar',zh:'暂停'},
+  close:{en:'Close',es:'Cerrar',zh:'关闭'},
+  reset:{en:'Reset',es:'Restablecer',zh:'重置'},
+  cancel:{en:'Cancel',es:'Cancelar',zh:'取消'},
+  apply:{en:'Apply',es:'Aplicar',zh:'应用'},
+  hint:{en:'{n} of {t} textures can be recoloured here.',es:'Se pueden recolorear {n} de {t} texturas.',zh:'此处开放 {t} 张贴图中的 {n} 张可改色。'},
+  applied:{en:'Recoloured',es:'Recoloreado',zh:'已改色'},
+    sharedNote:{en:'Shares a palette with {names}; changing it also changes them.',es:'Comparte paleta con {names}; cambiarla también los cambia.',zh:'与 {names} 共用调色板，改它会把它们一起变色。'},
+  noPalette:{en:'This texture has no palette and cannot be recoloured.',es:'Esta textura no tiene paleta y no se puede recolorear.',zh:'这张贴图没有调色板，不能改色。'},
+  unsupported:{en:'No recolourable textures in this background.',es:'Este fondo no tiene texturas recoloreables.',zh:'这个背景没有可改色的贴图。'},
+  conflict:{en:'Textures sharing a palette need the same hue.',es:'Las texturas que comparten paleta necesitan el mismo tono.',zh:'共用调色板的贴图色相必须一致。'},
+  appliedToast:{en:'Colour saved for “{name}”. Export the ROM to use it in game.',es:'Color guardado para «{name}». Exporta la ROM para usarlo en el juego.',zh:'已保存「{name}」的改色，导出 ROM 后进游戏生效。'},
+  resetToast:{en:'Original colours restored.',es:'Se restauraron los colores originales.',zh:'已恢复原始配色。'},
+  pickScope:{en:'Apply to',es:'Aplicar a',zh:'作用到'},
+  pickScopeAll:{en:'All recolourable textures',es:'Todas las texturas recoloreables',zh:'全部开放贴图'},
+  pickTargetNote:{en:'Only palettes of the chosen texture or group are changed.',es:'Solo se cambian las paletas de la textura o grupo elegido.',zh:'只替换所选贴图或那一组的调色板颜色。'},
+  pickEmpty:{en:'No replacements yet — pick a colour and set a target colour.',es:'Aún no hay cambios: toma un color y elige el color final.',zh:'还没有替换规则：先在预览里取一个颜色，再选要换成什么颜色。'},
+}[key]);
+const bgToneFmt = (key, values) => bgToneLabel(key).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
 const TONE_TARGET_DEFAULT = { r: 255, g: 102, b: 204 };
 const TONE_TOLERANCE_DEFAULT = 20;
 const TN = { open: false, itemId: null, cat: null, it: null, targets: [], models: [], anim: null, info: null, originals: new Map(), viewer: null, hue: 0, scope: 'all', mode: 'hue', neutralMode: 'band', edits: [], source: null, target: { ...TONE_TARGET_DEFAULT }, tolerance: TONE_TOLERANCE_DEFAULT, preserve: true, pickArmed: false, pickStart: null, lastMatch: 0, raf: 0 };
@@ -1250,6 +1278,8 @@ function renderBattle(body) {
       renderPanel(true);
       if (touched) void refreshChanges();
     };
+    const bgToneBtn = c.querySelector('[data-bg-tone]');
+    if (bgToneBtn) bgToneBtn.onclick = (e) => { e.stopPropagation(); void openBgTone(bgToneBtn.dataset.bgTone); };
     c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
   }
 }
@@ -1307,11 +1337,11 @@ function sceneCard(s) {
     selected: !!used, thumbnail: thumbHtml(s.id, 'mountain'),
     thumbnailAttrs: !S.lib.thumbs?.includes(s.id) && !S.dev?.thumbUrl(s.id) && s.id !== 'bg-transparent' ? `data-background-photo="${esc(s.id)}"` : '',
     badge: `<span class="motion-tag ${shownStatic ? 'static' : 'anim'}">${icon(shownStatic ? 'box' : 'spark')}${esc(t(shownStatic ? 'badgeStatic' : 'badgeAnim'))}</span>`,
-    flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${s.archived ? `<span class="pill">${esc(t('archived'))}</span>` : ''}`,
+    flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${bgToneStates.has(s.id) ? `<span class="pill tone">${esc(bgToneLabel('applied'))}</span>` : ''}${s.archived ? `<span class="pill">${esc(t('archived'))}</span>` : ''}`,
     preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
     meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${s.group === 'pkwd' || s.group === 'bw2base' ? esc(L({en:'Exported from Black 2',zh:'黑白二导出',es:'Exportado de Negro 2'})) + ' · ' : esc(t('by')) + ' '}${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
       ${native.length ? `<div class="note">${esc(battleGuidanceLabel(s))}: ${esc(native.join(', '))}</div><button type="button" class="ghost small" data-suggest-slots>${esc(L({en:'Select these destinations',zh:'选择这些场景',es:'Seleccionar estos destinos'}))}</button>` : ''}
-      ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}${formControls}${modeSeg}`,
+      ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}${formControls}${modeSeg}${BG_TONE_SCOPE[s.id] ? `<div class="appearance-row"><button type="button" class="tone-btn" data-bg-tone="${esc(s.id)}" title="${esc(toneLabel('buttonHint'))}"><span class="tone-dot" aria-hidden="true"></span>${esc(toneLabel('button'))}</button></div>` : ''}`,
   });
 }
 
@@ -4059,6 +4089,15 @@ async function applyTone() {
 function clearToneStates() {
   for (const state of toneStates.values()) for (const [file, bytes] of state.originals) S.files.set(file, bytes);
   toneStates.clear();
+  clearBgToneStates();
+}
+function clearBgToneStates() {
+  for (const [sceneId, st] of bgToneStates) {
+    const sc = sceneById(sceneId);
+    if (sc) S.files.set(sc.model, st.original);
+  }
+  bgToneStates.clear();
+  closeBgTone();
 }
 function applyToneLabels() {
   for (const el of document.querySelectorAll('[data-tone-label]')) el.textContent = toneLabel(el.dataset.toneLabel);
@@ -4150,6 +4189,518 @@ function initToneTool() {
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 4) pickToneColor(e.clientX, e.clientY);
   }, true);
   stage.addEventListener('pointercancel', () => { TN.pickStart = null; }, true);
+}
+/* ---------- battle-background colour tool ---------- */
+function bgTonePendingEdit() {
+  if (!BG.source) return null;
+  const neutral = toneSaturation(BG.source.r, BG.source.g, BG.source.b) < 0.06;
+  const source = toneColorCopy(BG.source), target = toneColorCopy(BG.target);
+  if (!source || !target) return null;
+  return { source, target, tolerance: BG.tolerance, preserve: BG.preserve, mode: neutral ? (BG.neutralMode === 'exact' ? 'exact' : 'neutral') : 'hue' };
+}
+function bgTonePickOperations() {
+  const ops = BG.edits.map(toneEditCopy).filter(Boolean);
+  const cur = bgTonePendingEdit();
+  if (cur) ops.push(cur);
+  return ops;
+}
+function bgToneEditTargets() {
+  const rows = BG.rows || [];
+  let picked = rows;
+  if (BG.pickTarget !== 'all') { const r = rows[+BG.pickTarget]; if (r) picked = [r]; }
+  return picked.flatMap((r) => r.members).filter((m) => m.paletted || m.format === 5);
+}
+function bgToneByteResult(original, info, hues, ops, editTargets) {
+  const wantOps = (ops || []).map(toneEditCopy).filter(Boolean);
+  const editsByTex = {};
+  if (wantOps.length && editTargets && editTargets.length) {
+    for (const m of editTargets) editsByTex[m.name.toLowerCase()] = wantOps;
+  }
+  let bytes = original;
+  for (const t of info.textures) {
+    const lower = t.name.toLowerCase();
+    const deg = hues ? Math.round(Number(hues[lower] || 0)) : 0;
+    if (t.format === 5 && (deg || editsByTex[lower])) bytes = convertBg4x4To256(bytes, t.name);
+  }
+  let out = bytes;
+  if (hues) {
+    const recolorHues = {};
+    for (const t of info.textures) {
+      const deg = Math.round(Number(hues[t.name.toLowerCase()] || 0));
+      if (deg) recolorHues[t.name] = deg;
+    }
+    if (Object.keys(recolorHues).length) out = recolorBgTextures(out, recolorHues).bytes;
+  }
+  let matched = null;
+  if (wantOps.length) {
+    if (editTargets && editTargets.length) {
+      const res = applyBgPaletteEdits(out, editsByTex);
+      out = res.bytes; matched = res.matched;
+    } else matched = 0;
+  }
+  return { bytes: out === original ? original.slice() : out, matched };
+}
+function bgToneBytesFor(original, info, hues) {
+  return bgToneByteResult(original, info, hues, null, []).bytes;
+}
+function applyBgToneLabels() {
+  const set = (id, key) => { const el = $(id); if (el) el.textContent = bgToneLabel(key); };
+  const setTone = (id, key) => { const el = $(id); if (el) el.textContent = toneLabel(key); };
+  set('bgToneTitle', 'title'); set('bgToneLive', 'preview'); set('bgToneReset', 'reset'); set('bgToneCancel', 'cancel'); set('bgToneApply', 'apply');
+  setTone('bgToneModeHue', 'modeHue'); setTone('bgToneModePick', 'modePick'); set('bgToneScopeLabel', 'pickScope');
+  setTone('bgToneSourceLabel', 'source'); setTone('bgToneNeutralTitle', 'neutralMatch');
+  setTone('bgToneNeutralBand', 'neutralBand'); setTone('bgToneNeutralExact', 'neutralExact');
+  setTone('bgToneTargetLabel', 'target'); setTone('bgToneTargetHint', 'targetHint');
+  setTone('bgTonePreserveLabel', 'preserve'); setTone('bgToneEditsLabel', 'edits'); setTone('bgToneEditHint', 'editHint');
+  $('bgToneModeBar')?.setAttribute('aria-label', toneLabel('modeTitle'));
+  $('bgToneNeutralBar')?.setAttribute('aria-label', toneLabel('neutralMatch'));
+  $('bgToneClose')?.setAttribute('aria-label', bgToneLabel('close'));
+  $('bgToneTargetColor')?.setAttribute('aria-label', toneLabel('target'));
+  $('bgToneTolerance')?.setAttribute('aria-label', toneLabel('tolerance'));
+  $('bgToneToleranceNum')?.setAttribute('aria-label', toneLabel('toleranceInput'));
+}
+function updateBgToneHint() {
+  const hint = $('bgToneHint');
+  if (!hint) return;
+  hint.textContent = bgToneFmt('hint', {
+    n: BG.rows.reduce((a, r) => a + r.members.filter((m) => m.paletted || m.format === 5).length, 0),
+    t: BG.rows.reduce((a, r) => a + r.members.length, 0),
+  });
+}
+function bgToneRowName(row) { return row.members.map((m) => m.display).join(' + '); }
+function renderBgToneList() {
+  const host = $('bgToneList');
+  if (!host) return;
+  host.innerHTML = BG.rows.map((row, i) => {
+    const deg = BG.hues[row.members[0].name.toLowerCase()] || 0;
+    const notes = [];
+    if (row.members.some((m) => !m.paletted && m.format !== 5)) notes.push(bgToneLabel('noPalette'));
+    const memberNames = new Set(row.members.map((m) => m.name.toLowerCase()));
+    const shared = [...new Set(row.members.flatMap((m) => m.sharedWith || []))].filter((n) => !memberNames.has(n.toLowerCase()));
+    if (shared.length) notes.push(bgToneFmt('sharedNote', { names: shared.join(' / ') }));
+    const display = row.label || bgToneRowName(row);
+    const subNames = row.label
+      ? row.members.map((m) => (m.display !== m.name ? m.display + '=' + m.name : m.name)).join(' / ')
+      : row.members.map((m) => m.name).join(' / ');
+    return `<div class="bg-tone-row" data-bg-row="${i}">
+      <div class="bg-tone-row-head"><b>${esc(display)}</b><span class="fine">${esc(subNames)}</span></div>
+      <div class="bg-tone-row-ctl">
+        <input type="range" min="-180" max="180" step="1" value="${deg}" data-bg-hue="${i}" aria-label="${esc(display)}">
+        <input type="text" class="bg-tone-num" inputmode="numeric" maxlength="4" value="${deg}" data-bg-hue-num="${i}">
+        <span class="fine">°</span>
+      </div>
+      ${notes.length ? `<div class="bg-tone-row-note">${esc(notes.join(' '))}</div>` : ''}
+    </div>`;
+  }).join('');
+  for (const input of host.querySelectorAll('[data-bg-hue]')) input.oninput = () => setBgToneHue(+input.dataset.bgHue, Number(input.value), 'range');
+  for (const input of host.querySelectorAll('[data-bg-hue-num]')) {
+    input.onchange = () => {
+      const p = parseInt(input.value, 10);
+      if (Number.isFinite(p)) setBgToneHue(+input.dataset.bgHueNum, Math.max(-180, Math.min(180, p)), 'num');
+      else input.value = String(BG.hues[BG.rows[+input.dataset.bgHueNum]?.members[0]?.name.toLowerCase()] || 0);
+    };
+    input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } };
+  }
+  updateBgToneHint();
+}
+function renderBgTonePickScope() {
+  const sel = $('bgTonePickScope');
+  if (!sel) return;
+  const cur = BG.pickTarget;
+  const opts = [`<option value="all">${esc(bgToneLabel('pickScopeAll'))}</option>`];
+  BG.rows.forEach((row, i) => {
+    const rowName = row.label ? `${row.label} · ${bgToneRowName(row)}` : bgToneRowName(row);
+    opts.push(`<option value="${i}">${esc(rowName)}</option>`);
+  });
+  sel.innerHTML = opts.join('');
+  if (cur !== 'all' && !BG.rows[+cur]) BG.pickTarget = 'all';
+  sel.value = BG.pickTarget;
+}
+function renderBgToneEditList() {
+  const box = $('bgToneEditList'), items = $('bgToneEditItems'), count = $('bgToneEditCount');
+  if (!box || !items) return;
+  if (BG.mode !== 'pick' || !BG.edits.length) { box.hidden = true; items.replaceChildren(); if (count) count.textContent = ''; return; }
+  box.hidden = false;
+  if (count) count.textContent = String(BG.edits.length);
+  items.replaceChildren();
+  BG.edits.forEach((edit, index) => {
+    const item = document.createElement('div');
+    item.className = 'tone-edit-item';
+    const src = document.createElement('span'); src.className = 'tone-edit-swatch'; src.style.background = toneHex(edit.source);
+    const arrow = document.createElement('span'); arrow.className = 'tone-edit-arrow'; arrow.textContent = '→';
+    const dst = document.createElement('span'); dst.className = 'tone-edit-swatch'; dst.style.background = toneHex(edit.target);
+    const meta = document.createElement('span'); meta.className = 'tone-edit-meta';
+    meta.textContent = edit.mode === 'exact' ? toneLabel('editExact') : `${edit.tolerance}${edit.mode === 'neutral' ? '%' : '°'}`;
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'tone-edit-del'; del.textContent = '×';
+    del.setAttribute('aria-label', toneLabel('editRemove'));
+    del.onclick = () => { BG.edits.splice(index, 1); BG.lastMatch = null; updateBgToneUI(); scheduleBgTonePreview(); };
+    item.append(src, arrow, dst, meta, del);
+    items.append(item);
+  });
+}
+function updateBgTonePickInfo() {
+  const el = $('bgTonePickInfo');
+  if (!el) return;
+  if (!BG.source) el.textContent = BG.mode === 'pick' && !BG.edits.length ? bgToneLabel('pickEmpty') : '';
+  else if (BG.lastMatch === null) el.textContent = '';
+  else if (BG.lastMatch > 0) el.textContent = toneFmt('pickInfo', { n: BG.lastMatch });
+  else el.textContent = toneLabel('pickNoMatch');
+}
+function updateBgToneUI() {
+  if (!$('bgToneModeBar')) return;
+  const pick = BG.mode === 'pick';
+  $('bgToneModeHue').classList.toggle('on', !pick);
+  $('bgToneModePick').classList.toggle('on', pick);
+  $('bgToneModeHue').setAttribute('aria-pressed', String(!pick));
+  $('bgToneModePick').setAttribute('aria-pressed', String(pick));
+  $('bgToneHuePanel').hidden = pick;
+  $('bgTonePickPanel').hidden = !pick;
+  const canvas = $('bgToneCanvas');
+  if (canvas) canvas.classList.toggle('tone-pick-cursor', pick && BG.pickArmed);
+  if (BG.viewer) {
+    const flat = pick && BG.pickArmed;
+    if (BG.viewer.flat !== flat) { BG.viewer.flat = flat; BG.viewer.draw(); }
+  }
+  $('bgToneTargetColor').value = toneHex(BG.target).toLowerCase();
+  $('bgToneTargetHex').textContent = toneHex(BG.target);
+  $('bgToneTolerance').value = String(BG.tolerance);
+  $('bgToneToleranceNum').value = String(BG.tolerance);
+  $('bgTonePreserve').checked = BG.preserve;
+  const neutral = !!BG.source && toneSaturation(BG.source.r, BG.source.g, BG.source.b) < 0.06;
+  $('bgToneNeutralBox').hidden = !(pick && neutral);
+  $('bgToneNeutralBand').classList.toggle('on', BG.neutralMode !== 'exact');
+  $('bgToneNeutralExact').classList.toggle('on', BG.neutralMode === 'exact');
+  $('bgToneNeutralBand').setAttribute('aria-pressed', String(BG.neutralMode !== 'exact'));
+  $('bgToneNeutralExact').setAttribute('aria-pressed', String(BG.neutralMode === 'exact'));
+  $('bgToneNeutralHint').textContent = toneLabel(BG.neutralMode === 'exact' ? 'neutralExactHint' : 'neutralBandHint');
+  $('bgToneToleranceBox').hidden = !!(pick && neutral && BG.neutralMode === 'exact');
+  $('bgToneToleranceUnit').textContent = neutral ? '%' : '°';
+  $('bgToneToleranceLabel').textContent = toneLabel(neutral ? 'neutralRange' : 'tolerance');
+  $('bgToneScaleMin').textContent = neutral ? '0%' : '0°';
+  $('bgToneScaleMax').textContent = neutral ? '60%' : '60°';
+  const armBtn = $('bgTonePickArm');
+  armBtn.textContent = BG.pickArmed ? toneLabel('pickCancel') : (BG.source ? toneLabel('pickArmAgain') : toneLabel('pickArm'));
+  armBtn.setAttribute('aria-pressed', String(BG.pickArmed));
+  $('bgTonePickHint').textContent = BG.pickArmed ? toneLabel('pickArmed') : (BG.source ? toneLabel('pickIdle') : bgToneLabel('pickTargetNote'));
+  const swatch = $('bgToneSourceSwatch');
+  if (BG.source) {
+    swatch.classList.remove('is-empty');
+    swatch.style.background = toneHex(BG.source);
+    $('bgToneSourceHex').textContent = toneHex(BG.source);
+  } else {
+    swatch.classList.add('is-empty');
+    swatch.style.background = '';
+    $('bgToneSourceHex').textContent = toneLabel('sourceEmpty');
+  }
+  updateBgTonePickInfo();
+  renderBgToneEditList();
+}
+function setBgToneMode(mode) {
+  BG.mode = mode === 'pick' ? 'pick' : 'hue';
+  BG.pickArmed = BG.mode === 'pick' && !BG.source;
+  BG.pickStart = null;
+  if (BG.pickArmed) stopBgTonePlay();
+  updateBgToneUI();
+  scheduleBgTonePreview();
+}
+function setBgToneNeutralMode(mode) {
+  BG.neutralMode = mode === 'exact' ? 'exact' : 'band';
+  BG.lastMatch = null;
+  updateBgToneUI();
+  scheduleBgTonePreview();
+}
+function commitBgToneEdit() {
+  const edit = bgTonePendingEdit();
+  if (!edit) return false;
+  BG.edits.push(edit);
+  BG.source = null;
+  BG.lastMatch = null;
+  return true;
+}
+function armBgTonePick() {
+  if (BG.mode !== 'pick') return;
+  BG.pickStart = null;
+  if (BG.pickArmed) {
+    BG.pickArmed = false;
+    updateBgToneUI();
+    scheduleBgTonePreview();
+    return;
+  }
+  if (BG.source) {
+    commitBgToneEdit();
+    BG.pickArmed = true;
+    stopBgTonePlay();
+    updateBgToneUI();
+    scheduleBgTonePreview();
+    return;
+  }
+  BG.pickArmed = true;
+  stopBgTonePlay();
+  updateBgToneUI();
+}
+function pickBgToneColor(clientX, clientY) {
+  if (!BG.viewer) return;
+  const px = BG.viewer.sampleColor(clientX, clientY);
+  if (!px) { toast(toneLabel('pickBackground'), 'warn'); return; }
+  const [r, g, b, a] = px;
+  if (a < 8 || Math.max(Math.abs(r - 11), Math.abs(g - 14), Math.abs(b - 20)) <= 3) { toast(toneLabel('pickBackground'), 'warn'); return; }
+  BG.source = { r, g, b };
+  BG.pickArmed = false;
+  BG.lastMatch = null;
+  updateBgToneUI();
+  scheduleBgTonePreview();
+}
+function setBgToneHue(index, deg, src) {
+  const row = BG.rows[index]; if (!row) return;
+  const val = Math.max(-180, Math.min(180, Math.round(deg || 0)));
+  const affected = row.members.flatMap((m) => [m.name, ...(m.sharedWith || [])]);
+  const affectedLower = new Set(affected.map((x) => x.toLowerCase()));
+  for (const nm of affected) {
+    const lower = nm.toLowerCase();
+    if (val) BG.hues[lower] = val; else delete BG.hues[lower];
+  }
+  const host = $('bgToneList');
+  if (host) {
+    BG.rows.forEach((r, i) => {
+      if (!r.members.some((m) => affectedLower.has(m.name.toLowerCase()))) return;
+      const range = host.querySelector(`[data-bg-hue="${i}"]`);
+      const num = host.querySelector(`[data-bg-hue-num="${i}"]`);
+      if (range && !(src === 'range' && i === index)) range.value = String(val);
+      if (num && !(src === 'num' && i === index)) num.value = String(val);
+    });
+  }
+  scheduleBgTonePreview();
+}
+function bgToneFrames() { return BG.viewer?.frames || 0; }
+function updateBgToneFrameUI() {
+  const frames = bgToneFrames();
+  const slider = $('bgToneFrame'), no = $('bgToneFrameNo'), btn = $('bgTonePlay'), bar = $('bgTonePlaybar');
+  if (bar) bar.hidden = !frames;
+  if (slider) { slider.disabled = frames <= 1; slider.max = String(Math.max(0, frames - 1)); slider.value = String(frames ? BG.frame % frames : 0); }
+  if (no) no.textContent = frames ? `${frames ? BG.frame % frames : 0} / ${frames}` : '';
+  if (btn) { btn.disabled = frames <= 1; btn.textContent = BG.playing ? bgToneLabel('pause') : bgToneLabel('play'); }
+}
+function stopBgTonePlay() {
+  BG.playing = false;
+  if (BG.pRaf) cancelAnimationFrame(BG.pRaf);
+  BG.pRaf = 0;
+  updateBgToneFrameUI();
+}
+function setBgToneFrame(f) {
+  const frames = bgToneFrames(); if (!frames) return;
+  BG.frame = ((f % frames) + frames) % frames;
+  BG.viewer?.setFrame(BG.frame);
+  updateBgToneFrameUI();
+}
+function startBgTonePlay() {
+  const frames = bgToneFrames();
+  if (frames <= 1) { BG.playing = false; updateBgToneFrameUI(); return; }
+  BG.playing = true; updateBgToneFrameUI();
+  let last = performance.now(), acc = 0;
+  const step = (now) => {
+    if (!BG.playing) return;
+    acc += now - last; last = now;
+    if (acc >= 33) { const n = Math.floor(acc / 33.3); acc -= n * 33.3; BG.frame = (BG.frame + n) % frames; BG.viewer?.setFrame(BG.frame); updateBgToneFrameUI(); }
+    BG.pRaf = requestAnimationFrame(step);
+  };
+  BG.pRaf = requestAnimationFrame(step);
+}
+function renderBgTonePreview(initial = false) {
+  if (!BG.open || !BG.viewer || !BG.scene) return;
+  let bytes, matched = null;
+  try {
+    const ops = BG.mode === 'pick' ? bgTonePickOperations() : BG.edits.map(toneEditCopy).filter(Boolean);
+    const res = bgToneByteResult(BG.original, BG.info, BG.hues, ops, bgToneEditTargets());
+    bytes = res.bytes; matched = res.matched;
+  } catch (e) { toast(String(e.message || e), 'warn'); return; }
+  BG.lastMatch = matched;
+  updateBgTonePickInfo();
+  let loaded;
+  try { loaded = loadModel(bytes, BG.anim); }
+  catch { loaded = loadModel(BG.original, null); }
+  const cam = initial ? null : { ...BG.viewer.cam };
+  if (BG.pRaf) { cancelAnimationFrame(BG.pRaf); BG.pRaf = 0; }
+  BG.viewer.pause();
+  BG.viewer.show(loaded, 'scene');
+  BG.viewer.flat = BG.mode === 'pick' && BG.pickArmed;
+  BG.viewer.cam = cam || { yaw: 0, pitch: 0.35, zoom: 2.6 };
+  const frames = bgToneFrames();
+  if (initial) { BG.frame = 0; BG.playing = frames > 1 && !!BG.anim; }
+  else BG.frame = frames ? BG.frame % frames : 0;
+  BG.viewer.setFrame(BG.frame);
+  updateBgToneFrameUI();
+  if (BG.playing) startBgTonePlay();
+}
+function scheduleBgTonePreview() {
+  if (BG.raf) clearTimeout(BG.raf);
+  BG.raf = setTimeout(() => { BG.raf = 0; renderBgTonePreview(); }, 0);
+}
+async function openBgTone(sceneId) {
+  const scope = BG_TONE_SCOPE[sceneId];
+  if (!scope) return;
+  const s = sceneById(sceneId);
+  if (!s) return;
+  const saved = bgToneStates.get(sceneId);
+  const original = saved?.original || await loadFile(s.model);
+  let info;
+  try { info = inspectBgTone(original); } catch (e) { toast(String(e.message || e), 'bad'); return; }
+  const byLower = new Map(info.textures.map((t) => [t.name.toLowerCase(), t]));
+  const rows = [];
+  const groupRows = new Map();
+  for (const s of scope.textures) {
+    const t = byLower.get(s.t.toLowerCase());
+    if (!t) continue;
+    const member = { ...t, display: s.n || t.name };
+    if (s.g) {
+      if (groupRows.has(s.g)) { groupRows.get(s.g).members.push(member); if (s.gn && !groupRows.get(s.g).label) groupRows.get(s.g).label = s.gn; continue; }
+      const row = { members: [member], label: s.gn || '' };
+      groupRows.set(s.g, row);
+      rows.push(row);
+    } else rows.push({ members: [member] });
+  }
+  if (!rows.length) { toast(bgToneLabel('unsupported'), 'warn'); return; }
+  BG.open = true; BG.sceneId = sceneId; BG.scene = s; BG.original = original; BG.info = info; BG.rows = rows; BG.hues = {};
+  for (const row of rows) {
+    for (const m of row.members) {
+      const v = saved?.hues?.[m.name.toLowerCase()];
+      if (v) { for (const mm of row.members) BG.hues[mm.name.toLowerCase()] = Math.round(v); break; }
+    }
+  }
+  BG.mode = saved?.mode === 'pick' ? 'pick' : 'hue';
+  BG.edits = Array.isArray(saved?.edits) ? saved.edits.map(toneEditCopy).filter(Boolean) : [];
+  BG.source = null;
+  BG.target = { r: 255, g: 102, b: 204 };
+  BG.tolerance = 20;
+  BG.preserve = true;
+  BG.neutralMode = 'band';
+  BG.pickTarget = (saved?.pickTarget === 'all' || saved?.pickTarget == null) ? 'all' : String(saved.pickTarget);
+  BG.pickArmed = false;
+  BG.pickStart = null;
+  BG.lastMatch = null;
+  let anim = null;
+  try { if (s.anim) anim = await loadFile(s.anim); } catch { anim = null; }
+  BG.anim = anim;
+  BG.frame = 0; BG.playing = false;
+  $('bgToneSub').textContent = L(s.name);
+  $('bgToneModal').hidden = false;
+  if (!BG.viewer) BG.viewer = new ModelViewer($('bgToneCanvas'), { background: [0.045, 0.055, 0.08, 1] });
+  $('bgToneHint').textContent = '';
+  applyBgToneLabels();
+  renderBgToneList();
+  renderBgTonePickScope();
+  updateBgToneUI();
+  renderBgTonePreview(true);
+}
+function resetBgToneValues() {
+  BG.hues = {};
+  BG.edits = [];
+  BG.source = null;
+  BG.target = { r: 255, g: 102, b: 204 };
+  BG.tolerance = 20;
+  BG.preserve = true;
+  BG.neutralMode = 'band';
+  BG.pickTarget = 'all';
+  BG.pickArmed = BG.mode === 'pick';
+  BG.pickStart = null;
+  BG.lastMatch = null;
+  if (BG.pickArmed) stopBgTonePlay();
+  renderBgToneList();
+  renderBgTonePickScope();
+  updateBgToneUI();
+  renderBgTonePreview();
+}
+function closeBgTone() {
+  if (BG.raf) { clearTimeout(BG.raf); BG.raf = 0; }
+  stopBgTonePlay();
+  if (BG.viewer) { BG.viewer.pause(); if (BG.viewer.flat) BG.viewer.flat = false; }
+  const modal = $('bgToneModal');
+  if (modal) modal.hidden = true;
+  BG.open = false; BG.sceneId = null; BG.scene = null; BG.original = null; BG.info = null; BG.rows = []; BG.hues = {}; BG.anim = null; BG.frame = 0;
+  BG.mode = 'hue'; BG.edits = []; BG.source = null; BG.pickArmed = false; BG.pickStart = null; BG.lastMatch = null; BG.pickTarget = 'all';
+}
+async function applyBgTone() {
+  if (!BG.open || !BG.scene) return;
+  const sceneId = BG.sceneId, s = BG.scene;
+  const hues = {};
+  for (const row of BG.rows) {
+    for (const m of row.members) {
+      const deg = Math.round(Number(BG.hues[m.name.toLowerCase()] || 0));
+      if (deg) hues[m.name.toLowerCase()] = deg;
+    }
+  }
+  const ops = BG.mode === 'pick' ? bgTonePickOperations() : BG.edits.map(toneEditCopy).filter(Boolean);
+  const editTargets = bgToneEditTargets();
+  try {
+    if (!Object.keys(hues).length && !ops.length) {
+      S.files.set(s.model, BG.original);
+      bgToneStates.delete(sceneId);
+      toast(bgToneLabel('resetToast'), 'ok');
+    } else {
+      const res = bgToneByteResult(BG.original, BG.info, hues, ops, editTargets);
+      if (ops.length && res.matched === 0) { toast(toneLabel('pickNoMatch'), 'warn'); return; }
+      S.files.set(s.model, res.bytes);
+      bgToneStates.set(sceneId, { hues, edits: ops, mode: BG.mode, pickTarget: BG.pickTarget, original: BG.original });
+      toast(bgToneFmt('appliedToast', { name: L(s.name) }), 'ok');
+    }
+    closeBgTone();
+    renderPanel();
+    await refreshChanges();
+  } catch (e) { toast(String(e.message || e), 'bad'); }
+}
+function initBgToneTool() {
+  if (!$('bgToneModal')) return;
+  $('bgToneReset').onclick = resetBgToneValues;
+  $('bgToneClose').onclick = closeBgTone;
+  $('bgToneCancel').onclick = closeBgTone;
+  $('bgToneApply').onclick = () => { void applyBgTone(); };
+  $('bgToneModal').onclick = (e) => { if (e.target === $('bgToneModal')) closeBgTone(); };
+  $('bgTonePlay').onclick = () => { if (BG.playing) stopBgTonePlay(); else startBgTonePlay(); };
+  $('bgToneFrame').oninput = () => { const f = +$('bgToneFrame').value; stopBgTonePlay(); setBgToneFrame(f); };
+  $('bgToneModeHue').onclick = () => setBgToneMode('hue');
+  $('bgToneModePick').onclick = () => setBgToneMode('pick');
+  $('bgToneNeutralBand').onclick = () => setBgToneNeutralMode('band');
+  $('bgToneNeutralExact').onclick = () => setBgToneNeutralMode('exact');
+  $('bgTonePickArm').onclick = armBgTonePick;
+  $('bgToneTargetColor').oninput = () => {
+    const c = toneRgbFromHex($('bgToneTargetColor').value);
+    if (!c) return;
+    BG.target = c; BG.lastMatch = null;
+    $('bgToneTargetHex').textContent = toneHex(c);
+    updateBgTonePickInfo();
+    scheduleBgTonePreview();
+  };
+  const setTol = (v) => {
+    BG.tolerance = Math.max(0, Math.min(60, Math.round(Number(v) || 0)));
+    BG.lastMatch = null;
+    $('bgToneTolerance').value = String(BG.tolerance);
+    $('bgToneToleranceNum').value = String(BG.tolerance);
+    scheduleBgTonePreview();
+  };
+  $('bgToneTolerance').oninput = () => setTol(Number($('bgToneTolerance').value));
+  $('bgToneToleranceNum').oninput = () => {
+    const s = String($('bgToneToleranceNum').value).trim().replace(/[°%]/g, '');
+    if (/^\d{1,3}$/.test(s)) setTol(Number(s));
+  };
+  $('bgToneToleranceNum').onchange = () => { const s = String($('bgToneToleranceNum').value).trim().replace(/[°%]/g, ''); setTol(/^\d{1,3}$/.test(s) ? Number(s) : BG.tolerance); };
+  $('bgToneToleranceNum').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('bgToneToleranceNum').blur(); } };
+  $('bgTonePreserve').onchange = () => { BG.preserve = $('bgTonePreserve').checked; BG.lastMatch = null; updateBgTonePickInfo(); scheduleBgTonePreview(); };
+  $('bgTonePickScope').onchange = () => { BG.pickTarget = $('bgTonePickScope').value; BG.lastMatch = null; updateBgTonePickInfo(); scheduleBgTonePreview(); };
+  const stage = $('bgToneCanvas');
+  stage.addEventListener('pointerdown', (e) => {
+    if (!BG.open || BG.mode !== 'pick' || !BG.pickArmed) return;
+    e.preventDefault(); e.stopPropagation();
+    BG.pickStart = { x: e.clientX, y: e.clientY };
+  }, true);
+  stage.addEventListener('pointerup', (e) => {
+    if (!BG.pickStart) return;
+    const start = BG.pickStart;
+    BG.pickStart = null;
+    e.preventDefault(); e.stopPropagation();
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 4) pickBgToneColor(e.clientX, e.clientY);
+  }, true);
+  stage.addEventListener('pointercancel', () => { BG.pickStart = null; }, true);
+  updateBgToneFrameUI();
+  updateBgToneUI();
 }
 /** Your own picture-based background for a battle slot, if the panel already built one.
  *  The catalog previews read the library asset, so without this they ignore your work. */
@@ -4403,10 +4954,8 @@ function renderChanges() {
   if (S.rom && S.changes.length) {
     const g = sizeGrowth(S.rom.bytes, S.rom.R, S.changes);
     meter.hidden = false;
-    meter.classList.toggle('warn', g > SOFT_LIMIT);
+    meter.classList.remove('warn');
     $('meterVal').textContent = mb(g);
-    $('meterFill').style.width = Math.min(100, (g / SOFT_LIMIT) * 100) + '%';
-    $('meterNote').textContent = g > SOFT_LIMIT ? t('sizeWarn') : t('sizeOk');
   } else meter.hidden = true;
   const platformIssues = S.rom && !S.planError ? platformProblems(S.picks, S.lib, S.rom.platformProfile, S.stockPlatforms) : [];
   if (platformIssues.length) {
@@ -4965,7 +5514,7 @@ async function boot() {
   $('viewerModal').onclick = (e) => { if (e.target === $('viewerModal')) closeViewer(); };
   $('aboutBtn').onclick = () => ($('aboutModal').hidden = false);
   $('aboutClose').onclick = () => ($('aboutModal').hidden = true);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('viewerModal').hidden) closeViewer(); if (!$('toneModal').hidden) closeTone(); $('aboutModal').hidden = true; } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('viewerModal').hidden) closeViewer(); if (!$('toneModal').hidden) closeTone(); if (!$('bgToneModal').hidden) closeBgTone(); $('aboutModal').hidden = true; } });
   // a .nds dropped anywhere opens it
   document.addEventListener('dragover', (e) => e.preventDefault());
   document.addEventListener('drop', async (e) => {
@@ -5087,6 +5636,7 @@ async function boot() {
   $('lang').addEventListener('change', updateDevEntry);
   try { S.bgt.gallery = await listGallery(); } catch { S.bgt.gallery = []; }
   initToneTool();
+  initBgToneTool();
   renderRom(); renderPanel(); renderChanges(); renderWorkspacePanels();
   const linkedPreset = new URLSearchParams(location.search).get('preset');
   if (linkedPreset) {

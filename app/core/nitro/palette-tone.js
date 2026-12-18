@@ -234,7 +234,7 @@ export function recolorModelTexturePalettes(modelBytes, hues = {}) {
  * Mirrors recolorModelPaletteFamily/Neutral/Exact, but restricted to the
  * palette owned by one named surfboard texture.
  */
-function applyToneOperationToPalette(bytes, start, colors, skip0, op) {
+export function applyToneOperationToPalette(bytes, start, colors, skip0, op) {
   const source = normalizedRgb(op?.source, 'source');
   const target = normalizedRgb(op?.target, 'target');
   const mode = op?.mode === 'exact' ? 'exact' : op?.mode === 'neutral' ? 'neutral' : 'hue';

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141c2c">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=20261214c">
+<link rel="stylesheet" href="styles.css?v=20261219a">
 <link rel="stylesheet" href="regional/style.css">
 <link rel="stylesheet" href="workspace-layout.css">
 </head>
@@ -40,8 +40,6 @@
       <ul class="change-list" id="changeList" tabindex="-1"></ul>
       <div class="meter" id="meter" hidden>
         <div class="meter-row"><span data-t="added"></span><b id="meterVal"></b></div>
-        <div class="meter-bar"><i id="meterFill"></i></div>
-        <p class="meter-note" id="meterNote"></p>
       </div>
     </section>
     <section class="panel export">
@@ -163,6 +161,62 @@
   </div>
 </div>
 
+<div class="modal" id="bgToneModal" hidden>
+  <div class="modal-card tone-card" role="dialog" aria-modal="true" aria-labelledby="bgToneTitle">
+    <div class="viewer-head">
+      <div class="tone-heading"><h3 id="bgToneTitle">改变颜色</h3><span class="fine" id="bgToneSub"></span></div>
+      <button class="icon-btn" id="bgToneClose" type="button">✕</button>
+    </div>
+    <div class="tone-body">
+      <div class="tone-stage"><canvas id="bgToneCanvas"></canvas><span class="tone-live" id="bgToneLive">实时预览</span>
+        <div class="tone-playbar" id="bgTonePlaybar"><button class="ghost small" id="bgTonePlay" type="button">暂停</button><input type="range" id="bgToneFrame" min="0" max="0" value="0"><span class="fine" id="bgToneFrameNo"></span></div></div>
+      <aside class="tone-side">
+        <div class="tone-modebar" id="bgToneModeBar" role="group">
+          <button class="tone-mode on" id="bgToneModeHue" type="button" aria-pressed="true"></button>
+          <button class="tone-mode" id="bgToneModePick" type="button" aria-pressed="false"></button>
+        </div>
+        <div class="bg-tone-hue" id="bgToneHuePanel">
+          <p class="fine" id="bgToneHint"></p>
+          <div class="bg-tone-list" id="bgToneList"></div>
+        </div>
+        <div class="bg-tone-pick" id="bgTonePickPanel" hidden>
+          <label class="bg-tone-pick-scope"><span class="fine" id="bgToneScopeLabel"></span><select id="bgTonePickScope" class="bg-tone-select"></select></label>
+          <div class="tone-pick-head"><span id="bgToneSourceLabel"></span><button class="ghost small" id="bgTonePickArm" type="button"></button></div>
+          <div class="tone-source-row"><span class="tone-swatch is-empty" id="bgToneSourceSwatch" aria-hidden="true"></span><span class="fine" id="bgToneSourceHex"></span></div>
+          <p class="fine tone-pick-hint" id="bgTonePickHint"></p>
+          <div class="tone-neutral-box" id="bgToneNeutralBox" hidden>
+            <div class="tone-neutral-title" id="bgToneNeutralTitle"></div>
+            <div class="tone-modebar" id="bgToneNeutralBar" role="group">
+              <button class="tone-mode on" id="bgToneNeutralBand" type="button"></button>
+              <button class="tone-mode" id="bgToneNeutralExact" type="button"></button>
+            </div>
+            <p class="fine" id="bgToneNeutralHint"></p>
+          </div>
+          <div class="tone-pick-head"><span id="bgToneTargetLabel"></span><span class="tone-target-hex" id="bgToneTargetHex"></span></div>
+          <div class="tone-target-row"><input class="tone-color-input" id="bgToneTargetColor" type="color" value="#ff66cc"><span class="fine" id="bgToneTargetHint"></span></div>
+          <div class="tone-tolerance-box" id="bgToneToleranceBox">
+            <div class="tone-hue-label"><span id="bgToneToleranceLabel"></span><span class="tone-hue-value"><input id="bgToneToleranceNum" class="tone-hue-num" type="text" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false"><span class="tone-hue-deg" id="bgToneToleranceUnit" aria-hidden="true">°</span></span></div>
+            <input id="bgToneTolerance" type="range" min="0" max="60" step="1" value="20">
+            <div class="tone-scales"><span id="bgToneScaleMin">0°</span><span>30</span><span id="bgToneScaleMax">60°</span></div>
+          </div>
+          <label class="tone-check"><input id="bgTonePreserve" type="checkbox" checked><span id="bgTonePreserveLabel"></span></label>
+          <p class="fine tone-pick-info" id="bgTonePickInfo"></p>
+          <div class="tone-edits" id="bgToneEditList" hidden>
+            <div class="tone-edit-head"><span id="bgToneEditsLabel"></span><span id="bgToneEditCount"></span></div>
+            <p class="fine tone-edit-hint" id="bgToneEditHint"></p>
+            <div class="tone-edit-items" id="bgToneEditItems"></div>
+          </div>
+        </div>
+        <div class="tone-actions">
+          <button class="ghost small" id="bgToneReset" type="button">重置</button>
+          <button class="ghost small" id="bgToneCancel" type="button">取消</button>
+          <button class="primary" id="bgToneApply" type="button">应用</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="busy" hidden>
   <div class="modal-card busy-card"><div class="spinner"></div><p id="busyText"></p></div>
 </div>
@@ -213,7 +267,7 @@
 
 <div class="toasts" id="toasts"></div>
 <input type="file" id="fileInput" hidden>
-<script type="module" src="app.js?v=20261214c"></script>
+<script type="module" src="app.js?v=20261219a"></script>
 </body>
 </html>
 
