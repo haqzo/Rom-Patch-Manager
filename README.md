@@ -1,3 +1,5 @@
+> **Development branch — not a stable release.** [Development archive and test records](docs/research/2026-12-20-development-archive.md) · [Published main branch](https://github.com/haqzo/Rom-Patch-Manager/tree/main)
+
 <h1 align="center">
   <img src="docs/branding/readme-header.png" alt="ROM Patch Manager — Haqzo & MaToRiuKo" width="760">
 </h1>
