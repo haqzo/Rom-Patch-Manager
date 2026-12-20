@@ -13,6 +13,7 @@ import { Reader } from './reader.js';
 import { applyToneOperationToPalette } from './palette-tone.js';
 
 const PALETTE_COLORS = { 1: 32, 2: 4, 3: 16, 4: 256, 6: 8 };
+const REPLACE_COLORS = { 3: 16, 4: 256, 5: 256 };
 const isPaletted = (format) => Object.prototype.hasOwnProperty.call(PALETTE_COLORS, format);
 
 function rgb555ToHsl(v) {
@@ -107,6 +108,8 @@ export function inspectBgTone(modelBytes) {
       paletteOffset: offset,
       paletteName,
       colors: paletted ? PALETTE_COLORS[t.format] : 0,
+      replaceCapacity: REPLACE_COLORS[t.format] || 0,
+      replaceable: false,
       color0Transparent: !!t.color0Transparent,
     };
   });
@@ -126,10 +129,13 @@ export function inspectBgTone(modelBytes) {
         t.paletted = false;
         t.paletteOffset = -1;
         t.sharedWith = [];
+        t.replaceCapacity = 0;
       } else {
         t.colors = Math.min(t.colors, avail);
+        t.replaceCapacity = Math.min(t.replaceCapacity, avail);
       }
     }
+    t.replaceable = t.replaceCapacity > 0 && !(t.paletted && t.sharedWith.length);
   }
   return { textures: raw, compressed4x4: raw.filter((t) => t.format === 5).map((t) => t.name) };
 }
@@ -308,5 +314,231 @@ export function convertBg4x4To256(modelBytes, textureName) {
     touchedPal = true;
   }
   if (!touchedTex || !touchedPal) throw new Error('Texture or palette entry missing in dictionary');
+  return out;
+}
+
+/* ---------- battle-background image replacement ---------- */
+
+function toBytes(value) {
+  if (value instanceof Uint8Array) return value;
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  throw new Error('Invalid byte buffer');
+}
+
+function readU32BE(bytes, at) {
+  return ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
+}
+
+/** Read PNG IHDR/PLTE/tRNS without decoding pixels: tells whether the file is
+ * already indexed and how large its palette / index table is. */
+export function inspectPngPalette(input) {
+  const b = toBytes(input);
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+  const out = { png: false, width: 0, height: 0, bitDepth: 0, colorType: 0, indexed: false, paletteCount: 0, indexCapacity: 0, palette: [] };
+  if (b.length < 33 || !signature.every((v, i) => b[i] === v)) return out;
+  out.png = true;
+  let plte = null, trns = null;
+  for (let off = 8; off + 12 <= b.length;) {
+    const len = readU32BE(b, off);
+    const type = String.fromCharCode(b[off + 4], b[off + 5], b[off + 6], b[off + 7]);
+    const data = off + 8;
+    if (data + len + 4 > b.length) break;
+    if (type === 'IHDR' && len >= 13) {
+      out.width = readU32BE(b, data);
+      out.height = readU32BE(b, data + 4);
+      out.bitDepth = b[data + 8];
+      out.colorType = b[data + 9];
+    } else if (type === 'PLTE') plte = b.slice(data, data + len);
+    else if (type === 'tRNS') trns = b.slice(data, data + len);
+    else if (type === 'IEND') break;
+    off = data + len + 4;
+  }
+  out.indexed = out.colorType === 3;
+  if (out.indexed) {
+    out.indexCapacity = out.bitDepth > 0 ? (1 << out.bitDepth) : 0;
+    const n = plte ? Math.floor(plte.length / 3) : 0;
+    out.paletteCount = n;
+    out.palette = Array.from({ length: n }, (_, i) => ({
+      r: plte[i * 3], g: plte[i * 3 + 1], b: plte[i * 3 + 2],
+      a: trns && i < trns.length ? trns[i] : 255,
+    }));
+  }
+  return out;
+}
+
+/** An indexed image may only be imported when its index capacity is not higher
+ * than the destination texture's palette capacity (256 -> 16 is rejected). */
+export function checkBgImportCapacity(pngInfo, capacity) {
+  const max = Math.max(0, Number(capacity) || 0);
+  if (!max) return { ok: false, imported: pngInfo?.indexed ? pngInfo.indexCapacity : 0, max };
+  if (pngInfo?.indexed && pngInfo.indexCapacity > max) return { ok: false, imported: pngInfo.indexCapacity, max };
+  return { ok: true, imported: pngInfo?.indexed ? pngInfo.indexCapacity : 0, max };
+}
+
+const rgb555FromRgb = (r, g, b) => {
+  const r5 = Math.max(0, Math.min(31, Math.round(r / 255 * 31)));
+  const g5 = Math.max(0, Math.min(31, Math.round(g / 255 * 31)));
+  const b5 = Math.max(0, Math.min(31, Math.round(b / 255 * 31)));
+  return r5 | (g5 << 5) | (b5 << 10);
+};
+
+function medianCutPalette(entries, maxColors) {
+  if (maxColors <= 0 || !entries.length) return [];
+  if (entries.length <= maxColors) return entries.map((e) => e.k);
+  const boxes = [entries.slice()];
+  while (boxes.length < maxColors) {
+    let pick = -1, pickRange = -1, pickCh = 0;
+    for (let i = 0; i < boxes.length; i++) {
+      const box = boxes[i];
+      if (box.length < 2) continue;
+      let r0 = 31, r1 = 0, g0 = 31, g1 = 0, b0 = 31, b1 = 0;
+      for (const e of box) {
+        if (e.r < r0) r0 = e.r; if (e.r > r1) r1 = e.r;
+        if (e.g < g0) g0 = e.g; if (e.g > g1) g1 = e.g;
+        if (e.b < b0) b0 = e.b; if (e.b > b1) b1 = e.b;
+      }
+      const spans = [r1 - r0, g1 - g0, b1 - b0];
+      const ch = spans[0] >= spans[1] && spans[0] >= spans[2] ? 0 : spans[1] >= spans[2] ? 1 : 2;
+      if (spans[ch] > pickRange) { pick = i; pickRange = spans[ch]; pickCh = ch; }
+    }
+    if (pick < 0 || pickRange <= 0) break;
+    const box = boxes[pick].slice().sort((a, b) => {
+      const va = pickCh === 0 ? a.r : pickCh === 1 ? a.g : a.b;
+      const vb = pickCh === 0 ? b.r : pickCh === 1 ? b.g : b.b;
+      return va - vb;
+    });
+    const total = box.reduce((sum, e) => sum + e.count, 0);
+    let acc = 0, cut = 1;
+    for (let i = 0; i < box.length - 1; i++) {
+      acc += box[i].count;
+      if (acc >= total / 2) { cut = i + 1; break; }
+    }
+    cut = Math.max(1, Math.min(box.length - 1, cut));
+    boxes.splice(pick, 1, box.slice(0, cut), box.slice(cut));
+  }
+  return boxes.map((box) => {
+    let r = 0, g = 0, b = 0, n = 0;
+    for (const e of box) { r += e.r * e.count; g += e.g * e.count; b += e.b * e.count; n += e.count; }
+    if (!n) return 0;
+    const r5 = Math.max(0, Math.min(31, Math.round(r / n)));
+    const g5 = Math.max(0, Math.min(31, Math.round(g / n)));
+    const b5 = Math.max(0, Math.min(31, Math.round(b / n)));
+    return r5 | (g5 << 5) | (b5 << 10);
+  });
+}
+
+/**
+ * Turn RGBA pixels into a palette-indexed BG texture of the target capacity.
+ * If an indexed palette is supplied, its entries and index order are kept;
+ * otherwise exact colours are collected up to capacity, then median-cut.
+ */
+export function indexRgbaForBg(input, width, height, capacity, options = {}) {
+  const rgba = toBytes(input);
+  const w = Number(width) | 0, h = Number(height) | 0;
+  const cap = Math.max(1, Math.min(256, Number(capacity) | 0));
+  if (w <= 0 || h <= 0 || rgba.length < w * h * 4) throw new Error('Invalid image pixels');
+  const transparentZero = !!options.color0Transparent;
+  const start = transparentZero ? 1 : 0;
+  const maxColors = Math.max(0, cap - start);
+  const keys = new Int32Array(w * h);
+  const count = new Map();
+  for (let i = 0, n = w * h; i < n; i++) {
+    const a = rgba[i * 4 + 3];
+    if (transparentZero && a < 128) { keys[i] = -1; continue; }
+    const k = rgb555FromRgb(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]);
+    keys[i] = k;
+    count.set(k, (count.get(k) || 0) + 1);
+  }
+  const palette = new Uint16Array(cap);
+  const pixels = new Uint8Array(w * h);
+  let source = 'exact';
+  let paletteValues = [];
+  if (Array.isArray(options.palette) && options.palette.length) {
+    source = 'indexed';
+    paletteValues = options.palette.slice(0, maxColors).map((p) => {
+      const r = Array.isArray(p) ? p[0] : p?.r, g = Array.isArray(p) ? p[1] : p?.g, b = Array.isArray(p) ? p[2] : p?.b;
+      return rgb555FromRgb(Number(r) || 0, Number(g) || 0, Number(b) || 0);
+    });
+    for (let i = 0; i < paletteValues.length; i++) palette[start + i] = paletteValues[i];
+  } else {
+    const entries = [...count.entries()].map(([k, n]) => ({ k, r: k & 31, g: (k >> 5) & 31, b: (k >> 10) & 31, count: n }));
+    if (entries.length <= maxColors) {
+      paletteValues = entries.map((e) => e.k);
+      source = 'exact';
+    } else {
+      paletteValues = medianCutPalette(entries, maxColors);
+      source = 'quantized';
+    }
+    for (let i = 0; i < paletteValues.length; i++) palette[start + i] = paletteValues[i];
+  }
+  const exactMap = new Map();
+  for (let i = 0; i < paletteValues.length; i++) if (!exactMap.has(paletteValues[i])) exactMap.set(paletteValues[i], start + i);
+  const keyIndex = new Map();
+  for (const k of count.keys()) {
+    if (exactMap.has(k)) { keyIndex.set(k, exactMap.get(k)); continue; }
+    const r = k & 31, g = (k >> 5) & 31, b = (k >> 10) & 31;
+    let best = start, bestD = Infinity;
+    for (let i = 0; i < paletteValues.length; i++) {
+      const v = paletteValues[i];
+      const dr = r - (v & 31), dg = g - ((v >> 5) & 31), db = b - ((v >> 10) & 31);
+      const d = dr * dr + dg * dg + db * db;
+      if (d < bestD) { bestD = d; best = start + i; if (d === 0) break; }
+    }
+    keyIndex.set(k, best);
+  }
+  for (let i = 0, n = w * h; i < n; i++) pixels[i] = keys[i] === -1 ? 0 : keyIndex.get(keys[i]);
+  return { width: w, height: h, pixels, palette, colors: start + paletteValues.length, capacity: cap, source };
+}
+
+/** Replace one palette-indexed texture's pixels and palette in place.
+ * Format 4 is 256-colour 8bpp; format 3 is 16-colour 4bpp. Format 5 must be
+ * converted with convertBg4x4To256 first. */
+export function replaceBgTextureIndexed(modelBytes, textureName, indexed) {
+  const model = parseBmd0(modelBytes);
+  const lower = String(textureName).toLowerCase();
+  const T = model.textures.find((x) => x.name.toLowerCase() === lower);
+  if (!T) throw new Error('Texture not found: ' + textureName);
+  if (T.format === 5) throw new Error('4x4 compressed texture must be converted first: ' + textureName);
+  if (T.format !== 3 && T.format !== 4) throw new Error('Texture is not replaceable: ' + textureName);
+  const formatCapacity = T.format === 3 ? 16 : 256;
+  const { offset } = resolveTexture(model, T);
+  if (offset < 0) throw new Error('No palette bound for texture: ' + textureName);
+  for (const other of model.textures) {
+    if (other === T || !isPaletted(other.format)) continue;
+    if (resolveTexture(model, other).offset === offset) throw new Error('Shared palette cannot be replaced independently: ' + textureName);
+  }
+  const avail = paletteLimit(model, model.tex0.palData, modelBytes.length, offset);
+  const cap = Math.min(formatCapacity, avail);
+  if (cap <= 0) throw new Error('Palette out of range: ' + textureName);
+  if (indexed.width !== T.width || indexed.height !== T.height) throw new Error('Image size does not match texture: ' + textureName);
+  const palIn = indexed.palette || new Uint16Array(0);
+  if (palIn.length > cap) throw new Error('Palette size exceeds texture capacity: ' + textureName);
+  const n = T.width * T.height;
+  if (!indexed.pixels || indexed.pixels.length !== n) throw new Error('Invalid pixel data: ' + textureName);
+  for (let i = 0; i < n; i++) if (indexed.pixels[i] >= cap) throw new Error('Pixel index exceeds texture capacity: ' + textureName);
+  const out = modelBytes.slice();
+  const dataBase = model.tex0.texData + T.dataOffset;
+  if (T.format === 4) {
+    if (dataBase + n > out.length) throw new Error('Texture data out of range: ' + textureName);
+    out.set(indexed.pixels, dataBase);
+  } else {
+    const rowBytes = Math.ceil(T.width / 2);
+    if (dataBase + rowBytes * T.height > out.length) throw new Error('Texture data out of range: ' + textureName);
+    for (let y = 0; y < T.height; y++) {
+      for (let x = 0; x < T.width; x++) {
+        const idx = indexed.pixels[y * T.width + x] & 0x0f;
+        const at = dataBase + y * rowBytes + (x >> 1);
+        if ((x & 1) === 0) out[at] = (out[at] & 0xf0) | idx;
+        else out[at] = (out[at] & 0x0f) | (idx << 4);
+      }
+    }
+  }
+  const palBase = model.tex0.palData + offset;
+  for (let i = 0; i < cap; i++) {
+    const v = i < palIn.length ? palIn[i] & 0x7fff : 0;
+    out[palBase + i * 2] = v & 0xff;
+    out[palBase + i * 2 + 1] = v >> 8;
+  }
   return out;
 }

@@ -39,8 +39,10 @@ import { listPictures as listGallery, addPicture as addGalleryPicture, readPictu
 import { groupFor, textureBase, groupedSurfItems, DEFAULT_APPEARANCES } from './core/appearance-groups.js';
 import { inspectTextures, composeWind, verifyWind, hideWindTextures, reconstructSameLayout, applyTextureBlock } from './core/nitro/texture-edit.js';
 import { inspectTone, recolorModelPalettes, recolorModelPaletteFamily, recolorModelPaletteNeutral, recolorModelPaletteExact, recolorModelTexturePalettes, recolorModelTexturePaletteEdits } from './core/nitro/palette-tone.js';
-import { inspectBgTone, recolorBgTextures, convertBg4x4To256, applyBgPaletteEdits } from './core/nitro/bg-tone.js';
+import { inspectBgTone, recolorBgTextures, convertBg4x4To256, applyBgPaletteEdits, inspectPngPalette, checkBgImportCapacity, indexRgbaForBg, replaceBgTextureIndexed } from './core/nitro/bg-tone.js';
 import { BG_TONE_SCOPE } from './data/bg-tone-scope.js';
+import { BG_IMAGE_SCOPE } from './data/bg-image-scope.js';
+import { BG_IMAGE_PRESETS } from './data/bg-image-presets.js';
 import { platform } from './platform.js';
 import { makeA115, patchA115, decodeTexture, A115_MAX_SCALE } from './core/a115patch.js';
 
@@ -187,7 +189,8 @@ const toneStates = new Map();
 /* Session-only battle-background colour edits: sceneId -> { hues, original }. */
 const bgToneStates = new Map();
 const BG = { open: false, sceneId: null, scene: null, original: null, info: null, rows: [], hues: {}, anim: null, viewer: null, raf: 0, frame: 0, playing: false, pRaf: 0,
-  mode: 'hue', edits: [], source: null, target: { r: 255, g: 102, b: 204 }, tolerance: 20, preserve: true, neutralMode: 'band', pickArmed: false, pickStart: null, lastMatch: null, pickTarget: 'all' };
+  mode: 'hue', edits: [], source: null, target: { r: 255, g: 102, b: 204 }, tolerance: 20, preserve: true, neutralMode: 'band', pickArmed: false, pickStart: null, lastMatch: null, pickTarget: 'all',
+  tool: 'color', images: {}, imageItems: [], imageSel: null, imageMode: 'stretch', imageError: '' };
 const bgToneLabel = (key) => L({
   title:{en:'Change colour',es:'Cambiar color',zh:'改变颜色'},
   preview:{en:'Live preview',es:'Vista previa en vivo',zh:'实时预览'},
@@ -211,6 +214,34 @@ const bgToneLabel = (key) => L({
   pickEmpty:{en:'No replacements yet — pick a colour and set a target colour.',es:'Aún no hay cambios: toma un color y elige el color final.',zh:'还没有替换规则：先在预览里取一个颜色，再选要换成什么颜色。'},
 }[key]);
 const bgToneFmt = (key, values) => bgToneLabel(key).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
+const bgImageLabel = (key) => L({
+  button:{en:'Swap image',es:'Cambiar imagen',zh:'场景换图'},
+  buttonHint:{en:'Replace supported pictures in this background',es:'Reemplazar las imágenes compatibles de este fondo',zh:'替换此场景中支持换图的图片'},
+  title:{en:'Swap background image',es:'Cambiar imagen del fondo',zh:'场景换图'},
+  applied:{en:'Image swapped',es:'Imagen cambiada',zh:'已换图'},
+  hint:{en:'{n} picture slots can be replaced here.',es:'Aquí se pueden reemplazar {n} imágenes.',zh:'此处有 {n} 个位置支持换图。'},
+  size:{en:'Resolution',es:'Resolución',zh:'分辨率'},
+  colors:{en:'Colour index',es:'Índice de color',zh:'颜色索引'},
+  colorUnit:{en:'{n} colours',es:'{n} colores',zh:'{n} 色'},
+  capacityNote:{en:'Only indexed images with the same or a lower colour count can be imported: this slot has {n} colours; a higher-index image cannot be imported.',es:'Solo se pueden importar imágenes indexadas con un número de colores igual o menor al de este espacio: aquí hay {n}; una imagen con más índices no se puede importar.',zh:'只能导入与当前位置相同或更低色数的索引图片：当前位置 {n}，更高色数的图片不能导入。'},
+  scaleMode:{en:'Scaling',es:'Escalado',zh:'缩放方式'},
+  stretch:{en:'Stretch to fill',es:'Estirar para llenar',zh:'拉伸铺满'},
+  crop:{en:'Crop to fill',es:'Recortar para llenar',zh:'裁剪铺满'},
+  importBtn:{en:'Import image',es:'Importar imagen',zh:'导入图片'},
+  replaceBtn:{en:'Replace image',es:'Cambiar imagen',zh:'更换图片'},
+  restore:{en:'Restore original',es:'Restaurar original',zh:'恢复原图'},
+  original:{en:'Original image',es:'Imagen original',zh:'原图'},
+  replaced:{en:'Replaced',es:'Reemplazada',zh:'已替换'},
+  indexedInfo:{en:'Indexed image · {n} colours',es:'Imagen indexada · {n} colores',zh:'索引图 · {n} 色'},
+  autoInfo:{en:'Auto-indexed · {n} colours',es:'Indexado automático · {n} colores',zh:'自动索引 · {n} 色'},
+  fileInfo:{en:'{name} · source {w}×{h}',es:'{name} · origen {w}×{h}',zh:'{name} · 原图 {w}×{h}'},
+  presetsTitle:{en:'Built-in presets',es:'Ajustes integrados',zh:'内置预设'},
+  presetFail:{en:'Could not load the preset image. Please try again.',es:'No se pudo cargar la imagen predeterminada. Inténtalo de nuevo.',zh:'预设图加载失败，请重试。'},
+  errorHigh:{en:'This {n}-colour indexed image cannot be imported: this slot supports up to {max} colours.',es:'Esta imagen indexada de {n} colores no se puede importar: este espacio admite hasta {max} colores.',zh:'这张图片是 {n} 色索引，目标最多只支持 {max} 色，不能导入。'},
+  readFail:{en:'Could not read this image.',es:'No se pudo leer esta imagen.',zh:'图片读取失败。'},
+  appliedToast:{en:'Image swap saved for “{name}”. Export the ROM to use it in game.',es:'Cambio de imagen guardado para «{name}». Exporta la ROM para usarlo en el juego.',zh:'已保存「{name}」的换图，导出 ROM 后进游戏生效。'},
+}[key]);
+const bgImageFmt = (key, values) => bgImageLabel(key).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
 const TONE_TARGET_DEFAULT = { r: 255, g: 102, b: 204 };
 const TONE_TOLERANCE_DEFAULT = 20;
 const TN = { open: false, itemId: null, cat: null, it: null, targets: [], models: [], anim: null, info: null, originals: new Map(), viewer: null, hue: 0, scope: 'all', mode: 'hue', neutralMode: 'band', edits: [], source: null, target: { ...TONE_TARGET_DEFAULT }, tolerance: TONE_TOLERANCE_DEFAULT, preserve: true, pickArmed: false, pickStart: null, lastMatch: 0, raf: 0 };
@@ -1279,7 +1310,9 @@ function renderBattle(body) {
       if (touched) void refreshChanges();
     };
     const bgToneBtn = c.querySelector('[data-bg-tone]');
-    if (bgToneBtn) bgToneBtn.onclick = (e) => { e.stopPropagation(); void openBgTone(bgToneBtn.dataset.bgTone); };
+    if (bgToneBtn) bgToneBtn.onclick = (e) => { e.stopPropagation(); void openBgTone(bgToneBtn.dataset.bgTone, 'color'); };
+    const bgImageBtn = c.querySelector('[data-bg-image]');
+    if (bgImageBtn) bgImageBtn.onclick = (e) => { e.stopPropagation(); void openBgTone(bgImageBtn.dataset.bgImage, 'image'); };
     c.querySelector('.peek').addEventListener('click', (e) => { e.stopPropagation(); previewScene(c.dataset.id); });
   }
 }
@@ -1332,16 +1365,20 @@ function sceneCard(s) {
   const switchable = canSwitchModes(s);
   const modeSeg = switchable ? `<div class="seg modes" role="group" aria-label="${esc(t('modeBoth'))}"><button type="button" class="${mode === 'both' ? 'on' : ''}" aria-pressed="${mode === 'both'}" data-scene-mode="both" data-scene-id="${esc(s.id)}">${esc(t('modeAnim'))}</button><button type="button" class="${mode === 'model' ? 'on' : ''}" aria-pressed="${mode === 'model'}" data-scene-mode="model" data-scene-id="${esc(s.id)}">${esc(t('modeStatic'))}</button></div>` : '';
   const shownStatic = !animated || (switchable && mode === 'model');
+  const bgState = bgToneStates.get(s.id);
+  const bgToneApplied = !!(bgState && ((bgState.hues && Object.values(bgState.hues).some((v) => Number(v))) || (bgState.edits && bgState.edits.length)));
+  const bgImageApplied = !!(bgState && bgState.images && Object.keys(bgState.images).length);
+  const bgTools = (BG_TONE_SCOPE[s.id] || BG_IMAGE_SCOPE[s.id]) ? `<div class="appearance-row">${BG_TONE_SCOPE[s.id] ? `<button type="button" class="tone-btn" data-bg-tone="${esc(s.id)}" title="${esc(toneLabel('buttonHint'))}"><span class="tone-dot" aria-hidden="true"></span>${esc(toneLabel('button'))}</button>` : ''}${BG_IMAGE_SCOPE[s.id] ? `<button type="button" class="tone-btn" data-bg-image="${esc(s.id)}" title="${esc(bgImageLabel('buttonHint'))}"><span class="tone-dot image" aria-hidden="true"></span>${esc(bgImageLabel('button'))}</button>` : ''}</div>` : '';
   return battleLibraryCard({
     attrs: `data-id="${esc(s.id)}" data-f="${esc(filterKey(s) + ' ' + native.join(' ').toLowerCase())}" data-by="${esc(s.by)}" data-motion="${shownStatic ? 'static' : 'animated'}" role="button" tabindex="0"${activityMembers}`,
     selected: !!used, thumbnail: thumbHtml(s.id, 'mountain'),
     thumbnailAttrs: !S.lib.thumbs?.includes(s.id) && !S.dev?.thumbUrl(s.id) && s.id !== 'bg-transparent' ? `data-background-photo="${esc(s.id)}"` : '',
     badge: `<span class="motion-tag ${shownStatic ? 'static' : 'anim'}">${icon(shownStatic ? 'box' : 'spark')}${esc(t(shownStatic ? 'badgeStatic' : 'badgeAnim'))}</span>`,
-    flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${bgToneStates.has(s.id) ? `<span class="pill tone">${esc(bgToneLabel('applied'))}</span>` : ''}${s.archived ? `<span class="pill">${esc(t('archived'))}</span>` : ''}`,
+    flag: `${used ? `<span class="pill sel">${icon('check')}${used} ${esc(t('slotsCount'))}</span>` : ''}${bgToneApplied ? `<span class="pill tone">${esc(bgToneLabel('applied'))}</span>` : ''}${bgImageApplied ? `<span class="pill tone">${esc(bgImageLabel('applied'))}</span>` : ''}${s.archived ? `<span class="pill">${esc(t('archived'))}</span>` : ''}`,
     preview: `<button class="peek" title="${esc(t('preview'))}">${icon('eye')}</button>`,
     meta: `<div class="name">${esc(L(s.name))}</div><div class="by">${s.group === 'pkwd' || s.group === 'bw2base' ? esc(L({en:'Exported from Black 2',zh:'黑白二导出',es:'Exportado de Negro 2'})) + ' · ' : esc(t('by')) + ' '}${esc(authorName(s.by))}${attribution(s.id)}${!animated ? ' · ' + esc(t('sceneModelOnly')) : ''}</div>
       ${native.length ? `<div class="note">${esc(battleGuidanceLabel(s))}: ${esc(native.join(', '))}</div><button type="button" class="ghost small" data-suggest-slots>${esc(L({en:'Select these destinations',zh:'选择这些场景',es:'Seleccionar estos destinos'}))}</button>` : ''}
-      ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}${formControls}${modeSeg}${BG_TONE_SCOPE[s.id] ? `<div class="appearance-row"><button type="button" class="tone-btn" data-bg-tone="${esc(s.id)}" title="${esc(toneLabel('buttonHint'))}"><span class="tone-dot" aria-hidden="true"></span>${esc(toneLabel('button'))}</button></div>` : ''}`,
+      ${s.desc ? `<div class="note">${esc(L(s.desc))}</div>` : ''}${formControls}${modeSeg}${bgTools}`,
   });
 }
 
@@ -4210,19 +4247,25 @@ function bgToneEditTargets() {
   if (BG.pickTarget !== 'all') { const r = rows[+BG.pickTarget]; if (r) picked = [r]; }
   return picked.flatMap((r) => r.members).filter((m) => m.paletted || m.format === 5);
 }
-function bgToneByteResult(original, info, hues, ops, editTargets) {
+function bgToneByteResult(original, info, hues, ops, editTargets, images) {
   const wantOps = (ops || []).map(toneEditCopy).filter(Boolean);
-  const editsByTex = {};
+  const editMap = {};
   if (wantOps.length && editTargets && editTargets.length) {
-    for (const m of editTargets) editsByTex[m.name.toLowerCase()] = wantOps;
+    for (const m of editTargets) editMap[m.name.toLowerCase()] = wantOps;
   }
+  const imageMap = images || {};
+  const imageKeys = Object.keys(imageMap).filter((k) => imageMap[k]?.indexed);
   let bytes = original;
   for (const t of info.textures) {
     const lower = t.name.toLowerCase();
     const deg = hues ? Math.round(Number(hues[lower] || 0)) : 0;
-    if (t.format === 5 && (deg || editsByTex[lower])) bytes = convertBg4x4To256(bytes, t.name);
+    if (t.format === 5 && (deg || editMap[lower] || imageMap[lower])) bytes = convertBg4x4To256(bytes, t.name);
   }
   let out = bytes;
+  for (const lower of imageKeys) {
+    const t = info.textures.find((x) => x.name.toLowerCase() === lower);
+    out = replaceBgTextureIndexed(out, t?.name || lower, imageMap[lower].indexed);
+  }
   if (hues) {
     const recolorHues = {};
     for (const t of info.textures) {
@@ -4234,24 +4277,31 @@ function bgToneByteResult(original, info, hues, ops, editTargets) {
   let matched = null;
   if (wantOps.length) {
     if (editTargets && editTargets.length) {
-      const res = applyBgPaletteEdits(out, editsByTex);
+      const res = applyBgPaletteEdits(out, editMap);
       out = res.bytes; matched = res.matched;
     } else matched = 0;
   }
   return { bytes: out === original ? original.slice() : out, matched };
 }
 function bgToneBytesFor(original, info, hues) {
-  return bgToneByteResult(original, info, hues, null, []).bytes;
+  return bgToneByteResult(original, info, hues, null, [], null).bytes;
 }
 function applyBgToneLabels() {
   const set = (id, key) => { const el = $(id); if (el) el.textContent = bgToneLabel(key); };
   const setTone = (id, key) => { const el = $(id); if (el) el.textContent = toneLabel(key); };
-  set('bgToneTitle', 'title'); set('bgToneLive', 'preview'); set('bgToneReset', 'reset'); set('bgToneCancel', 'cancel'); set('bgToneApply', 'apply');
+  if ($('bgToneTitle')) $('bgToneTitle').textContent = BG.tool === 'image' ? bgImageLabel('title') : bgToneLabel('title');
+  set('bgToneLive', 'preview'); set('bgToneReset', 'reset'); set('bgToneCancel', 'cancel'); set('bgToneApply', 'apply');
   setTone('bgToneModeHue', 'modeHue'); setTone('bgToneModePick', 'modePick'); set('bgToneScopeLabel', 'pickScope');
   setTone('bgToneSourceLabel', 'source'); setTone('bgToneNeutralTitle', 'neutralMatch');
   setTone('bgToneNeutralBand', 'neutralBand'); setTone('bgToneNeutralExact', 'neutralExact');
   setTone('bgToneTargetLabel', 'target'); setTone('bgToneTargetHint', 'targetHint');
   setTone('bgTonePreserveLabel', 'preserve'); setTone('bgToneEditsLabel', 'edits'); setTone('bgToneEditHint', 'editHint');
+  const setImg = (id, key) => { const el = $(id); if (el) el.textContent = bgImageLabel(key); };
+  setImg('bgImageScaleLabel', 'scaleMode'); setImg('bgImageModeStretch', 'stretch'); setImg('bgImageModeCrop', 'crop');
+  setImg('bgImageCapNote', 'capacityNote'); setImg('bgImageSizeLabel', 'size'); setImg('bgImageColorsLabel', 'colors');
+  setImg('bgImageRestore', 'restore');
+  if ($('bgImagePresetsLabel')) $('bgImagePresetsLabel').textContent = bgImageLabel('presetsTitle');
+  $('bgImageModeBar')?.setAttribute('aria-label', bgImageLabel('scaleMode'));
   $('bgToneModeBar')?.setAttribute('aria-label', toneLabel('modeTitle'));
   $('bgToneNeutralBar')?.setAttribute('aria-label', toneLabel('neutralMatch'));
   $('bgToneClose')?.setAttribute('aria-label', bgToneLabel('close'));
@@ -4348,7 +4398,20 @@ function updateBgTonePickInfo() {
 }
 function updateBgToneUI() {
   if (!$('bgToneModeBar')) return;
-  const pick = BG.mode === 'pick';
+  const imageTool = BG.tool === 'image';
+  const pick = !imageTool && BG.mode === 'pick';
+  $('bgToneModeBar').hidden = imageTool;
+  $('bgToneHuePanel').hidden = imageTool || pick;
+  $('bgTonePickPanel').hidden = imageTool || !pick;
+  if ($('bgImagePanel')) $('bgImagePanel').hidden = !imageTool;
+  if ($('bgToneTitle')) $('bgToneTitle').textContent = imageTool ? bgImageLabel('title') : bgToneLabel('title');
+  if (imageTool) {
+    const canvas = $('bgToneCanvas');
+    if (canvas) canvas.classList.remove('tone-pick-cursor');
+    if (BG.viewer && BG.viewer.flat) { BG.viewer.flat = false; BG.viewer.draw(); }
+    updateBgImageUI();
+    return;
+  }
   $('bgToneModeHue').classList.toggle('on', !pick);
   $('bgToneModePick').classList.toggle('on', pick);
   $('bgToneModeHue').setAttribute('aria-pressed', String(!pick));
@@ -4509,8 +4572,8 @@ function renderBgTonePreview(initial = false) {
   if (!BG.open || !BG.viewer || !BG.scene) return;
   let bytes, matched = null;
   try {
-    const ops = BG.mode === 'pick' ? bgTonePickOperations() : BG.edits.map(toneEditCopy).filter(Boolean);
-    const res = bgToneByteResult(BG.original, BG.info, BG.hues, ops, bgToneEditTargets());
+    const ops = BG.tool === 'color' && BG.mode === 'pick' ? bgTonePickOperations() : BG.edits.map(toneEditCopy).filter(Boolean);
+    const res = bgToneByteResult(BG.original, BG.info, BG.hues, ops, bgToneEditTargets(), BG.images);
     bytes = res.bytes; matched = res.matched;
   } catch (e) { toast(String(e.message || e), 'warn'); return; }
   BG.lastMatch = matched;
@@ -4522,8 +4585,8 @@ function renderBgTonePreview(initial = false) {
   if (BG.pRaf) { cancelAnimationFrame(BG.pRaf); BG.pRaf = 0; }
   BG.viewer.pause();
   BG.viewer.show(loaded, 'scene');
-  BG.viewer.flat = BG.mode === 'pick' && BG.pickArmed;
-  BG.viewer.cam = cam || { yaw: 0, pitch: 0.35, zoom: 2.6 };
+  BG.viewer.flat = BG.tool === 'color' && BG.mode === 'pick' && BG.pickArmed;
+  BG.viewer.cam = cam || (BG.tool === 'image' ? { yaw: 0, pitch: 0.32, zoom: 1.05 } : { yaw: 0, pitch: 0.35, zoom: 2.6 });
   const frames = bgToneFrames();
   if (initial) { BG.frame = 0; BG.playing = frames > 1 && !!BG.anim; }
   else BG.frame = frames ? BG.frame % frames : 0;
@@ -4535,9 +4598,194 @@ function scheduleBgTonePreview() {
   if (BG.raf) clearTimeout(BG.raf);
   BG.raf = setTimeout(() => { BG.raf = 0; renderBgTonePreview(); }, 0);
 }
-async function openBgTone(sceneId) {
+function bgImageSelectedItem() {
+  return (BG.imageItems || []).find((it) => it.lower === BG.imageSel) || BG.imageItems?.[0] || null;
+}
+async function drawBgImageToTarget(bytes, mime, width, height, mode) {
+  const blob = new Blob([bytes], { type: mime || 'image/png' });
+  const bmp = await createImageBitmap(blob);
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = false;
+    const sw0 = bmp.width, sh0 = bmp.height;
+    if (mode === 'crop' && sw0 > 0 && sh0 > 0) {
+      const targetRatio = width / height, srcRatio = sw0 / sh0;
+      let sx = 0, sy = 0, sw = sw0, sh = sh0;
+      if (srcRatio > targetRatio) { sw = sh0 * targetRatio; sx = (sw0 - sw) / 2; }
+      else if (srcRatio < targetRatio) { sh = sw0 / targetRatio; sy = (sh0 - sh) / 2; }
+      sx = Math.max(0, Math.round(sx)); sy = Math.max(0, Math.round(sy));
+      sw = Math.max(1, Math.min(sw0 - sx, Math.round(sw))); sh = Math.max(1, Math.min(sh0 - sy, Math.round(sh)));
+      ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, width, height);
+    } else {
+      ctx.drawImage(bmp, 0, 0, sw0, sh0, 0, 0, width, height);
+    }
+    const data = ctx.getImageData(0, 0, width, height);
+    return { rgba: data.data, srcWidth: sw0, srcHeight: sh0 };
+  } finally { bmp.close?.(); }
+}
+async function buildBgImageRecord(item, bytes, mime, fileName, mode) {
+  const pngInfo = inspectPngPalette(bytes);
+  const drawn = await drawBgImageToTarget(bytes, mime, item.info.width, item.info.height, mode);
+  const indexed = indexRgbaForBg(drawn.rgba, item.info.width, item.info.height, item.info.replaceCapacity, {
+    palette: pngInfo.indexed && pngInfo.palette.length ? pngInfo.palette : null,
+    color0Transparent: !!item.info.color0Transparent,
+  });
+  return {
+    fileName, mime, sourceBytes: bytes, srcWidth: drawn.srcWidth, srcHeight: drawn.srcHeight, mode,
+    pngInfo: { indexed: pngInfo.indexed, bitDepth: pngInfo.bitDepth, indexCapacity: pngInfo.indexCapacity, paletteCount: pngInfo.paletteCount },
+    indexed,
+  };
+}
+function renderBgImageList() {
+  const host = $('bgImageList');
+  if (!host) return;
+  host.innerHTML = (BG.imageItems || []).map((it) => {
+    const rec = BG.images[it.lower];
+    const meta = `${it.info.width}×${it.info.height} · ${bgImageFmt('colorUnit', { n: it.info.replaceCapacity })}`;
+    return `<button type="button" class="bg-image-row${it.lower === BG.imageSel ? ' on' : ''}" data-bg-image-item="${esc(it.lower)}" aria-pressed="${it.lower === BG.imageSel}">
+      <span class="bg-image-row-name">${esc(L(it.item.l))}</span>
+      <span class="bg-image-row-meta">${esc(meta)}</span>
+      ${rec ? `<span class="pill tone">${esc(bgImageLabel('applied'))}</span>` : ''}
+    </button>`;
+  }).join('');
+}
+function bgImagePresetsFor(item) {
+  return item ? (BG_IMAGE_PRESETS[item.lower] || []) : [];
+}
+function renderBgImagePresets(item) {
+  const box = $('bgImagePresets');
+  const host = $('bgImagePresetList');
+  if (!box || !host) return;
+  const presets = bgImagePresetsFor(item);
+  box.hidden = !presets.length;
+  if (!presets.length) { host.innerHTML = ''; return; }
+  if ($('bgImagePresetsLabel')) $('bgImagePresetsLabel').textContent = bgImageLabel('presetsTitle');
+  const rec = item ? BG.images[item.lower] : null;
+  host.innerHTML = presets.map((p) => `<button type="button" class="bg-image-preset${rec?.presetId === p.id ? ' on' : ''}" data-bg-image-preset="${esc(p.id)}" aria-pressed="${rec?.presetId === p.id}" title="${esc(L(p.name))}">
+    <img src="${esc(p.url)}" alt="" loading="lazy">
+    <span>${esc(L(p.name))}</span>
+  </button>`).join('');
+}
+async function applyBgImagePreset(presetId) {
+  const item = bgImageSelectedItem();
+  const preset = bgImagePresetsFor(item).find((p) => p.id === presetId);
+  if (!item || !preset) return;
+  BG.imageError = '';
+  try {
+    const r = await fetch(preset.url, { cache: 'force-cache' });
+    if (!r.ok) throw new Error('preset missing');
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    const pngInfo = inspectPngPalette(bytes);
+    const chk = checkBgImportCapacity(pngInfo, item.info.replaceCapacity);
+    if (!chk.ok) {
+      BG.imageError = bgImageFmt('errorHigh', { n: chk.imported, max: chk.max });
+      updateBgImageUI();
+      toast(BG.imageError, 'warn');
+      return;
+    }
+    const rec = await buildBgImageRecord(item, bytes, 'image/png', L(preset.name), BG.imageMode);
+    rec.presetId = preset.id;
+    BG.images[item.lower] = rec;
+    updateBgImageUI(); renderBgImageList(); scheduleBgTonePreview();
+  } catch (e) {
+    BG.imageError = bgImageLabel('presetFail');
+    updateBgImageUI();
+    toast(BG.imageError, 'bad');
+  }
+}
+function updateBgImageUI() {
+  if (!$('bgImagePanel')) return;
+  if ($('bgImageHint')) $('bgImageHint').textContent = bgImageFmt('hint', { n: BG.imageItems?.length || 0 });
+  const item = bgImageSelectedItem();
+  const detail = $('bgImageDetail');
+  if (!item) { if (detail) detail.hidden = true; renderBgImagePresets(null); return; }
+  if (detail) detail.hidden = false;
+  if ($('bgImageCapNote')) $('bgImageCapNote').textContent = bgImageFmt('capacityNote', { n: item.info.replaceCapacity });
+  renderBgImagePresets(item);
+  const rec = BG.images[item.lower];
+  if ($('bgImageSelName')) $('bgImageSelName').textContent = L(item.item.l);
+  if ($('bgImageSelMeta')) $('bgImageSelMeta').textContent = rec ? bgImageLabel('replaced') : bgImageLabel('original');
+  if ($('bgImageSize')) $('bgImageSize').textContent = `${item.info.width} × ${item.info.height}`;
+  if ($('bgImageColors')) $('bgImageColors').textContent = bgImageFmt('colorUnit', { n: item.info.replaceCapacity });
+  const mode = rec?.mode || BG.imageMode;
+  const bStretch = $('bgImageModeStretch'), bCrop = $('bgImageModeCrop');
+  if (bStretch) { bStretch.classList.toggle('on', mode !== 'crop'); bStretch.setAttribute('aria-pressed', String(mode !== 'crop')); }
+  if (bCrop) { bCrop.classList.toggle('on', mode === 'crop'); bCrop.setAttribute('aria-pressed', String(mode === 'crop')); }
+  if ($('bgImageImport')) $('bgImageImport').textContent = rec ? bgImageLabel('replaceBtn') : bgImageLabel('importBtn');
+  if ($('bgImageRestore')) $('bgImageRestore').hidden = !rec;
+  const infoEl = $('bgImageInfo');
+  if (infoEl) {
+    if (rec?.indexed) {
+      const kind = rec.pngInfo?.indexed ? bgImageFmt('indexedInfo', { n: rec.pngInfo.indexCapacity }) : bgImageFmt('autoInfo', { n: rec.indexed.colors });
+      infoEl.textContent = bgImageFmt('fileInfo', { name: rec.fileName, w: rec.srcWidth, h: rec.srcHeight }) + ' · ' + kind;
+    } else infoEl.textContent = '';
+  }
+  const err = $('bgImageError');
+  if (err) { err.hidden = !BG.imageError; err.textContent = BG.imageError || ''; }
+}
+function selectBgImageTarget(lower) {
+  if (!(BG.imageItems || []).some((it) => it.lower === lower)) return;
+  BG.imageSel = lower;
+  BG.imageError = '';
+  const rec = BG.images[lower];
+  if (rec?.mode) BG.imageMode = rec.mode;
+  renderBgImageList();
+  updateBgImageUI();
+}
+async function importBgImageFile(file) {
+  const item = bgImageSelectedItem();
+  if (!item || !file) return;
+  BG.imageError = '';
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const pngInfo = inspectPngPalette(bytes);
+    const chk = checkBgImportCapacity(pngInfo, item.info.replaceCapacity);
+    if (!chk.ok) {
+      BG.imageError = bgImageFmt('errorHigh', { n: chk.imported, max: chk.max });
+      updateBgImageUI();
+      toast(BG.imageError, 'warn');
+      return;
+    }
+    const rec = await buildBgImageRecord(item, bytes, file.type || 'image/png', file.name, BG.imageMode);
+    BG.images[item.lower] = rec;
+    updateBgImageUI(); renderBgImageList(); scheduleBgTonePreview();
+  } catch (e) {
+    BG.imageError = bgImageLabel('readFail');
+    updateBgImageUI();
+    toast(BG.imageError, 'bad');
+  } finally {
+    const input = $('bgImageFile'); if (input) input.value = '';
+  }
+}
+async function setBgImageMode(mode) {
+  const next = mode === 'crop' ? 'crop' : 'stretch';
+  const item = bgImageSelectedItem();
+  if (!item) return;
+  const rec = BG.images[item.lower];
+  if (rec?.sourceBytes) {
+    try {
+      const rebuilt = await buildBgImageRecord(item, rec.sourceBytes, rec.mime || 'image/png', rec.fileName, next);
+      if (rec.presetId) rebuilt.presetId = rec.presetId;
+      BG.images[item.lower] = rebuilt;
+    } catch (e) { toast(bgImageLabel('readFail'), 'bad'); return; }
+  }
+  BG.imageMode = next;
+  BG.imageError = '';
+  updateBgImageUI(); renderBgImageList(); scheduleBgTonePreview();
+}
+function restoreBgImage() {
+  const item = bgImageSelectedItem();
+  if (!item || !BG.images[item.lower]) return;
+  delete BG.images[item.lower];
+  BG.imageError = '';
+  updateBgImageUI(); renderBgImageList(); scheduleBgTonePreview();
+}
+async function openBgTone(sceneId, tool = 'color') {
   const scope = BG_TONE_SCOPE[sceneId];
-  if (!scope) return;
+  const imageScope = BG_IMAGE_SCOPE[sceneId];
+  if (!scope && !imageScope) return;
   const s = sceneById(sceneId);
   if (!s) return;
   const saved = bgToneStates.get(sceneId);
@@ -4545,9 +4793,13 @@ async function openBgTone(sceneId) {
   let info;
   try { info = inspectBgTone(original); } catch (e) { toast(String(e.message || e), 'bad'); return; }
   const byLower = new Map(info.textures.map((t) => [t.name.toLowerCase(), t]));
+  const imageItems = (imageScope?.items || []).map((it) => {
+    const t = byLower.get(it.t.toLowerCase());
+    return t && t.replaceable ? { lower: t.name.toLowerCase(), item: it, info: t } : null;
+  }).filter(Boolean);
   const rows = [];
   const groupRows = new Map();
-  for (const s of scope.textures) {
+  for (const s of scope?.textures || []) {
     const t = byLower.get(s.t.toLowerCase());
     if (!t) continue;
     const member = { ...t, display: s.n || t.name };
@@ -4558,8 +4810,16 @@ async function openBgTone(sceneId) {
       rows.push(row);
     } else rows.push({ members: [member] });
   }
-  if (!rows.length) { toast(bgToneLabel('unsupported'), 'warn'); return; }
+  if (tool === 'image' && !imageItems.length) { toast(bgToneLabel('unsupported'), 'warn'); return; }
+  if (tool !== 'image' && !rows.length) { toast(bgToneLabel('unsupported'), 'warn'); return; }
   BG.open = true; BG.sceneId = sceneId; BG.scene = s; BG.original = original; BG.info = info; BG.rows = rows; BG.hues = {};
+  BG.tool = tool === 'image' && imageItems.length ? 'image' : 'color';
+  BG.imageItems = imageItems;
+  BG.images = saved?.images ? { ...saved.images } : {};
+  BG.imageMode = saved?.imageMode === 'crop' ? 'crop' : 'stretch';
+  BG.imageError = '';
+  BG.imageSel = imageItems.find((it) => BG.images[it.lower])?.lower || imageItems[0]?.lower || null;
+  if (BG.imageSel && BG.images[BG.imageSel]?.mode) BG.imageMode = BG.images[BG.imageSel].mode;
   for (const row of rows) {
     for (const m of row.members) {
       const v = saved?.hues?.[m.name.toLowerCase()];
@@ -4588,10 +4848,19 @@ async function openBgTone(sceneId) {
   applyBgToneLabels();
   renderBgToneList();
   renderBgTonePickScope();
+  renderBgImageList();
   updateBgToneUI();
   renderBgTonePreview(true);
 }
 function resetBgToneValues() {
+  if (BG.tool === 'image') {
+    BG.images = {};
+    BG.imageError = '';
+    updateBgImageUI();
+    renderBgImageList();
+    scheduleBgTonePreview();
+    return;
+  }
   BG.hues = {};
   BG.edits = [];
   BG.source = null;
@@ -4617,6 +4886,7 @@ function closeBgTone() {
   if (modal) modal.hidden = true;
   BG.open = false; BG.sceneId = null; BG.scene = null; BG.original = null; BG.info = null; BG.rows = []; BG.hues = {}; BG.anim = null; BG.frame = 0;
   BG.mode = 'hue'; BG.edits = []; BG.source = null; BG.pickArmed = false; BG.pickStart = null; BG.lastMatch = null; BG.pickTarget = 'all';
+  BG.tool = 'color'; BG.images = {}; BG.imageItems = []; BG.imageSel = null; BG.imageMode = 'stretch'; BG.imageError = '';
 }
 async function applyBgTone() {
   if (!BG.open || !BG.scene) return;
@@ -4628,19 +4898,21 @@ async function applyBgTone() {
       if (deg) hues[m.name.toLowerCase()] = deg;
     }
   }
-  const ops = BG.mode === 'pick' ? bgTonePickOperations() : BG.edits.map(toneEditCopy).filter(Boolean);
+  const ops = BG.tool === 'color' && BG.mode === 'pick' ? bgTonePickOperations() : BG.edits.map(toneEditCopy).filter(Boolean);
   const editTargets = bgToneEditTargets();
+  const images = {};
+  for (const [k, v] of Object.entries(BG.images || {})) if (v?.indexed) images[k] = v;
   try {
-    if (!Object.keys(hues).length && !ops.length) {
+    if (!Object.keys(hues).length && !ops.length && !Object.keys(images).length) {
       S.files.set(s.model, BG.original);
       bgToneStates.delete(sceneId);
       toast(bgToneLabel('resetToast'), 'ok');
     } else {
-      const res = bgToneByteResult(BG.original, BG.info, hues, ops, editTargets);
+      const res = bgToneByteResult(BG.original, BG.info, hues, ops, editTargets, images);
       if (ops.length && res.matched === 0) { toast(toneLabel('pickNoMatch'), 'warn'); return; }
       S.files.set(s.model, res.bytes);
-      bgToneStates.set(sceneId, { hues, edits: ops, mode: BG.mode, pickTarget: BG.pickTarget, original: BG.original });
-      toast(bgToneFmt('appliedToast', { name: L(s.name) }), 'ok');
+      bgToneStates.set(sceneId, { hues, edits: ops, mode: BG.mode, pickTarget: BG.pickTarget, images, imageMode: BG.imageMode, original: BG.original });
+      toast(BG.tool === 'image' ? bgImageFmt('appliedToast', { name: L(s.name) }) : bgToneFmt('appliedToast', { name: L(s.name) }), 'ok');
     }
     closeBgTone();
     renderPanel();
@@ -4685,6 +4957,19 @@ function initBgToneTool() {
   $('bgToneToleranceNum').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('bgToneToleranceNum').blur(); } };
   $('bgTonePreserve').onchange = () => { BG.preserve = $('bgTonePreserve').checked; BG.lastMatch = null; updateBgTonePickInfo(); scheduleBgTonePreview(); };
   $('bgTonePickScope').onchange = () => { BG.pickTarget = $('bgTonePickScope').value; BG.lastMatch = null; updateBgTonePickInfo(); scheduleBgTonePreview(); };
+  if ($('bgImageList')) $('bgImageList').onclick = (e) => {
+    const btn = e.target.closest?.('[data-bg-image-item]');
+    if (btn) selectBgImageTarget(btn.dataset.bgImageItem);
+  };
+  if ($('bgImagePresetList')) $('bgImagePresetList').onclick = (e) => {
+    const btn = e.target.closest?.('[data-bg-image-preset]');
+    if (btn) void applyBgImagePreset(btn.dataset.bgImagePreset);
+  };
+  if ($('bgImageImport')) $('bgImageImport').onclick = () => { BG.imageError = ''; updateBgImageUI(); $('bgImageFile').value = ''; $('bgImageFile').click(); };
+  if ($('bgImageFile')) $('bgImageFile').onchange = () => { const f = $('bgImageFile').files?.[0]; if (f) void importBgImageFile(f); };
+  if ($('bgImageModeStretch')) $('bgImageModeStretch').onclick = () => { void setBgImageMode('stretch'); };
+  if ($('bgImageModeCrop')) $('bgImageModeCrop').onclick = () => { void setBgImageMode('crop'); };
+  if ($('bgImageRestore')) $('bgImageRestore').onclick = restoreBgImage;
   const stage = $('bgToneCanvas');
   stage.addEventListener('pointerdown', (e) => {
     if (!BG.open || BG.mode !== 'pick' || !BG.pickArmed) return;

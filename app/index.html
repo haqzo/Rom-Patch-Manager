@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141c2c">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=20261219a">
+<link rel="stylesheet" href="styles.css?v=20261219d">
 <link rel="stylesheet" href="regional/style.css">
 <link rel="stylesheet" href="workspace-layout.css">
 </head>
@@ -175,6 +175,35 @@
           <button class="tone-mode on" id="bgToneModeHue" type="button" aria-pressed="true"></button>
           <button class="tone-mode" id="bgToneModePick" type="button" aria-pressed="false"></button>
         </div>
+        <div class="bg-image-panel" id="bgImagePanel" hidden>
+          <p class="fine" id="bgImageHint"></p>
+          <div class="bg-image-list" id="bgImageList"></div>
+          <div class="bg-image-detail" id="bgImageDetail">
+            <div class="bg-image-detail-head"><b id="bgImageSelName"></b><span class="fine" id="bgImageSelMeta"></span></div>
+            <div class="bg-image-facts">
+              <div><span class="fine" id="bgImageSizeLabel"></span><b id="bgImageSize"></b></div>
+              <div><span class="fine" id="bgImageColorsLabel"></span><b id="bgImageColors"></b></div>
+            </div>
+            <p class="fine bg-image-cap" id="bgImageCapNote"></p>
+            <div class="bg-image-presets" id="bgImagePresets" hidden>
+              <span class="fine" id="bgImagePresetsLabel"></span>
+              <div class="bg-image-preset-row" id="bgImagePresetList"></div>
+            </div>
+            <div class="bg-image-scale"><span class="fine" id="bgImageScaleLabel"></span>
+              <div class="tone-modebar" id="bgImageModeBar" role="group">
+                <button class="tone-mode on" id="bgImageModeStretch" type="button" aria-pressed="true"></button>
+                <button class="tone-mode" id="bgImageModeCrop" type="button" aria-pressed="false"></button>
+              </div>
+            </div>
+            <div class="bg-image-actions">
+              <button class="primary small" id="bgImageImport" type="button"></button>
+              <button class="ghost small" id="bgImageRestore" type="button"></button>
+            </div>
+            <input type="file" id="bgImageFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+            <p class="fine bg-image-info" id="bgImageInfo"></p>
+            <p class="fine bg-image-error" id="bgImageError" hidden></p>
+          </div>
+        </div>
         <div class="bg-tone-hue" id="bgToneHuePanel">
           <p class="fine" id="bgToneHint"></p>
           <div class="bg-tone-list" id="bgToneList"></div>
@@ -267,7 +296,7 @@
 
 <div class="toasts" id="toasts"></div>
 <input type="file" id="fileInput" hidden>
-<script type="module" src="app.js?v=20261219a"></script>
+<script type="module" src="app.js?v=20261219d"></script>
 </body>
 </html>
 
