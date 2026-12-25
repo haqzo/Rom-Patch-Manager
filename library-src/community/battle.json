@@ -5,6 +5,19 @@
   ],
   "scenes": [
     {
+      "id": "bg-backrooms-level0",
+      "name": {
+        "en": "Level 0 (Lobby)",
+        "zh": "Level 0（门厅）",
+        "es": "Level 0 (Vestíbulo)"
+      },
+      "by": "MaToRiuKo",
+      "model": "backrooms/Level_0_Lobby.nsbmd",
+      "modelOnly": true,
+      "group": "backrooms",
+      "preview": "bg-backrooms-level0.jpg"
+    },
+    {
       "id": "bg-n-castle",
       "name": {
         "en": "N's Castle & Reshiram",

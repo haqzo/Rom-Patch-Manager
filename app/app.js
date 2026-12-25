@@ -1232,6 +1232,7 @@ function renderBattle(body) {
     const sub = subFor(sc);
     if (sub) return { ...sub, id: `${sub.id}:${sc.by || ''}`, parent: { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' } };
     if (sc.group === 'pkwd') return { id: 'bg-group:pkwd', title: L({ en: 'Pokéwood stages', zh: '宝可梦好莱坞', es: 'Escenarios de Pokéwood' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) };
+    if (sc.group === 'backrooms') return { id: 'bg-group:backrooms', title: L({ en: 'Backrooms', zh: '后室', es: 'Backrooms' }) };
     if (sc.group === 'bw2base') return { id: 'bg-group:bw2base', title: L({ en: 'Black 2 base battle fields', zh: '黑白二基础战斗背景', es: 'Campos base de Negro 2' }), note: L({ en: 'Best at battle view 30 or lower; higher view may expose the stage edges.', zh: '适配战斗视野30以下，战斗视野较高可能会造成场景露馅', es: 'Mejor con vista de combate 30 o menos; una vista mayor puede dejar ver los bordes del escenario.' }) };
     if (sc.set) return { id: 'bg-set:' + sc.set, title: L(B.sets.find(x => x.id === sc.set)?.name) || sc.set };
     return { id: 'bg-creator:' + (sc.by || ''), title: authorName(sc.by) || '—' };

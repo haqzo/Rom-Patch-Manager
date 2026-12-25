@@ -273,6 +273,7 @@
   "categoryOrder": [],
   "order": {
     "battle": [
+      "bg-backrooms-level0",
       "bg-rainbow-meadow",
       "bg-n-castle",
       "bg-pwt",
