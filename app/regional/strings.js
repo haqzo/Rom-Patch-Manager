@@ -556,9 +556,14 @@ const rows = {
     "预览不会跟随一起导出，只提供视觉参考。"
   ],
   "platinumReady": [
-    "Platinum ROM recognised; only the signboard export is enabled.",
-    "ROM Platino reconocida; solo la exportación del cartel está habilitada.",
-    "已识别白金 ROM；目前只放开立牌牌面导出。"
+    "Platinum ROM recognised. Town & Route Map and signboard edits are ready.",
+    "ROM de Platino reconocido. El mapa de rutas y el cartel están listos para editar.",
+    "已识别白金 ROM，可以修改城镇路线图和立牌牌面。"
+  ],
+  "hgssReady": [
+    "HeartGold/SoulSilver ROM recognised. The Johto map is ready to edit.",
+    "ROM de Oro HeartGold/Plata SoulSilver reconocido. El mapa de Johto está listo para editar.",
+    "已识别心金/魂银 ROM，可以修改城都总图。"
   ],
   "errOpenRom": [
     "Open a supported Platinum ROM first.",
@@ -664,6 +669,46 @@ const rows = {
     "No TEX0 block in this map texture entry.",
     "Esta entrada de textura no tiene bloque TEX0.",
     "这一项贴图里没有 TEX0 块。"
+  ],
+  "townMapTitle": [
+    "Town & Route Map",
+    "Mapa de rutas",
+    "城镇路线图"
+  ],
+  "townMapHint": [
+    "Edit the Sinnoh map layers or the Johto full map, then export the ROM or a BPS patch.",
+    "Edita las capas del mapa de Sinnoh o el mapa completo de Johto y exporta el ROM o un parche BPS.",
+    "可以修改神奥的各层地图或城都总图，改好后导出 ROM 或 BPS 补丁。"
+  ],
+  "townMapEdits": [
+    "Town map layers edited",
+    "Capas del mapa de rutas editadas",
+    "城镇路线图已修改层数"
+  ],
+  "townExportHint": [
+    "Exports combine the town map edits with any signboard change. BPS patches apply to a clean ROM of the same game.",
+    "Las exportaciones combinan los cambios del mapa de rutas con el cartel. Los parches BPS se aplican a un ROM limpio del mismo juego.",
+    "导出的成品会把城镇路线图改动和立牌改动一起写入；BPS 补丁可以打到同版本的原版 ROM 上。"
+  ],
+  "errTownNoArchive": [
+    "This ROM has no editable town map archive.",
+    "Este ROM no tiene el archivo editable del mapa de rutas.",
+    "这个 ROM 里找不到可修改的城镇路线图文件。"
+  ],
+  "errTownArchive": [
+    "The town map archive has an unexpected layout.",
+    "El archivo del mapa de rutas tiene una estructura inesperada.",
+    "这个 ROM 的城镇路线图文件结构异常。"
+  ],
+  "errTownReadback": [
+    "Exported town map entry does not read back.",
+    "La entrada exportada del mapa de rutas no se lee igual.",
+    "导出的城镇路线图数据回读不一致。"
+  ],
+  "errBpsRoundtrip": [
+    "BPS patch verification failed.",
+    "Falló la verificación del parche BPS.",
+    "BPS 补丁校验没有通过。"
   ]
 };
 const locales = ["en","es","zh"];

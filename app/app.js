@@ -28,6 +28,8 @@ import { MEMBERS, PLATFORM_PATH, inspectPlatforms, verifiedSource, donorCompatib
   platformAssignments, cleanPlatformPicks, platformProblems } from './core/platforms.js';
 import { ModelViewer, loadModel, color0Transparent } from './viewer.js?v=20261213a';
 import { checkModel, isFlyModel } from './core/check.js';
+import { inspectTownMap, townMapChange, resetAllTownMap } from './core/town-map.js';
+import { mountTownMap } from './core/town-map-ui.js';
 import { buildFromTemplate, legalSizes, pickSize, indexImage, ditherProfile } from './core/bgtemplate.js';
 import { parseBmd0 } from './core/nitro/bmd0.js';
 import { Reader } from './core/nitro/reader.js';
@@ -135,6 +137,7 @@ const ICON = {
   disc: '<ellipse cx="12" cy="14" rx="9" ry="4"/><path d="M3 14v2c0 2.2 4 4 9 4s9-1.8 9-4v-2"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14"/>',
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   upload: '<path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -181,7 +184,22 @@ const S = {
   filter: { q: '', by: '' }, filters: Object.create(null),
   staticOnly: false,
   bgt: { tpl: null, imgs: {}, colors: {}, open: false, gallery: [] },
+  town: null,
+  townSource: null,
 };
+const TOWN_CATEGORY = {
+  id: 'townmap', pick: 'one', icon: 'map', target: 'a/0/8/5',
+  name: { en: 'Town & Route Map', es: 'Mapa de rutas', zh: '城镇路线图' },
+  hint: {
+    en: 'Stack the map, routes, cursor and six-frame ring in one live preview. Edit any layer and import native 1:1 PNGs back.',
+    es: 'Combina el mapa, las rutas, el cursor y el anillo de seis fotogramas en una vista en vivo. Edita cualquier capa e importa PNG 1:1 nativos.',
+    zh: '把底层地图、路线、指针和六帧圈圈动画叠成一张实时预览，逐层修改并导回游戏原生 1:1 像素图。',
+  },
+};
+function withTownCategory(lib) {
+  if (lib && !lib.categories.some((c) => c.id === 'townmap')) lib.categories.push({ ...TOWN_CATEGORY });
+  return lib;
+}
 
 /* Session-only surf tone edits. The original model bytes are kept here so the
  * palette work can be undone without touching the shared library file on disk. */
@@ -454,6 +472,10 @@ async function makePlan(picks, lib, context, source) {
   }
   const fly = await regional?.flyChange(picks, source);
   if (fly) changes.push(fly);
+  if (S.town) {
+    const town = townMapChange(S.town, S.rom?.info?.game?.name || '');
+    if (town) changes.push(town);
+  }
   regional?.assertFly(changes);
   const base=textureBase(lib,picks.items.surf);
   if(base&&!lib.items.find(x=>x.id===picks.items.surf)?.virtualOf){const change=changes.find(c=>c.item?.id===picks.items.surf);if(change)change.writes=change.writes.map(w=>({...w,data:reconstructSameLayout(getFile(base.writes[0].file),w.data)}));}
@@ -615,6 +637,7 @@ async function loadWorkspaceFile(file, existing, previous) {
   const identity = staged.rom.info.code + ':' + staged.rom.info.crc;
   if (existing && existing.identity !== identity) throw new Error(xt('romChanged'));
   routed.commit();
+  if (S.rom !== staged.rom) { S.town = null; S.townSource = null; }
   S.rom = staged.rom;
   S.stockPlatforms = staged.stock;
   S.scan = staged.scan;
@@ -794,7 +817,7 @@ function renderAnnouncements() {
 function renderOverview(head,body){
  head.innerHTML='<div><h2>'+esc(L(discoveryLabels.overview))+'</h2><p>'+esc(L(discoveryLabels.overviewHint))+'</p></div>';
  const cats=visibleCats().map(c=>({id:c.id,name:L(c.name),hint:L(c.hint),icon:c.icon,
- count:c.id==='battle'?S.lib.battle.scenes.filter(shown).length:c.id==='platforms'?(S.lib.platforms?.models||[]).filter(shown).length:S.lib.items.filter(i=>i.cat===c.id&&shown(i)).length}));
+ count:c.id==='townmap'?1:c.id==='battle'?S.lib.battle.scenes.filter(shown).length:c.id==='platforms'?(S.lib.platforms?.models||[]).filter(shown).length:S.lib.items.filter(i=>i.cat===c.id&&shown(i)).length}));
 
  const recent=[];
  for(const cat of cats){
@@ -865,6 +888,7 @@ function renderPanelInto(keepScroll = false) {
     return;
   }
   if (cat.id === 'battle') { renderBattle(body); S.dev?.decorate('battle', head, body); return; }
+  if (cat.id === 'townmap') { renderTownMapPanel(head, body); S.dev?.decorate('townmap', head, body); return; }
   let items = S.lib.items.filter((x) => x.cat === cat.id && shown(x));
   items=groupedSurfItems(S.lib,items,S.picks.items[cat.id],appearanceDraft);
   if (cat.id === 'fly' && regional) items.push(regional.flyItem());
@@ -903,6 +927,30 @@ function renderPanelInto(keepScroll = false) {
   if (cat.id === 'fly') regional?.renderFlyThumb(body);
   loadAppearancePhotos(body);
 }
+
+function renderTownMapPanel(head, body) {
+  const cat = S.lib.categories.find((c) => c.id === 'townmap');
+  head.innerHTML = `<div><h2>${esc(L(cat.name))}</h2></div>`;
+  const notice = (msg) => {
+    body.innerHTML = `<section class="panel tm-empty"><p class="muted">${esc(msg)}</p></section>`;
+  };
+  if (!S.rom) { notice(PICK_LANG({ zh: '请先打开黑白 ROM，再修改城镇路线图。', en: 'Open a Black/White ROM first to edit its town map.', es: 'Abre primero un ROM de Blanco/Negro para editar su mapa de rutas.' })); return; }
+  if (!S.town || S.townSource !== S.rom) {
+    try {
+      S.town = inspectTownMap(S.rom.bytes, 'bw');
+      S.townSource = S.rom;
+    } catch (e) {
+      notice(PICK_LANG({ zh: '这个 ROM 里找不到可修改的黑白城镇路线图文件。', en: 'This ROM has no editable Black/White town map archive.', es: 'Este ROM no tiene el archivo editable del mapa de rutas de Blanco/Negro.' }));
+      return;
+    }
+  }
+  body.innerHTML = `<div id="townMapHost"></div>`;
+  mountTownMap(body.querySelector('#townMapHost'), {
+    state: S.town, getLang, toast, saveBytes,
+    onChange: (next) => { S.town = next; void refreshChanges(); },
+  });
+}
+const PICK_LANG = (o) => o[getLang()] || o.zh;
 
 function thumbHtml(id, glyph) {
   const draft = S.dev?.thumbUrl(id);
@@ -1714,6 +1762,7 @@ async function setLibrary(lib, fromDev = false) {
   S.certified = await currentCertifications(lib);
   if (!fromDev) S.dev?.onLibrary?.(lib);
   if(!lib.items.some(x=>x.virtualOf))lib=expandLibrary(lib,await textureRegistry());
+  lib = withTownCategory(lib);
   S.lib = lib; S.fps = new Map(Object.entries(lib.files));
   for (const [cat, id] of Object.entries(S.picks.items)) if (!(cat === 'fly' && id === 'fly-no-effects') && !lib.items.some((x) => x.id === id && x.cat === cat)) delete S.picks.items[cat];
   for (const [m, a] of Object.entries(S.picks.battle)) if (!lib.battle.scenes.some((x) => x.id === a.scene)) delete S.picks.battle[m];
@@ -5209,6 +5258,7 @@ function changeView(c) {
       sub: `${model || c.custom ? t(state) + ' · ' : ''}${memberRanges(c.members)} · ${nFiles(c.writes.length)}` };
   }
   if (c.kind === 'effect') return {glyph:'spark',title:appearanceLabel('wind'),sub:nFiles(c.expected.length)};
+  if (c.kind === 'townmap') return { glyph: 'map', title: L(c.name), sub: `${c.sub ? c.sub + ' · ' : ''}${nFiles(c.writes.length)}` };
   if (c.kind === 'item') {
     const cat = lib.categories.find((x) => x.id === c.cat);
     return { thumb: c.item.id, glyph: cat.icon, title: L(c.item.name), sub: `${L(cat.name)} · ${nFiles(c.writes.length)}` };
@@ -5257,6 +5307,7 @@ async function removeChange(key) {
   const c = S.changes.find((x) => x.key === key);
   if (!c) return;
   if (c.kind === 'effect') delete S.picks.effects;
+  else if (c.kind === 'townmap') { S.town = S.town ? resetAllTownMap(S.town) : null; renderPanel(true); await refreshChanges(); return; }
   else if (c.kind === 'item') delete S.picks.items[c.cat];
   else if (c.kind === 'platform') for (const m of c.members) delete S.picks.platforms[m];
   else if (c.kind === 'scene') for (const m of c.slots) delete S.picks.battle[m];
@@ -5747,7 +5798,7 @@ async function boot() {
   applyStatic();
   try {
     libStamp = await (await fetch('library/library.json', { cache: 'no-cache' })).text();
-    S.lib = expandLibrary(JSON.parse(libStamp),await textureRegistry());
+    S.lib = withTownCategory(expandLibrary(JSON.parse(libStamp),await textureRegistry()));
     await assertPresetRevisions(S.lib.experience);
     S.certified = await currentCertifications(S.lib);
   } catch (e) {
@@ -5768,7 +5819,7 @@ async function boot() {
     openFile: openRomFile, pickFiles: opts=>platform.pickFiles(opts), renderWorkspace, reportHandoff,
     closeWorkspace: () => { clearTimeout(romThumbTimer); closeViewer(); const entry = workspace.current(); if (entry) workspace.remove(entry.id); },
     romChanged: () => xt('romChanged'), flyFingerprints: [[58,"27600:F4509272"],[66,"28132:E5D5ABFB"],[103,"27600:E3688F8E"],[107,"27600:31657620"],[111,"28132:1E089EAC"],[60,"4848:6E2F4B52"],[61,"428:FEAA94FE"],[62,"708:A4A0789A"],[67,"4692:2DAE35AF"],[68,"392:1ACF815A"],[69,"684:7063E058"],[104,"4848:A116CB5C"],[105,"428:23C16D0F"],[106,"708:D59B334B"],[108,"4848:C68A0B5B"],[109,"428:5AF8A3E0"],[110,"708:5E1E83E3"],[112,"4692:D4432F3E"],[113,"392:2E92EEBB"],[114,"684:A851148A"]],
-    clearBW: () => { ++planRevision; S.rom=null; S.scan=null; S.stockPlatforms=null; S.romThumbs=new Map();
+    clearBW: () => { ++planRevision; S.rom=null; S.town=null; S.townSource=null; S.scan=null; S.stockPlatforms=null; S.romThumbs=new Map();
       S.picks={items:{},battle:{},platforms:{},extras:[],custom:[]}; appearanceDraft=Object.create(null); S.changes=[]; S.planError=null;
       S.selPlatforms.clear(); S.selSlots.clear(); S.tab='surf'; S.filters=Object.create(null); S.filter=S.filters.surf={q:'',by:''};
       S.imp={target:'surf',files:[],slot:'sel',path:'a/0/7/5',member:49,archive:null,mapItem:62}; },

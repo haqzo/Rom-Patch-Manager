@@ -5,6 +5,8 @@ import * as C from './core.js';
 import * as rom from '../core/rom.js';
 import {tr,localized} from './strings.js';
 import * as K from '../core/kanban.js';
+import * as TM from '../core/town-map.js';
+import { mountTownMap } from '../core/town-map-ui.js';
 import {authorName} from '../i18n.js';
 import {experienceText} from '../experience-text.js';
 import {buildPaletteLossy,waterReport,paletteCss,applyShinyMap} from './palette.js';
@@ -62,7 +64,7 @@ function drawSprite(canvas,indices,palette){canvas.width=64;canvas.height=96;con
 function overlayRider(canvas,rgba,keyWhite){if(!rgba)return;const ctx=canvas.getContext('2d',{willReadFrequently:true}),im=ctx.getImageData(0,0,64,96),d=im.data;for(let i=0;i<d.length;i+=4){const a=rgba[i+3];if(!a)continue;const r=rgba[i],g=rgba[i+1],b=rgba[i+2];if(keyWhite&&r>250&&g>250&&b>250)continue;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255;}ctx.putImageData(im,0,0);}
 export function initRegional(ctx){
   const {S,getLang,L,renderBW,clearBW,openFile,loadFile,saveBytes,openViewer,toast,checkModel}=ctx;
-  const t=k=>tr(k,getLang()),label=f=>tr(LABEL_KEYS[f]||f,getLang()),workspaceName=()=>experienceText(getLang(),'workspace');let family='bw',src=null,info=null,sourceName='',failure='',selection=null,tab='surf',query='',creator='',activity='',locked=false,operation=0,metaPromise=null,rgbaPromise=null,riderRgba=null,riderKeyWhite=false,showRider=readFlag(RIDER_ONLY_ID),catalog=[],catalogPromise=null;
+  const t=k=>tr(k,getLang()),label=f=>tr(LABEL_KEYS[f]||f,getLang()),workspaceName=()=>experienceText(getLang(),'workspace');let family='bw',src=null,info=null,sourceName='',failure='',selection=null,tab='surf',query='',creator='',activity='',locked=false,operation=0,metaPromise=null,rgbaPromise=null,riderRgba=null,riderKeyWhite=false,showRider=readFlag(RIDER_ONLY_ID),catalog=[],catalogPromise=null,gen4Town=null,gen4TownSource=null;
   const laprasItem = () => ({ id: 'lapras-2d', name: localized('lapras'), by: 'Haqzo', image: LAPRAS_URL.href });
   const activeFR=()=>C.libraryMode(family)==='experimental';
   const flyPictures=new WeakMap();
@@ -108,10 +110,11 @@ export function initRegional(ctx){
   const top=document.createElement('div');top.className='regional-top';
   const bar=document.querySelector('.top-right');bar.prepend(top);
   const pane=document.createElement('section');pane.id='regionalPane';pane.className='regional-pane';pane.hidden=true;document.querySelector('.app').append(pane);
-  const dirtyBW=()=>S.picks.effects?.hideWind||Object.keys(S.picks.items).length||Object.keys(S.picks.battle).length||Object.keys(S.picks.platforms).length||S.picks.extras.length||S.picks.custom.length;
-  const confirmDiscard=()=>!((selection&&(family!=='platinum'||selection.sheet))||dirtyBW())||window.confirm(t('discard'));
+  const dirtyBW=()=>S.picks.effects?.hideWind||Object.keys(S.picks.items).length||Object.keys(S.picks.battle).length||Object.keys(S.picks.platforms).length||S.picks.extras.length||S.picks.custom.length||!!(S.town&&TM.hasTownMapEdits(S.town));
+  const dirtyGen4Town=()=>!!(gen4TownSource===src&&gen4Town&&TM.hasTownMapEdits(gen4Town));
+  const confirmDiscard=()=>!((selection&&(family!=='platinum'||selection.sheet))||dirtyBW()||dirtyGen4Town())||window.confirm(t('discard'));
   const loaded=()=>!!(src||S.rom);
-  function release(){++operation;src=null;info=null;sourceName='';failure='';selection=null;query='';creator='';tab='surf';clearBW();}
+  function release(){++operation;src=null;info=null;sourceName='';failure='';selection=null;query='';creator='';tab='surf';gen4Town=null;gen4TownSource=null;clearBW();}
   async function pick(){if(locked)return;const [file]=await ctx.pickFiles({accept:'.nds,.gba'});if(file)await openFile(file);}
   function switchFamily(f){if(locked||loaded()||!C.FAMILIES.includes(f)||f===family)return;if(!confirmDiscard()){render();return;}release();family=f;renderBW();render();}
   function renderTop(){
@@ -164,7 +167,7 @@ export function initRegional(ctx){
     const status=src?(failure?t('blocked'):activeFR()?t('spriteCheck'):t('inspectionHeader')):t('browse');
     const basePanel=`<aside class="regional-side" id="regionalSidebar" aria-label="${esc(workspaceName())}"><section class="panel"><h2>${esc(label(family))}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section><section class="panel" id="regionalWorkspace" hidden></section>`;
     // Sinnoh keeps its native models read-only; the map-edit module is the only writable path.
-    if(family==='platinum'){renderPlatinum();return;}
+    if(family==='platinum'||family==='hgss'){renderPlatinum();return;}
     if(!activeFR()){
       // Do not create model cards, import controls or export buttons at all in inactive libraries.
       const manage = tab === 'loadouts', overview=tab==='overview';
@@ -425,30 +428,52 @@ export function initRegional(ctx){
       <div class="row kanban-apply"><button class="primary" id="rKanbanApply" ${pending&&!locked?'':'disabled'}>${esc(t('kanbanApply'))}</button><span class="muted small">${esc(note)}</span></div></section>`;
   }
   function renderPlatinum(){
-    if(!['overview','map','loadouts'].includes(tab))tab='map';
+    const isPt=family==='platinum',isHg=family==='hgss';
+    const allTabs=isPt?['overview','townmap','map','loadouts']:['overview','townmap'];
+    if(!allTabs.includes(tab))tab='townmap';
     const priorScroll=pane.querySelector('#regionalBody')?.scrollTop||0;
-    const manage=tab==='loadouts', overview=tab==='overview', item=kanbanItem(), sheet=selection?.sheet||null;
+    const manage=tab==='loadouts', overview=tab==='overview', item=kanbanItem(), sheet=isPt?selection?.sheet||null:null;
+    const townReady=()=>!!src&&gen4TownSource===src&&!!gen4Town&&TM.hasTownMapEdits(gen4Town);
+    const gen4ExportReady=()=>!!src&&!!info&&!failure&&!locked&&((isPt&&kanbanPatchable())||townReady());
+    const editedLayers=()=>gen4TownSource===src&&gen4Town?gen4Town.layers.filter(l=>l.edited).length:0;
     // The sidebar names the board that is actually in, the same wording the fold-out bar uses.
     const isCustomBoard=!selection?.choice||selection.choice==='custom';
     const boardName=isCustomBoard?t('kanbanCustom'):selection?.name||t('kanbanCustom');
     const active=sheet?t('kanbanBoardName').replace('{name}',boardName):'';
     const detail=sheet&&isCustomBoard?selection.name||'':'';
-    const status=src?(failure?t('blocked'):t('platinumReady')):t('browse');
+    const status=src?(failure?t('blocked'):t(isHg?'hgssReady':'platinumReady')):t('browse');
     const side=`<aside class="regional-side" id="regionalSidebar" aria-label="${esc(workspaceName())}">
       <section class="panel"><h2>${esc(label(family))}</h2><p class="muted">${esc(src?sourceName:t('noRom'))}</p>${src?`<p>${esc(info?.id?.code||'')} · ${esc(info?.id?.lang||'')} · rev ${esc(info?.id?.revision??'—')}</p>`:''}<p class="${failure?'warn':'muted'}">${esc(status)}</p>${failure?`<p class="warn small">${esc(failure)}</p>`:''}<button class="primary" id="rPick" ${locked?'disabled':''}>${esc(src?t('add'):t('open'))}</button></section>
       ${sheet?`<section class="panel"><h2>${esc(t('chosen'))}</h2><p>${esc(active)}</p>${detail?`<p class="muted small">${esc(detail)}</p>`:''}<button class="ghost small" id="rClear" ${locked?'disabled':''}>${esc(t('clear'))}</button></section>`:''}
-      <section class="panel export"><button class="primary big" id="rSave" ${kanbanPatchable()?'':'disabled'}>${esc(t('saveRom'))}</button><p class="fine">${esc(t('kanbanExportHint'))}</p></section>
+      <section class="panel export"><button class="primary big" id="rSave" ${gen4ExportReady()?'':'disabled'}>${esc(t('saveRom'))}</button><button class="secondary" id="rBps" ${gen4ExportReady()?'':'disabled'}>${esc(t('saveBps'))}</button><p class="fine" id="rGen4Note">${esc(editedLayers()?`${t('townMapEdits')}: ${editedLayers()}`:'')}</p></section>
       <section class="panel" id="regionalWorkspace" hidden></section></aside>`;
-    const body=overview?overviewHtml([{id:'map',name:t('mapEdits'),hint:L(discoveryLabels.experimental),icon:'mountain',count:1},{id:'loadouts',name:ctx.loadoutLabel(),icon:'star'}],L,esc,ctx.icon):manage?'':kanbanCards();
-    pane.innerHTML=side+`<main class="regional-content">${nav([{id:'map',label:t('mapEdits'),icon:'mountain'}])}<div class="cat-head"><div><h2>${esc(overview?L(discoveryLabels.overview):manage?ctx.loadoutLabel():t('mapEdits'))}</h2>${manage||overview?'':`<p>${esc(t('mapScope'))}</p>`}</div></div><div class="panel-body" id="regionalBody">${body}</div></main>`;
+    const body=overview?overviewHtml([{id:'townmap',name:t('townMapTitle'),hint:L(discoveryLabels.experimental),icon:'map',count:1},...(isPt?[{id:'map',name:t('mapEdits'),hint:L(discoveryLabels.experimental),icon:'mountain',count:1}]:[]),...(isPt?[{id:'loadouts',name:ctx.loadoutLabel(),icon:'star'}]:[])],L,esc,ctx.icon):manage?'':tab==='townmap'?'<div id="rTownMapHost"></div>':kanbanCards();
+    const pageTitle=overview?L(discoveryLabels.overview):manage?ctx.loadoutLabel():tab==='townmap'?t('townMapTitle'):t('mapEdits');
+    const pageHint=(!overview&&!manage&&tab==='map')?t('mapScope'):'';
+    pane.innerHTML=side+`<main class="regional-content">${nav([{id:'townmap',label:t('townMapTitle'),icon:'map'},...(isPt?[{id:'map',label:t('mapEdits'),icon:'mountain'}]:[])])}<div class="cat-head"><div><h2>${esc(pageTitle)}</h2>${pageHint?`<p>${esc(pageHint)}</p>`:''}</div></div><div class="panel-body" id="regionalBody">${body}</div></main>`;
     ctx.renderWorkspace(pane.querySelector('#regionalWorkspace'));
     pane.querySelector('#rPick').onclick=pick;
     for(const b of pane.querySelectorAll('[data-r-tab]'))b.onclick=()=>{if(locked)return;tab=b.dataset.rTab;render();};
     for(const b of pane.querySelectorAll('[data-overview-tab]'))b.onclick=()=>{if(!locked){tab=b.dataset.overviewTab;render();}};
     const clear=pane.querySelector('#rClear');if(clear)clear.onclick=()=>{if(locked)return;selection=null;ctx.recordSession();render();};
-    const save=pane.querySelector('#rSave');if(save)save.onclick=()=>exportPlatinum();
+    const refreshSide=()=>{
+      const ok=gen4ExportReady();
+      const save=pane.querySelector('#rSave'),bps=pane.querySelector('#rBps'),note=pane.querySelector('#rGen4Note');
+      if(save)save.disabled=!ok;if(bps)bps.disabled=!ok;
+      if(note)note.textContent=editedLayers()?`${t('townMapEdits')}: ${editedLayers()}`:'';
+    };
+    const save=pane.querySelector('#rSave');if(save)save.onclick=()=>exportPlatinum(false);
+    const bps=pane.querySelector('#rBps');if(bps)bps.onclick=()=>exportPlatinum(true);
     if(manage)ctx.renderLoadouts(pane.querySelector('#regionalBody'),family);
-    if(tab==='map'){
+    if(tab==='townmap'){
+      const host=pane.querySelector('#rTownMapHost');
+      mountTownMap(host,{
+        state:gen4TownSource===src?gen4Town:null,
+        getLang,toast,saveBytes,
+        onChange:(next)=>{gen4Town=next;gen4TownSource=src;refreshSide();ctx.recordSession?.();},
+      });
+    }
+    if(isPt && tab==='map'){
       // The category header folds the whole 拍照看板 block away and back.
       const catToggle=pane.querySelector('#rKanbanToggle');
       if(catToggle)catToggle.onclick=()=>{
@@ -670,27 +695,55 @@ export function initRegional(ctx){
       ctx.reportHandoff('png',result,()=>[]);
     });
   }
-  async function exportPlatinum(){
-    if(!src||!info||failure||!selection?.sheet||locked)return;
-    const job={source:src,selection,operation,name:sourceName};
+  async function exportPlatinum(asPatch=false){
+    const isPt=family==='platinum';
+    if(!src||!info||failure||locked)return;
+    const kanbanReady=isPt&&!!selection?.sheet;
+    const townReady=gen4TownSource===src&&!!gen4Town&&TM.hasTownMapEdits(gen4Town);
+    if(!kanbanReady&&!townReady)return;
+    const extension=asPatch?'bps':'nds';
+    const job={source:src,info,selection,operation,family,name:sourceName,town:gen4Town};
     await withLock(async()=>{
-      const named=await chooseExportName({lang:getLang(),family:'platinum',source:job.name,extension:'nds',
-        suggestion:ctx.exportSuggestion?.('platinum')});
+      const named=await chooseExportName({lang:getLang(),family:job.family,source:job.name,extension,
+        suggestion:ctx.exportSuggestion?.(job.family)});
       if(!named)return;
       C.requireThat(job.operation===operation&&job.source===src&&job.selection===selection,'Cancelled');
-      const built=C.buildPlatinumKanban(job.source,job.selection.rgba,K.KANBAN_SIZE);
-      const {rom:out}=rom.buildRom(job.source,[built.write]);
+      const writes=[];
+      let builtKanban=null;
+      if(kanbanReady){ builtKanban=C.buildPlatinumKanban(job.source,job.selection.rgba,K.KANBAN_SIZE); writes.push(builtKanban.write); }
+      if(townReady){ writes.push(...TM.townMapWrites(job.town)); }
+      const {rom:out}=rom.buildRom(job.source,writes);
       const O=rom.parseRom(out);
       C.requireThat(O.headerOk,'Exported ROM header check failed');
-      const stock=rom.parseNarc(rom.readFile(job.source,rom.parseRom(job.source),K.KANBAN_PATH));
-      const next=rom.parseNarc(rom.readFile(out,O,K.KANBAN_PATH));
-      C.requireThat(next&&next.members.length===stock.members.length,'Exported archive changed its entry count');
-      C.requireThat(rom.bytesEqual(next.members[K.KANBAN_MEMBER],built.entry),'Exported signboard entry does not read back');
-      for(let i=0;i<stock.members.length;i++)if(i!==K.KANBAN_MEMBER)C.requireThat(rom.bytesEqual(stock.members[i],next.members[i]),`Export changed archive entry #${i}`);
-      const result=await saveBytes(named.name,out,'nds',named.validPickerName);
-      ctx.reportHandoff('nds',result,()=>[]);
+      if(kanbanReady){
+        const stock=rom.parseNarc(rom.readFile(job.source,rom.parseRom(job.source),K.KANBAN_PATH));
+        const next=rom.parseNarc(rom.readFile(out,O,K.KANBAN_PATH));
+        C.requireThat(next&&next.members.length===stock.members.length,'Exported archive changed its entry count');
+        C.requireThat(rom.bytesEqual(next.members[K.KANBAN_MEMBER],builtKanban.entry),'Exported signboard entry does not read back');
+        for(let i=0;i<stock.members.length;i++)if(i!==K.KANBAN_MEMBER)C.requireThat(rom.bytesEqual(stock.members[i],next.members[i]),`Export changed archive entry #${i}`);
+      }
+      const stockR=rom.parseRom(job.source);
+      for(const path of [...new Set(writes.map(w=>w.path))]){
+        const stock=rom.parseNarc(rom.readFile(job.source,stockR,path));
+        const next=rom.parseNarc(rom.readFile(out,O,path));
+        C.requireThat(next&&stock&&next.members.length===stock.members.length,'Exported archive changed its entry count');
+        const changed=new Map(writes.filter(w=>w.path===path).map(w=>[w.member,w.data]));
+        for(let i=0;i<stock.members.length;i++){
+          if(changed.has(i))C.requireThat(rom.bytesEqual(next.members[i],changed.get(i)),'Exported town map entry does not read back');
+          else C.requireThat(rom.bytesEqual(stock.members[i],next.members[i]),`Export changed archive entry #${i}`);
+        }
+      }
+      let result;
+      if(asPatch){
+        const bps=rom.makeBps(job.source,out,'RPM Gen4 town map');
+        C.requireThat(rom.bytesEqual(rom.applyBps(bps,job.source),out),'BPS roundtrip failed');
+        result=await saveBytes(named.name,bps,extension,named.validPickerName);
+      }else{
+        result=await saveBytes(named.name,out,extension,named.validPickerName);
+      }
+      ctx.reportHandoff(extension,result,()=>[]);
     });
-    pane.querySelector('#rSave')?.focus({preventScroll:true});
+    pane.querySelector(asPatch?'#rBps':'#rSave')?.focus({preventScroll:true});
   }
   async function handleOpen(file, { existing, onHeader }) {
     locked = true;
@@ -709,21 +762,29 @@ export function initRegional(ctx){
         const prepared = ctx.prepareBW(bytes, file.name);
         return { prepared, commit() { if (loaded() || family !== 'bw') release(); family = 'bw'; } };
       }
-      let bytes = header, next = { id }, error = '';
+      let bytes = header, next = { id }, error = '', townNext = null;
       if (id.family === 'firered') {
         bytes = new Uint8Array(await file.arrayBuffer());
         const profiles = await meta();
         try { next = await C.inspectGba(bytes, profiles); } catch (caught) { error = caught.message; }
       } else if (id.family === 'platinum') {
-        // Sinnoh exports rebuild one texture archive, so the whole ROM has to be in memory.
+        // Sinnoh exports rebuild texture archives, so the whole ROM has to be in memory.
         bytes = new Uint8Array(await file.arrayBuffer());
-        try { next = C.inspectPlatinumKanban(bytes); } catch (caught) { error = caught.message; }
+        let kanbanError='';
+        try { next = C.inspectPlatinumKanban(bytes); } catch (caught) { kanbanError = caught.message; }
+        try { townNext = TM.inspectTownMap(bytes,'platinum'); } catch (caught) { if(!kanbanError) error = caught.message; }
+        if (kanbanError && townNext) error='';
+        else if (kanbanError) error = kanbanError;
+      } else if (id.family === 'hgss') {
+        bytes = new Uint8Array(await file.arrayBuffer());
+        try { townNext = TM.inspectTownMap(bytes,'hgss'); } catch (caught) { error = caught.message; }
       }
-      const identity = [id.code, id.revision, id.family === 'firered' || id.family === 'platinum' ? rom.hex8(rom.crc32(bytes)) : 'inspection'].join(':');
+      const identity = [id.code, id.revision, ['firered','platinum','hgss'].includes(id.family) ? rom.hex8(rom.crc32(bytes)) : 'inspection'].join(':');
       if (existing && existing.identity !== identity) throw new Error(ctx.romChanged());
       release();
       src = bytes; info = next; sourceName = file.name; failure = error; family = id.family;
-      selection = keep; tab = keepTab ? 'loadouts' : id.family === 'platinum' ? 'map' : 'surf';
+      gen4Town = townNext; gen4TownSource = townNext ? bytes : null;
+      selection = keep; tab = keepTab ? 'loadouts' : id.family === 'platinum' || id.family === 'hgss' ? 'townmap' : 'surf';
       return { family, identity };
     } catch (error) {
       toast(errText(error.message), 'bad');
@@ -757,6 +818,10 @@ export function initRegional(ctx){
     [/^The image has no opaque pixels$/,'errNoOpaque'],
     [/^Unsupported board size (\d+)$/,'errBoardSize'],
     [/^No TEX0 block/,'errTex0'],
+    [/^Exported town map entry does not read back$/,'errTownReadback'],
+    [/^BPS roundtrip failed$/,'errBpsRoundtrip'],
+    [/^TOWN_NO_ARCHIVE$/,'errTownNoArchive'],
+    [/^TOWN_BAD_ARCHIVE/,'errTownArchive'],
   ];
   function errText(message){
     for(const [rule,key] of ERR_RULES){
